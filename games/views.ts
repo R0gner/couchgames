@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
-import { bluffLength, gameTexts, guessLength, timeLimit } from './texts/de';
+import { bluffLength, gameTexts, guessLength, painterLimit, painterRounds, timeLimit } from './texts/de';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -20,6 +20,8 @@ export interface GameEntry {
   id: string;
   name: string;
   about: string;
+  /** So many have to be there, as in the rules */
+  min?: number;
   /** Asked before the start, one tap each. The usual one is marked. */
   choice?: Choice;
   /** Several of them, one after the other. The game gets one object: what was chosen under each key. */
@@ -41,6 +43,10 @@ export const entries: GameEntry[] = [
   {
     id: 'bluff', ...gameTexts.bluff, choices: [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }],
     load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews),
+  },
+  {
+    id: 'painter', ...gameTexts.painter, min: 3, choices: [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }],
+    load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews),
   },
   { id: 'rotbox', ...gameTexts.rotbox, link: 'https://rotbox.maxkroner.de' },
 ];

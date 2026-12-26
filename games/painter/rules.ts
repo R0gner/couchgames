@@ -16,6 +16,9 @@ export interface State {
   at: number;
   /** Seconds to paint, 0 without a limit */
   limit: number;
+  /** Milliseconds of the limit that are left. Stands still while the game does, because all phones are gone. */
+  left: number;
+  ticked: number;
   pictures: Record<PlayerId, Picture>;
   /** The number of the last message with something painted, so that a phone knows what has arrived */
   got: Record<PlayerId, number>;
@@ -42,7 +45,7 @@ interface Both {
   n: number;
   of: number;
   thing: string;
-  /** Seconds, only if there is a limit. Not every one of them is told while there are many. */
+  /** Seconds until the time is over, null without a limit. While rating only the last ones, every change sends the picture again. */
   left: number | null;
   /** While rating: the picture, without a name */
   picture: Picture | null;
@@ -95,7 +98,12 @@ const missing = (s: State, ctx: Context) => ctx.players.filter((p) => {
 });
 const awaited = (s: State, ctx: Context) => missing(s, ctx).filter((p) => p.here || !s.absent.includes(p.id));
 
-const enter = (s: State, phase: Phase, ctx: Context): void => { s.phase = phase; s.step = 0; s.since = ctx.now; s.readyAt = 0; };
+const limitOf = (s: State): number => {
+  if (!s.limit) return 0;
+  return { paint: s.limit, rate: RATE_SECONDS }[s.phase as string] ?? 0;
+};
+
+const enter = (s: State, phase: Phase, ctx: Context): void => { s.phase = phase; s.step = 0; s.since = s.ticked = ctx.now; s.readyAt = 0; s.left = limitOf(s) * 1000; };
 
 function paint(s: State, at: number, ctx: Context): void {
   s.at = at;
@@ -146,17 +154,17 @@ const maySkip = (s: State, player: PlayerId, ctx: Context): boolean => {
 };
 const mayNext = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && (s.phase === 'intro' || (s.phase === 'show' && s.step === 1));
 
-const limitOf = (s: State): number => {
-  if (!s.limit) return 0;
-  return { paint: s.limit, rate: RATE_SECONDS }[s.phase as string] ?? 0;
-};
-
-function left(s: State, ctx: Context): number | null {
-  const limit = limitOf(s);
-  if (!limit) return null;
-  const seconds = Math.max(0, Math.ceil(limit - (ctx.now - s.since) / 1000));
-  // Every change is a message with everything in it
-  return seconds > 10 ? Math.ceil(seconds / 5) * 5 : seconds;
+/** After a longer pause than this the game has stood still */
+const PAUSE = 5000;
+/** Counts down, true once the time is over and the last strokes had time to arrive */
+function timeOver(s: State, ctx: Context): boolean {
+  s.left -= Math.min(PAUSE, ctx.now - s.ticked);
+  s.ticked = ctx.now;
+  return limitOf(s) > 0 && s.left <= -TIME.grace;
+}
+function left(s: State): number | null {
+  const seconds = Math.max(0, Math.ceil(s.left / 1000));
+  return !limitOf(s) || (s.phase === 'rate' && seconds > 10) ? null : seconds;
 }
 
 /** Best first. Somebody who has left has taken their picture along. */
@@ -181,12 +189,12 @@ function read(option: unknown): { rounds: number; limit: number } {
   return { rounds: ROUNDS.find((r) => r === o.rounds) ?? USUAL, limit };
 }
 
-function both(s: State, ctx: Context): Both {
+function both(s: State): Both {
   const rating = s.phase === 'rate';
   return {
     phase: s.phase, step: s.step, n: s.at + 1, of: s.things.length,
     thing: s.phase === 'intro' || s.phase === 'end' ? '' : thingOf(s).text,
-    left: left(s, ctx),
+    left: left(s),
     picture: rating ? s.pictures[painter(s)]! : null, nth: rating ? s.picture + 1 : 0, pictures: rating ? s.order.length : 0,
   };
 }
@@ -198,7 +206,7 @@ export const painterGame: Game<State, ScreenView, PhoneView> = {
   start(ctx, option) {
     const { rounds, limit } = read(option);
     return {
-      phase: 'intro', step: 0, since: ctx.now, things: choose(ctx, rounds), at: 0, limit, pictures: {}, got: {}, asked: [], done: [], absent: [],
+      phase: 'intro', step: 0, since: ctx.now, things: choose(ctx, rounds), at: 0, limit, left: 0, ticked: ctx.now, pictures: {}, got: {}, asked: [], done: [], absent: [],
       readyAt: 0, order: [], picture: 0, ratings: {}, points: {}, total: {},
     };
   },
@@ -255,8 +263,7 @@ export const painterGame: Game<State, ScreenView, PhoneView> = {
         return;
       case 'paint':
       case 'rate': {
-        const limit = limitOf(s);
-        if (limit && passed >= limit * 1000 + TIME.grace) { advance(s, ctx); return; }
+        if (timeOver(s, ctx)) { advance(s, ctx); return; }
         const others = awaited(s, ctx), some = s.phase === 'paint' ? s.done.length : Object.keys(s.ratings[painter(s)]!).length;
         if (others.some((p) => p.here) || !some) { s.readyAt = 0; return; }
         if (!s.readyAt) s.readyAt = ctx.now;
@@ -278,14 +285,14 @@ export const painterGame: Game<State, ScreenView, PhoneView> = {
   screen(s, ctx) {
     const busy = s.phase === 'paint' || s.phase === 'rate', waiting = awaited(s, ctx).map((p) => p.id), open = missing(s, ctx).map((p) => p.id);
     const done = busy ? ctx.players.map((p) => p.id).filter((id) => !open.includes(id)) : [];
-    return { ...both(s, ctx), done, waiting, ready: busy && !waiting.length && done.length > 0, wall: s.phase === 'show' ? wall(s, ctx) : [], total: s.total };
+    return { ...both(s), done, waiting, ready: busy && !waiting.length && done.length > 0, wall: s.phase === 'show' ? wall(s, ctx) : [], total: s.total };
   },
 
   phone(s, player, ctx) {
     const painting = s.phase === 'paint', rated = s.phase === 'rate' ? s.ratings[painter(s)]![player] ?? null : null;
     const hung = s.phase === 'show' && s.step === 1 ? wall(s, ctx) : [], mine = hung.find((h) => h.id === player);
     return {
-      ...both(s, ctx),
+      ...both(s),
       mine: painting && s.asked.includes(player) ? s.pictures[player] ?? [] : null, got: painting ? s.got[player] ?? 0 : 0, done: painting && s.done.includes(player),
       waiting: painting ? awaited(s, ctx).map((p) => p.id) : [],
       rated, own: rated !== null && painter(s) === player,

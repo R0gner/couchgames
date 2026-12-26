@@ -71,13 +71,13 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   }
   const playable = entries.filter((e) => e.load);
   return (
-    <div class="phone centered">
+    <div class={`phone centered ${isHost ? 'choosing-game' : ''}`}>
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.hello(me.name)}>
         {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{text.nothingToDo}</p></>}
-        {isHost && playable.map((e) => (
-          <Button key={e.id} onClick={() => (e.choice || e.choices ? (setPicked({}), setStarting(e)) : send({ t: 'start', game: e.id }))}>{playable.length > 1 ? e.name : text.start}</Button>
-        ))}
+        {isHost && <div class="playable">{playable.map((e) => (
+          <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => (e.choice || e.choices ? (setPicked({}), setStarting(e)) : send({ t: 'start', game: e.id }))}>{playable.length > 1 ? e.name : text.start}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
+        ))}</div>}
         <div class="pair"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button></div>
       </Message>
     </div>

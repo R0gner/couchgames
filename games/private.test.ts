@@ -18,6 +18,7 @@ test.each(Object.keys(games))('%s never sends the year of birth of anybody', (id
   for (let round = 0; round < 60; round++) {
     for (const m of all) for (const value of VALUES) session.message(m, { t: 'move', move: { t: 'guess', value } }, now);
     for (const m of all) for (const move of [{ t: 'lie', text: 'Kuchen' }, { t: 'choose', id: 0 }, { t: 'choose', id: 1 }]) session.message(m, { t: 'move', move }, now);
+    for (const m of all) for (const move of [{ t: 'paint', n: 1, seq: round + 1, from: 0, strokes: [{ c: 1, b: 1, p: [450, 64] }] }, { t: 'done' }, ...[1, 2, 3].map((nth) => ({ t: 'rate', n: 1, nth, value: 7 }))]) session.message(m, { t: 'move', move }, now);
     for (const t of ['skip', 'next']) session.message(all[0]!, { t: 'move', move: { t } }, now);
     for (let i = 0; i < 160; i++) session.tick((now += 250));
   }

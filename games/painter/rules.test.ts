@@ -283,3 +283,14 @@ test('a simulation with 3 to 8 players: cheating is not worth it, being kind cos
   }
   if (process.env.TABLE) console.log(lines.join('\n'));
 });
+
+test('the time stands still while the game does', () => {
+  const t = table(['A', 'B', 'C'], { rounds: 3, limit: 60 });
+  t.begin();
+  t.paint('A');
+  t.wait(10_000);
+  t.ctx.now += 600_000;
+  t.wait(250);
+  expect(t.s.phase).toBe('paint');
+  expect(t.screen().left).toBeGreaterThan(40);
+});

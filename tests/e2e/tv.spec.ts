@@ -18,7 +18,7 @@ test('the TV shows no cursor, no selection and no scrollbar, whatever its size',
   }
   const { tv } = await newRound(browser);
   await tv.goto('/');
-  await expect(tv.locator('.game-card')).toHaveCount(3);
+  await expect(tv.locator('.game-card')).toHaveCount(4);
   await expect.poll(() => tv.locator('.start-main, .game-card').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).every((r) => r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight))).toBe(true);
   expect(problems).toEqual([]);
 });

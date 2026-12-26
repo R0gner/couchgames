@@ -34,6 +34,7 @@ export const text = {
   hello: (name: string) => `Schön, dass du da bist, ${name}!`,
   allHere: 'Sind alle da? Dann kann es losgehen.',
   start: 'Los geht’s',
+  needs: (n: number) => `erst ab ${n} Personen`,
   waitFor: (name: string) => `${name} startet gleich das Spiel.`,
   nothingToDo: 'Du musst gerade nichts tun.',
   changeName: 'Name ändern',
