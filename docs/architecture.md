@@ -33,7 +33,7 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 
 ## Before the start
 
-A game says in `choices` in `games/views.ts` what the host decides. The frame asks one after the other and sends one object with an entry for every `key` as `option` to `start()`. "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.
+A game says in `choices` in `games/views.ts` what the host decides. The frame shows one screen with a large "Los geht's" on the phone of the host (`frame/client/ready.tsx`), from which each of them can be changed, and sends one object with an entry for every `key` as `option` to `start()`. A choice with `several` is a list of things that can be switched on and off, at least one stays on. The phone remembers all of it for the next game. "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.
 
 ## A game
 

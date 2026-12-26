@@ -5,7 +5,7 @@ import { LIMITS, TIME } from './shared';
 import { drawMaker } from './draw/make';
 import { secondsMaker } from './seconds/make';
 import { kindOf, type Answer, type Guess, type QuestionExtra } from './kinds';
-import { LENGTHS, USUAL, pick, type Makers } from './pick';
+import { LENGTHS, PLAN, USUAL, pick, type Makers, type Sort } from './pick';
 import { award } from './points';
 import type { Question } from './types';
 
@@ -201,6 +201,12 @@ function questionView(s: State, ctx: Context, tv: boolean): QuestionView | null 
 /** Kinds that are made up by chance */
 export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random), seconds: secondsMaker(ctx.random), draw: drawMaker(ctx.random) });
 
+/** What the host has switched on. For them photo, town and riddle are one: places. Empty, which means all, if it makes no sense. */
+const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
+  const on = Array.isArray(kinds) ? kinds : [], places: readonly Sort[] = ['photo', 'town', 'riddle'];
+  return new Set((Object.keys(PLAN) as Sort[]).filter((sort) => on.includes(places.includes(sort) ? 'place' : sort)));
+};
+
 const ranks = (s: State, id: PlayerId, ctx: Context) => 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[id] ?? 0)).length;
 
 /** A game with these questions, begins with the first one right away. For trying things out. */
@@ -216,10 +222,10 @@ export const guess: Game<State, ScreenView, PhoneView> = {
 
   start(ctx, option) {
     // It comes straight from a browser. A number alone is how many questions.
-    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown };
+    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown; kinds?: unknown };
     const count = LENGTHS.find((l) => l === wanted.length) ?? USUAL, limit = LIMITS.find((l) => l === wanted.limit) ?? 0;
     return {
-      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx)), at: 0,
+      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx), undefined, sortsOf(wanted.kinds)), at: 0,
       limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, points: {}, total: {},
     };
   },

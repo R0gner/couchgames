@@ -43,15 +43,22 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
+/** What was chosen before the start is changed from the screen that says what will be played. what: a part of what stands there now. */
+export async function change(host: Page, what: string | RegExp, to: string | RegExp, before?: () => Promise<void>): Promise<void> {
+  await host.locator('.ready-choices button', { hasText: what }).tap();
+  if (before) await before();
+  await host.getByRole('button', { name: to }).tap();
+  await expect(host.locator('.ready')).toBeVisible();
+}
+
 /** The host starts a game of this length, usually without a time limit */
-export async function start(host: Page, length = 'Kurz', before?: (page: Page, what: string) => Promise<void>, limit = 'So viel jeder braucht'): Promise<void> {
+export async function start(host: Page, length = 'Kurz', before?: (page: Page, what: string) => Promise<void>, limit = ''): Promise<void> {
   await host.getByRole('button', { name: 'Schätz mal' }).tap();
-  await expect(host.getByRole('heading')).toHaveText('Wie lange wollt ihr spielen?');
-  if (before) await before(host, 'length');
-  await host.getByRole('button', { name: length }).tap();
-  await expect(host.getByRole('heading')).toHaveText('Wie viel Zeit für jede Frage?');
-  if (before) await before(host, 'limit');
-  await host.getByRole('button', { name: limit }).tap();
+  await expect(host.getByRole('heading')).toHaveText('Schätz mal');
+  if (before) await before(host, 'ready');
+  await change(host, 'Fragen', length, () => before?.(host, 'length') ?? Promise.resolve());
+  if (limit || before) await change(host, 'Zeit', limit || 'So viel', () => before?.(host, 'limit') ?? Promise.resolve());
+  await host.getByRole('button', { name: 'Los geht' }).tap();
 }
 
 /** What people answer with: whichever of these is on the phone */
@@ -97,7 +104,7 @@ export async function measure(page: Page, what: string): Promise<void> {
     const out: string[] = [], w = innerWidth, h = innerHeight;
     const root = document.scrollingElement!;
     if (root.scrollWidth > w || root.scrollHeight > h) out.push(`scrolls: ${root.scrollWidth}x${root.scrollHeight}`);
-    document.querySelectorAll<HTMLElement>('.phone h1, .phone .time, .phone p, .phone label, .phone output, .phone button, .phone input, .phone svg.cushion, .ask-map').forEach((e) => {
+    document.querySelectorAll<HTMLElement>('.phone h1, .phone .time, .phone button span, .phone p, .phone label, .phone output, .phone button, .phone input, .phone svg.cushion, .ask-map').forEach((e) => {
       const r = e.getBoundingClientRect(), name = `${e.tagName}.${e.className} "${(e.textContent ?? '').slice(0, 30)}"`;
       if (!r.width) return;
       if (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5) out.push(`cut off: ${name} ${Math.round(r.top)}-${Math.round(r.bottom)}`);
@@ -105,7 +112,7 @@ export async function measure(page: Page, what: string): Promise<void> {
       if (e.tagName !== 'INPUT' && !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`too wide: ${name}`);
       if (e.textContent && !(e instanceof SVGElement) && parseFloat(getComputedStyle(e).fontSize) < 20) out.push(`small text: ${name}`);
     });
-    const parts = Array.from(document.querySelectorAll('.phone > .time, .message-words > *, .born > *, .born-words > *, .born-buttons > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    const parts = Array.from(document.querySelectorAll('.phone > .time, .ready > *, .ready-choices > *, .ready-options > *, .several-all > *, .message-words > *, .born > *, .born-words > *, .born-buttons > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
     parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
       if (a.e.contains(b.e) || b.e.contains(a.e)) return;
       if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);

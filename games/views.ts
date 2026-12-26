@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
-import { bluffLength, gameTexts, guessLength, painterLimit, painterRounds, timeLimit } from './texts/de';
+import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/de';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -14,7 +14,15 @@ export interface PhoneProps<V = unknown> extends ScreenProps<V> {
 export interface GameViews { Screen: ComponentType<ScreenProps>; Phone: ComponentType<PhoneProps> }
 
 /** One thing the host decides before the start */
-export interface Choice { title: string; options: readonly { value: string | number; name: string; usual?: boolean }[] }
+export interface Choice {
+  /** Under which the game finds it in the object that start() gets as option */
+  key: string;
+  title: string;
+  /** short: on the screen that says what will be played, the name if it is left out */
+  options: readonly { value: string | number; name: string; short?: string; usual?: boolean }[];
+  /** Several can be on, at least one, all of them usually. The game gets a list. This says how many of how many are on. */
+  several?(on: number, of: number): string;
+}
 
 export interface GameEntry {
   id: string;
@@ -22,10 +30,8 @@ export interface GameEntry {
   about: string;
   /** So many have to be there, as in the rules */
   min?: number;
-  /** Asked before the start, one tap each. The usual one is marked. */
-  choice?: Choice;
-  /** Several of them, one after the other. The game gets one object: what was chosen under each key. */
-  choices?: readonly (Choice & { key: string })[];
+  /** Can be changed before the start. The game gets one object with what was chosen under each key. */
+  choices?: readonly Choice[];
   /** To try the parts of the game alone on one device, at /#test */
   trial?: () => Promise<ComponentType>;
   /** Loaded when it is played */
@@ -36,7 +42,7 @@ export interface GameEntry {
 
 export const entries: GameEntry[] = [
   {
-    id: 'guess', ...gameTexts.guess, choices: [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }],
+    id: 'guess', ...gameTexts.guess, choices: [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds }],
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
   },

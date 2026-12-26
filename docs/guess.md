@@ -10,6 +10,10 @@
 
 `/#test` lets everybody try every kind alone on one device, those that are switched off as well. What was shown there counts as seen for games on this browser. Nothing links there. Everybody guesses, the closer the more points.
 
+## Which kinds
+
+The host can switch kinds off before the start, all of them are on usually. There are ten for the host: photo, town and riddle are one, places (`sortsOf` in `rules.ts`). With few kinds they come evenly, and what is seldom otherwise comes more often. A kind with fewer questions than the game is long gives a shorter game.
+
 ## Time limit
 
 The host may choose 90, 60 or 30 seconds for every question, usually there is no limit. `State.left` counts down in the rules, from when a question can be answered: after the picture that is visible for some seconds is gone, after a sound was there once. To count seconds in the head they come on top. A phone tells the server what is typed while it is typed (`draft`), so it counts when the time is over, also from a phone that has fallen asleep. Whoever was changing their answer and has nothing new keeps the old one. While all phones are gone the time stands still.

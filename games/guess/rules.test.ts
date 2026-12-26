@@ -322,6 +322,17 @@ test('the host may choose a time limit, and nothing else counts as one', () => {
   for (const nonsense of [{ limit: 1 }, { limit: '30' }, { limit: -5 }, null, [], { length: {} }]) expect(of(nonsense)).toEqual([USUAL, 0]);
 });
 
+test('only the kinds that are switched on come, each alone gives a game, and nonsense means all of them', () => {
+  const { ctx } = table(['A']), kinds = (option: unknown) => new Set((guess.start(ctx, option) as State).questions.map((q) => q.kind));
+  for (const kind of ['number', 'year', 'place', 'country', 'age', 'sound', 'word', 'draw', 'seconds', 'amount']) for (const length of LENGTHS) {
+    const { questions } = guess.start(ctx, { length, kinds: [kind] }) as State;
+    expect(questions.length, kind).toBeGreaterThanOrEqual(10);
+    expect(new Set(questions.map((q) => q.kind))).toEqual(new Set([kind]));
+  }
+  expect(Array.from(kinds({ kinds: ['age', 'word', 'nonsense'] })).sort()).toEqual(['age', 'word']);
+  for (const kinds of [[], ['nonsense'], 'age', null, {}]) expect(new Set((guess.start(ctx, { length: 20, kinds }) as State).questions.map((q) => q.kind)).size).toBeGreaterThan(4);
+});
+
 test('when the time is over, what is typed counts, sent or not, also from a phone that has fallen asleep', () => {
   const { state, players, wait, send, move, draft, left, ctx } = timed(['A', 'B', 'C', 'D', 'E'], [number, share]);
   expect(left()).toBe(30);

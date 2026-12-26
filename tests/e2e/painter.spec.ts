@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { THINGS } from '../../games/painter/questions/things';
-import { join, newRound, problems, shot } from './helpers';
+import { change, join, newRound, problems, shot } from './helpers';
 
 /** Everything on the phone is there, large enough and not on top of each other. Nothing scrolls. */
 async function fits(page: Page, what: string, least = 64): Promise<void> {
@@ -102,8 +102,7 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
   const papa = await join(browser, code, 'Papa'), ute = await join(browser, code, 'Ute', 640, 360), all = [max, papa, ute];
   for (const page of [tv, ...all]) await longest(page);
   await max.getByRole('button', { name: 'Meisterwerk' }).tap();
-  await max.getByRole('button', { name: '3 Runden' }).tap();
-  await max.getByRole('button', { name: 'So viel jeder braucht' }).tap();
+  await max.getByRole('button', { name: 'Los geht' }).tap();
   await expect(tv.getByRole('heading', { name: 'Meisterwerk' })).toBeVisible();
   await shot(tv, 'painter-1-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
@@ -195,8 +194,8 @@ test('Meisterwerk: a time limit takes what is there, and a second finger ruins n
   const max = await join(browser, code, 'Max'), papa = await join(browser, code, 'Papa');
   await join(browser, code, 'Ute');
   await max.getByRole('button', { name: 'Meisterwerk' }).tap();
-  await max.getByRole('button', { name: '3 Runden' }).tap();
-  await max.getByRole('button', { name: '1 Minute', exact: true }).tap();
+  await change(max, 'Zeit', /^1 Minute$/);
+  await max.getByRole('button', { name: 'Los geht' }).tap();
   await max.getByRole('button', { name: 'Verstanden' }).tap();
   await papa.locator('.mw-easel').waitFor();
   await expect(tv.locator('.time')).toBeVisible();
@@ -231,10 +230,8 @@ test('Meisterwerk: eight people and their pictures fit on the TV', async ({ brow
   await shot(host, 'painter-6-games-wide');
   await host.setViewportSize({ width: 360, height: 560 });
   await host.getByRole('button', { name: 'Meisterwerk' }).tap();
-  await fits(host, 'how long');
-  await host.getByRole('button', { name: '3 Runden' }).tap();
-  await fits(host, 'how much time');
-  await host.getByRole('button', { name: 'So viel jeder braucht' }).tap();
+  await fits(host, 'what will be played');
+  await host.getByRole('button', { name: 'Los geht' }).tap();
   await host.getByRole('button', { name: 'Verstanden' }).tap();
   for (const [i, phone] of all.entries()) {
     await phone.locator('.mw-easel').waitFor();

@@ -1,20 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import WebSocket from 'ws';
-import { join, measure, newRound, problems, shot } from './helpers';
+import { change, join, measure, newRound, problems, shot } from './helpers';
 
 const invent = '.bluff-write input', card = '.bluff-options button';
 
-/** The host starts "Wer flunkert?", whatever is asked before it gets the first or this answer */
+/** The host starts "Wer flunkert?" with so many rounds and this time limit */
 async function begin(host: Page, length: RegExp, limit = /So viel jeder braucht/): Promise<void> {
   await host.getByRole('button', { name: 'Wer flunkert?' }).tap();
-  const next = host.getByRole('button', { name: 'Verstanden' });
-  for (let i = 0; i < 6; i++) {
-    await host.waitForTimeout(250);
-    if (await next.count()) break;
-    const wanted = host.getByRole('button', { name: length }).or(host.getByRole('button', { name: limit })), usual = host.locator('.message .button').first();
-    await ((await wanted.count()) ? wanted : usual).tap({ timeout: 1500 }).catch(() => undefined);
-  }
-  await next.waitFor();
+  await change(host, 'Runden', length);
+  await change(host, 'Zeit', limit);
+  await host.getByRole('button', { name: 'Los geht' }).tap();
+  await host.getByRole('button', { name: 'Verstanden' }).waitFor();
 }
 async function write(page: Page, lie: string): Promise<void> {
   await page.locator(invent).fill(lie);
