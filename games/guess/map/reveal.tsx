@@ -112,8 +112,8 @@ export const MapReveal = ({ answer, guesses, step }: Props) => {
             const p = toScreen(pin.point, view, size), r = scene.dot * visible;
             return <g data-testid={pin.answer ? 'map-answer' : 'map-guess'}>
               <line x1={p.x} y1={p.y} x2={p.x + pin.dx * visible} y2={p.y + pin.dy * visible} stroke={pin.color} stroke-width={u * 0.5} />
-              <circle cx={p.x} cy={p.y} r={pin.answer ? r * 1.35 : r} fill={pin.color} stroke="#fff" stroke-width={u * 0.5} />
-              {pin.answer && <circle cx={p.x} cy={p.y} r={r * 0.5} fill="#fff" />}
+              <circle cx={p.x} cy={p.y} r={pin.answer ? r * 1.9 : r} fill={pin.color} stroke="#fff" stroke-width={u * 0.5} />
+              {pin.answer && <circle cx={p.x} cy={p.y} r={r * 0.8} fill="#fff" />}
             </g>;
           })}
         </svg>

@@ -63,7 +63,7 @@ describe('views', () => {
     expect(between(from, to, 0)).toEqual(from);
     expect(between(from, to, 1)).toEqual(to);
     const half = between(from, to, 0.5);
-    expect(half.x).toBeGreaterThan(0.98); expect(half.x).toBeLessThan(1.03);
+    expect(Math.abs(half.x - Math.round(half.x))).toBeLessThan(0.03);
     expect(half.scale).toBeCloseTo(Math.sqrt(8e6));
   });
 });

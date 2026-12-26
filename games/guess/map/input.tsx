@@ -45,7 +45,8 @@ export const MapInput = ({ value, onChange }: Props) => {
           <circle cx="22" cy="20" r="7" fill="#fff" />
         </svg>
       </div>
-      <div class="map-zoom">
+      {/* Nothing covers the world before the first tap */}
+      <div class="map-zoom" hidden={!value && !zoom.less}>
         <button type="button" aria-label={zoomIn} disabled={!zoom.more} onClick={() => map.current?.zoom(STEP)}>
           <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5v26M5 18h26" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></svg>
         </button>
@@ -91,11 +92,12 @@ const control = (
     if (shown !== (shown = `${zoom.more} ${zoom.less}`)) setZoom(zoom);
   };
   const request = () => { frame ||= requestAnimationFrame(draw); };
-  const glideTo = (to: View) => { glide = { from: view, to, start: performance.now() }; request(); };
+  const glideTo = (to: View) => { glide = { from: view, to, start: performance.now() }; root.dataset['moving'] = 'true'; request(); };
 
   const resized = (next: Size) => {
     const before = size;
     size = next;
+    if (glide) view = glide.to;
     glide = null;
     colors = readColors(root);
     fillCanvas(canvas, size, ratio);
@@ -177,8 +179,10 @@ const control = (
       if (!next) glideTo(world(size)); else if (isFirst) glideTo(first(next)); else request();
     },
     zoom: (by: number) => {
-      const now = glide?.to ?? view, scale = Math.max(world(size).scale, Math.min(most(), now.scale * by));
-      if (scale <= world(size).scale * 1.01) return glideTo(world(size));
+      const now = glide?.to ?? view, wanted = Math.max(world(size).scale, now.scale * by);
+      // No last step that is hardly visible
+      const scale = wanted > most() / 1.3 ? most() : wanted;
+      if (scale <= world(size).scale * 1.2) return glideTo(world(size));
       // Around the pin if it is visible, that is what somebody wants to see better
       const at = place && toScreen(project(place), now, size), middle = { x: size.width / 2, y: size.height / 2 };
       const visible = at && at.x > 0 && at.y > 0 && at.x < size.width && at.y < size.height;

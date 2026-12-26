@@ -3,9 +3,11 @@ import type { Size } from './geo';
 
 /** Tells how large an element is, now and whenever that changes */
 export const watchSize = (element: Element, changed: (size: Size) => void): () => void => {
+  let last = '';
   const look = () => {
     const { clientWidth: width, clientHeight: height } = element;
-    if (width && height) changed({ width, height });
+    // The observer also calls when it begins
+    if (width && height && last !== (last = `${width} ${height}`)) changed({ width, height });
   };
   const observer = new ResizeObserver(look);
   observer.observe(element);
