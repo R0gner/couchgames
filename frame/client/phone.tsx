@@ -56,7 +56,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
     };
     return (
       <div class="phone centered">
-        <Message title={step.title}>{step.options.map((o) => <Button key={`${step.key}${o.value}`} kind={o.usual ? 'main' : 'second'} onClick={() => choose(o.value)}>{o.name}</Button>)}</Message>
+        <Message title={step.title}><div class="playable">{step.options.map((o) => <Button key={`${step.key}${o.value}`} kind={o.usual ? 'main' : 'second'} onClick={() => choose(o.value)}>{o.name}</Button>)}</div></Message>
       </div>
     );
   }

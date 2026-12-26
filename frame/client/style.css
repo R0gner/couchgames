@@ -72,6 +72,7 @@ svg { display: block; }
   .phone { padding-top: 8px; padding-bottom: 8px; }
   .phone h1 { font-size: 26px; }
   .phone .message { max-width: 620px; display: grid; grid-template-columns: auto 1fr; grid-gap: 24px; align-items: center; }
+  .message-words:only-child { grid-column: 1 / 3; }
   .message-picture svg { height: 110px; margin: 0; }
   .message-words > * + * { margin-top: 7px; }
   .message .button { min-height: 64px; }
