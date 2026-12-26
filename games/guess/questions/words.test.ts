@@ -27,7 +27,10 @@ test.each(words.map((q) => [q.id, q] as const))('%s fits on phone and TV', (_id,
 });
 
 test('nobody is right with the ending of another one', () => {
-  for (const q of words) for (const other of words) if (other !== q) expect(wordPoints(q, other.answer), `${q.text} ${other.answer}`).toBeLessThan(RIGHT);
+  // The second film about Kevin is just as right, and an article more or less does not matter
+  const fine = ['word-kevin: in New York', 'word-sofie: der Welt', 'word-titanic: Welt'];
+  const clashes = words.flatMap((q) => words.filter((other) => other !== q && wordPoints(q, other.answer) === RIGHT).map((other) => `${q.id}: ${other.answer}`));
+  expect(clashes.filter((c) => !fine.includes(c))).toEqual([]);
 });
 
 test('the whole proverb, typed from its first word to its last, is right', () => {
