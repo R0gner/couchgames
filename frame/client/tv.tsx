@@ -92,7 +92,7 @@ function Couch({ session }: { session: SessionView }) {
   );
 }
 
-function Lobby({ session }: { session: SessionView }) {
+function Lobby({ session, sleepy }: { session: SessionView; sleepy: boolean }) {
   const count = useRef(session.players.length);
   useEffect(() => {
     if (session.players.length > count.current) play('join');
@@ -112,15 +112,16 @@ function Lobby({ session }: { session: SessionView }) {
           <p class="invite-code"><span>{text.code}</span><b>{session.code}</b></p>
         </div>
       </div>
+      {sleepy && <p class="plug">{text.plug}</p>}
       <Couch session={session} />
       <p class="lobby-next">{host ? text.hostStarts(host.name) : ''}</p>
     </div>
   );
 }
 
-export function Tv({ session, view }: { session: SessionView; view: unknown }) {
+export function Tv({ session, view, sleepy }: { session: SessionView; view: unknown; sleepy: boolean }) {
   const game = useGame(session.game);
-  if (!session.game) return <Lobby session={session} />;
+  if (!session.game) return <Lobby session={session} sleepy={sleepy} />;
   if (!game || !view) return <div class="screen"><Backdrop /></div>;
   return (
     <>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
 import { text } from '../texts/de';
+import { useAwake } from './awake';
 import { BUILD, Connection, type Hello } from './connection';
 import { Button, Cushion, Message } from './parts';
 import { Join, Phone } from './phone';
@@ -42,6 +43,9 @@ export function App() {
   const [fresh, setFresh] = useState(false);
   const connection = useRef<Connection | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
+
+  // From the first screen on until the page is closed, otherwise the laptop goes to sleep in the middle of a game
+  const sleepy = useAwake(onTv);
 
   const connect = useCallback((hello: Hello): void => {
     connection.current?.close();
@@ -149,7 +153,7 @@ export function App() {
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   if (onTv) {
     if (place.at === 'start') return <StartTv busy={busy} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [] })} onPhone={() => setPhone(true)} />;
-    return <>{session && <Tv session={session} view={view} />}{lost}</>;
+    return <>{session && <Tv sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   const c = connection.current;
   if (session?.you && c) {

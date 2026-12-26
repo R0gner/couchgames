@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { GAME_POINTS, ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
-import { pick } from './pick';
+import { PLAN, QUESTIONS, pick } from './pick';
 import { amount, number, place, share, year } from './questions/examples';
 import { TIME, guess, type State } from './rules';
 import type { Question } from './types';
@@ -26,15 +26,26 @@ function table(names: string[], questions?: Question[]) {
 const LONG = 60_000;
 
 test('ten questions, nothing twice, the first one is a number', () => {
-  const { ctx, state } = table(['A']);
+  const { state } = table(['A']);
   expect(state.questions).toHaveLength(10);
   expect(new Set(state.questions.map((q) => q.id)).size).toBe(10);
   expect(state.questions[0]!.kind).toBe('number');
   expect(JSON.parse(JSON.stringify(state))).toEqual(state);
-  // All kinds take turns
-  const pool = [number, place, year].flatMap((q) => Array.from({ length: 12 }, (_, i) => ({ ...q, id: `${q.kind}-${i}` })));
-  const kinds = pick(ctx, {}, pool).map((q) => q.kind);
-  kinds.slice(1).forEach((k, i) => expect(k).not.toBe(kinds[i]));
+});
+
+test('every game has as many of each kind as the table says, in an order that suits', () => {
+  expect(Object.values(PLAN).reduce((sum, p) => sum + p.times, 0)).toBe(QUESTIONS);
+  const { ctx } = table(['A']);
+  for (let game = 0; game < 300; game++) {
+    const kinds = (guess.start(ctx) as State).questions.map((q) => q.kind);
+    for (const [kind, { times }] of Object.entries(PLAN)) expect(kinds.filter((k) => k === kind)).toHaveLength(times);
+    expect(kinds[0]).toBe('number');
+    expect(kinds[9]).not.toBe('amount');
+    kinds.slice(2).forEach((k, i) => expect(k === kinds[i] && k === kinds[i + 1]).toBe(false));
+  }
+  // Only one kind left: better the same again than no game
+  const only = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
+  expect(pick(ctx, {}, only)).toHaveLength(10);
 });
 
 test('what was seen comes only when there is nothing new, the oldest first', () => {

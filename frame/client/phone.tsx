@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type ClientMessage, type Seat, type SessionView } from '../protocol';
 import { text } from '../texts/de';
 import { useGame } from './game';
+import { useAwake } from './awake';
 import { FIGURES, Figure, type FigureId } from './figures';
 import { Button, Message, TvIcon } from './parts';
 import { load, save } from './store';
@@ -38,28 +39,6 @@ export function Join({ code, wrong, busy, onCode, onJoin, onTv }: JoinProps) {
   );
 }
 
-/** Keeps the screen on while somebody plays, where the browser can do that */
-function useAwake(): void {
-  useEffect(() => {
-    let lock: { release(): Promise<void> } | null = null, over = false;
-    const wake = (navigator as unknown as { wakeLock?: { request(kind: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock;
-    if (!wake) return;
-    const ask = (): void => {
-      if (document.visibilityState !== 'visible') return;
-      wake.request('screen').then((l) => { if (over) void l.release(); else lock = l; }, () => { /* saving power, or not allowed before a tap */ });
-    };
-    ask();
-    document.addEventListener('visibilitychange', ask);
-    document.addEventListener('click', ask, { once: true });
-    return () => {
-      over = true;
-      document.removeEventListener('visibilitychange', ask);
-      document.removeEventListener('click', ask);
-      void lock?.release();
-    };
-  }, []);
-}
-
 interface PhoneProps { choose: boolean; session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
 
 /** Twelve large figures, one tap and it goes on. What somebody else has leaves a gap, so that nothing moves under a finger. */
@@ -77,7 +56,7 @@ function Choose({ session, me, onChoose }: { session: SessionView; me: Seat; onC
 }
 
 export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
-  useAwake();
+  useAwake(true);
   const game = useGame(session.game);
   const [choosing, setChoosing] = useState(choose);
   const [wanted, setWanted] = useState<FigureId | null>(null);

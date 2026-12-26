@@ -112,6 +112,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .invite-code { margin-top: .8rem; display: flex; align-items: center; }
 .invite-code span { font-size: 2.4rem; margin-right: 1.4rem; }
 .invite-code b { background: var(--ink); color: #fff; border-radius: 2rem; padding: .3rem 1.4rem .3rem 2.1rem; font-size: 5rem; line-height: 1.15; letter-spacing: .14em; }
+.plug { position: absolute; left: 0; right: 0; top: 30.6rem; text-align: center; font-size: 1.9rem; font-weight: 700; }
 .couch { position: absolute; left: 50%; bottom: 5.6rem; width: 84rem; margin-left: -42rem; height: 15rem; }
 .couch::before { content: ""; position: absolute; left: 3rem; right: 3rem; top: 1rem; bottom: 2rem; background: #4f1f5b; border-radius: 4rem 4rem 0 0; }
 .couch::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5.4rem; background: #74357f; border-radius: 2.7rem; }

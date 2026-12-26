@@ -3,7 +3,20 @@ import { number, share } from './questions/examples';
 import { questions } from './questions/index';
 import type { Question } from './types';
 
+type KindName = Question['kind'];
+
+/** Which kinds come in a game, and how often. A new kind needs a line here, all together are QUESTIONS. */
+export const PLAN: Readonly<Record<KindName, { times: number; /** Never the first or the last question */ inside?: boolean }>> = {
+  number: { times: 3 },
+  place: { times: 3 },
+  year: { times: 3 },
+  amount: { times: 1, inside: true },
+};
 export const QUESTIONS = 10;
+/** The easiest one to explain begins */
+const FIRST: KindName = 'number';
+/** Never this many of one kind one after the other */
+const IN_A_ROW = 3;
 
 /** Makes up a new question of a kind that is not written down. amounts/ is one. */
 export type Maker = (ctx: Context, n: number) => Question;
@@ -17,27 +30,32 @@ const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   return out;
 };
 
-/**
- * The questions of one evening: evenly from all kinds there are, never the same kind twice in a row if it can be helped,
- * and nothing this group has seen as long as there is something new. The first one is a number, that is the easiest to explain.
- */
-export function pick(ctx: Context, makers: Partial<Record<Question['kind'], Maker>> = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
-  const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const piles = new Map<Question['kind'], Question[]>();
-  for (const q of shuffled(pool, ctx.random)) piles.set(q.kind, (piles.get(q.kind) ?? []).concat(q));
-  // New ones first, then what was seen the longest ago
-  for (const pile of piles.values()) pile.sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1));
-  for (const kind of Object.keys(makers) as Question['kind'][]) piles.set(kind, Array.from({ length: QUESTIONS }, (_, n) => makers[kind]!(ctx, n)));
+/** The order suits everybody: starts with the easiest, nothing at the ends that does not belong there, no kind too often in a row */
+const good = (kinds: readonly KindName[]): boolean =>
+  (kinds[0] === FIRST || !kinds.includes(FIRST))
+  && !PLAN[kinds[0]!].inside && !PLAN[kinds[kinds.length - 1]!].inside
+  && !kinds.some((k, i) => i >= IN_A_ROW - 1 && kinds.slice(i - IN_A_ROW + 1, i).every((other) => other === k));
 
-  const out: Question[] = [], used = new Map<Question['kind'], number>();
-  while (out.length < QUESTIONS) {
-    const left = shuffled(Array.from(piles.keys()).filter((k) => piles.get(k)!.length), ctx.random);
-    if (!left.length) break;
-    const before = out[out.length - 1]?.kind;
-    left.sort((a, b) => Number(a === before) - Number(b === before) || (used.get(a) ?? 0) - (used.get(b) ?? 0));
-    const kind = !out.length && left.includes('number') ? 'number' : left[0]!;
-    used.set(kind, (used.get(kind) ?? 0) + 1);
-    out.push(piles.get(kind)!.shift()!);
+/** The questions of one game: as many of every kind as PLAN says, and nothing this group has seen as long as there is something new. */
+export function pick(ctx: Context, makers: Partial<Record<KindName, Maker>> = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
+  const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
+  const all = Object.keys(PLAN) as KindName[], piles = {} as Record<KindName, Question[]>;
+  for (const kind of all) {
+    const make = makers[kind];
+    piles[kind] = make
+      ? Array.from({ length: PLAN[kind].times }, (_, n) => make(ctx, n))
+      // New ones first, then what was seen the longest ago
+      : shuffled(pool.filter((q) => q.kind === kind), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1));
   }
-  return out;
+  const chosen = all.flatMap((kind) => piles[kind].splice(0, PLAN[kind].times));
+  // Too few of one kind: the others fill the gap, evenly
+  while (chosen.length < QUESTIONS) {
+    const more = all.filter((kind) => piles[kind].length);
+    if (!more.length) break;
+    for (const kind of more) if (chosen.length < QUESTIONS) chosen.push(piles[kind].shift()!);
+  }
+  let order = shuffled(chosen, ctx.random);
+  // With the usual table every tenth order or so fits. Without enough kinds none may, then any will do.
+  for (let i = 0; i < 1000 && !good(order.map((q) => q.kind)); i++) order = shuffled(chosen, ctx.random);
+  return order;
 }

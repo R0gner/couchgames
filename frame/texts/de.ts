@@ -10,6 +10,7 @@ export const text = {
   orType: 'Oder im Handy eintippen',
   code: 'Code',
   nobody: 'Wer spielt mit?',
+  plug: 'Bitte das Ladekabel anschließen, sonst geht der Bildschirm aus.',
   hostStarts: (name: string) => `${name} startet am Handy, sobald alle da sind`,
   joinLate: 'Mitspielen',
   evening: 'Punkte heute',

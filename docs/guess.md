@@ -1,6 +1,6 @@
 # Schätz mal
 
-Ten questions, evenly from all kinds, the first one is always a number. Everybody guesses, the closer the more points.
+Ten questions. How many of which kind is the table `PLAN` in `games/guess/pick.ts`: three numbers, three places, three years, and one picture to count, which is never the first or the last. The first one is always a number, and no kind comes three times in a row. A new kind needs a line in that table, one in `kinds.ts` and one in `views/kinds.tsx`. Everybody guesses, the closer the more points.
 
 ## Points
 
