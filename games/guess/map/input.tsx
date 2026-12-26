@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { ease, fillCanvas, watchSize } from './canvas';
 import { between, clampView, fromScreen, onMap, project, REGIONS, toScreen, unproject, world, zoomAt, type MapName, type Place, type Point, type Size, type View } from './geo';
+import { countryAt, countryBox, countryPoint } from './countries';
 import { paint, prepare, readColors, type Colors } from './paint';
 import { zoomIn, zoomOut } from './texts/de';
 import './map.css';
@@ -19,12 +20,41 @@ const GLIDE = 700, STEP = 2.2;
 interface Finger extends Point { startX: number; startY: number }
 
 /** The map to tap on, fills the element around it. */
-export const MapInput = (props: Props) => <OneMap key={props.map ?? 'world'} {...props} />;
+export const MapInput = ({ value, onChange, map = 'world' }: Props) =>
+  <OneMap key={map} name={map} spot={value} code={null} onTap={p => { const place = unproject(p); onChange(place); return place; }} />;
 
-const OneMap = ({ value, onChange, map: name = 'world' }: Props) => {
+interface CountryProps {
+  /** ISO 3166 alpha-2, null as long as nothing has been tapped */
+  value: string | null;
+  onChange(value: string): void;
+}
+/** So far away from the finger a country still counts, in pixels */
+const REACH = 26;
+/** And in degrees, as long as the whole world is visible */
+const MOST_REACH = 4;
+/** The world to tap a country on, which lights up as a whole. Its name is countryName(value). */
+export const CountryInput = ({ value, onChange }: CountryProps) => (
+  <OneMap name="world" spot={null} code={value} onTap={(p, scale) => {
+    const code = countryAt(p, Math.min(REACH / scale, MOST_REACH / 360));
+    if (code) onChange(code);
+    return null;
+  }} />
+);
+
+interface OneProps {
+  name: MapName;
+  /** The pin */
+  spot: Place | null;
+  /** The country that is lit */
+  code: string | null;
+  /** Returns where the pin goes at once, null for no pin */
+  onTap(p: Point, scale: number): Place | null;
+}
+
+const OneMap = ({ name, spot, code, onTap }: OneProps) => {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), pin = useRef<HTMLDivElement>(null);
-  const latest = useRef({ value, onChange });
-  latest.current = { value, onChange };
+  const latest = useRef({ spot, code, onTap });
+  latest.current = { spot, code, onTap };
   const map = useRef<ReturnType<typeof control> | null>(null);
   const [zoom, setZoom] = useState({ more: true, less: false });
 
@@ -33,7 +63,7 @@ const OneMap = ({ value, onChange, map: name = 'world' }: Props) => {
     map.current = made;
     return made.stop;
   }, []);
-  useEffect(() => map.current?.show(value), [value?.lat, value?.lon]);
+  useEffect(() => map.current?.show(spot, code), [spot?.lat, spot?.lon, code]);
 
   return (
     <div class="map-input" ref={root} data-testid="map-input">
@@ -45,7 +75,7 @@ const OneMap = ({ value, onChange, map: name = 'world' }: Props) => {
         </svg>
       </div>
       {/* Nothing covers the world before the first tap */}
-      <div class="map-zoom" hidden={!value && !zoom.less}>
+      <div class="map-zoom" hidden={!spot && !code && !zoom.less}>
         <button type="button" aria-label={zoomIn} disabled={!zoom.more} onClick={() => map.current?.zoom(STEP)}>
           <svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 5v26M5 18h26" stroke="currentColor" stroke-width="6" stroke-linecap="round" /></svg>
         </button>
@@ -60,17 +90,25 @@ const OneMap = ({ value, onChange, map: name = 'world' }: Props) => {
 /** Everything that happens many times per second, past Preact */
 const control = (
   name: MapName, root: HTMLElement, canvas: HTMLCanvasElement, pin: HTMLElement,
-  props: () => Props, setZoom: (zoom: { more: boolean; less: boolean }) => void,
+  props: () => Omit<OneProps, 'name'>, setZoom: (zoom: { more: boolean; less: boolean }) => void,
 ) => {
   const ctx = canvas.getContext('2d', { alpha: false })!, fingers = new Map<number, Finger>();
   const region = REGIONS[name];
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   let size: Size = { width: 0, height: 0 }, view: View = { x: 0, y: 0, scale: 1 }, colors: Colors;
-  let place = props().value, frame = 0, glide: { from: View; to: View; start: number } | null = null;
+  let place = props().spot, code = props().code, frame = 0, glide: { from: View; to: View; start: number } | null = null;
   /** The finger has moved, or a second one was there: no tap any more */
   let dragging = false, shown = '';
 
   const most = () => region.closest * 360;
+  /** What was chosen before the page was loaded again */
+  const start = (): View => {
+    if (place) return first(place);
+    if (!code) return world(size, region);
+    const box = countryBox(code), scale = Math.min(size.width / (box.right - box.left), size.height / (box.bottom - box.top)) / 2;
+    const { scale: closest } = first({ lat: 0, lon: 0 });
+    return clampView({ ...countryPoint(code), scale: Math.max(world(size, region).scale, Math.min(closest, scale)) }, size, region);
+  };
   const first = (at: Place): View => clampView({ ...project(at), scale: Math.min(size.width, size.height) * 360 / region.tapped }, size, region);
 
   const draw = (now: number) => {
@@ -81,7 +119,7 @@ const control = (
       view = between(glide.from, glide.to, ease(t));
       if (t < 1) request(); else glide = null;
     }
-    paint(ctx, name, view, size, ratio, colors);
+    paint(ctx, name, view, size, ratio, colors, 1, code ? [{ code, color: colors.lit, strength: 1 }] : []);
     pin.style.visibility = place ? 'visible' : 'hidden';
     if (place) {
       const at = toScreen(project(place), view, size);
@@ -101,7 +139,7 @@ const control = (
     glide = null;
     colors = readColors(root);
     fillCanvas(canvas, size, ratio);
-    if (!before.width) view = place ? first(place) : world(size, region);
+    if (!before.width) view = start();
     else {
       // The phone was turned: the same part of the map as before
       const smallest = world(size, region).scale, whole = view.scale <= world(before, region).scale * 1.01;
@@ -113,10 +151,13 @@ const control = (
   const put = (at: Point) => {
     const p = fromScreen(at, view, size);
     if (!onMap(p, region)) return;
-    const isFirst = !place;
-    place = unproject(p);
-    if (isFirst) glideTo(first(place)); else request();
-    props().onChange(place);
+    // The first tap always shows more, also one into the sea
+    const isFirst = !place && !code && view.scale <= world(size, region).scale * 1.01, { scale } = view;
+    if (isFirst) glideTo(first(unproject(p)));
+    const pinned = props().onTap(p, scale);
+    if (!pinned) return;
+    place = pinned;
+    request();
   };
 
   const position = (e: PointerEvent): Point => {
@@ -171,12 +212,15 @@ const control = (
   return {
     stop: () => { unwatch(); clearTimeout(later); cancelAnimationFrame(frame); },
     /** From outside: another question, or the pin of before the page was loaded again */
-    show: (next: Place | null) => {
-      if (next?.lat === place?.lat && next?.lon === place?.lon) return;
-      const isFirst = !place;
-      place = next;
+    show: (nextPlace: Place | null, nextCode: string | null) => {
+      if (nextPlace?.lat === place?.lat && nextPlace?.lon === place?.lon && nextCode === code) return;
+      const before = place ?? code;
+      place = nextPlace;
+      code = nextCode;
       if (!size.width) return;
-      if (!next) glideTo(world(size, region)); else if (isFirst) glideTo(first(next)); else request();
+      if (!place && !code) glideTo(world(size, region));
+      else if (!before && !glide && view.scale <= world(size, region).scale * 1.01) glideTo(start());
+      else request();
     },
     zoom: (by: number) => {
       const now = glide?.to ?? view, wanted = Math.max(world(size, region).scale, now.scale * by);

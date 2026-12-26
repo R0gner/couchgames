@@ -1,6 +1,6 @@
 /*
  * Colours that may be set from outside, on any element around the map:
- * --map-sea, --map-land, --map-coast, --map-border, --map-pin, --map-answer, --map-button, --map-button-text, --map-label, --map-label-text, --map-country,
+ * --map-sea, --map-land, --map-coast, --map-border, --map-pin, --map-answer, --map-button, --map-button-text, --map-label, --map-label-text, --map-country, --map-lit, --map-label-far,
  * on the map of Germany also --map-abroad, --map-river, --map-frontier
  */
 .map-input, .map-reveal { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--map-sea, #a8d4ea); }
@@ -28,5 +28,5 @@
 .map-plate { position: absolute; top: 0; left: 0; display: flex; align-items: center; height: calc(var(--u) * 5.6); padding: 0 calc(var(--u) * 1.4); box-sizing: border-box; border-radius: calc(var(--u) * 1.2); white-space: nowrap; font-weight: 700; color: var(--map-label-text, #2b2320); background: var(--map-label, #fff); border: calc(var(--u) * 0.5) solid var(--color); box-shadow: 0 calc(var(--u) * 0.3) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.3); }
 .map-plate.answer { height: calc(var(--u) * 7); font-size: calc(var(--u) * 4.4); color: #fff; background: var(--color); }
 .map-plate span { overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
-.map-plate b { margin-left: calc(var(--u) * 1.4); }
+.map-plate b { flex: none; margin-left: calc(var(--u) * 1.4); color: var(--map-label-far, #6b5d52); }
 .map-missing { position: absolute; left: 50%; bottom: calc(var(--u) * 2); transform: translateX(-50%); max-width: 94%; padding: calc(var(--u) * 1) calc(var(--u) * 2); border-radius: calc(var(--u) * 1.2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.3; color: var(--map-label-text, #2b2320); background: var(--map-label, #fff); }

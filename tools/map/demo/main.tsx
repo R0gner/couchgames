@@ -2,12 +2,17 @@
  * The two maps alone, not part of the build: npx vite --config tools/map/demo/vite.config.ts
  * /            the phone. The last value is in window.picked.
  * /#germany    the phone with the map of Germany
+ * /#country    the phone for countries, /#land-PE-US,DE,-answer the TV for them, /#flag-PE and /#outline-PE their pictures
  * /#tv         the TV, /#tv-8 with another set of guesses (see SETS), /#tv-8-answer with a fixed step
  */
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import { distance, type MapName, type Place } from '../../../games/guess/map/geo';
-import { MapInput } from '../../../games/guess/map/input';
+import { CountryPicture } from '../../../games/guess/flags/picture';
+import { countryName } from '../../../games/guess/map/countries';
+import { CountryReveal } from '../../../games/guess/map/country-reveal';
+import { CountryInput, MapInput } from '../../../games/guess/map/input';
+import { hash } from '../../../games/guess/shared';
 import { MapReveal, type MapAnswer, type RevealStep } from '../../../games/guess/map/reveal';
 
 const COLORS = ['#d6322b', '#1f6fd1', '#e08a00', '#7a3fb5', '#00877a', '#c2307f', '#5b6b1f', '#444c5c'];
@@ -31,6 +36,15 @@ const Phone = ({ map }: { map?: MapName }) => {
   Object.assign(window, { picked: value, setPicked: setValue });
   return <MapInput map={map} value={value} onChange={setValue} />;
 };
+const Country = () => {
+  const [value, setValue] = useState<string | null>(null);
+  Object.assign(window, { picked: value, setPicked: setValue });
+  return <CountryInput value={value} onChange={setValue} />;
+};
+const Land = ({ code, guesses, step }: { code: string; guesses: string; step?: RevealStep }) => (
+  <CountryReveal answer={{ country: code, name: countryName(code) }} step={step}
+    guesses={guesses.split(',').map((g, i) => ({ name: NAMES[i]!, color: COLORS[i]!, country: g || null }))} />
+);
 const Tv = ({ set, step: first }: { set: string; step?: RevealStep }) => {
   const [step, setStep] = useState(first);
   Object.assign(window, { setStep });
@@ -42,5 +56,13 @@ const Tv = ({ set, step: first }: { set: string; step?: RevealStep }) => {
   return <MapReveal map={set === 'town' || set === 'near' ? 'germany' : 'world'} answer={step === 'guesses' ? null : answer} guesses={guesses} step={step} />;
 };
 
-const [what, set = '8', step] = location.hash.slice(1).split('-');
-render(what === 'tv' ? <Tv set={set} step={step as RevealStep | undefined} /> : <Phone map={what === 'germany' ? 'germany' : undefined} />, document.getElementById('app')!);
+const [what, set = '8', step, last] = location.hash.slice(1).split('-');
+const PAGES: Record<string, () => preact.JSX.Element> = {
+  tv: () => <Tv set={set} step={step as RevealStep | undefined} />,
+  germany: () => <Phone map="germany" />,
+  country: () => <Country />,
+  land: () => <Land code={set} guesses={step ?? ''} step={last as RevealStep | undefined} />,
+  flag: () => <CountryPicture show="flag" picture={hash(set)} />,
+  outline: () => <CountryPicture show="outline" picture={hash(set)} />,
+};
+render((PAGES[what ?? ''] ?? (() => <Phone />))(), document.getElementById('app')!);

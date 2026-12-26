@@ -1,16 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ease, fillCanvas, watchSize } from './canvas';
+import { countryBox } from './countries';
 import { between, fit, project, REGIONS, toScreen, ways, world, type MapName, type Point, type Size, type View } from './geo';
 import { boxAt, overlap, placeLabels, type Box } from './labels';
-import { paint, readColors } from './paint';
+import { paint, readColors, type Lit } from './paint';
 import { kilometres, noGuess, SHORT } from './texts/de';
 import { COUNTRIES } from './texts/countries.de';
 import { STATES } from './texts/states.de';
 import './map.css';
 
-export interface MapAnswer { lat: number; lon: number; name: string }
+/** country: code of one that lights up as a whole */
+export interface MapAnswer { lat: number; lon: number; name: string; country?: string }
 /** Whoever did not guess has null in lat, lon and km */
-export interface MapGuess { name: string; color: string; lat: number | null; lon: number | null; km: number | null }
+export interface MapGuess {
+  name: string; color: string; lat: number | null; lon: number | null; km: number | null;
+  country?: string;
+  /** Instead of the kilometres */
+  far?: string;
+}
 /** The pins of everybody, then the right place, then the distances */
 export type RevealStep = 'guesses' | 'answer' | 'distances';
 
@@ -78,6 +85,12 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
   // A new step needs a first frame of its own
   useEffect(() => setNow(performance.now()), [step, key]);
 
+  const appeared = (pin: Pin) => pin.answer ? ease(since('answer') / 500) : ease((since('guesses') - GLIDE - pin.turn * PIN) / 400);
+  // The answer comes last, so it covers a guess that was right
+  const lit: Lit[] = scene ? scene.pins.slice().reverse().flatMap(pin => {
+    const strength = appeared(pin) * (pin.answer ? 1 : 0.6);
+    return pin.country && strength ? [{ code: pin.country, color: pin.color, strength }] : [];
+  }) : [];
   const view = camera.current && viewAt(camera.current, now);
   useEffect(() => {
     if (!view || !size || !scene) return;
@@ -85,7 +98,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
     const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = unit(size);
     fillCanvas(canvas.current!, size, ratio);
     const ctx = canvas.current!.getContext('2d', { alpha: false })!;
-    paint(ctx, map, view, size, ratio, scene.colors, u / 5);
+    paint(ctx, map, view, size, ratio, scene.colors, u / 5, lit);
     ctx.globalAlpha = ease((now - camera.current!.start - GLIDE * 0.7) / (GLIDE * 0.3));
     ctx.font = scene.countryFont;
     ctx.textAlign = 'center';
@@ -99,21 +112,21 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
       ctx.fillText(name, p.x, p.y);
     }
     ctx.globalAlpha = 1;
-  }, [scene, view?.x, view?.y, view?.scale, moving]);
+  }, [scene, view?.x, view?.y, view?.scale, moving, JSON.stringify(lit)]);
 
-  const answered = ease(since('answer') / 500), grown = ease(since('distances') / GROW);
+  const grown = ease(since('distances') / GROW);
   const u = size ? unit(size) : 0;
   return (
     <div class="map-reveal" ref={root} data-testid="map-reveal" data-busy={String(busy)} style={{ '--u': `${u}px` }}>
       <canvas ref={canvas} />
       {scene && view && size && <>
         <svg aria-hidden="true">
-          {grown > 0 && scene.pins.map(pin => pin.answer || !scene.target ? null : ways(pin.point, scene.target, view, size).map(([a, b]) => (
+          {grown > 0 && scene.pins.map(pin => pin.answer || pin.country || !scene.target ? null : ways(pin.point, scene.target, view, size).map(([a, b]) => (
             <line x1={b.x + (a.x - b.x) * grown} y1={b.y + (a.y - b.y) * grown} x2={b.x} y2={b.y}
               stroke={pin.color} stroke-width={u * 0.8} stroke-dasharray={`${u * 1.8} ${u * 1.6}`} stroke-linecap="round" />
           )))}
           {scene.pins.map(pin => {
-            const visible = pin.answer ? answered : ease((since('guesses') - GLIDE - pin.turn * PIN) / 400);
+            const visible = appeared(pin);
             if (!visible) return null;
             const p = toScreen(pin.point, view, size), r = scene.dot * visible;
             return <g data-testid={pin.answer ? 'map-answer' : 'map-guess'}>
@@ -124,7 +137,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
           })}
         </svg>
         {scene.pins.map(pin => {
-          const visible = pin.answer ? answered : ease((since('guesses') - GLIDE - pin.turn * PIN) / 400);
+          const visible = appeared(pin);
           if (!visible) return null;
           const p = toScreen(pin.point, view, size);
           return (
@@ -133,7 +146,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
               transform: `translate(${p.x + pin.dx}px, ${p.y + pin.dy}px) translate(${pin.side}%, -50%)`,
             }}>
               <span>{pin.name}</span>
-              {grown > 0 && pin.km !== null && <b style={{ opacity: grown }}>{kilometres(pin.km)}</b>}
+              {grown > 0 && pin.far && <b style={{ opacity: grown }}>{pin.far}</b>}
             </div>
           );
         })}
@@ -146,7 +159,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
 const viewAt = ({ from, to, start }: { from: View; to: View; start: number }, now: number) => between(from, to, ease((now - start) / GLIDE));
 
 interface Pin {
-  answer: boolean; name: string; color: string; km: number | null; point: Point;
+  answer: boolean; name: string; color: string; far: string; country?: string; point: Point;
   /** Which one appears when */
   turn: number;
   /** From the pin to the edge of the plate that is next to it, and where the plate goes from there */
@@ -160,6 +173,8 @@ const textWidth = (font: string, text: string) => {
   return pencil.measureText(text).width;
 };
 
+const corners = (country: string): Point[] => { const b = countryBox(country); return [{ x: b.left, y: b.top }, { x: b.right, y: b.bottom }]; };
+
 const NAMES = { world: COUNTRIES, germany: [...STATES, ...COUNTRIES.filter(([name]) => name !== 'Deutschland')] };
 
 /** Where everything stands once the picture has stopped moving */
@@ -167,23 +182,23 @@ const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: re
   const u = unit(size), dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
   const color = (name: string, otherwise: string) => style.getPropertyValue(`--map-${name}`).trim() || otherwise;
   const all = [
-    ...(answer ? [{ ...answer, answer: true, color: color('answer', '#1d7a3e'), km: null, turn: 0 }] : []),
-    ...guesses.map((g, turn) => ({ ...g, answer: false, turn })),
+    ...(answer ? [{ ...answer, answer: true, color: color('answer', '#1d7a3e'), far: '', turn: 0 }] : []),
+    ...guesses.map((g, turn) => ({ ...g, answer: false, far: g.far ?? (g.km === null ? '' : kilometres(g.km)), turn })),
   ].map(p => ({ ...p, point: project(p) }));
-  const view = fit(all.map(p => p.point), size, { x: size.width * 0.17, y: size.height * 0.15 }, REGIONS[map].least, REGIONS[map]);
+  const view = fit(all.flatMap(p => p.country ? [p.point, ...corners(p.country)] : [p.point]), size, { x: size.width * 0.17, y: size.height * 0.15 }, REGIONS[map].least, REGIONS[map]);
 
   const labels = all.map(p => {
     const name = textWidth(`700 ${u * (p.answer ? 4.4 : 3.6)}px ${family}`, p.name) + u * 4.2;
-    const wanted = name + (p.km === null ? 0 : textWidth(`700 ${u * 3.6}px ${family}`, kilometres(p.km)) + u * 1.8);
+    const wanted = name + (p.far ? textWidth(`700 ${u * 3.6}px ${family}`, p.far) + u * 1.8 : 0);
     return { at: toScreen(p.point, view, size), width: Math.min(wanted, size.width * (p.answer ? 0.6 : 0.36)), height: u * (p.answer ? 7 : 5.6) };
   });
   const bottom: Box[] = strip ? [{ left: 0, right: size.width, top: size.height - u * 9, bottom: size.height }] : [];
   const spots = placeLabels(labels, dot, size, bottom);
-  const pins: Pin[] = all.map(({ answer, name, color, km, point, turn }, i) => {
+  const pins: Pin[] = all.map(({ answer, name, color, far, country, point, turn }, i) => {
     const { at, width } = labels[i]!, spot = spots[i]!, away = spot.x - at.x;
     // It gets wider with the distance, away from the pin
     const side = Math.abs(away) < width / 4 ? -50 : away > 0 ? 0 : -100;
-    return { answer, name, color, km, point, turn, width, side, dx: away - (side === 0 ? width / 2 : side === -100 ? -width / 2 : 0), dy: spot.y - at.y };
+    return { answer, name, color, far, country, point, turn, width, side, dx: away - (side === 0 ? width / 2 : side === -100 ? -width / 2 : 0), dy: spot.y - at.y };
   });
 
   const countryFont = `600 ${u * 3}px ${family}`;

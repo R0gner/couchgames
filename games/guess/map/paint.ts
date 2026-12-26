@@ -1,49 +1,30 @@
 /** Draws the map on a canvas. The shapes are only read once, and what is not visible is left out. */
-import * as data from './data';
+import { roughLakes, lakes } from './data';
+import { decode, fineWorld, roughWorld, SIZE, type Line, type World } from './decode';
 import type { MapName, Size, View } from './geo';
 import * as german from './germany';
 
-export interface Colors { sea: string; land: string; coast: string; border: string; abroad: string; river: string; frontier: string }
+export interface Colors { sea: string; land: string; coast: string; border: string; abroad: string; river: string; frontier: string; lit: string }
 
 /** From the CSS variables --map-sea, --map-land and so on */
 export const readColors = (element: Element): Colors => {
   const style = getComputedStyle(element), get = (name: string, otherwise: string) => style.getPropertyValue(`--map-${name}`).trim() || otherwise;
   return {
     sea: get('sea', '#a8d4ea'), land: get('land', '#fbf3df'), coast: get('coast', '#6d9fb8'), border: get('border', '#c2ab84'),
-    abroad: get('abroad', '#dcdcd0'), river: get('river', '#6fb1d6'), frontier: get('frontier', '#8a7148'),
+    abroad: get('abroad', '#dcdcd0'), river: get('river', '#6fb1d6'), frontier: get('frontier', '#8a7148'), lit: get('lit', '#f0a020'),
   };
 };
 
-interface Shape { fill: Path2D; line: Path2D; left: number; right: number; top: number; bottom: number }
+interface Shape { code: string; fill: Path2D; line: Path2D; left: number; right: number; top: number; bottom: number }
 /** One after the other, the last one on top. width: of the line in pixels */
-interface Layer { shapes: Shape[]; fill?: keyof Colors; line: keyof Colors; width: number }
+interface Layer { shapes: Shape[]; fill?: keyof Colors; line?: keyof Colors; width: number }
 
-/** Whole numbers this large are once around the world, see tools/map/ */
-const SIZE = 65536, FINE = SIZE * 8;
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const VALUES = new Map([...LETTERS].map((letter, value) => [letter, value]));
+/** Germany is drawn more exactly, see tools/map/germany.mjs */
+const FINE = SIZE * 8;
 
-/** The other way round from encode() in tools/map/build.mjs: x, y, x, y, ... */
-const decode = (text: string): number[] => {
-  const numbers: number[] = [], last = [0, 0];
-  let n = 0, shift = 0;
-  for (const letter of text) {
-    const value = VALUES.get(letter)!;
-    n += (value & 31) * 2 ** shift;
-    shift += 5;
-    if (value & 32) continue;
-    const axis = numbers.length % 2;
-    last[axis] = last[axis]! + (n % 2 ? -(n + 1) / 2 : n / 2);
-    numbers.push(last[axis]!);
-    n = shift = 0;
-  }
-  return numbers;
-};
-
-const shape = (text: string, size: number): Shape => {
+const shape = (rings: Line[], size: number, code = ''): Shape => {
   const fill = new Path2D(), line = new Path2D(), box = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
-  for (const ring of text.split(' ')) {
-    const numbers = decode(ring);
+  for (const numbers of rings) {
     let seam = false;
     for (let i = 0; i < numbers.length; i += 2) {
       const column = numbers[i]!, atSeam = column <= 1 || column >= size - 1;
@@ -58,20 +39,21 @@ const shape = (text: string, size: number): Shape => {
     }
     fill.closePath();
   }
-  return { fill, line, ...box };
+  return { code, fill, line, ...box };
 };
-const shapes = (text: string, size = SIZE) => text.split('\n').map(line => shape(line, size));
+const shapes = (text: string, size = SIZE) => text.split('\n').map(line => shape(line.split(' ').map(decode), size));
 
-const worldLayers = (land: string, lakes: string, borders: string): Layer[] => [
-  { shapes: shapes(land), fill: 'land', line: 'coast', width: 0.8 },
+const worldLayers = ({ areas, coasts, borders }: World, lakes: string): Layer[] => [
+  { shapes: areas.map(a => shape(a.rings, SIZE, a.code)), fill: 'land', width: 0 },
+  { shapes: coasts.map(line => shape([line], SIZE)), line: 'coast', width: 0.8 },
   { shapes: shapes(lakes), fill: 'sea', line: 'coast', width: 0.8 },
-  { shapes: shapes(borders), line: 'border', width: 1 },
+  { shapes: borders.map(line => shape([line], SIZE)), line: 'border', width: 1 },
 ];
 let rough: Layer[] | undefined, fine: Layer[] | undefined, germany: Layer[] | undefined;
 const LAYERS: Record<MapName, (view: View) => Layer[]> = {
   world: view => view.scale < 360 * 5
-    ? rough ??= worldLayers(data.roughLand, data.roughLakes, data.roughBorders)
-    : fine ??= worldLayers(data.land, data.lakes, data.borders),
+    ? rough ??= worldLayers(roughWorld(), roughLakes)
+    : fine ??= worldLayers(fineWorld(), lakes),
   germany: () => {
     if (germany) return germany;
     const own = shapes(german.germany, FINE);
@@ -89,8 +71,11 @@ const LAYERS: Record<MapName, (view: View) => Layer[]> = {
 /** So that the first zoom does not have to wait for it */
 export const prepare = (map: MapName): void => { for (const scale of [0, Infinity]) LAYERS[map]({ x: 0, y: 0, scale }); };
 
+/** A country in another colour. strength: 0 to 1 */
+export interface Lit { code: string; color: string; strength: number }
+
 /** ratio: pixels of the canvas per pixel of the page. thick: how much thicker lines are than on a phone. */
-export const paint = (ctx: CanvasRenderingContext2D, map: MapName, view: View, size: Size, ratio: number, colors: Colors, thick = 1): void => {
+export const paint = (ctx: CanvasRenderingContext2D, map: MapName, view: View, size: Size, ratio: number, colors: Colors, thick = 1, lit: readonly Lit[] = []): void => {
   const { scale } = view, halfWidth = size.width / 2 / scale, halfHeight = size.height / 2 / scale;
   const left = view.x - halfWidth, right = view.x + halfWidth, top = view.y - halfHeight, bottom = view.y + halfHeight;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -100,14 +85,21 @@ export const paint = (ctx: CanvasRenderingContext2D, map: MapName, view: View, s
 
   for (const { shapes, fill, line, width } of LAYERS[map](view)) {
     if (fill) ctx.fillStyle = colors[fill];
-    ctx.strokeStyle = colors[line];
+    if (line) ctx.strokeStyle = colors[line];
     ctx.lineWidth = thick * width / scale;
     for (let copy = Math.floor(left) - 1; copy <= Math.floor(right) + 1; copy++) {
       ctx.setTransform(scale * ratio, 0, 0, scale * ratio, (copy - left) * scale * ratio, -top * scale * ratio);
       for (const s of shapes) {
         if (s.right + copy <= left || s.left + copy >= right || s.bottom <= top || s.top >= bottom) continue;
         if (fill) ctx.fill(s.fill, 'evenodd');
-        ctx.stroke(s.line);
+        if (line) ctx.stroke(s.line);
+        for (const { code, color, strength } of lit) if (code === s.code) {
+          ctx.globalAlpha = strength;
+          ctx.fillStyle = color;
+          ctx.fill(s.fill, 'evenodd');
+          ctx.globalAlpha = 1;
+          if (fill) ctx.fillStyle = colors[fill];
+        }
       }
     }
   }

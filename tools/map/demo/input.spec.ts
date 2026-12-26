@@ -36,9 +36,10 @@ for (const size of [{ width: 360, height: 560 }, { width: 640, height: 320 }]) t
     expect(second.lat).toBeGreaterThan(first.lat);
     // The tip of the pin is where the finger was
     await still(page);
-    const box = await pin(page);
-    expect(Math.abs(box.x + box.width / 2 - size.width / 2 - 60)).toBeLessThan(3);
-    expect(Math.abs(box.y + box.height - 2 - size.height / 2 + 40)).toBeLessThan(3);
+    await expect.poll(async () => {
+      const box = await pin(page);
+      return Math.hypot(box.x + box.width / 2 - size.width / 2 - 60, box.y + box.height - 2 - size.height / 2 + 40);
+    }).toBeLessThan(3);
   });
 
   test('plus and minus are large, and keep the pin', async ({ page }) => {
@@ -101,4 +102,21 @@ for (const size of [{ width: 360, height: 560 }, { width: 640, height: 320 }]) t
   await page.touchscreen.tap(size.width / 2 + 20, size.height / 2);
   await expect.poll(async () => (await picked(page))!.lon - place.lon).toBeGreaterThan(0.1);
   expect((await picked(page))!.lon - place.lon).toBeLessThan(0.5);
+});
+
+for (const size of [{ width: 360, height: 560 }, { width: 640, height: 320 }]) test(`tapping a country at ${size.width} x ${size.height}`, async ({ page }) => {
+  await page.setViewportSize(size);
+  await page.goto('/#country');
+  await still(page);
+  const middle: [number, number] = [size.width / 2, size.height / 2];
+  await page.touchscreen.tap(...middle);
+  await expect.poll(() => picked(page)).toMatch(/^[A-Z]{2}$/);
+  await still(page);
+  const first = await picked(page);
+  // The next one lights up instead, without another zoom
+  await page.touchscreen.tap(middle[0] - 100, middle[1] + 100);
+  await expect.poll(() => picked(page)).not.toEqual(first);
+  await expect(page.getByTestId('map-input')).toHaveAttribute('data-moving', 'false');
+  await expect(page.getByRole('button')).toHaveCount(2);
+  await expect(page.getByTestId('map-pin')).toBeHidden();
 });

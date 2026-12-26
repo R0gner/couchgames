@@ -39,3 +39,10 @@ test('shows everything at once to a screen that comes later, in every size', asy
     }
   }
 });
+
+test('shows countries, with neighbours and somebody who did not guess', async ({ page }) => {
+  await page.goto('/#land-PE-BR,PE,JP,-distances');
+  await done(page);
+  await expect(plates(page)).toHaveText(['Peru', 'Opa: BrasilienNachbarland', 'Max: PeruRichtig', /^Felix: Japan13\.\d+ km$/]);
+  await expect(page.getByText('Ohne Tipp: Anna-Katharina')).toBeVisible();
+});

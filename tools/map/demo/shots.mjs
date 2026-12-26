@@ -10,11 +10,11 @@ const open = async (hash, width, height, ratio = 1) => {
   await page.goto(address + hash);
   return page;
 };
-const tv = async (set, step = 'distances') => {
-  const page = await open(`#tv-${set}-${step}`, 1280, 720);
+const tv = async (set, step = 'distances', kind = 'tv') => {
+  const page = await open(`#${kind}-${set}-${step}`, 1280, 720);
   await page.waitForTimeout(800);
   await page.waitForSelector('[data-busy=false]');
-  await page.screenshot({ path: `${folder}/tv-${set}-${step}.png` });
+  await page.screenshot({ path: `${folder}/${kind}-${set}-${step}.png` });
 };
 const phone = async (width, height, hash = '') => {
   const page = await open(hash, width, height, 2), shot = name => page.screenshot({ path: `${folder}/phone${hash.replace('#', '-')}-${width}-${name}.png` });
@@ -27,7 +27,16 @@ const phone = async (width, height, hash = '') => {
   await page.waitForTimeout(1000);
   await shot('closer');
 };
+const picture = async hash => {
+  const page = await open(hash, 640, 360);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${folder}/${hash.slice(1)}.png` });
+  await page.close();
+};
 await Promise.all([phone(360, 560), phone(640, 320), tv('0'), tv('1'), tv('2'), tv('8'), tv('close'), tv('world'), tv('date'),
-  phone(360, 560, '#germany'), phone(640, 320, '#germany'), tv('town'), tv('near')]);
+  phone(360, 560, '#germany'), phone(640, 320, '#germany'), tv('town'), tv('near'),
+  phone(360, 560, '#country'), tv('PE-BR,PE,JP,,CL,MG', 'distances', 'land'), tv('LU-LU,DE,FR,IT', 'distances', 'land'), tv('US-RU,US,MX', 'distances', 'land')]);
+const OUTLINES = ['DE', 'FR', 'IT', 'ES', 'PT', 'GB', 'IE', 'IS', 'NO', 'SE', 'FI', 'CH', 'AT', 'PL', 'GR', 'HR', 'RU', 'TR', 'EG', 'ZA', 'MG', 'SO', 'IN', 'CN', 'JP', 'VN', 'TH', 'ID', 'LK', 'AU', 'NZ', 'US', 'MX', 'CU', 'BR', 'AR', 'CL'];
+await Promise.all([...OUTLINES.map(c => picture(`#outline-${c}`)), picture('#flag-MX'), picture('#flag-CH'), picture('#flag-NP')]);
 await browser.close();
 console.log(errors.length ? errors.join('\n') : 'no errors');
