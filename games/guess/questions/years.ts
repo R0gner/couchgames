@@ -58,7 +58,7 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1912-titanic', text: 'Die Titanic läuft zu ihrer ersten Reise aus. In welchem Jahr war das?', year: 1912,
-    fact: 'Aus dem vierten Schornstein kam kein Rauch von den Kesseln. Er war nur für die Lüftung da.',
+    fact: 'An Bord gab es ein geheiztes Schwimmbad, 10 Meter lang. Kein Schiff hatte damals ein größeres.',
     source: 'https://de.wikipedia.org/wiki/Titanic_(Schiff)',
     picture: { file: '1912-titanic.webp', author: 'Francis Godolphin Osbourne Stuart', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:RMS_Titanic_3_(cropped_to_ship).jpg' },
   },
@@ -105,6 +105,12 @@ export const years: YearQuestion[] = [
     picture: { file: '1948-luftbruecke.webp', author: 'Henry Ries / USAF', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:C-54_landing_at_Tempelhof.jpg' },
   },
   {
+    kind: 'year', id: 'year-1951-schaufenster', text: 'Fernsehen durchs Schaufenster in Holland. In welchem Jahr war das?', year: 1951,
+    fact: 'In Deutschland lief die erste Tagesschau ein Jahr später, am zweiten Weihnachtsfeiertag 1952.',
+    source: 'https://de.wikipedia.org/wiki/Tagesschau_(ARD)',
+    picture: { file: '1951-schaufenster.webp', author: 'Harry Pot / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Publiek_kijkt_naar_televisie_in_een_etalage_te_Zandvoort,_Bestanddeelnr_904-8018.jpg' },
+  },
+  {
     kind: 'year', id: 'year-1957-kleinwagen', text: 'Zwei winzige Autos in Barcelona. In welchem Jahr wurde dieses Foto gemacht?', year: 1957,
     fact: 'Der Biscúter hatte anfangs keine Türen, keine Fenster und keinen Rückwärtsgang.',
     source: 'https://en.wikipedia.org/wiki/Bisc%C3%BAter',
@@ -115,6 +121,24 @@ export const years: YearQuestion[] = [
     fact: 'Der Vertrag war nicht rechtzeitig gedruckt. Unterschrieben wurde ein Stapel fast leerer Seiten.',
     source: 'https://en.wikipedia.org/wiki/Treaty_of_Rome',
     picture: { file: '1957-rom.webp', author: 'Bundesarchiv, Bild 183-45653-0001', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-45653-0001,_Rom,_Vertr%C3%A4ge_%C3%BCber_Zollpakt_und_Eurotom_unterzeichnet.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1960-wohnzimmer', text: 'Ein Wohnzimmer in Berlin. In welchem Jahr wurde dieses Foto gemacht?', year: 1960,
+    fact: 'Im selben Sommer spielten die Beatles in Hamburg zum ersten Mal unter diesem Namen.',
+    source: 'https://de.wikipedia.org/wiki/The_Beatles',
+    picture: { file: '1960-wohnzimmer.webp', author: 'Bundesarchiv, DH 2 Bild-F-03811 / Wolter', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_DH_2_Bild-F-03811,_Berlin,_Wohnzimmer_AWG-Wohnung.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1961-telefonzelle', text: 'Eine Telefonzelle in Frankfurt am Main. In welchem Jahr wurde dieses Foto gemacht?', year: 1961,
+    fact: 'Das war im Juli. Keine vier Wochen später begann der Bau der Berliner Mauer.',
+    source: 'https://de.wikipedia.org/wiki/Berliner_Mauer',
+    picture: { file: '1961-telefonzelle.webp', author: 'Bundesarchiv, B 145 Bild-F011047-0004', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F011047-0004,_Wohnungsbau_Frankfurt-Main,_Telefonzelle.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1962-wursttheke', text: 'Einkaufen im Kaufhof in Bonn. In welchem Jahr wurde dieses Foto gemacht?', year: 1962,
+    fact: 'Der erste große Supermarkt nach amerikanischem Vorbild öffnete in Deutschland 1957 in Köln.',
+    source: 'https://de.wikipedia.org/wiki/Supermarkt',
+    picture: { file: '1962-wursttheke.webp', author: 'Bundesarchiv, B 145 Bild-F012144-0067', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F012144-0067,_Bonn,_Warenhaus_Kaufhof.jpg' },
   },
   {
     kind: 'year', id: 'year-1963-kennedy', text: 'Kennedy fährt mit Brandt und Adenauer durch Berlin. In welchem Jahr war das?', year: 1963,
@@ -135,6 +159,12 @@ export const years: YearQuestion[] = [
     picture: { file: '1965-plattensee.webp', author: 'Fortepan', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Tihany,_R%C3%A9v,_meg%C3%A9rkez%C5%91_aut%C3%B3k._Fortepan_727.jpg' },
   },
   {
+    kind: 'year', id: 'year-1966-strandkoerbe', text: 'Ein Sommertag am Strand. In welchem Jahr wurde dieses Foto gemacht?', year: 1966,
+    fact: 'Der Strandkorb wurde 1882 bekannt: Eine Dame mit Rheuma wünschte sich einen geschützten Sitz am Meer.',
+    source: 'https://de.wikipedia.org/wiki/Strandkorb',
+    picture: { file: '1966-strandkoerbe.webp', author: 'Fortepan / A R', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Colorful,_sea_shore,_beach_Fortepan_69821.jpg' },
+  },
+  {
     kind: 'year', id: 'year-1969-mond', text: 'Der Mensch ist auf dem Mond. In welchem Jahr war das?', year: 1969,
     fact: 'Das ist Buzz Aldrin. Neil Armstrong hat fotografiert, er spiegelt sich im Helm.',
     source: 'https://en.wikipedia.org/wiki/Apollo_11',
@@ -153,10 +183,28 @@ export const years: YearQuestion[] = [
     picture: { file: '1973-tankstelle.webp', author: 'Fortepan / UVATERV', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:M%C3%A1jus_1._%C3%BAt,_benzink%C3%BAt._Fortepan_99240.jpg' },
   },
   {
+    kind: 'year', id: 'year-1976-camping', text: 'Urlaub auf dem Campingplatz. In welchem Jahr wurde dieses Foto gemacht?', year: 1976,
+    fact: 'Den ersten deutschen Wohnwagen baute Arist Dethleffs 1931, weil seine Verlobte sich so etwas wünschte.',
+    source: 'https://de.wikipedia.org/wiki/Wohnwagen',
+    picture: { file: '1976-camping.webp', author: 'Fortepan / A R', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Camping_Fortepan_69789.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1979-disco', text: 'Es wird getanzt. In welchem Jahr wurde dieses Foto gemacht?', year: 1979,
+    fact: 'In den 1970er Jahren gab es allein in Aachen 42 Diskotheken.',
+    source: 'https://de.wikipedia.org/wiki/Diskothek',
+    picture: { file: '1979-disco.webp', author: 'Deutsche Fotothek / Eugen Nosko', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Fotothek_df_n-22_0000458_Disko.jpg' },
+  },
+  {
     kind: 'year', id: 'year-1981-shuttle', text: 'Zum ersten Mal startet ein Space Shuttle ins All. In welchem Jahr war das?', year: 1981,
     fact: 'Es war auf den Tag genau 20 Jahre nach dem Flug von Juri Gagarin. Das war reiner Zufall.',
     source: 'https://en.wikipedia.org/wiki/STS-1',
     picture: { file: '1981-shuttle.webp', author: 'NASA', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Space_Shuttle_Columbia_launching.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1984-computer', text: 'Arbeit an einem Computer in Dresden. In welchem Jahr war das?', year: 1984,
+    fact: 'Für zu Hause gab es schon den Commodore 64. Zum Start in Deutschland kostete er 1495 Mark.',
+    source: 'https://de.wikipedia.org/wiki/Commodore_64',
+    picture: { file: '1984-computer.webp', author: 'Bundesarchiv, Bild 183-1984-1128-003 / Matthias Hiekel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1984-1128-003,_VEB_Robotron_Elektronik_Dresden,_Computer_Newa_1M.jpg' },
   },
   {
     kind: 'year', id: 'year-1985-studentenbude', text: 'Ein Zimmer im Studentenwohnheim in Budapest. In welchem Jahr war das?', year: 1985,
@@ -171,16 +219,52 @@ export const years: YearQuestion[] = [
     picture: { file: '1987-gipfel.webp', author: 'White House Photographic Office', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Reagan_and_Gorbachev_signing.jpg' },
   },
   {
+    kind: 'year', id: 'year-1988-telefonzelle', text: 'Telefonieren in Bonn. In welchem Jahr wurde dieses Foto gemacht?', year: 1988,
+    fact: 'Das Schild wirbt für die Telefonseelsorge. In Deutschland gibt es sie seit 1956.',
+    source: 'https://de.wikipedia.org/wiki/Telefonseelsorge',
+    picture: { file: '1988-telefonzelle.webp', author: 'Bundesarchiv, B 145 Bild-F079049-0027', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F079049-0027,_Bonn,_Kaufhof.jpg' },
+  },
+  {
     kind: 'year', id: 'year-1989-mauer', text: 'Die Berliner Mauer ist offen. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
     fact: '„Sofort, unverzüglich“: Mit diesem Versprecher öffnete Günter Schabowski aus Versehen die Grenze.',
     source: 'https://de.wikipedia.org/wiki/Berliner_Mauer',
     picture: { file: '1989-mauer.webp', author: 'F. Lee Corkran / US-Verteidigungsministerium', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:BrandenburgerTorDezember1989.jpg' },
   },
   {
+    kind: 'year', id: 'year-1989-schule', text: 'Eine Schulklasse in Budapest. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
+    fact: 'Im selben Sommer flohen Hunderte aus der DDR bei einem Picknick über die ungarische Grenze.',
+    source: 'https://de.wikipedia.org/wiki/Paneuropäisches_Picknick',
+    picture: { file: '1989-schule.webp', author: 'Fortepan / tm', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Vill%C3%A1nyi_%C3%BAt_5-7._Kaffka_Margit_Gimn%C3%A1zium_(ma_Szent_Margit_Gimn%C3%A1zium)._Fortepan_2027.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1990-schlussverkauf', text: 'Winterschlussverkauf in Ost-Berlin. In welchem Jahr war das?', year: 1990,
+    fact: 'Hier wurde noch mit Ostmark bezahlt. Ein halbes Jahr später kam die D-Mark.',
+    source: 'https://de.wikipedia.org/wiki/Währungs-,_Wirtschafts-_und_Sozialunion',
+    picture: { file: '1990-schlussverkauf.webp', author: 'Bundesarchiv, Bild 183-1990-0108-311 / Peer Grimm', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1990-0108-311,_Berlin,_Kaufhaus,_Winterschlussverkauf.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1995-potsdamer-platz', text: 'Der Potsdamer Platz in Berlin. In welchem Jahr wurde dieses Foto gemacht?', year: 1995,
+    fact: 'Hier war damals die größte Baustelle in einer Innenstadt Europas. Aus der roten Box sah man zu.',
+    source: 'https://de.wikipedia.org/wiki/Potsdamer_Platz',
+    picture: { file: '1995-potsdamer-platz.webp', author: 'Gerd Eichmann', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Berlin-230-Baustelle_Potsdamer_Platz-Kraene-Leitungen-Infobox-1995-gje.jpg' },
+  },
+  {
     kind: 'year', id: 'year-1999-sonnenfinsternis', text: 'Mittags wurde es dunkel, auch in Süddeutschland. In welchem Jahr war das?', year: 1999,
     fact: 'Die nächste totale Sonnenfinsternis über Deutschland kommt erst am 3. September 2081.',
     source: 'https://de.wikipedia.org/wiki/Sonnenfinsternis_vom_11._August_1999',
     picture: { file: '1999-sonnenfinsternis.webp', author: 'Luc Viatour', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Solar_eclipse_1999_4.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2006-olympiapark', text: 'Fußballfest im Olympiapark in München. In welchem Jahr war das?', year: 2006,
+    fact: '„Fanmeile“ wurde danach zum Wort des Jahres gewählt.',
+    source: 'https://de.wikipedia.org/wiki/Fanmeile',
+    picture: { file: '2006-olympiapark.webp', author: 'René Stark', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Wm-oly-de-cr.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2014-finale', text: 'Mario Götze schießt Deutschland zum Weltmeister. In welchem Jahr war das?', year: 2014,
+    fact: 'Das Tor fiel in der 113. Minute. Götze war erst kurz vor Schluss eingewechselt worden.',
+    source: 'https://de.wikipedia.org/wiki/Fußball-Weltmeisterschaft_2014',
+    picture: { file: '2014-finale.webp', author: 'Danilo Borges / copa2014.gov.br', license: 'CC BY 3.0 br', origin: 'https://commons.wikimedia.org/wiki/File:Germany_and_Argentina_face_off_in_the_final_of_the_World_Cup_2014_-2014-07-13_(6).jpg' },
   },
   {
     kind: 'year', id: 'year-2020-nudeln', text: 'Im Supermarkt sind die Nudeln fast ausverkauft. In welchem Jahr war das?', year: 2020,
