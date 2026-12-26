@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Context, Game } from '../game';
+import type { Game } from '../game';
 import { MAX_PLAYERS, type ServerMessage, type SessionView } from '../protocol';
 import { Session, type Link, type Member } from './session';
 
@@ -95,27 +95,6 @@ test('while the host is gone the next one is it, and only the host may start', (
   expect(b.state().session.game).toBe('toy');
   session.resume(connect().link, 'token1', now());
   expect(session.host).toBe('p1');
-});
-
-test('the year of birth reaches the rules, and nobody else', () => {
-  let born: ReadonlyMap<string, number> | undefined;
-  const curious = { ...toy, start: (ctx: Context, option: unknown) => { born = ctx.born; return toy.start(ctx, option); }, screen: (_: unknown, ctx: Context) => ctx, phone: (_: unknown, _id: string, ctx: Context) => ctx };
-  const now = Date.UTC(2026, 11, 26), session = new Session('ABCD', { toy: curious as unknown as Game }, now, () => 0.5), sent: string[] = [];
-  const link = (): Link => ({ send: (m) => { sent.push(m); } });
-  session.watch(link(), now);
-  const a = session.join(link(), 'A', 'a', now, undefined, 1937) as Member, b = link();
-  session.join(b, 'B', 'b', now, undefined, 1899);
-  for (const wrong of ['1950', 2027, 1950.5, null]) session.join(link(), `C${String(wrong)}`, String(wrong), now, undefined, wrong);
-  session.message(a, { t: 'start', game: 'toy' }, now);
-  expect(Array.from(born!)).toEqual([['p1', 1937]]);
-  // Even a game that sends everything it knows does not give it away
-  expect(sent.some((m) => m.includes('"players"'))).toBe(true);
-  expect(sent.filter((m) => m.includes('1937'))).toEqual([]);
-  // Somebody who comes back by name may tell it then, and does not lose it otherwise
-  session.disconnect(b, now);
-  expect((session.join(b, 'B', 'x', now, undefined, 1988) as Member).born).toBe(1988);
-  session.disconnect(b, now);
-  expect((session.join(b, 'B', 'x', now) as Member).born).toBe(1988);
 });
 
 test('the points of the evening add up', () => {

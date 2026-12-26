@@ -2,7 +2,7 @@ import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
 import { number, share } from './questions/examples';
 import { newest, questions } from './questions/index';
-import { sharing } from './shares';
+import { spreading } from './shares';
 import type { Question } from './types';
 
 export type KindName = Question['kind'];
@@ -125,7 +125,7 @@ function mostOf(count: number, on: (sort: Sort) => boolean): { few: boolean; mos
 }
 
 /**
- * The questions of one game: about 60 % of MAIN, the rest as different as possible, everybody gets their share of what belongs to a time (shares.ts),
+ * The questions of one game: about 60 % of MAIN, the rest as different as possible, what belongs to a time from all times evenly (shares.ts),
  * and nothing this group has seen as long as there is something new. sorts: only these, all if it is left out or empty.
  */
 export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share], sorts?: ReadonlySet<Sort>): Question[] {
@@ -166,7 +166,7 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
   while (size() < count && least(extra)) { /* taken */ }
   while (size() < count && least(MAIN)) { /* taken */ }
 
-  const next = sharing(ctx);
+  const next = spreading(ctx);
   for (const sort of TIMED) for (let pile = piles.get(sort) ?? [], n = times(sort); n > 0; n--) {
     const q = next(pile);
     if (!q) break;

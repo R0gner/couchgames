@@ -94,7 +94,7 @@ wss.on('connection', (ws, req) => {
         const target = sessions.get(normalizeCode(String(msg.code)));
         if (!target) { fail('notFound'); if (++misses > 15) ws.close(); return; } // makes guessing codes pointless
         if (msg.t === 'watch') { session = target; target.watch(link, now); return; }
-        const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.born);
+        const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look);
         if (joined === 'full') { fail('full'); return; }
         session = target;
         member = joined;

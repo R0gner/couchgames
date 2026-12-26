@@ -1,19 +1,30 @@
-/** What people say about themselves when they join stays on the server, whatever game is played. */
+/** No message gives an answer away before its turn, whatever game is played. The tests of every game look closer. */
 import { expect, test } from 'vitest';
 import { Session, type Link, type Member } from '../frame/server/session';
 import { games } from './index';
 
 /** Whatever a phone could send. What a game does not understand it ignores. */
 const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', { lat: 50, lon: 8 }];
+/** What all games with questions have in common. The sentence with the answer is different for every question, and long. */
+interface Asking { phase: string; at: number; questions?: { fact?: string }[] }
+const REVEALED = ['show', 'reveal'];
 
-test.each(Object.keys(games))('%s never sends the year of birth of anybody', (id) => {
-  const born = [1901, 1902, 1903], sent: string[] = [], game = games[id]!;
-  let now = Date.UTC(2026, 11, 26), seed = 5;
+test.each(Object.keys(games))('%s says no answer too early', (id) => {
+  const early: string[] = [], game = games[id]!;
+  let now = Date.UTC(2026, 11, 26), seed = 5, sent = 0, revealed = 0;
   const session = new Session('ABCD', games, now, () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; });
-  const link = (): Link => ({ send: (m) => { sent.push(m); } });
+  const link = (): Link => ({
+    send: (m) => {
+      sent++;
+      const s = (session as unknown as { state: Asking | null }).state;
+      s?.questions?.forEach(({ fact }, n) => {
+        if (!fact || !m.includes(JSON.stringify(fact))) return;
+        if (n < s.at || (n === s.at && REVEALED.includes(s.phase))) revealed++; else early.push(fact);
+      });
+    },
+  });
   session.watch(link(), now);
-  const all = Array.from({ length: Math.max(3, game.players.min) }, (_, i) => session.join(link(), `N${i}`, `t${i}`, now, undefined, born[i % 3]) as Member);
-  expect(all.map((m) => m.born).slice(0, 3)).toEqual(born);
+  const all = Array.from({ length: Math.max(3, game.players.min) }, (_, i) => session.join(link(), `N${i}`, `t${i}`, now) as Member);
   session.message(all[0]!, { t: 'start', game: id }, now);
   for (let round = 0; round < 60; round++) {
     for (const m of all) for (const value of VALUES) session.message(m, { t: 'move', move: { t: 'guess', value } }, now);
@@ -22,14 +33,8 @@ test.each(Object.keys(games))('%s never sends the year of birth of anybody', (id
     for (const t of ['skip', 'next']) session.message(all[0]!, { t: 'move', move: { t } }, now);
     for (let i = 0; i < 160; i++) session.tick((now += 250));
   }
-  expect(sent.length).toBeGreaterThan(20);
-  const keys = new Set<string>(), values = new Set<string>();
-  const look = (v: unknown): void => {
-    if (typeof v === 'number' || typeof v === 'string') values.add(String(v));
-    if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { keys.add(k); look(x); }
-  };
-  for (const m of sent) look(JSON.parse(m));
-  expect([...keys].filter((k) => /born|birth/i.test(k))).toEqual([]);
-  // The answer to a question may be one of them by chance, but not all three
-  expect(born.every((b) => values.has(String(b)))).toBe(false);
+  expect(sent).toBeGreaterThan(20);
+  expect(early).toEqual([]);
+  // Only worth something if the answers came at all
+  if ((session as unknown as { state: Asking }).state.questions) expect(revealed).toBeGreaterThan(5);
 });

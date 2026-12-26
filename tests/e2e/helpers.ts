@@ -32,9 +32,7 @@ export async function join(browser: Browser, code: string, name: string, width =
   const page = listen(await (await phoneContext(browser, width, height)).newPage());
   await page.goto(`/#${code}`);
   await page.locator('#name').fill(name);
-  await page.getByRole('button', { name: 'Weiter' }).tap();
-  // The year of birth is asked once on every phone
-  await page.getByRole('button', { name: 'Weglassen' }).tap();
+  await page.getByRole('button', { name: 'Mitspielen' }).tap();
   await expect(page.getByRole('heading')).toHaveText('Wer willst du sein?');
   if (choosing) await choosing(page);
   // The first free one is marked already
@@ -112,7 +110,7 @@ export async function measure(page: Page, what: string): Promise<void> {
       if (e.tagName !== 'INPUT' && !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`too wide: ${name}`);
       if (e.textContent && !(e instanceof SVGElement) && parseFloat(getComputedStyle(e).fontSize) < 20) out.push(`small text: ${name}`);
     });
-    const parts = Array.from(document.querySelectorAll('.phone > .time, .ready > *, .ready-choices > *, .ready-options > *, .several-all > *, .message-words > *, .born > *, .born-words > *, .born-buttons > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    const parts = Array.from(document.querySelectorAll('.phone > .time, .ready > *, .ready-choices > *, .ready-options > *, .several-all > *, .message-words > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
     parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
       if (a.e.contains(b.e) || b.e.contains(a.e)) return;
       if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);

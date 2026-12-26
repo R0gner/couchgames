@@ -7,31 +7,20 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     const { tv, code } = await newRound(browser);
     const blank = await (await phoneContext(browser, width, height)).newPage();
     await blank.goto('/');
+    // What an earlier version has remembered is deleted
+    await blank.evaluate(() => localStorage.setItem('couch.born', '1950'));
+    await blank.reload();
     await measure(blank, 'code');
+    expect(await blank.evaluate(() => localStorage.getItem('couch.born'))).toBeNull();
     await shot(blank, `${size}-1-code`);
     await blank.locator('#code').fill('zzzz');
     await blank.getByRole('button', { name: 'Weiter' }).tap();
     await blank.locator('#name').fill('Erna');
     await measure(blank, 'name');
     await shot(blank, `${size}-2-name`);
-    await blank.getByRole('button', { name: 'Weiter' }).tap();
-    await measure(blank, 'year of birth');
-    const digit = (d: string) => blank.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
-    for (const d of '1066') await digit(d);
-    await expect(blank.getByRole('alert')).toBeVisible();
-    await expect(blank.getByRole('button', { name: 'Mitspielen' })).toBeDisabled();
-    await measure(blank, 'a year that cannot be');
-    for (let i = 0; i < 3; i++) await blank.getByRole('button', { name: 'Letzte Ziffer' }).tap();
-    for (const d of '950') await digit(d);
-    await shot(blank, `${size}-2-born`);
     await blank.getByRole('button', { name: 'Mitspielen' }).tap();
     await expect(blank.getByText('Diese Runde gibt es nicht')).toBeVisible();
     await measure(blank, 'wrong code');
-    // It has said its year already, and is not asked again
-    await blank.locator('#code').fill('zzzz');
-    await blank.getByRole('button', { name: 'Weiter' }).tap();
-    await blank.getByRole('button', { name: 'Mitspielen' }).tap();
-    await expect(blank.getByText('Diese Runde gibt es nicht')).toBeVisible();
 
     // The longest names there can be
     const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);

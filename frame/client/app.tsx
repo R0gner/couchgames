@@ -52,8 +52,6 @@ export function App() {
   const [busy, setBusy] = useState(false);
   /** Has just sat down, so they choose who they want to be */
   const [fresh, setFresh] = useState(false);
-  /** Wants to change what they have said about themselves */
-  const [changing, setChanging] = useState(false);
   const connection = useRef<Connection | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
 
@@ -173,7 +171,7 @@ export function App() {
   if (session?.you && c) {
     return (
       <>
-        <Phone choose={fresh} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); setChanging(true); }} />
+        <Phone choose={fresh} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
         {lost}
       </>
     );
@@ -181,9 +179,9 @@ export function App() {
   return (
     <>
       <Join
-        code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy} changing={changing}
+        code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy}
         onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace(placeOf(`#${code}`)); }}
-        onJoin={(code, name, born) => { save('name', name); save('born', born); setChanging(false); setFresh(true); connect({ t: 'join', code, name, born: born || undefined, look: load<string>('look') ?? undefined }); }}
+        onJoin={(code, name) => { save('name', name); setFresh(true); connect({ t: 'join', code, name, look: load<string>('look') ?? undefined }); }}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
       />
       {lost}

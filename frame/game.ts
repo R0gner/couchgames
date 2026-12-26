@@ -26,11 +26,6 @@ export interface Context {
   /** Ids of content that this group has seen lately. The frame remembers what a game reports as used. */
   seen: ReadonlySet<string>;
   use(id: string): void;
-  /**
-   * The year of birth of whoever has told it, for choosing what suits everybody. Nobody else may ever see it: it belongs in no view.
-   * It is not part of PlayerInfo for that reason, and a Map, which becomes {} if it gets into a message by mistake.
-   */
-  born?: ReadonlyMap<PlayerId, number>;
 }
 
 /** At most this many points for one question or round. Somebody average gets about half. A longer game counts more. */

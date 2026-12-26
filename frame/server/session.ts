@@ -1,7 +1,7 @@
 /** One evening: seats, screens and the game that is being played. No network and no clock in here, so that tests can play it. */
 import { ROUND_POINTS, type Context, type Game, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
-import { MAX_PLAYERS, cleanBorn, cleanName, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
+import { MAX_PLAYERS, cleanName, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
 
 export interface Link { send(message: string): void }
 
@@ -15,8 +15,6 @@ export interface Member {
   /** When the connection was lost */
   goneAt: number;
   points: number;
-  /** Year of birth if they have told it. Only the rules get it, for choosing: it belongs in no message and in no log. */
-  born?: number;
 }
 
 /** A phone that sleeps for a moment is not gone yet */
@@ -65,12 +63,12 @@ export class Session {
     for (const id of ids.slice(-SEEN_MOST)) if (typeof id === 'string' && id.length <= 60) this.seen.add(id);
   }
 
-  join(link: Link, wanted: unknown, token: string, now: number, look?: unknown, year?: unknown): Member | 'full' {
+  join(link: Link, wanted: unknown, token: string, now: number, look?: unknown): Member | 'full' {
     this.now = now;
-    const name = cleanName(wanted) || 'Gast', born = cleanBorn(year, now);
+    const name = cleanName(wanted) || 'Gast';
     // Scanned again with another browser: the same name takes its own seat back
     const own = this.members.find((m) => !m.link && m.name.toLowerCase() === name.toLowerCase());
-    if (own) { own.born = born ?? own.born; return this.seat(own, link); }
+    if (own) return this.seat(own, link);
     if (this.members.length >= MAX_PLAYERS) {
       const gone = this.members.filter((m) => !m.link).sort((a, b) => a.goneAt - b.goneAt)[0];
       if (!gone) return 'full';
@@ -79,7 +77,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, look: this.freeLook(look), link: null, goneAt: 0, points: 0, born };
+    const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, look: this.freeLook(look), link: null, goneAt: 0, points: 0 };
     this.members.push(member);
     return this.seat(member, link);
   }
@@ -191,7 +189,6 @@ export class Session {
     return {
       now: this.now, random: this.random, host: this.host ?? '', seen: this.seen,
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m) })),
-      born: new Map(this.members.flatMap((m) => (m.born === undefined ? [] : [[m.id, m.born] as const]))),
       use: (id) => { this.seen.delete(id); this.seen.add(id); },
     };
   }
