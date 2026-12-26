@@ -4,6 +4,7 @@ export const text = {
   name: 'Wer flunkert?',
   intro: ['Hier erscheint ein Satz mit einer Lücke.', 'Du erfindest etwas Falsches, das echt klingt.', 'Dann suchen alle die Wahrheit.', 'Fallen andere auf dich herein, bekommst du auch Punkte.'],
   introPhone: 'Gleich kommt der erste Satz. Er steht auf dem Fernseher und hier.',
+  better: 'Ab drei Leuten macht es noch mehr Spaß.',
   introNext: 'Verstanden, weiter',
   round: (n: number, of: number) => `Runde ${n} von ${of}`,
   /** The gap in the sentence, wide enough to be seen */

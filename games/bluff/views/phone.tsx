@@ -105,7 +105,7 @@ function End({ session, view, you, isHost, again, lobby }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{props.session.players.length < 3 && <p>{text.better}</p>}{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
     case 'write':
     case 'choose': return <Ask {...props} />;
     case 'reveal': return view.result ? <Result {...props} /> : <LookAtTv title={text.lookNow} />;
