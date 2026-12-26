@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { GAME_POINTS, ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
-import { PLAN, QUESTIONS, pick } from './pick';
+import { LENGTHS, PLAN, pick, sortOf } from './pick';
 import { amount, number, place, share, year } from './questions/examples';
 import { TIME, guess, type State } from './rules';
 import type { Question } from './types';
@@ -25,34 +25,37 @@ function table(names: string[], questions?: Question[]) {
 }
 const LONG = 60_000;
 
-test('ten questions, nothing twice, the first one is a number', () => {
+test('ten questions, nothing twice, the first one is easy to explain', () => {
   const { state } = table(['A']);
   expect(state.questions).toHaveLength(10);
   expect(new Set(state.questions.map((q) => q.id)).size).toBe(10);
-  expect(state.questions[0]!.kind).toBe('number');
+  expect(['number', 'place', 'year']).toContain(state.questions[0]!.kind);
   expect(JSON.parse(JSON.stringify(state))).toEqual(state);
 });
 
-test('every game has as many of each kind as the table says, in an order that suits', () => {
-  expect(Object.values(PLAN).reduce((sum, p) => sum + p.times, 0)).toBe(QUESTIONS);
+test('a game of every length is mixed as PLAN says', () => {
   const { ctx } = table(['A']);
-  for (let game = 0; game < 300; game++) {
-    const kinds = (guess.start(ctx) as State).questions.map((q) => q.kind);
-    for (const [kind, { times }] of Object.entries(PLAN)) expect(kinds.filter((k) => k === kind)).toHaveLength(times);
-    expect(kinds[0]).toBe('number');
-    expect(kinds[9]).not.toBe('amount');
-    kinds.slice(2).forEach((k, i) => expect(k === kinds[i] && k === kinds[i + 1]).toBe(false));
+  const makers = { amount: () => ({ ...amount, id: `a${ctx.random()}` }) };
+  for (const count of LENGTHS) for (let game = 0; game < 100; game++) {
+    const all = pick(ctx, count, makers), sorts = all.map(sortOf), kinds = all.map((q) => q.kind);
+    expect(all).toHaveLength(count);
+    expect(new Set(all.map((q) => q.id)).size).toBe(count);
+    for (const s of sorts) expect(PLAN[s].on, s).toBe(true);
+    for (const s of new Set(sorts)) expect(sorts.filter((x) => x === s).length).toBeLessThanOrEqual(PLAN[s].most ?? count);
+    for (const s of [sorts[0]!, sorts[count - 1]!]) expect(PLAN[s].inside).toBeFalsy();
+    expect(['number', 'place', 'year']).toContain(kinds[0]);
+    kinds.slice(1).forEach((k, i) => expect(k).not.toBe(kinds[i]));
   }
   // Only one kind left: better the same again than no game
   const only = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
-  expect(pick(ctx, {}, only)).toHaveLength(10);
+  expect(pick(ctx, 10, {}, only)).toHaveLength(10);
 });
 
 test('what was seen comes only when there is nothing new, the oldest first', () => {
   const { ctx } = table(['A']);
   const pool = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
   ctx.seen = new Set(['n3', 'n4', 'n5']);
-  const ids = pick(ctx, {}, pool).map((q) => q.id);
+  const ids = pick(ctx, 10, {}, pool).map((q) => q.id);
   expect(ids).toContain('n3');
   expect(ids).not.toContain('n4');
   expect(ids).not.toContain('n5');

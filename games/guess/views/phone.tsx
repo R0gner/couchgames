@@ -6,7 +6,7 @@ import { LookAtTv } from '../../../frame/client/phone';
 import { formatPoints, names } from '../../../frame/texts/de';
 import type { PhoneView } from '../rules';
 import { text } from '../texts/de';
-import { kindViews } from './kinds';
+import { viewsOf } from './kinds';
 
 type Props = PhoneProps<PhoneView>;
 
@@ -23,7 +23,7 @@ function Skip({ who, onYes }: { who: string; onYes(): void }) {
 }
 
 function Ask({ session, view, you, move }: Props) {
-  const q = view.question!, kind = kindViews[q.kind], me = session.players.find((p) => p.id === you)!;
+  const q = view.question!, kind = viewsOf(q.kind), me = session.players.find((p) => p.id === you)!;
   if (view.mine !== null && !view.editing) {
     const others = names(session.players.filter((p) => view.waiting.includes(p.id) && p.id !== you).map((p) => p.name));
     return (
@@ -47,7 +47,7 @@ function Result({ session, view, you, move }: Props) {
     <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
         {r ? <p>{r.off === 0 ? text.exact : text.off(q.kind, r.off)}</p> : <p>{text.noGuessMore}</p>}
-        {r && r.off > 0 && <p>{text.right} <b>{kindViews[q.kind].answer(r.answer, q)}</b></p>}
+        {r && r.off > 0 && <p>{text.right} <b>{viewsOf(q.kind).answer(r.answer, q)}</b></p>}
         {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
       </Message>
     </div>

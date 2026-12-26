@@ -1,6 +1,4 @@
-import type { NumberQuestion, PlaceQuestion, YearQuestion } from '../types';
-
-export type WrittenQuestion = NumberQuestion | PlaceQuestion | YearQuestion;
+import type { WrittenQuestion } from '../types';
 
 /** Every list that a file in this folder exports takes part in the game. */
 const files = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./index.ts', '!./examples.ts', '!./*.test.ts'], { eager: true });

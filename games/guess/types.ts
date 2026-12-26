@@ -33,14 +33,19 @@ export interface NumberQuestion extends Base {
   scale: 'ratio' | { span: number };
 }
 
-/** Where was this photo taken? Tapped on the map of the world. */
+/**
+ * Where is it? Tapped on a map. With a photo ("Wo wurde das aufgenommen?"), or without: then the text says it all,
+ * the name of a town or a riddle (at most 140 characters). The id says what it is: place-... for a photo, town-..., riddle-...
+ */
 export interface PlaceQuestion extends Base {
   kind: 'place';
   lat: number;
   lon: number;
   /** "Niagarafälle, Kanada" */
   name: string;
-  picture: Picture;
+  picture?: Picture;
+  /** Which map the phone and the reveal show, without it the world */
+  map?: 'world' | 'germany';
 }
 
 /** What year is it from? Typed in with the keypad, 1000 to this year. */
@@ -62,4 +67,66 @@ export interface AmountQuestion {
   seed: number;
 }
 
-export type Question = NumberQuestion | PlaceQuestion | YearQuestion | AmountQuestion;
+/** Which country is it? Tapped on the map of the world, the whole country lights up. */
+export interface CountryQuestion extends Base {
+  kind: 'country';
+  show: 'flag' | 'outline';
+  /** ISO 3166 alpha-2, upper case: "PE" */
+  country: string;
+  /** "Peru" */
+  name: string;
+}
+
+/** How old is this person on the photo? Typed in with the keypad, 1 to 120. The text does not say the year. */
+export interface AgeQuestion extends Base {
+  kind: 'age';
+  answer: number;
+  /** "Konrad Adenauer" */
+  name: string;
+  picture: Picture;
+}
+
+/** Press stop after so many seconds, measured on the phone. Made up by chance, not written down. */
+export interface SecondsQuestion {
+  kind: 'seconds';
+  id: string;
+  text: string;
+  /** 4 to 25 */
+  answer: number;
+}
+
+/** Draw a shape from memory. The shapes are a list in draw/. */
+export interface DrawQuestion {
+  kind: 'draw';
+  id: string;
+  text: string;
+  shape: string;
+}
+
+/** The rest of a proverb, typed in. The text is its beginning: "Morgenstund hat ..." */
+export interface WordQuestion extends Base {
+  kind: 'word';
+  answer: string;
+  /** Other endings that are just as right */
+  also?: string[];
+}
+
+/** What is to be heard? Four answers, one of them is right. The file is in games/guess/sounds/, MP3. */
+export interface SoundQuestion extends Base {
+  kind: 'sound';
+  file: string;
+  /** How long the sound is */
+  seconds: number;
+  author: string;
+  license: string;
+  origin: string;
+  /** Exactly four, the right one is among them. The game shuffles them. */
+  options: string[];
+  answer: string;
+}
+
+export type Question =
+  | NumberQuestion | PlaceQuestion | YearQuestion | AmountQuestion
+  | CountryQuestion | AgeQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion;
+/** Those that are written down in questions/ */
+export type WrittenQuestion = Exclude<Question, AmountQuestion | SecondsQuestion | DrawQuestion>;

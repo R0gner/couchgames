@@ -4,7 +4,7 @@ import { COLORS } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
 import { formatNumber } from '../../../frame/texts/de';
 import { TIME, type GuessView } from '../rules';
-import { kindViews, type RevealProps } from './kinds';
+import { viewsOf, type RevealProps } from './kinds';
 import { Photo, Scene } from './pictures';
 
 /** Where a value is on the line, 0 to 1. Very different numbers are shown by ratio, otherwise the small ones would all be in one spot. */
@@ -82,7 +82,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
       <div class="line-axis" />
       <div class="line-answer-space">
         {answer !== null && view.answer
-          ? <Answer at={x(answer)}>{kindViews[question.kind].answer(view.answer, question)}</Answer>
+          ? <Answer at={x(answer)}>{viewsOf(question.kind).answer(view.answer, question)}</Answer>
           : <div class="line-wait" style={{ '--delay': `${TIME.beforeGuesses + guesses.length * TIME.perGuess}ms` }}><u /><u /><u /></div>}
       </div>
     </div>

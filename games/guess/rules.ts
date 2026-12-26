@@ -171,7 +171,7 @@ function questionView(s: State, ctx: Context, tv: boolean): QuestionView | null 
   const view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '' };
   if (q.kind === 'amount') view.visible = s.phase === 'show' || visible(s, ctx);
   if (!tv) return view;
-  if ('picture' in q) view.picture = hash(q.picture.file);
+  if ('picture' in q && q.picture) view.picture = hash(q.picture.file);
   // The TV has to know what it draws. The phones do not.
   if (q.kind === 'amount' && view.visible) view.scene = q;
   return view;
@@ -185,7 +185,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
 
   start(ctx) {
     return {
-      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, { amount: amountMaker(ctx.random) }), at: 0,
+      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, 10, { amount: amountMaker(ctx.random) }), at: 0,
       guesses: {}, editing: [], absent: [], readyAt: 0, points: {}, total: {},
     };
   },
@@ -253,7 +253,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
         id, value: s.guesses[id]!, ...(answered ? { points: s.points[id]!, off: kind.off(q, s.guesses[id]!) } : {}),
       })) : [],
       answer: answered ? kind.answer(q) : null,
-      credit: answered && 'picture' in q ? { author: q.picture.author, license: q.picture.license } : null,
+      credit: answered && 'picture' in q && q.picture ? { author: q.picture.author, license: q.picture.license } : null,
       total: s.total,
     };
   },

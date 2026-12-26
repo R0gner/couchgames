@@ -54,5 +54,6 @@ const place: Kind<PlaceQuestion> = {
   answer: (q) => ({ value: { lat: q.lat, lon: q.lon }, name: q.name, fact: q.fact }),
 };
 
-const kinds = { number, amount, year, place };
+/** Kinds that are not there yet must not be switched on in PLAN */
+const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place };
 export const kindOf = (q: Question): Kind => kinds[q.kind] as Kind;

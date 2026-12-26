@@ -1,3 +1,4 @@
+import type { Question } from '../types';
 import { formatNumber } from '../../../frame/texts/de';
 
 const years = (n: number) => (n === 1 ? '1 Jahr' : `${formatNumber(n)} Jahre`);
@@ -8,7 +9,7 @@ export const text = {
   introPhone: 'Gleich kommt die erste Frage. Sie steht auf dem Fernseher und hier.',
   introNext: 'Verstanden, weiter',
   question: (n: number, of: number) => `Frage ${n} von ${of}`,
-  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', amount: 'Schau genau hin, gleich ist das Bild weg' },
+  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', amount: 'Schau genau hin, gleich ist das Bild weg' } as Partial<Record<Question['kind'], string>>,
   amountGone: 'Tippe deine Schätzung ins Handy',
   waiting: (who: string) => `Wir warten noch auf ${who}`,
   ready: 'Alle sind fertig',

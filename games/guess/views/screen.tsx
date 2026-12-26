@@ -8,7 +8,7 @@ import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/de';
 import type { ScreenView } from '../rules';
 import { text } from '../texts/de';
-import { kindViews } from './kinds';
+import { viewsOf } from './kinds';
 import { Fact } from './pictures';
 
 type Props = ScreenProps<ScreenView>;
@@ -131,8 +131,8 @@ export function Screen({ session, view }: Props) {
   if (phase === 'end') return <End session={session} view={view} />;
   const q = view.question;
   if (!q) return null;
-  const { Ask, Reveal } = kindViews[q.kind], showing = phase === 'show';
-  const hint = q.kind === 'amount' && !q.visible ? text.amountGone : text.hint[q.kind];
+  const { Ask, Reveal } = viewsOf(q.kind), showing = phase === 'show';
+  const hint = q.kind === 'amount' && !q.visible ? text.amountGone : text.hint[q.kind] ?? '';
   const someDone = done.length > 0;
   return (
     <div class={`screen guess kind-${q.kind} ${showing ? 'showing' : 'asking'} step-${step}`}>

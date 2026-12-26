@@ -4,7 +4,7 @@ import { places } from './places';
 import { years } from './years';
 
 const folder = new URL('../pictures/', import.meta.url);
-const all = [...places, ...years];
+const all = [...places, ...years].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 
 /** Width and height of a WebP file, and which chunks it has */

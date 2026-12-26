@@ -3,25 +3,53 @@ import { number, share } from './questions/examples';
 import { questions } from './questions/index';
 import type { Question } from './types';
 
-type KindName = Question['kind'];
+export type KindName = Question['kind'];
+/** Like the kinds, but places are told apart by what they are asked with: a photo, the name of a town, a riddle */
+export type Sort = Exclude<KindName, 'place'> | 'photo' | 'town' | 'riddle';
 
-/** Which kinds come in a game, and how often. A new kind needs a line here, all together are QUESTIONS. */
-export const PLAN: Readonly<Record<KindName, { times: number; /** Never the first or the last question */ inside?: boolean }>> = {
-  number: { times: 3 },
-  place: { times: 3 },
-  year: { times: 3 },
-  amount: { times: 1, inside: true },
+interface Plan {
+  /** false: does not come at all. This is the switch. */
+  on: boolean;
+  /** So many at most in one game */
+  most?: number;
+  /** Never the first or the last question */
+  inside?: boolean;
+}
+/** Which questions come in a game. A new kind needs a line here. */
+export const PLAN: Readonly<Record<Sort, Plan>> = {
+  number: { on: true },
+  photo: { on: true },
+  town: { on: false },
+  riddle: { on: false },
+  year: { on: true },
+  country: { on: false },
+  age: { on: false },
+  sound: { on: false },
+  word: { on: false },
+  draw: { on: false, most: 1, inside: true },
+  seconds: { on: false, most: 1, inside: true },
+  amount: { on: true, most: 1, inside: true },
 };
-export const QUESTIONS = 10;
-/** The easiest one to explain begins */
-const FIRST: KindName = 'number';
-/** Never this many of one kind one after the other */
-const IN_A_ROW = 3;
+/** What the game is mostly about, evenly. Those in one list take turns. One of them begins. */
+const MAIN: readonly (readonly Sort[])[] = [['number'], ['photo', 'town', 'riddle'], ['year']];
+const MAIN_SHARE = 0.6;
+const EXTRA: readonly Sort[] = ['country', 'age', 'sound', 'word', 'draw', 'seconds', 'amount'];
 
-/** Makes up a new question of a kind that is not written down. amounts/ is one. */
+/** How many questions the host can choose */
+export const LENGTHS = [10, 15, 20] as const;
+export const USUAL = 15;
+
+/** Makes up a new question of a kind that is not written down */
 export type Maker = (ctx: Context, n: number) => Question;
+export type Makers = Partial<Record<Sort, Maker>>;
 
-const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
+export const sortOf = (q: Question): Sort => {
+  if (q.kind !== 'place') return q.kind;
+  if (q.picture) return 'photo';
+  return q.id.startsWith('riddle-') ? 'riddle' : 'town';
+};
+
+export const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   const out = list.slice();
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));
@@ -30,32 +58,57 @@ const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   return out;
 };
 
-/** The order suits everybody: starts with the easiest, nothing at the ends that does not belong there, no kind too often in a row */
-const good = (kinds: readonly KindName[]): boolean =>
-  (kinds[0] === FIRST || !kinds.includes(FIRST))
-  && !PLAN[kinds[0]!].inside && !PLAN[kinds[kinds.length - 1]!].inside
-  && !kinds.some((k, i) => i >= IN_A_ROW - 1 && kinds.slice(i - IN_A_ROW + 1, i).every((other) => other === k));
+/** Never the same kind twice in a row, what does not belong at the ends is not there, and something of MAIN begins. null if it did not work out. */
+function arrange(chosen: readonly Question[], random: () => number): Question[] | null {
+  const main = MAIN.reduce<Sort[]>((all, list) => all.concat(list), []);
+  const left = new Map<KindName, Question[]>(), out: Question[] = [];
+  for (const q of shuffled(chosen, random)) left.set(q.kind, (left.get(q.kind) ?? []).concat(q));
+  while (out.length < chosen.length) {
+    const last = out[out.length - 1]?.kind, end = !out.length || out.length === chosen.length - 1;
+    const may = Array.from(left.entries()).filter(([kind, list]) => {
+      if (!list.length || kind === last) return false;
+      const sort = sortOf(list[0]!);
+      return !(end && PLAN[sort].inside) && (out.length > 0 || main.includes(sort));
+    });
+    // Those with the most left come more often, so that they do not all remain for the end
+    const weights = may.map(([, list]) => list.length ** 2);
+    let at = random() * weights.reduce((a, b) => a + b, 0);
+    const chosenOne = may.find((_, i) => (at -= weights[i]!) < 0) ?? may[0];
+    if (!chosenOne) return null;
+    out.push(chosenOne[1].shift()!);
+  }
+  return out;
+}
 
-/** The questions of one game: as many of every kind as PLAN says, and nothing this group has seen as long as there is something new. */
-export function pick(ctx: Context, makers: Partial<Record<KindName, Maker>> = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
+/** The questions of one game: about 60 % of MAIN, the rest as different as possible, and nothing this group has seen as long as there is something new. */
+export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const all = Object.keys(PLAN) as KindName[], piles = {} as Record<KindName, Question[]>;
-  for (const kind of all) {
-    const make = makers[kind];
-    piles[kind] = make
-      ? Array.from({ length: PLAN[kind].times }, (_, n) => make(ctx, n))
-      // New ones first, then what was seen the longest ago
-      : shuffled(pool.filter((q) => q.kind === kind), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1));
+  const piles = new Map<Sort, Question[]>(), had = new Map<Sort, number>();
+  // New ones first, then what was seen the longest ago
+  for (const q of shuffled(pool, ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
+  for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: PLAN[sort].most ?? count }, (_, n) => makers[sort]!(ctx, n)));
+
+  const free = (sort: Sort) => PLAN[sort].on && (had.get(sort) ?? 0) < (PLAN[sort].most ?? count) && !!piles.get(sort)?.length;
+  const times = (sort: Sort) => had.get(sort) ?? 0;
+  const chosen: Question[] = [];
+  const take = (sort: Sort): void => { had.set(sort, times(sort) + 1); chosen.push(piles.get(sort)!.shift()!); };
+  /** One more of whatever there has been the least of, chance decides between equals. false: there is nothing left. */
+  const least = (groups: readonly (readonly Sort[])[]): boolean => {
+    const total = (group: readonly Sort[]) => group.reduce((sum, s) => sum + times(s), 0);
+    const group = shuffled(groups.map((g) => g), ctx.random).filter((g) => g.some(free)).sort((a, b) => total(a) - total(b))[0];
+    if (!group) return false;
+    take(shuffled(group.filter(free), ctx.random).sort((a, b) => times(a) - times(b))[0]!);
+    return true;
+  };
+  const main = Math.round(count * MAIN_SHARE), extra = EXTRA.map((sort) => [sort]);
+  while (chosen.length < main && least(MAIN)) { /* taken */ }
+  while (chosen.length < count && least(extra)) { /* taken */ }
+  while (chosen.length < count && least(MAIN)) { /* taken */ }
+
+  for (let i = 0; i < 300; i++) {
+    const order = arrange(chosen, ctx.random);
+    if (order) return order;
   }
-  const chosen = all.flatMap((kind) => piles[kind].splice(0, PLAN[kind].times));
-  // Too few of one kind: the others fill the gap, evenly
-  while (chosen.length < QUESTIONS) {
-    const more = all.filter((kind) => piles[kind].length);
-    if (!more.length) break;
-    for (const kind of more) if (chosen.length < QUESTIONS) chosen.push(piles[kind].shift()!);
-  }
-  let order = shuffled(chosen, ctx.random);
-  // With the usual table every tenth order or so fits. Without enough kinds none may, then any will do.
-  for (let i = 0; i < 1000 && !good(order.map((q) => q.kind)); i++) order = shuffled(chosen, ctx.random);
-  return order;
+  // Too few kinds for that: better in any order than no game
+  return shuffled(chosen, ctx.random);
 }

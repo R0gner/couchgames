@@ -26,11 +26,13 @@ interface KindViews {
 
 const withUnit = (g: Guess, q: QuestionView) => `${formatNumber(g as number)} ${q.unit}`.trim();
 
-export const kindViews: Record<Question['kind'], KindViews> = {
+const views: Partial<Record<Question['kind'], KindViews>> = {
   number: { Input: NumberInput, Ask: Wonder, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   amount: { Input: NumberInput, Ask: Scene, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   year: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
   place: { Input: PlaceInput, Ask: Photo, Reveal: PlaceReveal, say: () => text.sentPlace, answer: (a) => a.name ?? '' },
 };
 
+/** Everything that is switched on in PLAN is there */
+export const viewsOf = (kind: Question['kind']): KindViews => views[kind]!;
 export const isPlace = (g: Guess): g is LatLon => typeof g === 'object';
