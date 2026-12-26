@@ -36,14 +36,18 @@ jobs:
     name: Browser tests (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # Three machines, a whole game takes minutes. A new spec is in the last part by itself.
+    # Six machines, because whole games take minutes: every part should stay below three. A new spec is in the last part
+    # by itself. If that gets too long, give it a part here and add it to the exceptions of the last one.
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { part: phone, only: '--project=games phone.spec' }
-          - { part: evening, only: '--project=games evening.spec bluff.spec' }
-          - { part: others, only: '--grep-invert "(phone|evening|bluff).spec"' }
+          - { part: phone-1, only: '--project=games phone.spec --fully-parallel --shard=1/2' }
+          - { part: phone-2, only: '--project=games phone.spec --fully-parallel --shard=2/2' }
+          - { part: evening, only: '--project=games evening.spec look.spec' }
+          - { part: bluff, only: '--project=games bluff.spec painter.spec' }
+          - { part: time, only: '--project=games time.spec trial.spec' }
+          - { part: others, only: '--grep-invert "(phone|evening|look|bluff|painter|time|trial).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
