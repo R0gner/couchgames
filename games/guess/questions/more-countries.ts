@@ -33,11 +33,6 @@ export const moreCountries: CountryQuestion[] = [
     source: 'https://de.wikipedia.org/wiki/Flagge_Georgiens',
   },
   {
-    kind: 'country', id: 'flag-lb', show: 'flag', country: 'LB', name: 'Libanon', text: 'Welches Land hat diese Flagge?',
-    fact: 'Für den Baum gibt es eine Vorschrift: Die Zeder muss die roten Streifen berühren.',
-    source: 'https://de.wikipedia.org/wiki/Flagge_des_Libanon',
-  },
-  {
     kind: 'country', id: 'flag-pk', show: 'flag', country: 'PK', name: 'Pakistan', text: 'Welches Land hat diese Flagge?',
     fact: 'Der Mond steht für den Fortschritt, der Stern für Licht und Wissen.',
     source: 'https://de.wikipedia.org/wiki/Flagge_Pakistans',
