@@ -1,0 +1,28 @@
+import { execSync } from 'node:child_process';
+import { defineConfig, type Plugin } from 'vite';
+
+const commit = () => { try { return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
+/** Browser and server must come from the same build: a page that is older than the server loads itself again. */
+const build = process.env.COUCH_BUILD || commit().slice(0, 7) || 'dev';
+
+/** Shows which version is online */
+const versionFile = (): Plugin => ({
+  name: 'version-file',
+  apply: (_, env) => env.command === 'build' && !env.isSsrBuild,
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ build, commit: commit(), version: build })}\n` }); },
+});
+
+const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
+
+export default defineConfig(({ isSsrBuild }) => ({
+  define: { __BUILD__: JSON.stringify(build) },
+  plugins: [versionFile()],
+  server: { proxy },
+  preview: { proxy },
+  // The server becomes one single file without node_modules
+  ssr: { noExternal: true },
+  build: isSsrBuild
+    ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs' } } }
+    // Old phones and televisions. The names of pictures would give answers away, so files are only called by their hash.
+    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { output: { assetFileNames: 'assets/[hash][extname]' } } },
+}));

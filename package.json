@@ -1,0 +1,31 @@
+{
+  "name": "couchgames",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Party games with the picture on the TV and phones as controllers",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "npm run build:server && node dist-server/server.mjs",
+    "types": "tsc --noEmit",
+    "build": "tsc --noEmit && npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "vite build --ssr frame/server/index.ts --outDir dist-server",
+    "start": "node dist-server/server.mjs",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "preact": "^11.3.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
