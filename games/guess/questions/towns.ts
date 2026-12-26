@@ -9,17 +9,17 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-hamburg', map: 'germany', text: 'Wo liegt Hamburg?', name: 'Hamburg', lat: 53.551, lon: 9.993,
-    fact: 'Hamburg hat mehr Brücken als Venedig, nämlich rund 2500.',
+    fact: 'Mit rund 2500 Brücken gilt sie als eine der brückenreichsten Städte in Europa.',
     source: 'https://de.wikipedia.org/wiki/Hamburg',
   },
   {
     kind: 'place', id: 'town-muenchen', map: 'germany', text: 'Wo liegt München?', name: 'München', lat: 48.140, lon: 11.574,
-    fact: 'Die Frauenkirche hat zwei Türme, die nicht ganz gleich hoch sind.',
-    source: 'https://de.wikipedia.org/wiki/M%C3%BCnchen',
+    fact: 'Die Türme der Frauenkirche sind nicht ganz gleich hoch. Der Unterschied beträgt zwölf Zentimeter.',
+    source: 'https://de.wikipedia.org/wiki/Frauenkirche_(M%C3%BCnchen)',
   },
   {
     kind: 'place', id: 'town-berlin', map: 'germany', text: 'Wo liegt Berlin?', name: 'Berlin', lat: 52.519, lon: 13.408,
-    fact: 'Mehr als ein Drittel der Stadt besteht aus Wald, Parks und Wasser.',
+    fact: 'Mehr als ein Drittel der Stadt besteht aus Grünanlagen und Erholungsflächen.',
     source: 'https://de.wikipedia.org/wiki/Berlin',
   },
   {
@@ -29,22 +29,22 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-frankfurt-am-main', map: 'germany', text: 'Wo liegt Frankfurt am Main?', name: 'Frankfurt am Main', lat: 50.111, lon: 8.682,
-    fact: 'Hier kam 1749 Johann Wolfgang Goethe zur Welt.',
+    fact: 'Hier steht das Haus, in dem Johann Wolfgang von Goethe geboren wurde.',
     source: 'https://de.wikipedia.org/wiki/Frankfurt_am_Main',
   },
   {
     kind: 'place', id: 'town-stuttgart', map: 'germany', text: 'Wo liegt Stuttgart?', name: 'Stuttgart', lat: 48.776, lon: 9.183,
-    fact: 'Der Fernsehturm von 1956 war das Vorbild für viele andere in der ganzen Welt.',
+    fact: 'Hier steht der erste Fernsehturm der Welt aus Stahlbeton. Er wurde zum Vorbild für viele andere.',
     source: 'https://de.wikipedia.org/wiki/Stuttgart',
   },
   {
     kind: 'place', id: 'town-dresden', map: 'germany', text: 'Wo liegt Dresden?', name: 'Dresden', lat: 51.049, lon: 13.738,
-    fact: 'Der Striezelmarkt, einer der ältesten Weihnachtsmärkte, wurde 1434 zum ersten Mal erwähnt.',
+    fact: 'Den Striezelmarkt gibt es seit 1434. Er ist einer der ältesten Weihnachtsmärkte in Deutschland.',
     source: 'https://de.wikipedia.org/wiki/Dresden',
   },
   {
     kind: 'place', id: 'town-leipzig', map: 'germany', text: 'Wo liegt Leipzig?', name: 'Leipzig', lat: 51.340, lon: 12.375,
-    fact: 'Johann Sebastian Bach war hier 27 Jahre lang Thomaskantor.',
+    fact: 'Johann Sebastian Bach war hier Thomaskantor, von 1723 bis zu seinem Tod 1750.',
     source: 'https://de.wikipedia.org/wiki/Leipzig',
   },
   {
@@ -54,7 +54,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-nuernberg', map: 'germany', text: 'Wo liegt Nürnberg?', name: 'Nürnberg', lat: 49.456, lon: 11.079,
-    fact: 'Von hier fuhr 1835 die erste deutsche Eisenbahn mit Dampf. Sie fuhr nach Fürth.',
+    fact: 'Von hier fuhr 1835 die erste deutsche Eisenbahn für Personen. Sie hieß „Adler“ und fuhr nach Fürth.',
     source: 'https://de.wikipedia.org/wiki/N%C3%BCrnberg',
   },
   {
@@ -64,8 +64,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-freiburg-im-breisgau', map: 'germany', text: 'Wo liegt Freiburg im Breisgau?', name: 'Freiburg im Breisgau', lat: 47.995, lon: 7.850,
-    fact: 'Wer hier in ein Bächle tritt, heiratet angeblich jemanden aus Freiburg.',
-    source: 'https://de.wikipedia.org/wiki/Freiburg_im_Breisgau',
+    fact: 'Wer hier aus Versehen in ein Bächle tritt, heiratet der Sage nach jemanden aus Freiburg.',
+    source: 'https://de.wikipedia.org/wiki/Freiburger_B%C3%A4chle',
   },
   {
     kind: 'place', id: 'town-rostock', map: 'germany', text: 'Wo liegt Rostock?', name: 'Rostock', lat: 54.088, lon: 12.135,
@@ -74,62 +74,62 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-kiel', map: 'germany', text: 'Wo liegt Kiel?', name: 'Kiel', lat: 54.323, lon: 10.140,
-    fact: 'Der Nord-Ostsee-Kanal beginnt hier. Er gehört zu den meistbefahrenen künstlichen Wasserstraßen der Welt.',
+    fact: 'Hier endet der Nord-Ostsee-Kanal, die meistbefahrene künstliche Wasserstraße der Welt.',
     source: 'https://de.wikipedia.org/wiki/Kiel',
   },
   {
     kind: 'place', id: 'town-luebeck', map: 'germany', text: 'Wo liegt Lübeck?', name: 'Lübeck', lat: 53.868, lon: 10.685,
-    fact: 'Das Holstentor war früher auf der Rückseite der 50-Mark-Scheine zu sehen.',
+    fact: 'Im Mittelalter nannte man die Stadt „Königin der Hanse“.',
     source: 'https://de.wikipedia.org/wiki/L%C3%BCbeck',
   },
   {
     kind: 'place', id: 'town-flensburg', map: 'germany', text: 'Wo liegt Flensburg?', name: 'Flensburg', lat: 54.783, lon: 9.436,
-    fact: 'Hier werden die Punkte der Autofahrer gesammelt.',
+    fact: 'Es ist die nördlichste kreisfreie Stadt in Deutschland.',
     source: 'https://de.wikipedia.org/wiki/Flensburg',
   },
   {
     kind: 'place', id: 'town-muenster', map: 'germany', text: 'Wo liegt Münster?', name: 'Münster', lat: 51.963, lon: 7.629,
-    fact: 'Hier gibt es mehr Fahrräder als Einwohner.',
+    fact: 'Rund 40 Prozent aller Fahrten in der Stadt werden mit dem Fahrrad gemacht.',
     source: 'https://de.wikipedia.org/wiki/M%C3%BCnster',
   },
   {
     kind: 'place', id: 'town-aachen', map: 'germany', text: 'Wo liegt Aachen?', name: 'Aachen', lat: 50.775, lon: 6.084,
-    fact: 'Karl der Große liegt im Dom begraben.',
+    fact: 'Es ist die westlichste Großstadt in Deutschland.',
     source: 'https://de.wikipedia.org/wiki/Aachen',
   },
   {
     kind: 'place', id: 'town-trier', map: 'germany', text: 'Wo liegt Trier?', name: 'Trier', lat: 49.760, lon: 6.644,
-    fact: 'Die Porta Nigra ist ein Stadttor der Römer und rund 1850 Jahre alt.',
-    source: 'https://de.wikipedia.org/wiki/Trier',
+    fact: 'Das Stadttor der Römer, die Porta Nigra, ist rund 1850 Jahre alt.',
+    source: 'https://de.wikipedia.org/wiki/Porta_Nigra',
   },
   {
     kind: 'place', id: 'town-saarbruecken', map: 'germany', text: 'Wo liegt Saarbrücken?', name: 'Saarbrücken', lat: 49.233, lon: 6.996,
-    fact: 'Das Saarland gehört erst seit 1957 zur Bundesrepublik, die D-Mark kam 1959.',
+    fact: 'Das Saarland kam erst 1957 zur Bundesrepublik, wirtschaftlich sogar erst 1959.',
     source: 'https://de.wikipedia.org/wiki/Saarbr%C3%BCcken',
   },
   {
     kind: 'place', id: 'town-heidelberg', map: 'germany', text: 'Wo liegt Heidelberg?', name: 'Heidelberg', lat: 49.410, lon: 8.697,
-    fact: 'Im Keller des Schlosses liegt ein Fass, in das rund 220.000 Liter Wein passen.',
+    fact: 'Hier ist die älteste Universität in Deutschland. Es gibt sie seit 1386.',
     source: 'https://de.wikipedia.org/wiki/Heidelberg',
   },
   {
     kind: 'place', id: 'town-karlsruhe', map: 'germany', text: 'Wo liegt Karlsruhe?', name: 'Karlsruhe', lat: 49.014, lon: 8.404,
-    fact: 'Die Straßen laufen wie ein Fächer auf das Schloss zu.',
+    fact: 'Weil die Straßen wie bei einem Fächer angeordnet sind, heißt sie auch „Fächerstadt“.',
     source: 'https://de.wikipedia.org/wiki/Karlsruhe',
   },
   {
     kind: 'place', id: 'town-ulm', map: 'germany', text: 'Wo liegt Ulm?', name: 'Ulm', lat: 48.401, lon: 9.987,
-    fact: 'Der Turm des Münsters war mit 161,5 Metern lange der höchste Kirchturm der Welt.',
+    fact: 'Der Turm des Münsters war von 1890 bis 2025 der höchste Kirchturm der Welt.',
     source: 'https://de.wikipedia.org/wiki/Ulm',
   },
   {
     kind: 'place', id: 'town-augsburg', map: 'germany', text: 'Wo liegt Augsburg?', name: 'Augsburg', lat: 48.372, lon: 10.898,
-    fact: 'In der Fuggerei kostet die Miete noch immer weniger als einen Euro im Jahr, ohne Nebenkosten.',
-    source: 'https://de.wikipedia.org/wiki/Augsburg',
+    fact: 'In der Fuggerei kostet eine Wohnung bis heute 88 Cent Miete im Jahr. Dazu kommen die Nebenkosten.',
+    source: 'https://de.wikipedia.org/wiki/Fuggerei',
   },
   {
     kind: 'place', id: 'town-regensburg', map: 'germany', text: 'Wo liegt Regensburg?', name: 'Regensburg', lat: 49.015, lon: 12.102,
-    fact: 'Die Steinerne Brücke über die Donau wurde im 12. Jahrhundert gebaut.',
+    fact: 'Die Steinerne Brücke über die Donau wurde schon von 1135 bis 1146 gebaut.',
     source: 'https://de.wikipedia.org/wiki/Regensburg',
   },
   {
@@ -145,36 +145,36 @@ export const towns: PlaceQuestion[] = [
   {
     kind: 'place', id: 'town-bamberg', map: 'germany', text: 'Wo liegt Bamberg?', name: 'Bamberg', lat: 49.892, lon: 10.892,
     fact: 'Das Alte Rathaus steht mitten im Fluss.',
-    source: 'https://de.wikipedia.org/wiki/Bamberg',
+    source: 'https://de.wikipedia.org/wiki/Altes_Rathaus_(Bamberg)',
   },
   {
     kind: 'place', id: 'town-bayreuth', map: 'germany', text: 'Wo liegt Bayreuth?', name: 'Bayreuth', lat: 49.947, lon: 11.578,
-    fact: 'Richard Wagner ließ hier ein Opernhaus nur für seine eigenen Werke bauen.',
+    fact: 'Das Opernhaus der Markgrafen gehört seit 2012 zum Welterbe.',
     source: 'https://de.wikipedia.org/wiki/Bayreuth',
   },
   {
     kind: 'place', id: 'town-erfurt', map: 'germany', text: 'Wo liegt Erfurt?', name: 'Erfurt', lat: 50.978, lon: 11.029,
-    fact: 'Die Krämerbrücke ist auf ganzer Länge mit Häusern bebaut, und in ihnen wird gewohnt.',
-    source: 'https://de.wikipedia.org/wiki/Erfurt',
+    fact: 'Die Krämerbrücke ist die längste Brücke in Europa, die durchgehend mit Häusern bebaut ist.',
+    source: 'https://de.wikipedia.org/wiki/Kr%C3%A4merbr%C3%BCcke',
   },
   {
     kind: 'place', id: 'town-weimar', map: 'germany', text: 'Wo liegt Weimar?', name: 'Weimar', lat: 50.979, lon: 11.330,
-    fact: 'Goethe und Schiller stehen hier gemeinsam auf einem Sockel, vor dem Theater.',
+    fact: '1919 tagte hier im Theater die Nationalversammlung, weil es in Berlin zu unruhig war.',
     source: 'https://de.wikipedia.org/wiki/Weimar',
   },
   {
     kind: 'place', id: 'town-jena', map: 'germany', text: 'Wo liegt Jena?', name: 'Jena', lat: 50.927, lon: 11.586,
-    fact: 'Carl Zeiss eröffnete hier 1846 seine Werkstatt für Mikroskope.',
+    fact: 'Carl Zeiss gründete hier 1846 seine optische Werkstatt. Sie machte seinen Namen weltberühmt.',
     source: 'https://de.wikipedia.org/wiki/Jena',
   },
   {
     kind: 'place', id: 'town-magdeburg', map: 'germany', text: 'Wo liegt Magdeburg?', name: 'Magdeburg', lat: 52.133, lon: 11.617,
-    fact: 'Otto von Guericke zeigte mit zwei Halbkugeln, dass 16 Pferde ein Vakuum nicht auseinanderziehen.',
-    source: 'https://de.wikipedia.org/wiki/Magdeburg',
+    fact: 'Hier konnten 16 Pferde zwei Halbkugeln nicht auseinanderziehen, weil die Luft herausgepumpt war.',
+    source: 'https://de.wikipedia.org/wiki/Magdeburger_Halbkugeln',
   },
   {
     kind: 'place', id: 'town-halle-an-der-saale', map: 'germany', text: 'Wo liegt Halle an der Saale?', name: 'Halle an der Saale', lat: 51.483, lon: 11.970,
-    fact: 'Hier wurde 1685 Georg Friedrich Händel geboren.',
+    fact: 'Hier steht das Haus, in dem Georg Friedrich Händel geboren wurde.',
     source: 'https://de.wikipedia.org/wiki/Halle_(Saale)',
   },
   {
@@ -189,32 +189,32 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-cottbus', map: 'germany', text: 'Wo liegt Cottbus?', name: 'Cottbus', lat: 51.761, lon: 14.334,
-    fact: 'Im Park von Branitz steht eine Pyramide aus Erde. Darin liegt Fürst Pückler begraben.',
-    source: 'https://de.wikipedia.org/wiki/Cottbus',
+    fact: 'Im Park von Branitz steht eine Pyramide mitten in einem See. Fürst Pückler ließ sie als sein Grab bauen.',
+    source: 'https://de.wikipedia.org/wiki/Branitzer_Park',
   },
   {
     kind: 'place', id: 'town-schwerin', map: 'germany', text: 'Wo liegt Schwerin?', name: 'Schwerin', lat: 53.629, lon: 11.415,
-    fact: 'Es ist die kleinste aller Landeshauptstädte.',
+    fact: 'Es ist die kleinste Landeshauptstadt und die einzige, die keine Großstadt ist.',
     source: 'https://de.wikipedia.org/wiki/Schwerin',
   },
   {
     kind: 'place', id: 'town-stralsund', map: 'germany', text: 'Wo liegt Stralsund?', name: 'Stralsund', lat: 54.314, lon: 13.090,
-    fact: 'Von hier führt seit 1936 der Rügendamm auf die Insel Rügen.',
+    fact: 'Von hier führen der alte Rügendamm und eine neue, hohe Brücke auf die Insel Rügen.',
     source: 'https://de.wikipedia.org/wiki/Stralsund',
   },
   {
     kind: 'place', id: 'town-goettingen', map: 'germany', text: 'Wo liegt Göttingen?', name: 'Göttingen', lat: 51.534, lon: 9.936,
-    fact: 'Das Gänseliesel auf dem Marktbrunnen wird von frischgebackenen Doktoren geküsst.',
+    fact: 'Das Wahrzeichen der Stadt ist das Gänseliesel, eine Figur auf dem Brunnen am Markt.',
     source: 'https://de.wikipedia.org/wiki/G%C3%B6ttingen',
   },
   {
     kind: 'place', id: 'town-braunschweig', map: 'germany', text: 'Wo liegt Braunschweig?', name: 'Braunschweig', lat: 52.269, lon: 10.521,
-    fact: 'Von hier kommt die genaue Zeit für die Funkuhren im ganzen Land.',
+    fact: 'Hier stehen die Atomuhren, nach denen sich die Zeit in ganz Deutschland richtet.',
     source: 'https://de.wikipedia.org/wiki/Braunschweig',
   },
   {
     kind: 'place', id: 'town-wolfsburg', map: 'germany', text: 'Wo liegt Wolfsburg?', name: 'Wolfsburg', lat: 52.423, lon: 10.787,
-    fact: 'Die Stadt wurde erst 1938 gegründet, für die Arbeiter der Autofabrik.',
+    fact: 'Der berühmte finnische Architekt Alvar Aalto baute hier ein Kulturhaus und zwei Kirchen.',
     source: 'https://de.wikipedia.org/wiki/Wolfsburg',
   },
   {
@@ -224,22 +224,22 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-bielefeld', map: 'germany', text: 'Wo liegt Bielefeld?', name: 'Bielefeld', lat: 52.022, lon: 8.535,
-    fact: 'Im Scherz heißt es seit den Neunzigern, dass es diese Stadt gar nicht gibt.',
+    fact: 'Ein Informatiker behauptete 1994 zum Spaß, dass es diese Stadt gar nicht gibt.',
     source: 'https://de.wikipedia.org/wiki/Bielefeld',
   },
   {
     kind: 'place', id: 'town-paderborn', map: 'germany', text: 'Wo liegt Paderborn?', name: 'Paderborn', lat: 51.719, lon: 8.757,
-    fact: 'Die Pader ist mit rund vier Kilometern einer der kürzesten Flüsse Deutschlands.',
+    fact: 'Die Pader fließt nur vier Kilometer weit. Sie gilt als der kürzeste Fluss in Deutschland.',
     source: 'https://de.wikipedia.org/wiki/Paderborn',
   },
   {
     kind: 'place', id: 'town-dortmund', map: 'germany', text: 'Wo liegt Dortmund?', name: 'Dortmund', lat: 51.514, lon: 7.464,
-    fact: 'Das Stadion ist mit über 81.000 Plätzen das größte in Deutschland.',
+    fact: 'Auf dem Dach einer alten Brauerei leuchtet ein neun Meter hohes goldenes U.',
     source: 'https://de.wikipedia.org/wiki/Dortmund',
   },
   {
     kind: 'place', id: 'town-solingen', map: 'germany', text: 'Wo liegt Solingen?', name: 'Solingen', lat: 51.171, lon: 7.083,
-    fact: 'Messer dürfen sich nur „Solingen“ nennen, wenn sie wirklich von hier kommen.',
+    fact: 'Bei der Stadt steht die höchste Eisenbahnbrücke in Deutschland. Sie ist 107 Meter hoch.',
     source: 'https://de.wikipedia.org/wiki/Solingen',
   },
   {
@@ -249,8 +249,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-ruedesheim-am-rhein', map: 'germany', text: 'Wo liegt Rüdesheim am Rhein?', name: 'Rüdesheim am Rhein', lat: 49.979, lon: 7.923,
-    fact: 'Die berühmte Drosselgasse ist nur 144 Meter lang.',
-    source: 'https://de.wikipedia.org/wiki/R%C3%BCdesheim_am_Rhein',
+    fact: 'Die berühmte Drosselgasse ist nur zwei Meter breit.',
+    source: 'https://de.wikipedia.org/wiki/Drosselgasse',
   },
   {
     kind: 'place', id: 'town-buxtehude', map: 'germany', text: 'Wo liegt Buxtehude?', name: 'Buxtehude', lat: 53.477, lon: 9.701,
@@ -259,8 +259,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-cuxhaven', map: 'germany', text: 'Wo liegt Cuxhaven?', name: 'Cuxhaven', lat: 53.862, lon: 8.694,
-    fact: 'Bei Ebbe kann man von hier zu Fuß zur Insel Neuwerk laufen.',
-    source: 'https://de.wikipedia.org/wiki/Cuxhaven',
+    fact: 'Von hier fahren Wattwagen zur Insel Neuwerk und in derselben Ebbe wieder zurück.',
+    source: 'https://de.wikipedia.org/wiki/Neuwerk_(Insel)',
   },
   {
     kind: 'place', id: 'town-wanne-eickel', map: 'germany', text: 'Wo liegt Wanne-Eickel?', name: 'Wanne-Eickel', lat: 51.532, lon: 7.162,
@@ -269,7 +269,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-oer-erkenschwick', map: 'germany', text: 'Wo liegt Oer-Erkenschwick?', name: 'Oer-Erkenschwick', lat: 51.642, lon: 7.251,
-    fact: 'Bis 1926 waren es noch getrennte Orte: Oer, Erkenschwick und Rapen.',
+    fact: 'Den Ort gibt es erst seit 1926. Er entstand aus Teilen mehrerer Gemeinden.',
     source: 'https://de.wikipedia.org/wiki/Oer-Erkenschwick',
   },
   {
@@ -279,27 +279,27 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-rothenburg-ob-der-tauber', map: 'germany', text: 'Wo liegt Rothenburg ob der Tauber?', name: 'Rothenburg ob der Tauber', lat: 49.377, lon: 10.179,
-    fact: 'Auf der alten Stadtmauer kann man noch heute spazieren gehen.',
+    fact: 'Die alte Stadtbefestigung kann man noch heute begehen.',
     source: 'https://de.wikipedia.org/wiki/Rothenburg_ob_der_Tauber',
   },
   {
     kind: 'place', id: 'town-konstanz', map: 'germany', text: 'Wo liegt Konstanz?', name: 'Konstanz', lat: 47.663, lon: 9.176,
-    fact: 'Im Zweiten Weltkrieg ließ man hier nachts das Licht an, damit Bomber es für die Schweiz hielten.',
+    fact: 'Zum Konzil von 1414 bis 1418 kamen weit mehr Gäste, als die Stadt Einwohner hatte.',
     source: 'https://de.wikipedia.org/wiki/Konstanz',
   },
   {
     kind: 'place', id: 'town-oberammergau', map: 'germany', text: 'Wo liegt Oberammergau?', name: 'Oberammergau', lat: 47.599, lon: 11.064,
-    fact: 'Wegen eines Gelübdes von 1633 spielt das Dorf alle zehn Jahre die Passion Christi.',
+    fact: 'Wegen der Pest gelobte das Dorf 1633, die Passion Christi aufzuführen. Das macht es alle zehn Jahre.',
     source: 'https://de.wikipedia.org/wiki/Oberammergau',
   },
   {
     kind: 'place', id: 'town-eisenach', map: 'germany', text: 'Wo liegt Eisenach?', name: 'Eisenach', lat: 50.983, lon: 10.316,
-    fact: 'Auf der Wartburg über der Stadt übersetzte Martin Luther das Neue Testament.',
+    fact: 'Hier wurde 1685 Johann Sebastian Bach geboren.',
     source: 'https://de.wikipedia.org/wiki/Eisenach',
   },
   {
     kind: 'place', id: 'town-hameln', map: 'germany', text: 'Wo liegt Hameln?', name: 'Hameln', lat: 52.105, lon: 9.357,
-    fact: 'Der Rattenfänger soll hier 1284 mit 130 Kindern verschwunden sein.',
+    fact: 'Reiche Kaufleute und Adlige bauten hier um die Wette. Die prächtigen Häuser stehen bis heute.',
     source: 'https://de.wikipedia.org/wiki/Hameln',
   },
 ];
