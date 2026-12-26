@@ -23,7 +23,7 @@ import { ChoiceInput, CountryAnswer, NumberInput, PlaceInput } from './inputs';
 import { LineReveal } from './line';
 import { CountryReveals, PlaceReveal } from './place';
 import { SecondsInput } from '../seconds/input';
-import { Clock, Photo, PlaceAsk, Scene, Wonder, WordAsk } from './pictures';
+import { Clock, Photo, PlaceAsk, Scene, Wonder, WordAsk, YearAsk } from './pictures';
 
 export interface InputProps { question: QuestionView; start: Guess | null; onSend(value: Guess): void }
 export interface RevealProps { view: ScreenView; question: QuestionView; players: Seat[] }
@@ -50,7 +50,7 @@ const later = (i: number) => TIME.beforeGuesses + i * TIME.perGuess;
 const views: Partial<Record<Question['kind'], KindViews>> = {
   number: { Input: NumberInput, Ask: Wonder, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   amount: { Input: NumberInput, Ask: Scene, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
-  year: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
+  year: { Input: NumberInput, Ask: YearAsk, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
   seconds: { Input: ({ question, onSend }) => <SecondsInput question={question} onSend={onSend} />, Ask: Clock, Reveal: LineReveal, say: () => secondsText.sent, answer: (a) => text.seconds(a.value as number) },
   age: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => text.age(g as number), answer: (a) => text.age(a.value as number) },
   country: { Input: CountryAnswer, Ask: ({ question }) => <div class="country"><CountryPicture show={question.show ?? 'flag'} picture={question.picture ?? ''} /></div>, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },

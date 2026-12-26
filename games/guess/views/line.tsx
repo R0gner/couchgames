@@ -49,7 +49,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
   const year = question.kind === 'year', say = { year: String, seconds: secondsText.value }[question.kind as string] ?? formatNumber, { step, guesses } = view;
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
-  const Picture = year || question.kind === 'age' ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
+  const Picture = question.picture ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
   const x = (v: number) => edge + at(v) * (100 - 2 * edge);
   const row = rows(guesses.map((g) => x(value(g))), Picture ? NARROW_LABEL : LABEL), count = Math.max(1, ...row.map((r) => r + 1));
   const pitch = Math.min(5.4, HEIGHT / count), best = Math.max(...guesses.map((g) => g.points ?? 0));

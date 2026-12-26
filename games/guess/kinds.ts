@@ -78,7 +78,7 @@ const year: Kind<YearQuestion> = {
   check: (v, today) => whole(v, 1000, today),
   points: (q, g, today) => yearPoints(q.year, g as number, today),
   off: (q, g) => Math.abs((g as number) - q.year),
-  tv: (q) => ({ picture: hash(q.picture.file) }),
+  tv: (q) => (q.picture ? { picture: hash(q.picture.file) } : {}),
   answer: (q) => ({ value: q.year, fact: q.fact }),
 };
 const place: Kind<PlaceQuestion> = {

@@ -48,11 +48,11 @@ export interface PlaceQuestion extends Base {
   map?: 'world' | 'germany';
 }
 
-/** What year is it from? Typed in with the keypad, 1000 to this year. */
+/** What year is it from? Typed in with the keypad, 1000 to this year. With a photo, or only in words. */
 export interface YearQuestion extends Base {
   kind: 'year';
   year: number;
-  picture: Picture;
+  picture?: Picture;
 }
 
 /** How many are there? The picture is drawn by us and only visible for some seconds, see amounts/. Made up by chance, not written down. */

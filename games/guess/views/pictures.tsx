@@ -26,6 +26,20 @@ export function PlaceAsk({ question }: { question: QuestionView }) {
   );
 }
 
+/** A year that is asked for without a photo: a page of a calendar */
+export function YearAsk({ question }: { question: QuestionView }) {
+  if (question.picture) return <Photo question={question} />;
+  return (
+    <div class="wonder" aria-hidden="true">
+      <svg viewBox="0 0 240 230">
+        <rect x="14" y="26" width="212" height="198" rx="24" fill="#fff" /><path d="M38 26h164a24 24 0 0 1 24 24v36H14V50a24 24 0 0 1 24-24Z" fill="#d8372f" />
+        <g fill="#37123f"><rect x="62" y="4" width="18" height="48" rx="9" /><rect x="160" y="4" width="18" height="48" rx="9" /></g>
+        <path d="M95 130c0-15 11-24 26-24 16 0 26 10 26 23 0 19-24 19-24 38" fill="none" stroke="#37123f" stroke-width="16" stroke-linecap="round" /><circle cx="123" cy="192" r="10.5" fill="#37123f" />
+      </svg>
+    </div>
+  );
+}
+
 export const Clock = () => (
   <div class="wonder" aria-hidden="true">
     <svg viewBox="0 0 220 220"><rect x="92" y="2" width="36" height="22" rx="8" fill="#37123f" /><circle cx="110" cy="118" r="98" fill="#fff" stroke="#37123f" stroke-width="10" /><path d="M110 118V58" stroke="#d8372f" stroke-width="13" stroke-linecap="round" /><circle cx="110" cy="118" r="11" fill="#37123f" /></svg>
