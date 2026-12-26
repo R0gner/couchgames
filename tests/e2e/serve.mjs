@@ -20,13 +20,14 @@ const vite = (env, ...args) => new Promise((done, failed) => {
   run([join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', ...args, '--emptyOutDir', '--logLevel', 'error'], env).on('exit', (code) => (code ? failed(new Error('build failed')) : done()));
 });
 /** Two builds from the same source are two versions. They lie next to each other, one of them is online. */
-async function build(version) {
-  const env = { COUCH_BUILD: `e2e-${version}` };
+async function build() {
+  const env = { COUCH_BUILD: version };
   await vite(env, '--outDir', join(OUT, `web-${version}`));
   await vite(env, '--ssr', 'frame/server/index.ts', '--outDir', join(OUT, `server-${version}`));
 }
 const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
-let version = 1, online = 1, server = null;
+/** This name also switches some things on for the tests */
+let version = 'e2e', online = version, server = null;
 const start = () => {
   const child = run([join(OUT, `server-${version}/server.mjs`)], { PORT: String(game), SPEED: process.env.SPEED ?? '6', SESSIONS });
   child.on('exit', (code) => { if (child !== server) return; console.error(`the server has ended (${code})`); process.exit(1); });
@@ -37,13 +38,14 @@ const healthy = () => new Promise((done) => {
   request({ port: game, host: '127.0.0.1', path: '/healthz' }, (res) => { res.resume(); done(res.statusCode === 200); }).on('error', () => done(false)).end();
 });
 /**
- * What happens at home when something is published. new: another version, whose pages are there a moment later than its server.
+ * What happens at home when something is published. version: another one, whose pages are there a moment later than its server.
  * rules: the games have other rules than before.
  */
 async function restart(how) {
-  if (how.has('new')) {
-    version = 3 - version;
-    await build(version);
+  const next = how.get('version') ?? version;
+  if (next !== version) {
+    version = next;
+    if (version !== 'e2e') await build();
   }
   const old = server, gone = new Promise((done) => { old.on('exit', done); });
   server = null;
@@ -60,7 +62,7 @@ async function restart(how) {
   await wait(2000);
   online = version;
 }
-await build(version);
+await build();
 start();
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };

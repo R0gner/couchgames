@@ -57,7 +57,7 @@ jobs:
     # Without !cancelled() it would be skipped together with the tests
     if: >-
       ${{ !cancelled() && (needs.tested.outputs.green == 'true' || needs.test.result == 'success')
-      && contains(fromJSON('["R0gner"]'), github.triggering_actor) }}
+      && contains(fromJSON('["R0gner", "BelixRogner"]'), github.triggering_actor) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -5,6 +5,9 @@ import { answer, asked, join, measure, newRound, problems, shot, start } from '.
 const mark = (page: Page) => page.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
 const marked = (page: Page) => page.evaluate(() => !!(window as unknown as { old?: boolean }).old);
 
+// The other tests need the usual version
+test.afterEach(async ({ request }) => { await request.post('/restart?version=e2e', { timeout: 120_000 }); });
+
 test('a restart of the server in the middle of a game: everybody goes on in their seat', async ({ browser }) => {
   const { tv, code } = await newRound(browser);
   const max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute', 640, 320), all = [tv, max, ute];
@@ -28,7 +31,7 @@ test('a restart of the server in the middle of a game: everybody goes on in thei
   await answer(max, '300');
 
   // A new version: every page loads itself again, and only once
-  await restart('new');
+  await restart('version=e2e-2');
   for (const page of all) await expect.poll(() => marked(page).catch(() => true), { timeout: 20_000 }).toBe(false);
   await expect(tv.locator('.count')).toHaveText('Frage 2 von 10');
   await expect(tv.locator('[data-player=Max]')).toHaveClass(/done/);
