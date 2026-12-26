@@ -125,4 +125,14 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 @keyframes sit { from { transform: translateY(-14rem) rotate(-14deg); opacity: 0; } }
 .late { position: fixed; z-index: 4; right: 1.8rem; top: 1.5rem; display: flex; align-items: center; font-size: 1.3rem; opacity: .85; }
 .late b { margin-left: .8rem; font-size: 1.8rem; letter-spacing: .1em; background: rgba(255, 255, 255, .65); border-radius: 1.2rem; padding: 0 .9rem; }
-.late + .extras { right: auto; left: 1.8rem; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
+.pair .button { padding: 6px; }
+.choose { grid-template-rows: auto 1fr; grid-gap: 10px; text-align: center; }
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); grid-gap: 8px; min-height: 0; width: 100%; max-width: 520px; margin: 0 auto; }
+.figures button { position: relative; padding: 0; min-height: 0; border-radius: 26px; background: rgba(255, 255, 255, .5); }
+.figures button svg { position: absolute; top: 7%; left: 7%; width: 86%; height: 86%; }
+.figures .mine { background: #fff; box-shadow: 0 0 0 5px var(--ink); }
+@media (orientation: landscape) and (max-height: 480px) {
+  .figures { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 1fr); max-width: 860px; }
+}

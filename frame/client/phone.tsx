@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
-import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type ClientMessage, type SessionView } from '../protocol';
+import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type ClientMessage, type Seat, type SessionView } from '../protocol';
 import { text } from '../texts/de';
 import { useGame } from './game';
-import { Button, Cushion, Message, TvIcon } from './parts';
-import { load } from './store';
+import { FIGURES, Figure, type FigureId } from './figures';
+import { Button, Message, TvIcon } from './parts';
+import { load, save } from './store';
 
 interface JoinProps { code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void }
 
@@ -59,11 +60,27 @@ function useAwake(): void {
   }, []);
 }
 
-interface PhoneProps { session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
+interface PhoneProps { choose: boolean; session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
 
-export function Phone({ session, view, send, onLeave }: PhoneProps) {
+/** Twelve large figures, one tap and it goes on. What somebody else has leaves a gap, so that nothing moves under a finger. */
+function Choose({ session, me, onChoose }: { session: SessionView; me: Seat; onChoose(look: FigureId): void }) {
+  return (
+    <div class="phone choose">
+      <h1>{text.whoAreYou}</h1>
+      <div class="figures">
+        {FIGURES.map((f) => session.players.some((p) => p.id !== me.id && p.look === f)
+          ? <span key={f} />
+          : <button key={f} type="button" class={f === me.look ? 'mine' : ''} aria-label={text.figures[f]} aria-pressed={f === me.look} onClick={() => onChoose(f)}><Figure look={f} color={me.color} mood={f === me.look ? 'happy' : 'wait'} /></button>)}
+      </div>
+    </div>
+  );
+}
+
+export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   useAwake();
   const game = useGame(session.game);
+  const [choosing, setChoosing] = useState(choose);
+  const [wanted, setWanted] = useState<FigureId | null>(null);
   const me = session.players.find((p) => p.id === session.you), host = session.players.find((p) => p.id === session.host);
   if (!me) return null;
   const isHost = host?.id === me.id;
@@ -74,15 +91,19 @@ export function Phone({ session, view, send, onLeave }: PhoneProps) {
         again={() => send({ t: 'start', game: session.game! })} lobby={() => send({ t: 'lobby' })} />
     );
   }
+  if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); }} />;
+  // Somebody else was quicker
+  const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
   const playable = entries.filter((e) => e.load);
   return (
     <div class="phone centered">
-      <Message picture={<Cushion color={me.color} mood="happy" />} title={text.hello(me.name)}>
+      <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.hello(me.name)}>
+        {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{text.nothingToDo}</p></>}
         {isHost && playable.map((e) => (
           <Button key={e.id} onClick={() => send({ t: 'start', game: e.id })}>{playable.length > 1 ? e.name : text.start}</Button>
         ))}
-        <Button kind="quiet" onClick={onLeave}>{text.changeName}</Button>
+        <div class="pair"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button></div>
       </Message>
     </div>
   );

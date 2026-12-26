@@ -41,6 +41,24 @@ test('two people with the same name are told apart, and a name is cleaned', () =
   expect(session.members.map((m) => m.name)).toEqual(['Max', 'max 2', 'bUte Maria-M', 'Gast']);
 });
 
+test('nobody has the figure of somebody else', () => {
+  const { session, join, say, leave, connect, now } = evening();
+  const a = join('A'), b = join('B');
+  expect(a.member.look).not.toBe(b.member.look);
+  say(b.member, { t: 'look', look: a.member.look });
+  expect(b.member.look).not.toBe(a.member.look);
+  say(b.member, { t: 'look', look: 'nonsense' });
+  say(b.member, { t: 'look', look: 'frog' });
+  expect(b.state().session.players[1]!.look).toBe('frog');
+  // The one from last time, unless it is taken
+  const c = session.join(connect().link, 'C', 'c', now(), 'owl') as Member, d = session.join(connect().link, 'D', 'd', now(), 'owl') as Member;
+  expect(c.look).toBe('owl');
+  expect(new Set(session.members.map((m) => m.look)).size).toBe(4);
+  expect(d.look).not.toBe('owl');
+  leave(b.link);
+  expect(join('B').member.look).toBe('frog');
+});
+
 test('whoever comes back has the same seat, with the token or with the name', () => {
   const { session, join, leave, connect, pass, now } = evening();
   const a = join('Max'), b = join('Papa');

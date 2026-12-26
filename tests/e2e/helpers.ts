@@ -25,11 +25,15 @@ export async function newRound(browser: Browser, size = { width: 1280, height: 7
 export const phoneContext = (browser: Browser, width = 360, height = 560): Promise<BrowserContext> =>
   browser.newContext({ viewport: { width, height }, screen: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 
-export async function join(browser: Browser, code: string, name: string, width = 360, height = 560): Promise<Page> {
+export async function join(browser: Browser, code: string, name: string, width = 360, height = 560, choosing?: (page: Page) => Promise<void>): Promise<Page> {
   const page = listen(await (await phoneContext(browser, width, height)).newPage());
   await page.goto(`/#${code}`);
   await page.locator('#name').fill(name);
   await page.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(page.getByRole('heading')).toHaveText('Wer willst du sein?');
+  if (choosing) await choosing(page);
+  // The first free one is marked already
+  await page.locator('.figures .mine').tap();
   await expect(page.getByRole('heading')).toContainText(name);
   return page;
 }

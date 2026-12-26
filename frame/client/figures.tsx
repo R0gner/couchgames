@@ -1,11 +1,10 @@
 /** Who everybody is: twelve figures in the style of the cushion, told apart by their outline. The body has the colour of the player. */
 import type { JSX } from 'preact';
+import type { FigureId } from '../look';
 import { COLORS, type Mood } from './parts';
 import './figures.css';
 
-export const FIGURES = ['cat', 'grandpa', 'dog', 'lady', 'bear', 'pirate', 'owl', 'girl', 'hedgehog', 'penguin', 'frog', 'snowman'] as const;
-export type FigureId = (typeof FIGURES)[number];
-export const isFigure = (look: unknown): look is FigureId => FIGURES.includes(look as FigureId);
+export { FIGURES, isFigure, type FigureId } from '../look';
 
 /** The pages are yellow: whatever is YELLOW needs an edge in INK */
 const INK = '#37123f', CREAM = '#fff6e6', YELLOW = '#ffc63f', WHITE = '#fff', ORANGE = '#ff8a2b', BLOND = '#fff0b0';

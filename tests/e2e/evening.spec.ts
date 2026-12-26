@@ -19,13 +19,17 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(papa, 'phone-2-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
 
+  // Pictures need the animations to be over, one round of every kind is enough
+  const seen = new Set<string>();
   for (let n = 1; n <= 10; n++) {
     await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 10`);
     const kind = (await tv.locator('.screen').getAttribute('class'))!.match(/kind-(\w+)/)![1]!;
-    if (kind === 'amount' && process.env.SHOTS) await tv.waitForTimeout(700);
+    const pictures = !!process.env.SHOTS && !seen.has(kind);
+    seen.add(kind);
+    if (kind === 'amount' && pictures) await tv.waitForTimeout(700);
     if (kind === 'amount') await shot(tv, `tv-3-count-${n}`);
     await papa.locator('.send').waitFor();
-    await tv.waitForTimeout(500);
+    if (pictures) await tv.waitForTimeout(700);
     await shot(tv, `tv-3-ask-${n}-${kind}`);
     await shot(papa, `phone-3-ask-${n}-${kind}`);
     await answer(papa, '300');
@@ -41,20 +45,20 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
     await answer(max, '1200');
     await answer(ute, '520');
     await expect(tv.locator('.showing.step-0')).toBeVisible();
-    await tv.waitForTimeout(900);
+    if (pictures) await tv.waitForTimeout(700);
     await shot(tv, `tv-4-guesses-${n}-${kind}`);
     await expect(tv.locator('.showing.step-1')).toBeVisible();
-    await tv.waitForTimeout(700);
+    if (pictures) await tv.waitForTimeout(700);
     await shot(tv, `tv-5-answer-${n}-${kind}`);
     await expect(tv.locator('.showing.step-2')).toBeVisible();
     await expect(max.getByRole('heading')).toHaveText(/\d+ Punkte?/);
-    if (process.env.SHOTS) { await tv.waitForTimeout(2600); await shot(tv, `tv-6-points-${n}-${kind}`); await shot(max, `phone-5-result-${n}-${kind}`); }
+    if (pictures) { await tv.waitForTimeout(2700); await shot(tv, `tv-6-points-${n}-${kind}`); await shot(max, `phone-5-result-${n}-${kind}`); }
     const go = max.getByRole('button', { name: n < 10 ? 'Nächste Frage' : 'Zum Ergebnis' });
     // With the clock of the tests it may already have gone on by itself
-    await go.tap({ timeout: 6000 }).catch(() => undefined);
+    await go.tap({ timeout: 2500 }).catch(() => undefined);
   }
   await expect(tv.locator('.rank')).toHaveCount(3);
-  await tv.waitForTimeout(4500);
+  if (process.env.SHOTS) await tv.waitForTimeout(4500);
   await shot(tv, 'tv-7-end');
   await shot(max, 'phone-6-end-host');
   await shot(papa, 'phone-6-end');

@@ -28,7 +28,7 @@ export interface NumberQuestion extends Base {
   unit: string;
   /**
    * How far away counts as how bad. ratio: twice or half as much is always the same mistake, for almost everything.
-   * span: this far away means no points at all, for percentages and the like.
+   * span: this far away is a quarter of the points, half as far is half of them, for percentages and the like.
    */
   scale: 'ratio' | { span: number };
 }

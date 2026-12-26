@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { GAME_POINTS, ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
+import { FIGURES } from '../../frame/look';
 import { pick } from './pick';
 import { amount, number, place, share, year } from './questions/examples';
 import { TIME, guess, type State } from './rules';
@@ -10,7 +11,7 @@ const NOW = Date.UTC(2026, 11, 26);
 function table(names: string[], questions?: Question[]) {
   let seed = 7;
   const seen = new Set<string>();
-  const players: PlayerInfo[] = names.map((name, color) => ({ id: name, name, color, here: true }));
+  const players: PlayerInfo[] = names.map((name, color) => ({ id: name, name, color, look: FIGURES[color]!, here: true }));
   const ctx: Context & { now: number } = {
     now: NOW, random: () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; },
     players, host: names[0]!, seen, use: (id) => { seen.add(id); },
@@ -167,14 +168,14 @@ test('points: at most 100 for a question and 1000 for the game, a whole game end
     if (state.phase === 'ask') { guess.move(state, 'A', { t: 'guess', value: 533 }, ctx); guess.move(state, 'B', { t: 'guess', value: 1066 }, ctx); }
     Object.values(state.points).forEach((p) => expect(p).toBeLessThanOrEqual(ROUND_POINTS));
   }
-  expect(guess.result(state)).toEqual({ A: GAME_POINTS, B: 500 });
-  expect(guess.phone(state, 'B', ctx)).toMatchObject({ rank: 2, total: 500 });
+  expect(guess.result(state)).toEqual({ A: GAME_POINTS, B: 460 });
+  expect(guess.phone(state, 'B', ctx)).toMatchObject({ rank: 2, total: 460 });
 });
 
 test('somebody who comes in the middle plays from there on', () => {
   const { ctx, state, players, wait, send } = table(['A'], [number, share]);
   wait(TIME.intro + 500);
-  players.push({ id: 'B', name: 'B', color: 1, here: true });
+  players.push({ id: 'B', name: 'B', color: 1, look: 'dog', here: true });
   send('A', 500);
   wait(LONG);
   expect(state.phase).toBe('ask');

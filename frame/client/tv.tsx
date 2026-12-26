@@ -1,9 +1,10 @@
+import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
 import type { SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/de';
 import { useGame } from './game';
-import { Button, COLORS, Cushion } from './parts';
+import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
 
@@ -80,7 +81,7 @@ function Couch({ session }: { session: SessionView }) {
       <div class="couch-seats">
         {session.players.map((p) => (
           <div key={p.id} class="couch-seat">
-            <Cushion color={p.color} mood={p.here ? 'happy' : 'sleep'} />
+            <Figure look={p.look} color={p.color} mood={p.here ? 'happy' : 'sleep'} />
             <b style={{ background: COLORS[p.color] }}>{p.name}</b>
             {session.played > 0 && <span>{formatNumber(p.points)}</span>}
           </div>
@@ -125,7 +126,6 @@ export function Tv({ session, view }: { session: SessionView; view: unknown }) {
     <>
       <game.Screen session={session} view={view} />
       <div class="late"><span>{text.joinLate}: {address()}</span><b>{session.code}</b></div>
-      <Extras code={session.code} />
     </>
   );
 }

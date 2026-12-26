@@ -29,6 +29,14 @@ export const text = {
   waitFor: (name: string) => `${name} startet gleich das Spiel.`,
   nothingToDo: 'Du musst gerade nichts tun.',
   changeName: 'Name ändern',
+  changeLook: 'Figur ändern',
+  whoAreYou: 'Wer willst du sein?',
+  tapFigure: 'Tippe auf eine Figur.',
+  lookTaken: 'Diese Figur war gerade schon weg. Jetzt bist du die hier.',
+  figures: {
+    cat: 'Katze', grandpa: 'Opa', dog: 'Hund', lady: 'Dame', bear: 'Bär', pirate: 'Pirat', owl: 'Eule', girl: 'Mädchen',
+    hedgehog: 'Igel', penguin: 'Pinguin', frog: 'Frosch', snowman: 'Schneemann',
+  },
   lookAtTv: 'Schau auf den Fernseher',
 
   reconnecting: 'Einen Moment, die Verbindung kommt gleich wieder.',

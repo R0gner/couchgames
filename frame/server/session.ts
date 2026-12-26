@@ -1,5 +1,6 @@
 /** One evening: seats, screens and the game that is being played. No network and no clock in here, so that tests can play it. */
 import { GAME_POINTS, type Context, type Game, type PlayerId } from '../game';
+import { FIGURES, isFigure, type FigureId } from '../look';
 import { MAX_PLAYERS, cleanName, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
 
 export interface Link { send(message: string): void }
@@ -9,6 +10,7 @@ export interface Member {
   readonly token: string;
   name: string;
   color: number;
+  look: FigureId;
   link: Link | null;
   /** When the connection was lost */
   goneAt: number;
@@ -60,7 +62,7 @@ export class Session {
     for (const id of ids.slice(-SEEN_MOST)) if (typeof id === 'string' && id.length <= 60) this.seen.add(id);
   }
 
-  join(link: Link, wanted: unknown, token: string, now: number): Member | 'full' {
+  join(link: Link, wanted: unknown, token: string, now: number, look?: unknown): Member | 'full' {
     this.now = now;
     const name = cleanName(wanted) || 'Gast';
     // Scanned again with another browser: the same name takes its own seat back
@@ -74,7 +76,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, link: null, goneAt: 0, points: 0 };
+    const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, look: this.freeLook(look), link: null, goneAt: 0, points: 0 };
     this.members.push(member);
     return this.seat(member, link);
   }
@@ -92,6 +94,12 @@ export class Session {
     this.send(link, { t: 'joined', code: this.code, token: m.token });
     this.update();
     return m;
+  }
+
+  /** The wanted figure, or the first one that nobody has */
+  private freeLook(wanted: unknown): FigureId {
+    const free = FIGURES.filter((f) => !this.members.some((m) => m.look === f));
+    return isFigure(wanted) && free.includes(wanted) ? wanted : free[0]!;
   }
 
   private unique(name: string): string {
@@ -121,6 +129,9 @@ export class Session {
       case 'move':
         if (!this.game) return;
         this.game.move(this.state, m.id, msg.move, this.context());
+        break;
+      case 'look':
+        if (isFigure(msg.look) && !this.members.some((o) => o.look === msg.look)) m.look = msg.look;
         break;
       case 'start': {
         const game = Object.prototype.hasOwnProperty.call(this.games, msg.game) ? this.games[msg.game]! : null;
@@ -175,7 +186,7 @@ export class Session {
   private context(): Context {
     return {
       now: this.now, random: this.random, host: this.host ?? '', seen: this.seen,
-      players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, here: this.here(m) })),
+      players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m) })),
       use: (id) => { this.seen.delete(id); this.seen.add(id); },
     };
   }
@@ -199,7 +210,7 @@ export class Session {
     }
     const session: SessionView = {
       code: this.code, host: this.host, game: game?.id ?? null, over: this.over, played: this.played, you: null,
-      players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, here: this.here(m), points: m.points })),
+      players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, view: unknown) => {
       const text = JSON.stringify({ t: 'state', session: { ...session, you }, view } satisfies ServerMessage);

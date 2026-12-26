@@ -1,5 +1,6 @@
 /** Messages between browser and server. All of them are JSON. */
 import type { PlayerId } from './game';
+import type { FigureId } from './look';
 
 /** No O, Q or I: they are taken for something else when they are read from the TV */
 export const CODE_LENGTH = 4, CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ';
@@ -22,9 +23,11 @@ export type ClientMessage =
   | { t: 'create'; build: string; seen?: string[] }
   /** A TV that shows a session */
   | { t: 'watch'; code: string; build: string }
-  | { t: 'join'; code: string; name: string; build: string }
+  | { t: 'join'; code: string; name: string; look?: string; build: string }
   | { t: 'resume'; token: string; build: string }
   | { t: 'leave' }
+  /** Another figure, if nobody else has it */
+  | { t: 'look'; look: string }
   /** Host only */
   | { t: 'start'; game: string }
   | { t: 'lobby' }
@@ -35,6 +38,7 @@ export interface Seat {
   id: PlayerId;
   name: string;
   color: number;
+  look: FigureId;
   here: boolean;
   /** Of the whole evening, games that are over */
   points: number;

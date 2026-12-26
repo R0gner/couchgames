@@ -50,7 +50,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
   const Picture = year ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
   const x = (v: number) => edge + at(v) * (100 - 2 * edge);
   const row = rows(guesses.map((g) => x(value(g))), Picture ? NARROW_LABEL : LABEL), count = Math.max(1, ...row.map((r) => r + 1));
-  const pitch = Math.min(5.4, HEIGHT / count), best = Math.min(...guesses.map((g) => g.off ?? Infinity));
+  const pitch = Math.min(5.4, HEIGHT / count), best = Math.max(...guesses.map((g) => g.points ?? 0));
 
   // Came back in the middle: do not play what is over
   const late = useRef(step > 0);
@@ -70,7 +70,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
           if (!p) return null;
           const delay = late.current ? 0 : TIME.beforeGuesses + i * TIME.perGuess;
           return (
-            <div key={g.id} class={`line-guess ${g.off === best ? 'best' : ''}`} style={{ left: `${x(value(g))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
+            <div key={g.id} class={`line-guess ${g.points === best ? 'best' : ''}`} style={{ left: `${x(value(g))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
               <i style={{ height: `${1.6 + row[i]! * pitch}rem` }} />
               <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.5}rem`, fontSize: `${Math.min(2.5, pitch * 0.55)}rem` }}>
                 <span>{p.name}</span><b>{year ? value(g) : formatNumber(value(g))}</b>

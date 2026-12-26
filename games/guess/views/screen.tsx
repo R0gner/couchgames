@@ -1,7 +1,8 @@
+import { Figure } from '../../../frame/client/figures';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ScreenProps } from '../../views';
 import { Backdrop } from '../../../frame/client/tv';
-import { COLORS, Cushion, type Mood } from '../../../frame/client/parts';
+import { COLORS, type Mood } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/de';
@@ -27,7 +28,8 @@ function useFlight(view: ScreenView): Set<string> {
     // Came back in the middle, everything is there already
     if (first) { view.guesses.forEach((g) => land(g.id)); return; }
     const timers: number[] = [], flyers: HTMLElement[] = [];
-    view.guesses.slice().sort((a, b) => (a.points ?? 0) - (b.points ?? 0)).forEach((g, i) => {
+    view.guesses.filter((g) => !g.points).forEach((g) => land(g.id));
+    view.guesses.filter((g) => g.points).sort((a, b) => (a.points ?? 0) - (b.points ?? 0)).forEach((g, i) => {
       const at = BEFORE + i * BETWEEN;
       timers.push(window.setTimeout(() => {
         const to = document.querySelector(`[data-to="${g.id}"]`)?.getBoundingClientRect();
@@ -65,10 +67,10 @@ function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
         const total = (view.total[p.id] ?? 0) - (showing && view.step === 2 && g && !got ? g.points ?? 0 : 0);
         return (
           <div key={p.id} class={`row-seat ${view.done.includes(p.id) ? 'done' : ''} ${got ? 'got' : ''}`} data-player={p.name}>
-            <Cushion color={p.color} mood={moods(p)} />
+            <Figure look={p.look} color={p.color} mood={moods(p)} />
             <div>
               <b style={{ color: COLORS[p.color] }}>{p.name}</b>
-              {showing || view.n > 1 ? <span data-to={p.id}>{formatNumber(total)}{got && g ? <em>+{g.points}</em> : null}</span> : null}
+              {showing || view.n > 1 ? <span data-to={p.id}>{formatNumber(total)}{got && g?.points ? <em>+{g.points}</em> : null}</span> : null}
             </div>
             {view.phase === 'ask' && view.done.includes(p.id) && <svg class="tick" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#16834a" /><path d="M10 21l7 7 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>}
           </div>
@@ -105,7 +107,7 @@ function End({ session, view }: Props) {
           const total = view.total[p.id] ?? 0, first = place(p) === 1;
           return (
             <div key={p.id} class={`rank ${first ? 'first' : ''}`} style={{ '--delay': `${900 + (count - 1 - i) * 1100}ms` }}>
-              <Cushion color={p.color} mood="happy" crown={first} />
+              <Figure look={p.look} color={p.color} mood="happy" crown={first} />
               <div class="rank-bar" style={{ width: `${30 + 52 * (total / most)}%`, background: COLORS[p.color] }}><b>{p.name}</b><span>{formatPoints(total)}</span></div>
             </div>
           );

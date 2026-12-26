@@ -19,7 +19,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     await measure(blank, 'wrong code');
 
     // The longest names there can be
-    const host = await join(browser, code, 'Maximiliane1', width, height), guest = await join(browser, code, 'Wolfgangus12', width, height);
+    const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);
     await measure(host, 'lobby of the host');
     await measure(guest, 'lobby');
     await host.getByRole('button', { name: 'Los geht' }).tap();
@@ -59,7 +59,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
         await shot(host, `${size}-5-result-${kind}`);
       }
       seen.add(kind);
-      await host.getByRole('button', { name: n < 10 ? 'Nächste Frage' : 'Zum Ergebnis' }).tap({ timeout: 6000 }).catch(() => undefined);
+      await host.getByRole('button', { name: n < 10 ? 'Nächste Frage' : 'Zum Ergebnis' }).tap({ timeout: 2500 }).catch(() => undefined);
     }
     await host.getByRole('button', { name: 'Nochmal' }).waitFor();
     await measure(host, 'end of the host');

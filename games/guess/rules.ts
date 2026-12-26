@@ -1,8 +1,9 @@
 /** "Schätz mal": ten questions, everybody guesses on the phone, the closer the more points. */
-import { ROUND_POINTS, type Context, type Game, type PlayerId } from '../../frame/game';
+import { type Context, type Game, type PlayerId } from '../../frame/game';
 import { amountMaker, secondsFor } from './amounts/make';
 import { kindOf, type Answer, type Guess } from './kinds';
 import { pick } from './pick';
+import { award } from './points';
 import type { Question } from './types';
 
 /** How long everything takes, in milliseconds. Nothing of it is a time limit for anybody. */
@@ -135,7 +136,7 @@ function show(s: State, ctx: Context): void {
   s.step = 0;
   s.since = ctx.now;
   const q = current(s), kind = kindOf(q);
-  for (const id of Object.keys(s.guesses)) s.points[id] = Math.max(0, Math.min(ROUND_POINTS, kind.points(q, s.guesses[id]!, today(ctx))));
+  s.points = award(Object.fromEntries(Object.keys(s.guesses).map((id) => [id, kind.points(q, s.guesses[id]!, today(ctx))])));
 }
 
 /** After the points: the next question or the end */

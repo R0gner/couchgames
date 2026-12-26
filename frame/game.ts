@@ -1,5 +1,7 @@
 /** What a game has to be, for the frame to be able to play it. The state is plain JSON, everything else comes in through the context. */
 
+import type { FigureId } from './look';
+
 export type PlayerId = string;
 
 export interface PlayerInfo {
@@ -7,6 +9,8 @@ export interface PlayerInfo {
   name: string;
   /** Index into the colours of the frame, different for everybody */
   color: number;
+  /** Their figure, different for everybody */
+  look: FigureId;
   /** false while the phone sleeps or is gone: do not wait for it for long */
   here: boolean;
 }

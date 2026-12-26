@@ -1,6 +1,7 @@
+import { Figure } from '../../../frame/client/figures';
 import { useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
-import { Button, Cushion, Message } from '../../../frame/client/parts';
+import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { formatPoints, names } from '../../../frame/texts/de';
 import type { PhoneView } from '../rules';
@@ -27,7 +28,7 @@ function Ask({ session, view, you, move }: Props) {
     const others = names(session.players.filter((p) => view.waiting.includes(p.id) && p.id !== you).map((p) => p.name));
     return (
       <div class="phone centered">
-        <Message picture={<Cushion color={me.color} mood="happy" />} title={text.sent}>
+        <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
           <p class="big-value">{kind.say(view.mine, q)}</p>
           <p>{others ? text.waiting(others) : text.ready}</p>
           <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>
@@ -44,7 +45,7 @@ function Result({ session, view, you, move }: Props) {
   const q = view.question!, me = session.players.find((p) => p.id === you)!, r = view.result;
   return (
     <div class="phone centered">
-      <Message picture={<Cushion color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
+      <Message picture={<Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
         {r ? <p>{r.off === 0 ? text.exact : text.off(q.kind, r.off)}</p> : <p>{text.noGuessMore}</p>}
         {r && r.off > 0 && <p>{text.right} <b>{kindViews[q.kind].answer(r.answer, q)}</b></p>}
         {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
@@ -57,7 +58,7 @@ function End({ session, view, you, isHost, again, lobby }: Props) {
   const me = session.players.find((p) => p.id === you)!, host = session.players.find((p) => p.id === session.host);
   return (
     <div class="phone centered">
-      <Message picture={<Cushion color={me.color} mood="happy" crown={view.rank === 1} />} title={text.rank(view.rank, session.players.length)}>
+      <Message picture={<Figure look={me.look} color={me.color} mood="happy" crown={view.rank === 1} />} title={text.rank(view.rank, session.players.length)}>
         <p class="big-value">{formatPoints(view.total)}</p>
         {isHost
           ? <><Button onClick={again}>{text.again}</Button><Button kind="second" onClick={lobby}>{text.other}</Button></>
