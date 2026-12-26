@@ -54,6 +54,8 @@ export interface SessionView {
   over: boolean;
   /** How many games have been played to the end */
   played: number;
+  /** The game that was being played could not go on after a new version of it */
+  renewed: boolean;
   /** The seat of this phone, null on a TV */
   you: PlayerId | null;
 }

@@ -27,6 +27,7 @@ export const text = {
   iAmPhone: 'Ich möchte mit diesem Gerät mitspielen',
 
   hello: (name: string) => `Schön, dass du da bist, ${name}!`,
+  renewed: 'Das Spiel ist gerade neu geworden, sucht euch bitte noch einmal eins aus.',
   allHere: 'Sind alle da? Dann kann es losgehen.',
   start: 'Los geht’s',
   change: 'ändern',

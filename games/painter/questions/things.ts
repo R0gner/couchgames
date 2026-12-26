@@ -1,5 +1,5 @@
 /** What there is to paint. Ids stay as they are: every household remembers what it has had. */
-export interface Thing { id: string; kind: 'easy' | 'tricky' | 'funny'; text: string }
+import type { Thing } from '../types';
 
 const list = (kind: Thing['kind'], things: Record<string, string>): Thing[] => Object.entries(things).map(([id, text]) => ({ id: `paint-${id}`, kind, text }));
 

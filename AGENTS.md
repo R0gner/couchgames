@@ -9,11 +9,11 @@ Read `docs/architecture.md` first.
 - A phone that sleeps, reloads or loses its connection is back in the same seat by itself. The game never waits forever for one that is gone.
 - The server decides. It sends every phone and the TV only what they may know: no answer is in any message before it is revealed, a test checks that for every game.
 - `frame/` never imports from `games/`, apart from the two lists in `games/index.ts` and `games/views.ts`. Games import only from `frame/`, never from each other.
-- The rules of a game are free of the DOM, the clock and `Math.random()`: time and chance come in through the context. The state is plain JSON.
+- The rules of a game are free of the DOM, the clock and `Math.random()`: time and chance come in through the context. The state is plain JSON and goes on after a restart of the server: everything a running game needs is in it, a question not only by its id. `games/restart.test.ts` interrupts every game everywhere.
 - **Points are the same everywhere:** 0 to 100 for one question or round, and somebody who plays averagely gets about half of that. A longer game counts more. So the points of different games can be added up over an evening.
 - No emojis and no symbol characters as pictures, only own SVG icons.
 - No `else if` chains: tables, `switch` or early returns.
 - Photos only with a free licence (public domain, CC0, CC BY, CC BY-SA), with author, licence and origin next to the question. Facts need a source.
 - No requests to other servers from the pages: no fonts, maps, scripts or pictures from elsewhere. The Content Security Policy forbids it.
 - Before every commit: types and unit tests. Browser tests run on GitHub, on this machine only the one that is being worked on, with one worker.
-- A merge into `main` is published by itself, as soon as nobody is playing. So `main` has to work.
+- A push to `main` is published by itself, once its tests are green and nobody is playing. Commits that were green on a branch are not tested again, so test there first.

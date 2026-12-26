@@ -5,9 +5,12 @@ import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { games } from '../../games/index';
 import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode } from '../protocol';
+import { Keeper } from './keep';
 import { Session, type Link, type Member } from './session';
 
 declare const __BUILD__: string;
+/** The rules of every game as a fingerprint, see tools/rules.ts */
+declare const __RULES__: Record<string, string>;
 
 const PORT = Number(process.env.PORT) || 8090;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -15,18 +18,23 @@ const HOST = process.env.HOST || '127.0.0.1';
 const SOCKET = process.env.SOCKET ?? '';
 /** Comma separated list of allowed page origins. Empty allows all, meant for development. */
 const ORIGINS = (process.env.ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+/** Folder of its own for the sessions, so that they survive a restart. Names and secret tokens are in there: nobody else may see it. */
+const SESSIONS = process.env.SESSIONS ?? '';
+const SAVE_MS = 5000;
 const MAX_SESSIONS = Number(process.env.MAX_SESSIONS) || 50;
 /** A whole party sits behind one address */
 const MAX_PER_ADDRESS = 40;
 const MAX_CONNECTIONS = 300;
 
-const sessions = new Map<string, Session>();
 const perAddress = new Map<string, number>();
 const started = Date.now();
 /** The browser tests let the time of the games pass faster */
 const SPEED = Number(process.env.SPEED) || 1;
 const time = () => started + (Date.now() - started) * SPEED;
 const random = () => randomInt(2 ** 32) / 2 ** 32;
+const keeper = new Keeper(SESSIONS, games, __RULES__);
+const sessions = keeper.load(time(), random);
+let stopping = false;
 
 const http = createServer((req, res) => {
   if (req.url !== '/healthz') { res.writeHead(404).end(); return; }
@@ -107,7 +115,7 @@ wss.on('connection', (ws, req) => {
     budget = Math.min(60, budget + (now - refilled) * 0.02);
     refilled = now;
     if (--budget < 0) { ws.close(1008, 'too many messages'); return; }
-    if (binary) return;
+    if (binary || stopping) return;
     let msg: ClientMessage;
     try { msg = JSON.parse((data as Buffer).toString()) as ClientMessage; } catch { return; }
     if (!msg || typeof msg !== 'object') return;
@@ -133,13 +141,20 @@ const heartbeat = setInterval(() => {
 const clock = setInterval(() => {
   const now = time();
   for (const [code, session] of sessions) {
-    try { session.tick(now); } catch (e) { console.error(`session ${code} failed`, e); }
+    try { session.tick(now); } catch (e) { console.error('a session failed', e); }
     if (session.dead) sessions.delete(code);
   }
 }, 250);
 
+const saving = setInterval(() => keeper.save(sessions), SAVE_MS);
+
 function stop(): void {
+  if (stopping) return;
+  stopping = true;
   clearInterval(clock);
+  clearInterval(saving);
+  // Before anybody is disconnected: whoever is here now is expected back
+  keeper.save(sessions, true);
   clearInterval(heartbeat);
   for (const ws of wss.clients) ws.close(1001);
   setTimeout(() => process.exit(0), 200);

@@ -24,14 +24,23 @@ const setAddress = (hash: string) => history.replaceState(null, '', `${location.
 /** A phone or a tablet that is held, no TV and no laptop */
 const isPhone = () => Math.min(screen.width, screen.height) < 700 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-/** A page older than the server loads itself again, but only once for each version */
+/**
+ * A page older than the server loads itself again, but only once for each version. The new server is there some seconds before
+ * the new pages are, so it waits for them: otherwise it would get the old one again.
+ */
 function reloadFor(build: string | undefined): boolean {
   try {
     const key = `${BUILD}-${build ?? ''}`;
     if (sessionStorage.getItem('couch.reloaded') === key) return false;
     sessionStorage.setItem('couch.reloaded', key);
   } catch { return false; }
-  location.reload();
+  const until = Date.now() + 40_000;
+  const look = async (): Promise<void> => {
+    const there = await fetch('version.json', { cache: 'no-store' }).then((r) => r.json() as Promise<{ build: string }>).then((v) => v.build !== BUILD, () => false);
+    // index.html is replaced last, right after version.json
+    window.setTimeout(() => { if (there || Date.now() > until) location.reload(); else void look(); }, 1000);
+  };
+  void look();
   return true;
 }
 
@@ -75,7 +84,7 @@ export function App() {
       online: setOnline,
       error: (code, build) => {
         setBusy(false);
-        if (code === 'version' && reloadFor(build)) return;
+        if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
         if (code === 'lost') {
           forget('seat');
           // The round may still be there, only this seat is not: then the name is asked again

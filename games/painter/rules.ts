@@ -2,8 +2,9 @@
 import type { Context, Game, PlayerId } from '../../frame/game';
 import { checkStrokes, patch, type Picture } from './picture';
 import { MOST_RATING, average, award, type Ratings } from './points';
-import { THINGS, type Thing } from './questions/things';
+import { THINGS } from './questions/things';
 import { RATE_SECONDS, ROUNDS, TIME, USUAL } from './shared';
+import type { Thing } from './types';
 
 export type Phase = 'intro' | 'paint' | 'rate' | 'show' | 'end';
 

@@ -30,6 +30,19 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 - The session adds up the points of the evening over all games.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.
 
+## Over a restart
+
+The server writes its sessions down when it stops and every five seconds while something changes, and goes on with them when it starts (`frame/server/keep.ts`, `Session.save()` and `Session.restore()`). `SESSIONS` names the folder for it. Without one it works as well, but a restart ends every session. First names and the secret tokens of the seats are in that file: only the server may see the folder, nothing of it belongs into a log, `/healthz` or a backup.
+
+- **Seats:** phones and the TV come back by themselves with the token or the code they have. A page of an older version first waits until the new pages are online, loads itself again and is then in its seat.
+- **Clocks:** the time of a session stands still while the server is gone, and after that until everybody is back who was there, 20 seconds at most. So rules may keep points in time in their state, but only those from `ctx.now`.
+- **Rules:** a running game only goes on if its rules are the same. The build works out a fingerprint for every game (`tools/rules.ts`) from `rules.ts` and every file it imports, so there is no number to raise. Questions do not count, a state carries its own: that is why everything a game needs of a question has to be in the state, and why the types of questions are in a file outside of `questions/`. If the rules are different, the group is back at the choice of games with its seats and points, and is told so.
+- **Too old:** what no session would live through anyway is dropped, and whatever cannot be read is as well. Nothing in the file keeps the server from starting.
+
+## Publishing
+
+`publish.yml` runs for every push to `main`. If the same commit is green on a branch already it builds at once, otherwise the tests run first. Only then there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
+
 ## Before the start
 
 A game says in `choices` in `games/views.ts` what the host decides. The frame shows one screen with a large "Los geht's" on the phone of the host (`frame/client/ready.tsx`), from which each of them can be changed, and sends one object with an entry for every `key` as `option` to `start()`. A choice with `several` is a list of things that can be switched on and off, at least one stays on. The phone remembers all of it for the next game. "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.

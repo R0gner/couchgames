@@ -52,7 +52,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
     <div class={`phone centered ${isHost ? 'choosing-game' : ''}`}>
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.hello(me.name)}>
         {taken && <p><b>{text.lookTaken}</b></p>}
-        {isHost ? <p>{text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{text.nothingToDo}</p></>}
+        {isHost ? <p>{session.renewed ? text.renewed : text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{session.renewed ? text.renewed : text.nothingToDo}</p></>}
         {isHost && <div class="playable">{playable.map((e) => (
           <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => setStarting(e)}>{e.name}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
         ))}</div>}

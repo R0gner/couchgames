@@ -67,7 +67,7 @@ export function Trial() {
   const tvWidth = wide ? size.width * 0.58 : Math.min(size.width, showing || over ? size.width : Math.min(size.width - 104, Math.max(190, ((size.height - PHONE_HEIGHT) * 16) / 9)));
   const tvHeight = (tvWidth * 9) / 16, bar = wide || size.width - tvWidth >= 100 ? 0 : 68;
   const session: SessionView = {
-    code: 'TEST', host: ME, game: 'guess', over: false, played: 0, you: ME,
+    code: 'TEST', host: ME, game: 'guess', over: false, renewed: false, played: 0, you: ME,
     players: ctx.players.map((p) => ({ ...p, points: 0 })),
   };
   const buttons = (

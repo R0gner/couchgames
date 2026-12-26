@@ -1,7 +1,8 @@
 // Builds everything for the browser tests and serves it with the same Content Security Policy as the real address.
 import { spawn } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '../..'), OUT = process.env.COUCH_OUT ?? join(ROOT, 'dist-test');
@@ -15,19 +16,60 @@ const run = (args, env) => {
   children.push(child);
   return child;
 };
-const build = (...args) => new Promise((done, failed) => {
-  run([join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', ...args, '--emptyOutDir', '--logLevel', 'error']).on('exit', (code) => (code ? failed(new Error('build failed')) : done()));
+const vite = (env, ...args) => new Promise((done, failed) => {
+  run([join(ROOT, 'node_modules/vite/bin/vite.js'), 'build', ...args, '--emptyOutDir', '--logLevel', 'error'], env).on('exit', (code) => (code ? failed(new Error('build failed')) : done()));
 });
-await build('--outDir', join(OUT, 'web'));
-await build('--ssr', 'frame/server/index.ts', '--outDir', join(OUT, 'server'));
-run([join(OUT, 'server/server.mjs')], { PORT: String(game), SPEED: process.env.SPEED ?? '6' }).on('exit', (code) => { console.error(`the server has ended (${code})`); process.exit(1); });
+/** Two builds from the same source are two versions. They lie next to each other, one of them is online. */
+async function build(version) {
+  const env = { COUCH_BUILD: `e2e-${version}` };
+  await vite(env, '--outDir', join(OUT, `web-${version}`));
+  await vite(env, '--ssr', 'frame/server/index.ts', '--outDir', join(OUT, `server-${version}`));
+}
+const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
+let version = 1, online = 1, server = null;
+const start = () => {
+  const child = run([join(OUT, `server-${version}/server.mjs`)], { PORT: String(game), SPEED: process.env.SPEED ?? '6', SESSIONS });
+  child.on('exit', (code) => { if (child !== server) return; console.error(`the server has ended (${code})`); process.exit(1); });
+  server = child;
+};
+const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+const healthy = () => new Promise((done) => {
+  request({ port: game, host: '127.0.0.1', path: '/healthz' }, (res) => { res.resume(); done(res.statusCode === 200); }).on('error', () => done(false)).end();
+});
+/**
+ * What happens at home when something is published. new: another version, whose pages are there a moment later than its server.
+ * rules: the games have other rules than before.
+ */
+async function restart(how) {
+  if (how.has('new')) {
+    version = 3 - version;
+    await build(version);
+  }
+  const old = server, gone = new Promise((done) => { old.on('exit', done); });
+  server = null;
+  old.kill('SIGTERM');
+  await gone;
+  if (how.has('rules')) {
+    const file = join(SESSIONS, 'sessions.json'), saved = JSON.parse(await readFile(file, 'utf8'));
+    for (const id of Object.keys(saved.rules)) saved.rules[id] = 'different';
+    await writeFile(file, JSON.stringify(saved));
+  }
+  await wait(1500);
+  start();
+  while (!await healthy()) await wait(100);
+  await wait(2000);
+  online = version;
+}
+await build(version);
+start();
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 const pages = createServer(async (req, res) => {
-  const path = normalize(new URL(req.url, 'http://x').pathname), file = path === '/' ? '/index.html' : path;
+  const url = new URL(req.url, 'http://x'), path = normalize(url.pathname), file = path === '/' ? '/index.html' : path;
+  if (req.method === 'POST' && path === '/restart') { await restart(url.searchParams); res.end(); return; }
   try {
-    const data = await readFile(join(OUT, 'web', file));
+    const data = await readFile(join(OUT, `web-${online}`, file));
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': CSP }).end(data);
   } catch { res.writeHead(404).end(); }
 });

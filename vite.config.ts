@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig, type Plugin } from 'vite';
+import { fingerprints } from './tools/rules';
 
 const commit = () => { try { return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
 /** Browser and server must come from the same build: a page that is older than the server loads itself again. */
@@ -15,7 +16,7 @@ const versionFile = (): Plugin => ({
 const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
 
 export default defineConfig(({ isSsrBuild }) => ({
-  define: { __BUILD__: JSON.stringify(build) },
+  define: { __BUILD__: JSON.stringify(build), ...(isSsrBuild ? { __RULES__: JSON.stringify(fingerprints(import.meta.dirname)) } : {}) },
   plugins: [versionFile()],
   server: { proxy },
   preview: { proxy },

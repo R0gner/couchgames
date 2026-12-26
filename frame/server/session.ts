@@ -1,7 +1,7 @@
 /** One evening: seats, screens and the game that is being played. No network and no clock in here, so that tests can play it. */
 import { ROUND_POINTS, type Context, type Game, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
-import { MAX_PLAYERS, cleanName, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
+import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
 
 export interface Link { send(message: string): void }
 
@@ -17,6 +17,25 @@ export interface Member {
   points: number;
 }
 
+/** What is written down of a session, so that it goes on after a restart of the server. Plain JSON, times are those of the session. */
+export interface SavedSession {
+  code: string;
+  now: number;
+  acted: number;
+  emptyAt: number;
+  nextId: number;
+  /** here: was connected */
+  members: (Omit<Member, 'link'> & { here: boolean })[];
+  screens: number;
+  seen: string[];
+  game: string | null;
+  state: unknown;
+  option?: unknown;
+  over: boolean;
+  played: number;
+  renewed: boolean;
+}
+
 /** A phone that sleeps for a moment is not gone yet */
 const HERE_MS = 6000;
 /** After that the next one is the host, until they are back */
@@ -28,6 +47,11 @@ const PLAYING_MS = 20 * 60_000;
 /** A forgotten TV does not keep its session for ever */
 const IDLE_MS = 12 * 3600_000;
 const SEEN_MOST = 1500;
+/** After a restart everything stands still until all are back that were there, but no longer than this */
+const RETURN_MS = 20_000;
+
+const whole = (v: unknown, least: number, most = Number.MAX_SAFE_INTEGER): v is number => Number.isSafeInteger(v) && (v as number) >= least && (v as number) <= most;
+const check = (right: boolean): void => { if (!right) throw new Error('not a session'); };
 
 export class Session {
   readonly members: Member[] = [];
@@ -39,20 +63,92 @@ export class Session {
   private option: unknown = undefined;
   private over = false;
   private played = 0;
+  private renewed = false;
   private nextId = 1;
   /** Last time that somebody did something */
   private acted: number;
   private emptyAt: number;
+  /** The clock of a session does not run while the server is gone. It is behind by this. */
+  private behind = 0;
+  /** After a restart: who has to come back before the clock runs again, and when it does anyway */
+  private held: { until: number; seats: PlayerId[]; screens: number } | null = null;
+  /** Something is different from what was written down the last time */
+  changed = true;
 
   constructor(readonly code: string, private readonly games: Readonly<Record<string, Game>>, private now: number, private readonly random: () => number) {
     this.acted = this.emptyAt = now;
   }
 
+  // ---- over a restart of the server
+
+  save(): SavedSession {
+    return {
+      code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
+      members: this.members.map(({ link, ...m }) => ({ ...m, here: !!link, goneAt: link ? this.now : m.goneAt })),
+      screens: this.screens.size, seen: Array.from(this.seen).slice(-SEEN_MOST),
+      game: this.game?.id ?? null, state: this.state, option: this.option, over: this.over, played: this.played, renewed: this.renewed,
+    };
+  }
+
+  /**
+   * Goes on with what save() has given. It was read from a file, so it may be anything: throws if it is no session.
+   * gone: for how long there was no server. sameRules: whether the game still has the rules that its state was made with.
+   */
+  static restore(saved: SavedSession, games: Readonly<Record<string, Game>>, now: number, random: () => number, gone: number, sameRules: boolean): Session {
+    check(!!saved && typeof saved === 'object' && typeof saved.code === 'string' && saved.code.length === CODE_LENGTH && normalizeCode(saved.code) === saved.code);
+    check([saved.now, saved.acted, saved.emptyAt].every(Number.isFinite) && whole(saved.nextId, 1) && whole(saved.played, 0) && whole(saved.screens, 0));
+    check(Array.isArray(saved.members) && saved.members.length <= MAX_PLAYERS);
+    const s = new Session(saved.code, games, saved.now, random);
+    s.behind = now - saved.now;
+    s.acted = saved.acted - gone;
+    s.emptyAt = saved.emptyAt - gone;
+    s.nextId = saved.nextId;
+    s.played = saved.played;
+    s.renewed = saved.renewed === true;
+    s.option = saved.option;
+    s.remember(saved.seen);
+    for (const m of saved.members) {
+      check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && m.token.length > 0);
+      check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
+      check(!s.members.some((o) => o.id === m.id || o.token === m.token || o.color === m.color));
+      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, goneAt: m.here ? saved.now : m.goneAt - gone, points: m.points });
+    }
+    s.held = { until: now + RETURN_MS, seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
+    if (saved.game !== null) s.goOn(saved, sameRules);
+    return s;
+  }
+
+  private goOn(saved: SavedSession, sameRules: boolean): void {
+    const game = Object.prototype.hasOwnProperty.call(this.games, saved.game!) ? this.games[saved.game!]! : null;
+    const works = (): boolean => {
+      const ctx = this.context();
+      try {
+        game!.result(saved.state);
+        game!.screen(saved.state, ctx);
+        for (const m of this.members) game!.phone(saved.state, m.id, ctx);
+        return true;
+      } catch { return false; }
+    };
+    if (game && sameRules && works()) { this.game = game; this.state = saved.state; this.over = saved.over === true; return; }
+    // One that was over is not missed, its points are counted already
+    this.renewed = saved.over !== true;
+  }
+
+  private clock(now: number): void {
+    if (this.held) {
+      const { until, seats, screens } = this.held;
+      if (now < until && (this.screens.size < screens || this.members.some((m) => !m.link && seats.includes(m.id)))) return;
+      this.held = null;
+      this.behind = now - this.now;
+    }
+    this.now = now - this.behind;
+  }
+
   // ---- coming and going
 
   watch(link: Link, now: number): void {
-    this.now = now;
     this.screens.add(link);
+    this.clock(now);
     this.send(link, { t: 'joined', code: this.code, token: null });
     this.update();
   }
@@ -64,11 +160,11 @@ export class Session {
   }
 
   join(link: Link, wanted: unknown, token: string, now: number, look?: unknown): Member | 'full' {
-    this.now = now;
+    this.clock(now);
     const name = cleanName(wanted) || 'Gast';
     // Scanned again with another browser: the same name takes its own seat back
     const own = this.members.find((m) => !m.link && m.name.toLowerCase() === name.toLowerCase());
-    if (own) return this.seat(own, link);
+    if (own) return this.seat(own, link, now);
     if (this.members.length >= MAX_PLAYERS) {
       const gone = this.members.filter((m) => !m.link).sort((a, b) => a.goneAt - b.goneAt)[0];
       if (!gone) return 'full';
@@ -79,18 +175,19 @@ export class Session {
     while (colors.has(color)) color++;
     const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, look: this.freeLook(look), link: null, goneAt: 0, points: 0 };
     this.members.push(member);
-    return this.seat(member, link);
+    return this.seat(member, link, now);
   }
 
   resume(link: Link, token: string, now: number): Member | null {
-    this.now = now;
     const m = this.members.find((x) => x.token === token);
-    return m ? this.seat(m, link) : null;
+    return m ? this.seat(m, link, now) : null;
   }
 
-  private seat(m: Member, link: Link): Member {
+  private seat(m: Member, link: Link, now: number): Member {
     if (m.link && m.link !== link) { this.send(m.link, { t: 'error', code: 'elsewhere' }); this.last.delete(m.link); }
     m.link = link;
+    // Only now: they may be the last one that everything is standing still for
+    this.clock(now);
     this.acted = this.now;
     this.send(link, { t: 'joined', code: this.code, token: m.token });
     this.update();
@@ -112,19 +209,20 @@ export class Session {
   }
 
   disconnect(link: Link, now: number): void {
-    this.now = now;
+    this.clock(now);
     this.last.delete(link);
     this.screens.delete(link);
     const m = this.members.find((x) => x.link === link);
-    if (m) { m.link = null; m.goneAt = now; }
-    if (!this.connected) this.emptyAt = now;
+    if (m) { m.link = null; m.goneAt = this.now; }
+    if (!this.connected) this.emptyAt = this.now;
+    this.changed = true;
     this.update();
   }
 
   // ---- what people do
 
   message(m: Member, msg: ClientMessage, now: number): void {
-    this.now = now;
+    this.clock(now);
     const host = this.host === m.id;
     switch (msg.t) {
       case 'move':
@@ -140,7 +238,7 @@ export class Session {
         if (!host || !game || (this.game && !this.over) || here < game.players.min || here > game.players.max) return;
         if (msg.option !== undefined) this.option = msg.option;
         this.game = game;
-        this.over = false;
+        this.over = this.renewed = false;
         this.state = game.start(this.context(), this.option);
         this.tellSeen();
         break;
@@ -155,20 +253,21 @@ export class Session {
         this.members.splice(this.members.indexOf(m), 1);
         if (link) this.last.delete(link);
         m.link = null;
-        if (!this.connected) this.emptyAt = now;
+        if (!this.connected) this.emptyAt = this.now;
         break;
       }
       default: return;
     }
-    this.acted = now;
+    this.acted = this.now;
+    this.changed = true;
     this.update();
   }
 
   /** About four times per second */
   tick(now: number): void {
-    this.now = now;
+    this.clock(now);
     // Nobody misses anything: the game stands still while all phones are gone
-    if (this.game && !this.over && this.members.some((m) => this.here(m))) this.game.tick(this.state, this.context());
+    if (this.game && !this.over && !this.held && this.members.some((m) => this.here(m))) this.game.tick(this.state, this.context());
     this.update();
   }
 
@@ -211,13 +310,14 @@ export class Session {
       }
     }
     const session: SessionView = {
-      code: this.code, host: this.host, game: game?.id ?? null, over: this.over, played: this.played, you: null,
+      code: this.code, host: this.host, game: game?.id ?? null, over: this.over, played: this.played, renewed: this.renewed, you: null,
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, view: unknown) => {
       const text = JSON.stringify({ t: 'state', session: { ...session, you }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
+      this.changed = true;
       link.send(text);
     };
     if (this.screens.size) {

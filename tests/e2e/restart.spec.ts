@@ -1,0 +1,58 @@
+import { expect, test, type Page } from '@playwright/test';
+import { answer, asked, join, measure, newRound, problems, shot, start } from './helpers';
+
+/** Does not survive loading the page again */
+const mark = (page: Page) => page.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
+const marked = (page: Page) => page.evaluate(() => !!(window as unknown as { old?: boolean }).old);
+
+test('a restart of the server in the middle of a game: everybody goes on in their seat', async ({ browser }) => {
+  const { tv, code } = await newRound(browser);
+  const max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute', 640, 320), all = [tv, max, ute];
+  const restart = async (how = '') => expect((await max.request.post(`/restart?${how}`, { timeout: 120_000 })).ok()).toBe(true);
+  await start(max);
+  await max.getByRole('button', { name: 'Verstanden' }).tap();
+  await answer(max, '300');
+  const question = await tv.locator('h1').first().textContent();
+  for (const page of all) await mark(page);
+
+  // The same version: nobody has to load anything
+  await Promise.all([restart(), expect(max.locator('.offline')).toBeVisible()]);
+  for (const page of all) { await expect(page.locator('.offline')).toHaveCount(0); expect(await marked(page)).toBe(true); }
+  await expect(tv.locator('h1').first()).toHaveText(question!);
+  await expect(tv.locator('[data-player=Max]')).toHaveClass(/done/);
+  await expect(max.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
+  await answer(ute, '1200');
+  await expect(tv.locator('.showing.step-2')).toBeVisible();
+  await max.getByRole('button', { name: 'Nächste Frage' }).tap({ timeout: 2500 }).catch(() => undefined);
+  await expect(tv.locator('.count')).toHaveText('Frage 2 von 10');
+  await answer(max, '300');
+
+  // A new version: every page loads itself again, and only once
+  await restart('new');
+  for (const page of all) await expect.poll(() => marked(page).catch(() => true), { timeout: 20_000 }).toBe(false);
+  await expect(tv.locator('.count')).toHaveText('Frage 2 von 10');
+  await expect(tv.locator('[data-player=Max]')).toHaveClass(/done/);
+  await expect(max.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
+  await asked(ute);
+  await answer(ute, '1200');
+  await expect(tv.locator('.showing')).toBeVisible();
+
+  // Other rules: the same people choose again
+  await restart('rules');
+  const told = 'Das Spiel ist gerade neu geworden';
+  for (const page of all) await expect(page.getByText(told)).toBeVisible();
+  await expect(tv.locator('.couch-seat')).toHaveCount(2);
+  await expect(tv.locator('.invite-code b')).toHaveText(code);
+  const line = (await tv.locator('.lobby-next').boundingBox())!, couch = (await tv.locator('.couch-seats').boundingBox())!;
+  expect(line.y).toBeGreaterThanOrEqual(couch.y + couch.height - 1);
+  expect(line.y + line.height).toBeLessThanOrEqual(720);
+  await measure(max, 'choosing again');
+  await measure(ute, 'waiting for the one who chooses again');
+  await shot(tv, 'restart-tv');
+  await shot(max, 'restart-host');
+  await shot(ute, 'restart-guest');
+  await start(max);
+  await expect(ute.getByText('Schau jetzt auf den Fernseher')).toBeVisible();
+  await expect(tv.getByText(told)).toHaveCount(0);
+  expect(problems).toEqual([]);
+});

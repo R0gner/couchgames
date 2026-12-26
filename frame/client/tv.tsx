@@ -119,7 +119,7 @@ function Lobby({ session, sleepy }: { session: SessionView; sleepy: boolean }) {
       </div>
       {sleepy && <p class="plug">{text.plug}</p>}
       <Couch session={session} />
-      <p class="lobby-next">{host ? text.hostStarts(host.name) : ''}</p>
+      <p class="lobby-next">{session.renewed ? text.renewed : host && text.hostStarts(host.name)}</p>
     </div>
   );
 }

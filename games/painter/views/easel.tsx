@@ -39,6 +39,8 @@ export function Easel({ view, move }: Props) {
     line: [] as Point[], finger: null as number | null,
     /** So many strokes the server has for certain */
     safe: 0,
+    /** The number of the last message that has arrived */
+    got: 0,
     /** What is on its way: if this number comes back, so many are safe */
     sent: null as { seq: number; strokes: number; at: number } | null,
     changed: false,
@@ -84,6 +86,9 @@ export function Easel({ view, move }: Props) {
   }, [!!view.mine]);
 
   useEffect(() => {
+    // The server has crashed and knows only what it had some seconds before, so it gets everything again
+    if (it.strokes && view.got < it.got) { it.safe = 0; it.changed = true; }
+    it.got = view.got;
     if (it.sent && view.got === it.sent.seq) { it.safe = it.sent.strokes; it.sent = null; }
   }, [view.got]);
 
