@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 import { RIGHT, SHOWN, checkWord, wordPoints } from '../words/match';
 import { moreWords } from './more-words';
+import { moreWords2 } from './more-words-2';
 import { words as first } from './words';
 
-const words = first.concat(moreWords);
+const words = first.concat(moreWords, moreWords2);
 
 test('there are enough, every one only once', () => {
   expect(words.length).toBeGreaterThanOrEqual(160);
@@ -34,4 +35,8 @@ test('the whole proverb, typed from its first word to its last, is right', () =>
     const typed = checkWord(q.text.replace('...', right));
     expect(typed && wordPoints(q, typed), `${q.text} ${right}`).toBe(RIGHT);
   }
+});
+
+test('every new one knows its era', () => {
+  for (const q of moreWords2) expect(q.era, q.id).toBeGreaterThan(1500);
 });
