@@ -1,43 +1,12 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { entries, type GameEntry } from '../../games/views';
-import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type ClientMessage, type Seat, type SessionView } from '../protocol';
+import type { ClientMessage, Seat, SessionView } from '../protocol';
 import { text } from '../texts/de';
 import { useGame } from './game';
 import { useAwake } from './awake';
 import { FIGURES, Figure, type FigureId } from './figures';
 import { Button, Message, TvIcon } from './parts';
-import { load, save } from './store';
-
-interface JoinProps { code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void }
-
-/** First the code, unless it came with the QR code, then the name */
-export function Join({ code, wrong, busy, onCode, onJoin, onTv }: JoinProps) {
-  const [typed, setTyped] = useState('');
-  const [name, setName] = useState(() => load<string>('name') ?? '');
-  const field = useRef<HTMLInputElement>(null);
-  if (!code) {
-    const ready = typed.length === CODE_LENGTH;
-    return (
-      <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (ready) onCode(typed); }}>
-        <label for="code">{text.enterCode}</label>
-        {wrong && <p class="wrong">{text.errors.notFound}</p>}
-        <input id="code" class="code-input" value={typed} placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false} enterkeyhint="go"
-          onInput={(e) => { const v = normalizeCode(e.currentTarget.value); e.currentTarget.value = v; setTyped(v); }} />
-        <Button type="submit" disabled={!ready}>{text.next}</Button>
-        {!wrong && <Button kind="quiet" onClick={onTv}>{text.iAmTv}</Button>}
-      </form>
-    );
-  }
-  const clean = cleanName(name);
-  return (
-    <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (clean) { field.current?.blur(); onJoin(code, clean); } }}>
-      <label for="name">{text.askName}</label>
-      <input id="name" ref={field} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck={false} enterkeyhint="go"
-        onInput={(e) => setName(e.currentTarget.value)} />
-      <Button type="submit" disabled={!clean || busy}>{text.join}</Button>
-    </form>
-  );
-}
+import { save } from './store';
 
 interface PhoneProps { choose: boolean; session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
 

@@ -9,6 +9,11 @@ interface Base {
   fact: string;
   /** Address of the page that proves the answer */
   source: string;
+  /**
+   * The year it belongs to, for whoever was around then: when a song came out, when a price was paid, when somebody was famous.
+   * Left out for what is timeless, and for questions about years: there it is the answer, see eraOf().
+   */
+  era?: number;
 }
 
 /** A photo in games/guess/pictures/, WebP, 1600 px wide at most, 250 KB at most. It must not give the answer away, look for signs and dates in it. */

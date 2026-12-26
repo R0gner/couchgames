@@ -6,7 +6,8 @@ import { text } from '../texts/de';
 import { useAwake } from './awake';
 import { BUILD, Connection, type Hello } from './connection';
 import { Button, Cushion, Message } from './parts';
-import { Join, Phone } from './phone';
+import { Join } from './join';
+import { Phone } from './phone';
 import { forget, load, save, type SavedSeat } from './store';
 import { StartTv, Tv } from './tv';
 
