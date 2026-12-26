@@ -1,0 +1,76 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { places } from './places';
+import { years } from './years';
+
+const folder = new URL('../pictures/', import.meta.url);
+const all = [...places, ...years];
+const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
+
+/** Width and height of a WebP file, and which chunks it has */
+function webp(file: string) {
+  const b = readFileSync(new URL(file, folder));
+  expect(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12)).toBe('RIFFWEBP');
+  const chunks: string[] = [];
+  let width = 0;
+  for (let at = 12; at + 8 <= b.length; at += 8 + b.readUInt32LE(at + 4) + (b.readUInt32LE(at + 4) % 2)) {
+    const kind = b.toString('latin1', at, at + 4);
+    chunks.push(kind);
+    if (kind === 'VP8 ') width = b.readUInt16LE(at + 14) & 0x3fff;
+    if (kind === 'VP8L') width = (b.readUInt16LE(at + 9) & 0x3fff) + 1;
+  }
+  return { width, chunks };
+}
+
+test('every picture has a question and every question a picture of its own', () => {
+  const files = readdirSync(folder).filter((f) => !f.startsWith('.')).sort();
+  expect(all.map((q) => q.picture.file).sort()).toEqual(files);
+});
+
+test('pictures are small enough and carry no metadata', () => {
+  let sum = 0;
+  for (const { picture: { file } } of all) {
+    const { size } = statSync(new URL(file, folder));
+    const { width, chunks } = webp(file);
+    sum += size;
+    expect(size, file).toBeLessThanOrEqual(250 * 1024);
+    expect(width, file).toBeGreaterThan(600);
+    expect(width, file).toBeLessThanOrEqual(1600);
+    expect(chunks.filter((c) => c === 'EXIF' || c === 'XMP '), file).toEqual([]);
+  }
+  expect(sum).toBeLessThanOrEqual(16 * 1024 * 1024);
+});
+
+test('ids are there once and say what kind they are', () => {
+  expect(new Set(all.map((q) => q.id)).size).toBe(all.length);
+  for (const q of all) expect(q.id).toMatch(new RegExp(`^${q.kind}-[a-z0-9-]+$`));
+});
+
+test('everything is filled in and short enough, with a free licence', () => {
+  for (const q of all) {
+    for (const text of [q.text, q.fact, q.picture.author]) expect(text.trim(), q.id).not.toBe('');
+    expect(q.text.length, q.id).toBeLessThanOrEqual(90);
+    expect(q.fact.length, q.id).toBeLessThanOrEqual(140);
+    expect(q.source, q.id).toMatch(/^https:\/\//);
+    expect(q.picture.origin, q.id).toMatch(/^https:\/\//);
+    expect(q.picture.license, q.id).toMatch(LICENSES);
+  }
+});
+
+test('places are on the map, which ends at 60 degrees south', () => {
+  for (const q of places) {
+    expect(q.name.trim(), q.id).not.toBe('');
+    expect(q.lat, q.id).toBeGreaterThanOrEqual(-60);
+    expect(q.lat, q.id).toBeLessThanOrEqual(80);
+    expect(Math.abs(q.lon), q.id).toBeLessThanOrEqual(180);
+  }
+});
+
+test('years are in range, and the question does not say them', () => {
+  for (const q of years) {
+    expect(Number.isInteger(q.year), q.id).toBe(true);
+    expect(q.year, q.id).toBeGreaterThanOrEqual(1000);
+    expect(q.year, q.id).toBeLessThanOrEqual(new Date().getFullYear());
+    expect(q.text, q.id).not.toMatch(/\d{4}/);
+  }
+});
