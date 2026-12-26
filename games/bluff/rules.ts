@@ -10,6 +10,8 @@ export const LENGTHS = [5, 8, 12] as const;
 export const USUAL = 8;
 /** So many wrong answers there are at least, prepared ones fill up */
 const LEAST = 3;
+/** And no more than this are filled up: together with the truth eight fit on a phone */
+const FILLED = 7;
 
 export type Phase = 'intro' | 'write' | 'choose' | 'reveal' | 'end';
 
@@ -194,7 +196,7 @@ function choose(s: State, ctx: Context): void {
   const players = ctx.players.filter((p) => s.lies[p.id]);
   for (const p of players) { const lie = s.lies[p.id]!; add(lie.text)[lie.given ? 'given' : 'by'].push(p.id); }
   // For everybody who has written nothing, and so that there are enough
-  const wanted = Math.max(LEAST, wrong.length + ctx.players.length - players.length);
+  const wanted = Math.max(LEAST, Math.min(FILLED, wrong.length + ctx.players.length - players.length));
   for (const lie of shuffled(current(s).lies, ctx.random)) if (wrong.length < wanted) add(clean(lie));
   s.options = shuffled([...wrong, { text: clean(current(s).truth), truth: true, by: [], given: [] }], ctx.random);
   enter(s, 'choose', ctx);

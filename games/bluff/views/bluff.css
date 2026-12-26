@@ -25,12 +25,12 @@
 .bluff-choose { grid-template-rows: auto 1fr; grid-gap: 10px; }
 .phone.bluff-choose h1 { font-size: 22px; max-width: 760px; margin: 0 auto; }
 .bluff-options { display: grid; grid-gap: 10px; align-content: center; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; }
-.bluff-options .button { min-height: 72px; min-width: 0; font-size: 23px; padding: 6px 14px; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.bluff-options .button { min-height: 72px; min-width: 0; font-size: 23px; padding: 6px 14px; overflow: hidden; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
 .bluff-options.many { grid-template-columns: 1fr 1fr; grid-gap: 8px; grid-auto-rows: minmax(64px, 104px); }
-.bluff-options.many .button { min-height: 64px; font-size: 20px; line-height: 1.1; padding: 4px 8px; border-radius: 24px; box-shadow: 0 3px 0 rgba(55, 18, 63, .18); }
+.bluff-options.many .button { min-height: 64px; font-size: 20px; line-height: 1.1; padding: 4px 5px; border-radius: 24px; box-shadow: 0 3px 0 rgba(55, 18, 63, .18); }
 .button.bluff-chosen { background: #fff3d2; box-shadow: inset 0 0 0 5px var(--ink); }
 .phone .bluff-long { font-size: 25px; line-height: 1.2; }
-.phone .big-value, .bluff-word { overflow-wrap: anywhere; word-break: break-word; }
+.phone .big-value, .bluff-word { -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
 @media (max-height: 600px) { .phone.bluff-choose h1 { font-size: 20px; line-height: 1.12; } }
 @media (orientation: landscape) and (max-height: 480px) {
   .phone.bluff-choose h1 { font-size: 20px; }
@@ -64,7 +64,7 @@
 
 .bluff-cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; width: 100%; }
 .bluff-card { width: 28.6rem; height: 11.6rem; margin: .5rem .8rem; padding: .6rem 1.2rem; background: #fff; border-radius: 2.2rem; display: flex; flex-direction: column; justify-content: center; text-align: center; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), opacity .5s, background-color .5s, box-shadow .5s; }
-.bluff-card p { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 2.9rem; font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
+.bluff-card p { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 2.9rem; font-weight: 800; line-height: 1.08; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 .bluff-card p.long { font-size: 2.3rem; }
 .four .bluff-card { width: 41rem; }
 .nine .bluff-card { height: 7.9rem; margin: .3rem .7rem; padding: .3rem 1rem; border-radius: 1.8rem; }
@@ -82,9 +82,11 @@
 .bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 1rem; margin-left: .6rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 .truth .bluff-tag { background: var(--green); }
 @keyframes bluff-land { from { opacity: 0; transform: translateY(-3rem) scale(.4); } }
+/* Never leaves its place: the seats are right below */
+@keyframes bluff-appear { from { opacity: 0; transform: scale(.94); } }
 @keyframes bluff-rise { from { opacity: 0; transform: translateY(2rem); } }
 
-.bluff-below { display: grid; align-content: center; text-align: center; font-size: 2.4rem; font-weight: 700; line-height: 1.2; min-height: 3rem; animation: bluff-rise .5s both; }
+.bluff-below { display: grid; align-content: center; text-align: center; font-size: 2.4rem; font-weight: 700; line-height: 1.2; min-height: 3rem; animation: bluff-appear .4s both; }
 .bluff-reveal-tv .bluff-below { min-height: 5.8rem; }
 .bluff-below.long { font-size: 2.2rem; }
 .stage-liar .bluff-below, .stage-truth .bluff-below { font-weight: 800; }

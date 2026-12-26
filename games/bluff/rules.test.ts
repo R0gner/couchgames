@@ -126,6 +126,15 @@ test('there are always four to nine different answers, whatever people do', () =
   }
 });
 
+test('somebody who has written nothing gets no more than eight answers either', () => {
+  const names = Array.from({ length: 8 }, (_, i) => `P${i}`), t = table(names);
+  names.slice(1).forEach((p, i) => t.lie(p, `Ding${String.fromCharCode(97 + i).repeat(5)}`));
+  t.players[0]!.here = false;
+  t.wait(TIME.gone + 500);
+  expect(t.state.phase).toBe('choose');
+  expect(t.phone('P0').options).toHaveLength(8);
+});
+
 test('no message says what is true or whose an answer is before its turn', () => {
   const t = table(['A', 'B', 'C']), secret = /"(truth|by|believed|given|fooledBy|fooled)":(?!false|null)/;
   const messages = () => [JSON.stringify(t.screen()), ...t.players.map((p) => JSON.stringify(t.phone(p.id)))];

@@ -5,7 +5,7 @@ Everybody invents a wrong answer, and then everybody looks for the right one amo
 ## One round
 
 1. **Writing.** The TV shows a sentence with a gap. Everybody types something wrong that sounds true, at most 40 characters. Whoever types the truth is told so on their own phone only. "Mir fällt nichts ein" gives a prepared answer.
-2. **Choosing.** All answers in any order, the truth among them, always at least four and at most nine. Prepared ones fill up and take the place of whoever has written nothing. The same answer from several people is there once and belongs to all of them. Nobody is offered their own, whether it is invented or given.
+2. **Choosing.** All answers in any order, the truth among them, always at least four and at most nine. Prepared ones fill up and take the place of whoever has written nothing, up to eight in all. The same answer from several people is there once and belongs to all of them. Nobody is offered their own, whether it is invented or given.
 3. **Reveal.** First each wrong answer that somebody has believed: who has fallen for it, then whose it is. The one that most have believed comes last. Then all others together, then the truth, then the points and a sentence about it. The wrong ones take at most 24 seconds together, everything about 45 with eight people, and the host may go on as soon as the points are there.
 
 What is typed is cleaned for the TV (`compare.ts`): capital first letter, no full stop, no quotation marks, for the truth and the prepared answers too. Two answers are the same whatever their article, their ending, their umlauts and small typing mistakes. An answer that contains everything telling about the truth is the truth.

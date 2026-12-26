@@ -31,6 +31,11 @@ function bots(count: number, code: string, address: string) {
   });
 }
 
+/** All answers can be read to the end */
+async function measureCards(page: Page, what: string): Promise<void> {
+  expect(await page.locator(card).evaluateAll((all) => all.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent)), what).toEqual([]);
+}
+
 /** Everything on the TV is in the picture, nothing is cut off, and nothing lies on something else */
 async function measureTv(tv: Page, what: string): Promise<void> {
   const wrong = await tv.evaluate(() => {
@@ -147,6 +152,7 @@ test('every screen fits with eight people, their longest names and the longest a
   await expect(flat.locator(card)).toHaveCount(8);
   await tv.waitForTimeout(900);
   await both('choose');
+  for (const p of [host, flat]) await measureCards(p, 'choose');
   await shot(host, 'bluff-choose-high');
   await shot(flat, 'bluff-choose-flat');
   await everySize('choose');
@@ -198,9 +204,10 @@ test('with a time limit everybody sees it, and what is typed by then counts', as
   await expect(tv.locator('.bluff-card', { hasText: 'Ein halber Satz' })).toBeVisible({ timeout: 20_000 });
   for (const p of [host, flat]) await expect(p.locator('.bluff-options')).toBeVisible();
   await expect(tv.locator('.time')).toBeVisible();
-  await expect(host.locator(card)).toHaveCount(8);
   await measure(host, 'choose with a time limit 360x560');
   await measure(flat, 'choose with a time limit 640x360');
+  await expect(flat.locator(card)).toHaveCount(8);
+  for (const p of [host, flat]) await measureCards(p, 'choose with a time limit');
   await shot(host, 'bluff-time-high');
   await shot(flat, 'bluff-time-flat');
   await expect(tv.locator('.stage-points')).toBeVisible({ timeout: 25_000 });
