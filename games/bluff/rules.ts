@@ -1,0 +1,377 @@
+/** "Wer flunkert?": everybody invents a wrong answer, and then everybody looks for the right one among them. */
+import type { Context, Game, PlayerId } from '../../frame/game';
+import { checkLie, clean, sameAnswer, tooClose } from './compare';
+import { roundPoints } from './points';
+import { questions as all } from './questions/index';
+import { TIME } from './shared';
+import type { BluffQuestion } from './types';
+
+export const LENGTHS = [5, 8, 12] as const;
+export const USUAL = 8;
+/** So many wrong answers there are at least, prepared ones fill up */
+const LEAST = 3;
+
+export type Phase = 'intro' | 'write' | 'choose' | 'reveal' | 'end';
+
+interface Lie {
+  text: string;
+  /** Somebody had no idea and got a prepared one: worth nothing, whoever believes it */
+  given: boolean;
+}
+interface Option {
+  text: string;
+  truth: boolean;
+  /** Who has invented it */
+  by: PlayerId[];
+  /** Who has been given it. They know that it is wrong, so it is not offered to them either. */
+  given: PlayerId[];
+}
+/** One thing after the other: who has believed a wrong answer, whose it is, all that nobody has believed, who knows the truth, the truth, the points */
+export type Stage = { t: 'who' | 'liar'; option: number } | { t: 'rest' | 'drum' | 'truth' | 'points' };
+
+export interface State {
+  phase: Phase;
+  /** When this phase or stage has begun */
+  since: number;
+  questions: BluffQuestion[];
+  at: number;
+  lies: Record<PlayerId, Lie>;
+  /** Has just typed the truth. Nobody but their own phone is told. */
+  close: PlayerId[];
+  options: Option[];
+  choices: Record<PlayerId, number>;
+  /** Changing their answer at the moment */
+  editing: PlayerId[];
+  /** Went missing earlier: nobody waits for them until they are back */
+  absent: PlayerId[];
+  /** Since when nobody is missing who is here, 0 if somebody is */
+  readyAt: number;
+  stages: Stage[];
+  stage: number;
+  points: Record<PlayerId, number>;
+  total: Record<PlayerId, number>;
+}
+
+export interface OptionView {
+  /** The same on the TV and on every phone */
+  id: number;
+  text: string;
+  /** From here on only during the reveal, and only once it is this one's turn */
+  believed?: PlayerId[];
+  /** Empty: nobody has invented it, the game has */
+  by?: PlayerId[];
+  truth?: boolean;
+}
+
+export interface ScreenView {
+  phase: Phase;
+  stage: Stage['t'] | null;
+  /** The answer it is about right now */
+  now: number | null;
+  /** Counts from 1 */
+  n: number;
+  of: number;
+  text: string;
+  done: PlayerId[];
+  waiting: PlayerId[];
+  ready: boolean;
+  options: OptionView[];
+  fact: string;
+  /** Only with the stage "points" */
+  points: Record<PlayerId, number>;
+  total: Record<PlayerId, number>;
+}
+
+export interface PhoneView {
+  phase: Phase;
+  /** The points of this round are there */
+  scored: boolean;
+  n: number;
+  of: number;
+  text: string;
+  /** What was sent: the own wrong answer, or the one that they think is right */
+  mine: string | null;
+  /** They had no idea and got it from the game */
+  given: boolean;
+  editing: boolean;
+  /** What they have typed was too close to the truth */
+  close: boolean;
+  /** Without their own */
+  options: { id: number; text: string }[];
+  waiting: PlayerId[];
+  skip: boolean;
+  next: boolean;
+  result: { points: number; found: boolean; /** Has not chosen at all */ missed: boolean; truth: string; /** Whose answer they believed */ fooledBy: PlayerId[]; /** Who believed theirs */ fooled: PlayerId[] } | null;
+  total: number;
+  /** 1 is the best */
+  rank: number;
+}
+
+export type Move = { t: 'lie'; text: string } | { t: 'noIdea' } | { t: 'choose'; id: number } | { t: 'edit' } | { t: 'skip' } | { t: 'next' };
+
+const current = (s: State): BluffQuestion => s.questions[s.at]!;
+const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+};
+
+/** What this group has not seen, and then what it has seen the longest ago */
+function pick(ctx: Context, count: number): BluffQuestion[] {
+  const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
+  const best = shuffled(all, ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1)).slice(0, count);
+  return shuffled(best, ctx.random);
+}
+
+/** Who has not finished what this phase asks for. absent ones count as long as nobody has given up on them. */
+const missing = (s: State, ctx: Context) => {
+  const there: Record<PlayerId, unknown> = s.phase === 'write' ? s.lies : s.choices;
+  return ctx.players.filter((p) => !(p.id in there) || s.editing.includes(p.id));
+};
+const awaited = (s: State, ctx: Context) => missing(s, ctx).filter((p) => p.here || !s.absent.includes(p.id));
+const asking = (s: State): boolean => s.phase === 'write' || s.phase === 'choose';
+
+function enter(s: State, phase: Phase, ctx: Context): void {
+  s.phase = phase;
+  s.since = ctx.now;
+  s.editing = [];
+  s.close = [];
+  s.readyAt = 0;
+}
+
+function write(s: State, at: number, ctx: Context): void {
+  s.at = at;
+  s.lies = {};
+  s.options = [];
+  s.choices = {};
+  s.stages = [];
+  s.stage = 0;
+  s.points = {};
+  enter(s, 'write', ctx);
+  ctx.use(current(s).id);
+}
+
+/** One that nobody has yet. With many people without any idea several get the same. */
+function prepared(s: State, player: PlayerId, ctx: Context): string {
+  const others = Object.keys(s.lies).filter((id) => id !== player).map((id) => s.lies[id]!.text);
+  const lies = shuffled(current(s).lies, ctx.random).map(clean);
+  return lies.find((l) => !others.some((o) => sameAnswer(o, l))) ?? lies[0]!;
+}
+
+function choose(s: State, ctx: Context): void {
+  s.absent = missing(s, ctx).filter((p) => !p.here).map((p) => p.id);
+  const wrong: Option[] = [];
+  const add = (text: string): Option => {
+    const there = wrong.find((o) => sameAnswer(o.text, text)) ?? { text, truth: false, by: [], given: [] };
+    if (!wrong.includes(there)) wrong.push(there);
+    return there;
+  };
+  const players = ctx.players.filter((p) => s.lies[p.id]);
+  for (const p of players) { const lie = s.lies[p.id]!; add(lie.text)[lie.given ? 'given' : 'by'].push(p.id); }
+  // For everybody who has written nothing, and so that there are enough
+  const wanted = Math.max(LEAST, wrong.length + ctx.players.length - players.length);
+  for (const lie of shuffled(current(s).lies, ctx.random)) if (wrong.length < wanted) add(clean(lie));
+  s.options = shuffled([...wrong, { text: clean(current(s).truth), truth: true, by: [], given: [] }], ctx.random);
+  enter(s, 'choose', ctx);
+}
+
+const believers = (s: State, option: number): PlayerId[] => Object.keys(s.choices).filter((id) => s.choices[id] === option);
+
+function reveal(s: State, ctx: Context): void {
+  s.absent = missing(s, ctx).filter((p) => !p.here).map((p) => p.id);
+  const wrong = s.options.map((_, i) => i).filter((i) => !s.options[i]!.truth), believed = wrong.filter((i) => believers(s, i).length);
+  // The one that most have believed is the last one before the truth
+  const order = shuffled(believed, ctx.random).sort((a, b) => believers(s, a).length - believers(s, b).length);
+  s.stages = order.flatMap<Stage>((option) => [{ t: 'who', option }, { t: 'liar', option }]);
+  if (believed.length < wrong.length) s.stages.push({ t: 'rest' });
+  s.stages.push({ t: 'drum' }, { t: 'truth' }, { t: 'points' });
+  s.stage = 0;
+  s.points = {};
+  for (const p of ctx.players) {
+    const fooled = s.options.flatMap((o, i) => (o.by.includes(p.id) ? believers(s, i) : [])).length, choice = s.choices[p.id];
+    s.points[p.id] = roundPoints(choice !== undefined && s.options[choice]!.truth, fooled, ctx.players.length);
+  }
+  enter(s, 'reveal', ctx);
+}
+
+function long(s: State): number {
+  const pairs = s.stages.filter((x) => x.t === 'who').length, squeeze = Math.min(1, TIME.lies / Math.max(1, pairs * (TIME.who + TIME.liar)));
+  switch (s.stages[s.stage]!.t) {
+    case 'who': return TIME.who * squeeze;
+    case 'liar': return TIME.liar * squeeze;
+    case 'rest': return TIME.rest;
+    case 'drum': return TIME.drum;
+    case 'truth': return TIME.truth;
+    case 'points': return TIME.points;
+  }
+}
+
+/** After the points: the next question or the end */
+function next(s: State, ctx: Context): void {
+  if (s.at + 1 < s.questions.length) write(s, s.at + 1, ctx); else enter(s, 'end', ctx);
+}
+
+const scored = (s: State): boolean => s.phase === 'reveal' && s.stages[s.stage]!.t === 'points';
+
+/** The host may go on without the others: when somebody is gone, or after a while */
+const maySkip = (s: State, player: PlayerId, ctx: Context): boolean => {
+  if (!asking(s) || player !== ctx.host || missing(s, ctx).some((p) => p.id === player)) return false;
+  const others = awaited(s, ctx);
+  return others.length > 0 && (others.some((p) => !p.here) || ctx.now - s.since > TIME.patience);
+};
+const mayNext = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && (s.phase === 'intro' || scored(s));
+
+/** Not their own, whether they have invented it or got it */
+const offered = (s: State, player: PlayerId, id: number): boolean => {
+  const o = s.options[id];
+  return !!o && !o.by.includes(player) && !o.given.includes(player);
+};
+
+const goOn = (s: State, ctx: Context): void => { if (s.phase === 'write') choose(s, ctx); else reveal(s, ctx); };
+const without = (list: PlayerId[], player: PlayerId): PlayerId[] => list.filter((id) => id !== player);
+
+/** What the TV may know about an answer at this moment */
+function optionView(s: State, o: Option, id: number): OptionView {
+  const view: OptionView = { id, text: o.text };
+  if (s.phase !== 'reveal') return view;
+  const had = (t: Stage['t']): boolean => s.stages.slice(0, s.stage + 1).some((x) => x.t === t && (!('option' in x) || x.option === id));
+  if (o.truth) {
+    if (had('drum')) view.believed = believers(s, id);
+    if (had('truth')) view.truth = true;
+    return view;
+  }
+  const chosen = believers(s, id);
+  if (chosen.length && had('who')) view.believed = chosen;
+  if (had(chosen.length ? 'liar' : 'rest')) { view.by = o.by; view.truth = false; }
+  return view;
+}
+
+/** A game with these questions, begins with the first one right away. For tests. */
+export function only(questions: BluffQuestion[], ctx: Context): State {
+  const s: State = { ...bluff.start(ctx) as State, questions };
+  write(s, 0, ctx);
+  return s;
+}
+
+export const bluff: Game<State, ScreenView, PhoneView> = {
+  id: 'bluff',
+  // Alone it is a quiz with prepared answers. Better than a button that does nothing.
+  players: { min: 1, max: 8 },
+
+  start(ctx, option) {
+    return {
+      phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === option) ?? USUAL), at: 0,
+      lies: {}, close: [], options: [], choices: {}, editing: [], absent: [], readyAt: 0, stages: [], stage: 0, points: {}, total: {},
+    };
+  },
+
+  move(s, player, move, ctx) {
+    if (!move || typeof move !== 'object' || !ctx.players.some((p) => p.id === player)) return;
+    const m = move as { t?: unknown; text?: unknown; id?: unknown };
+    switch (m.t) {
+      case 'lie': {
+        const text = checkLie(m.text);
+        if (s.phase !== 'write' || !text) return;
+        s.close = without(s.close, player);
+        if (tooClose(current(s), text)) { s.close.push(player); return; }
+        s.lies[player] = { text, given: false };
+        s.editing = without(s.editing, player);
+        return;
+      }
+      case 'noIdea':
+        if (s.phase !== 'write' || (player in s.lies && !s.editing.includes(player))) return;
+        s.lies[player] = { text: prepared(s, player, ctx), given: true };
+        s.close = without(s.close, player);
+        s.editing = without(s.editing, player);
+        return;
+      case 'choose':
+        if (s.phase !== 'choose' || typeof m.id !== 'number' || !offered(s, player, m.id)) return;
+        s.choices[player] = m.id;
+        s.editing = without(s.editing, player);
+        return;
+      case 'edit':
+        if (asking(s) && !missing(s, ctx).some((p) => p.id === player)) s.editing.push(player);
+        return;
+      case 'skip':
+        if (maySkip(s, player, ctx)) goOn(s, ctx);
+        return;
+      case 'next':
+        if (!mayNext(s, player, ctx)) return;
+        if (s.phase === 'intro') write(s, 0, ctx); else next(s, ctx);
+        return;
+    }
+  },
+
+  tick(s, ctx) {
+    const passed = ctx.now - s.since;
+    s.absent = s.absent.filter((id) => !ctx.players.some((p) => p.id === id && p.here));
+    switch (s.phase) {
+      case 'intro':
+        if (passed > TIME.intro) write(s, 0, ctx);
+        return;
+      case 'write':
+      case 'choose': {
+        const others = awaited(s, ctx), anybody = Object.keys(s.phase === 'write' ? s.lies : s.choices).length > 0;
+        if (others.some((p) => p.here) || !anybody) { s.readyAt = 0; return; }
+        if (!s.readyAt) s.readyAt = ctx.now;
+        if (ctx.now - s.readyAt >= (others.length ? TIME.gone : TIME.settle)) goOn(s, ctx);
+        return;
+      }
+      case 'reveal': {
+        if (passed < long(s)) return;
+        if (scored(s)) { next(s, ctx); return; }
+        s.stage++;
+        s.since = ctx.now;
+        if (scored(s)) for (const id of Object.keys(s.points)) s.total[id] = (s.total[id] ?? 0) + s.points[id]!;
+        return;
+      }
+      case 'end': return;
+    }
+  },
+
+  screen(s, ctx) {
+    const waiting = asking(s) ? awaited(s, ctx).map((p) => p.id) : [], late = missing(s, ctx).map((p) => p.id);
+    const stage = s.phase === 'reveal' ? s.stages[s.stage]! : null, open = !!stage && (stage.t === 'truth' || stage.t === 'points');
+    const now = (): number | null => {
+      if (!stage) return null;
+      if ('option' in stage) return stage.option;
+      return stage.t === 'rest' ? null : s.options.findIndex((o) => o.truth);
+    };
+    const done = asking(s) ? ctx.players.map((p) => p.id).filter((id) => !late.includes(id)) : [];
+    return {
+      phase: s.phase, stage: stage?.t ?? null, now: now(), n: s.at + 1, of: s.questions.length,
+      text: s.phase === 'intro' || s.phase === 'end' ? '' : current(s).text,
+      done, waiting, ready: done.length > 0 && !waiting.length,
+      options: s.phase === 'choose' || s.phase === 'reveal' ? s.options.map((o, i) => optionView(s, o, i)) : [],
+      fact: open ? current(s).fact : '',
+      points: scored(s) ? s.points : {},
+      total: s.total,
+    };
+  },
+
+  phone(s, player, ctx) {
+    const choice = s.choices[player], lie = s.lies[player], chosen = choice === undefined ? null : s.options[choice]!;
+    const mine = (): string | null => {
+      if (s.phase === 'write') return lie?.text ?? null;
+      return s.phase === 'choose' ? chosen?.text ?? null : null;
+    };
+    return {
+      phase: s.phase, scored: scored(s), n: s.at + 1, of: s.questions.length,
+      text: asking(s) ? current(s).text : '',
+      mine: mine(), given: s.phase === 'write' && !!lie?.given, editing: s.editing.includes(player), close: s.close.includes(player),
+      options: s.phase === 'choose' ? s.options.map((o, id) => ({ id, text: o.text })).filter((o) => offered(s, player, o.id)) : [],
+      waiting: asking(s) ? awaited(s, ctx).map((p) => p.id) : [],
+      skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),
+      result: scored(s) ? {
+        points: s.points[player] ?? 0, found: !!chosen?.truth, missed: !chosen, truth: clean(current(s).truth), fooledBy: chosen?.by ?? [],
+        fooled: s.options.flatMap((o, i) => (o.by.includes(player) ? believers(s, i) : [])),
+      } : null,
+      total: s.total[player] ?? 0, rank: 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[player] ?? 0)).length,
+    };
+  },
+
+  result(s) { return s.phase === 'end' ? s.total : null; },
+};
