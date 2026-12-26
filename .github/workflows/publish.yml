@@ -1,0 +1,54 @@
+# Every push to main goes to https://couchgames.maxkroner.de by itself, tested or not: test.yml runs at the same time.
+#
+# GitHub only builds. The home server has no open port and no runner for this: it looks for finished builds once a
+# minute, checks on its own which workflow made them and who started it, and fetches the files. Its list of accounts
+# decides, the one below just saves everybody else the wait.
+#
+# It never publishes into a running game: the newest finished build waits there until nobody is playing.
+name: Publish
+run-name: Publish ${{ github.sha }} (${{ github.triggering_actor }})
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Only the newest matters. A build that has begun is finished though, otherwise many quick pushes would never publish.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  COUCH_BUILD: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  build:
+    name: Build
+    if: contains(fromJSON('["R0gner"]'), github.triggering_actor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Collect the files to publish
+        run: |
+          mkdir release
+          cp -r dist release/web
+          cp dist-server/server.mjs release/server.mjs
+      # The home server waits for exactly this name
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14
+      - run: echo "The build is ready. It goes online at https://couchgames.maxkroner.de by itself within about a minute, or as soon as nobody is playing." >> "$GITHUB_STEP_SUMMARY"
