@@ -1,9 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ages } from './ages';
-import { places } from './places';
+import { morePlaces } from './more-places';
+import { places as firstPlaces } from './places';
 import { years } from './years';
 
+const places = [...firstPlaces, ...morePlaces];
 const folder = new URL('../pictures/', import.meta.url);
 const all = [...places, ...years, ...ages].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
