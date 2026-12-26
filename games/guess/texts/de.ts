@@ -69,7 +69,7 @@ export const text = {
   trialAll: 'Alle Arten',
   switchedOff: (name: string) => `${name} (noch aus)`,
   sorts: {
-    number: 'Zahl', photo: 'Ort mit Foto', town: 'Stadt in Deutschland', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
+    number: 'Zahl', photo: 'Ort mit Foto', town: 'Ort auf der Karte', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
     sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
   } as Record<Sort, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,

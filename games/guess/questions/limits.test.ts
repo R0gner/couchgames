@@ -24,7 +24,7 @@ function checkPlace(q: PlaceQuestion): void {
   expect(q.lat).toBeGreaterThanOrEqual(-60);
   expect(q.lat).toBeLessThanOrEqual(80);
   expect(Math.abs(q.lon)).toBeLessThanOrEqual(180);
-  if (sortOf(q) === 'town') expect(q.map).toBe('germany');
+  if (sortOf(q) === 'town') expect(['germany', 'world']).toContain(q.map);
   if (q.map === 'germany') expect(onMap(project(q), REGIONS.germany)).toBe(true);
   if (sortOf(q) === 'riddle') for (const word of q.name.split(/[^\p{L}]+/u).filter((w) => w.length > 5 && /^\p{Lu}/u.test(w))) expect(q.text).not.toContain(word);
 }
