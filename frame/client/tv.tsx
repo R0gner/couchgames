@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { entries } from '../../games/views';
+import type { SessionView } from '../protocol';
+import { formatNumber, text } from '../texts/de';
+import { useGame } from './game';
+import { Button, COLORS, Cushion } from './parts';
+import { QrCode } from './qr';
+import { allowSound, play } from './sound';
+
+const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
+
+/** Large round shapes behind everything */
+export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
+
+/** Whatever needs a mouse is an extra, and gone when there is nothing to click with */
+function Extras({ code }: { code?: string }) {
+  const [full, setFull] = useState(() => !!document.fullscreenElement);
+  const [cast, setCast] = useState<(() => void) | null>(null);
+  useEffect(() => {
+    const changed = (): void => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+  useEffect(() => {
+    interface Request { start(): Promise<unknown>; getAvailability(): Promise<{ value: boolean; onchange: (() => void) | null }> }
+    const Presentation = (window as unknown as { PresentationRequest?: new (urls: string[]) => Request }).PresentationRequest;
+    if (!Presentation || !code || !window.isSecureContext) return;
+    let over = false;
+    try {
+      const request = new Presentation([`${location.origin}${location.pathname}#tv-${code}`]);
+      request.getAvailability().then((a) => {
+        const show = (): void => { if (!over) setCast(a.value ? () => () => { request.start().catch(() => { /* changed their mind */ }); } : null); };
+        a.onchange = show;
+        show();
+      }, () => { /* there is none */ });
+    } catch { /* not possible here */ }
+    return () => { over = true; };
+  }, [code]);
+  const root = document.documentElement;
+  return (
+    <div class="extras">
+      {cast && <Button kind="quiet" onClick={cast}>{text.cast}</Button>}
+      {!full && !!root.requestFullscreen && <Button kind="quiet" onClick={() => { allowSound(); root.requestFullscreen().catch(() => { /* not allowed */ }); }}>{text.fullscreen}</Button>}
+    </div>
+  );
+}
+
+const GameArt = ({ id }: { id: string }) => id === 'rotbox'
+  ? <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#2b2f3a" /><rect x="22" y="22" width="36" height="36" rx="8" fill="#e23d3d" /><circle cx="86" cy="26" r="9" fill="#7fb069" /><circle cx="96" cy="50" r="9" fill="#7fb069" /><circle cx="74" cy="60" r="9" fill="#7fb069" /><path d="M58 38h16" stroke="#ffc63f" stroke-width="5" stroke-linecap="round" /></svg>
+  : <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#ff9d84" /><path d="M12 58h96" stroke="#37123f" stroke-width="5" stroke-linecap="round" /><circle cx="28" cy="42" r="10" fill="#2463d6" /><circle cx="52" cy="42" r="10" fill="#16834a" /><circle cx="96" cy="42" r="10" fill="#8a3fd1" /><path d="M70 56l-11-22a13 13 0 1 1 22 0z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /></svg>;
+
+export function StartTv({ busy, onNew, onPhone }: { busy: boolean; onNew(): void; onPhone(): void }) {
+  return (
+    <div class="screen start">
+      <Backdrop />
+      <Extras />
+      <div class="start-main">
+        <h1>{text.title}</h1>
+        <p>{text.claim}</p>
+        <Button disabled={busy} onClick={() => { allowSound(); onNew(); }}>{text.newRound}</Button>
+      </div>
+      <div class="start-games">
+        {entries.map((e) => {
+          const inside = <><GameArt id={e.id} /><span><b>{e.name}</b><span>{e.about}</span></span></>;
+          return e.link
+            ? <a key={e.id} class="game-card" href={e.link}>{inside}</a>
+            : <button key={e.id} type="button" class="game-card" disabled={busy} onClick={() => { allowSound(); onNew(); }}>{inside}</button>;
+        })}
+      </div>
+      <button type="button" class="corner-link" onClick={onPhone}>{text.iAmPhone}</button>
+    </div>
+  );
+}
+
+/** The couch that everybody sits down on */
+function Couch({ session }: { session: SessionView }) {
+  return (
+    <div class="couch">
+      <div class="couch-seats">
+        {session.players.map((p) => (
+          <div key={p.id} class="couch-seat">
+            <Cushion color={p.color} mood={p.here ? 'happy' : 'sleep'} />
+            <b style={{ background: COLORS[p.color] }}>{p.name}</b>
+            {session.played > 0 && <span>{formatNumber(p.points)}</span>}
+          </div>
+        ))}
+        {!session.players.length && <p class="couch-empty">{text.nobody}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Lobby({ session }: { session: SessionView }) {
+  const count = useRef(session.players.length);
+  useEffect(() => {
+    if (session.players.length > count.current) play('join');
+    count.current = session.players.length;
+  }, [session.players.length]);
+  const host = session.players.find((p) => p.id === session.host);
+  return (
+    <div class="screen lobby">
+      <Backdrop />
+      <Extras code={session.code} />
+      <div class="invite">
+        <QrCode address={`${location.origin}${location.pathname}#${session.code}`} />
+        <div>
+          <h1>{text.scan}</h1>
+          <p>{text.orType}</p>
+          <p class="invite-address">{address()}</p>
+          <p class="invite-code"><span>{text.code}</span><b>{session.code}</b></p>
+        </div>
+      </div>
+      <Couch session={session} />
+      <p class="lobby-next">{host ? text.hostStarts(host.name) : ''}</p>
+    </div>
+  );
+}
+
+export function Tv({ session, view }: { session: SessionView; view: unknown }) {
+  const game = useGame(session.game);
+  if (!session.game) return <Lobby session={session} />;
+  if (!game || !view) return <div class="screen"><Backdrop /></div>;
+  return (
+    <>
+      <game.Screen session={session} view={view} />
+      <div class="late"><span>{text.joinLate}: {address()}</span><b>{session.code}</b></div>
+      <Extras code={session.code} />
+    </>
+  );
+}

@@ -1,3 +1,5 @@
 import { render } from 'preact';
+import { App } from './app';
+import './style.css';
 
-render(<h1>Couchgames</h1>, document.getElementById('app')!);
+render(<App />, document.getElementById('app')!);

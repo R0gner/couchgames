@@ -1,0 +1,78 @@
+import { useState } from 'preact/hooks';
+import type { PhoneProps } from '../../views';
+import { Button, Cushion, Message } from '../../../frame/client/parts';
+import { LookAtTv } from '../../../frame/client/phone';
+import { formatPoints, names } from '../../../frame/texts/de';
+import type { PhoneView } from '../rules';
+import { text } from '../texts/de';
+import { kindViews } from './kinds';
+
+type Props = PhoneProps<PhoneView>;
+
+/** Goes on without the others, asked twice: nobody shall lose their turn by a wrong tap */
+function Skip({ who, onYes }: { who: string; onYes(): void }) {
+  const [sure, setSure] = useState(false);
+  if (!sure) return <Button kind="second" onClick={() => setSure(true)}>{text.skip(who)}</Button>;
+  return (
+    <div class="sure">
+      <p>{text.skipSure(who)}</p>
+      <div><Button kind="second" onClick={() => setSure(false)}>{text.no}</Button><Button onClick={onYes}>{text.yes}</Button></div>
+    </div>
+  );
+}
+
+function Ask({ session, view, you, move }: Props) {
+  const q = view.question!, kind = kindViews[q.kind], me = session.players.find((p) => p.id === you)!;
+  if (view.mine !== null && !view.editing) {
+    const others = names(session.players.filter((p) => view.waiting.includes(p.id) && p.id !== you).map((p) => p.name));
+    return (
+      <div class="phone centered">
+        <Message picture={<Cushion color={me.color} mood="happy" />} title={text.sent}>
+          <p class="big-value">{kind.say(view.mine, q)}</p>
+          <p>{others ? text.waiting(others) : text.ready}</p>
+          <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>
+          {view.skip && others && <Skip who={others} onYes={() => move({ t: 'skip' })} />}
+        </Message>
+      </div>
+    );
+  }
+  if (q.kind === 'amount' && q.visible) return <LookAtTv title={text.lookNow}><p>{text.counting}</p></LookAtTv>;
+  return <div class="phone"><kind.Input key={view.n} question={q} start={view.mine} onSend={(value) => move({ t: 'guess', value })} /></div>;
+}
+
+function Result({ session, view, you, move }: Props) {
+  const q = view.question!, me = session.players.find((p) => p.id === you)!, r = view.result;
+  return (
+    <div class="phone centered">
+      <Message picture={<Cushion color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
+        {r ? <p>{r.off === 0 ? text.exact : text.off(q.kind, r.off)}</p> : <p>{text.noGuessMore}</p>}
+        {r && r.off > 0 && <p>{text.right} <b>{kindViews[q.kind].answer(r.answer, q)}</b></p>}
+        {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
+      </Message>
+    </div>
+  );
+}
+
+function End({ session, view, you, isHost, again, lobby }: Props) {
+  const me = session.players.find((p) => p.id === you)!, host = session.players.find((p) => p.id === session.host);
+  return (
+    <div class="phone centered">
+      <Message picture={<Cushion color={me.color} mood="happy" crown={view.rank === 1} />} title={text.rank(view.rank, session.players.length)}>
+        <p class="big-value">{formatPoints(view.total)}</p>
+        {isHost
+          ? <><Button onClick={again}>{text.again}</Button><Button kind="second" onClick={lobby}>{text.other}</Button></>
+          : <p>{text.hostDecides(host?.name ?? '')}</p>}
+      </Message>
+    </div>
+  );
+}
+
+export function Phone(props: Props) {
+  const { view, move } = props;
+  switch (view.phase) {
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
+    case 'ask': return <Ask {...props} />;
+    case 'show': return view.step === 2 ? <Result {...props} /> : <LookAtTv title={text.lookNow} />;
+    case 'end': return <End {...props} />;
+  }
+}

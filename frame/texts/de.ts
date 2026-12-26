@@ -1,0 +1,56 @@
+export const text = {
+  title: 'Couchgames',
+  claim: 'Spiele für alle auf dem Sofa. Das Bild ist hier, gespielt wird mit dem Handy.',
+  newRound: 'Neue Runde',
+  soon: 'Weitere Spiele kommen',
+  fullscreen: 'Ganzer Bildschirm',
+  cast: 'Auf den Fernseher',
+
+  scan: 'Kamera vom Handy auf das Muster halten',
+  orType: 'Oder im Handy eintippen',
+  code: 'Code',
+  nobody: 'Wer spielt mit?',
+  hostStarts: (name: string) => `${name} startet am Handy, sobald alle da sind`,
+  joinLate: 'Mitspielen',
+  evening: 'Punkte heute',
+
+  enterCode: 'Welcher Code steht auf dem Fernseher?',
+  codeHint: 'Vier Buchstaben',
+  next: 'Weiter',
+  askName: 'Wie heißt du?',
+  nameHint: 'Dein Name',
+  join: 'Mitspielen',
+  iAmTv: 'Dieses Gerät soll das Bild zeigen',
+  iAmPhone: 'Ich möchte mit diesem Gerät mitspielen',
+
+  hello: (name: string) => `Schön, dass du da bist, ${name}!`,
+  allHere: 'Sind alle da? Dann kann es losgehen.',
+  start: 'Los geht’s',
+  waitFor: (name: string) => `${name} startet gleich das Spiel.`,
+  nothingToDo: 'Du musst gerade nichts tun.',
+  changeName: 'Name ändern',
+  lookAtTv: 'Schau auf den Fernseher',
+
+  reconnecting: 'Einen Moment, die Verbindung kommt gleich wieder.',
+  again: 'Neu anfangen',
+  here: 'Hier weiterspielen',
+  reload: 'Seite neu laden',
+  errors: {
+    notFound: 'Diese Runde gibt es nicht. Schau noch einmal auf den Code am Fernseher.',
+    gone: 'Diese Runde ist zu Ende gegangen. Auf dem Fernseher beginnt ihr eine neue.',
+    goneTv: 'Diese Runde ist zu Ende gegangen.',
+    full: 'Es sind schon acht Leute dabei, mehr passen leider nicht auf das Sofa.',
+    busy: 'Gerade ist sehr viel los. Versuch es in ein paar Minuten noch einmal.',
+    version: 'Es gibt eine neue Version. Bitte lade die Seite neu.',
+    elsewhere: 'Du spielst gerade in einem anderen Fenster weiter.',
+  },
+  delete: 'Letzte Ziffer löschen',
+  and: 'und',
+};
+
+/** "Max, Ute und Papa" */
+export const names = (list: readonly string[]): string =>
+  list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} ${text.and} ${list[list.length - 1]}`;
+
+export const formatNumber = (n: number): string => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
+export const formatPoints = (n: number): string => (n === 1 ? '1 Punkt' : `${formatNumber(n)} Punkte`);

@@ -1,0 +1,72 @@
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+
+/** With SHOTS=<folder> the tests save what every screen looks like */
+export const shot = async (page: Page, name: string): Promise<void> => {
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
+};
+
+/** Errors of the page, the Content Security Policy among them */
+export const problems: string[] = [];
+export function listen(page: Page): Page {
+  page.on('pageerror', (e) => problems.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket/.test(m.text())) problems.push(m.text()); });
+  return page;
+}
+
+export async function newRound(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
+  const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
+  await tv.goto('/');
+  await tv.getByRole('button', { name: 'Neue Runde' }).click();
+  const code = (await tv.locator('.invite-code b').textContent())!;
+  return { tv, code };
+}
+
+export const phoneContext = (browser: Browser, width = 360, height = 560): Promise<BrowserContext> =>
+  browser.newContext({ viewport: { width, height }, screen: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+
+export async function join(browser: Browser, code: string, name: string, width = 360, height = 560): Promise<Page> {
+  const page = listen(await (await phoneContext(browser, width, height)).newPage());
+  await page.goto(`/#${code}`);
+  await page.locator('#name').fill(name);
+  await page.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(page.getByRole('heading')).toContainText(name);
+  return page;
+}
+
+/** Answers whatever is asked, and sends it */
+export async function answer(page: Page, number = '450'): Promise<void> {
+  const send = page.locator('.send');
+  await send.waitFor();
+  if (await page.locator('.ask-map').count()) await page.locator('.map-input').tap({ position: { x: 150, y: 120 } });
+  else {
+    const year = await page.getByText('Tippe ein Jahr').count();
+    for (const d of year ? '1975' : number) await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
+  }
+  await expect(send).toBeEnabled();
+  await send.tap();
+  await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
+}
+
+/** Nothing cut off, nothing to scroll, everything to tap is large enough */
+export async function measure(page: Page, what: string): Promise<void> {
+  const wrong = await page.evaluate(() => {
+    const out: string[] = [], w = innerWidth, h = innerHeight;
+    const root = document.scrollingElement!;
+    if (root.scrollWidth > w || root.scrollHeight > h) out.push(`scrolls: ${root.scrollWidth}x${root.scrollHeight}`);
+    document.querySelectorAll<HTMLElement>('.phone h1, .phone p, .phone label, .phone output, .phone button, .phone input, .phone svg.cushion, .ask-map').forEach((e) => {
+      const r = e.getBoundingClientRect(), name = `${e.tagName}.${e.className} "${(e.textContent ?? '').slice(0, 30)}"`;
+      if (!r.width) return;
+      if (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5) out.push(`cut off: ${name} ${Math.round(r.top)}-${Math.round(r.bottom)}`);
+      if (/BUTTON|INPUT/.test(e.tagName) && r.height < 63.5) out.push(`too low: ${name} ${r.height}`);
+      if (e.tagName !== 'INPUT' && !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`too wide: ${name}`);
+      if (e.textContent && !(e instanceof SVGElement) && parseFloat(getComputedStyle(e).fontSize) < 20) out.push(`small text: ${name}`);
+    });
+    const parts = Array.from(document.querySelectorAll('.message-words > *, .ask > *, .ask-top > *, .form > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
+      if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);
+    }));
+    return out;
+  });
+  expect(wrong, what).toEqual([]);
+}

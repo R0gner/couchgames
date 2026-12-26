@@ -1,0 +1,145 @@
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
+import { text } from '../texts/de';
+import { BUILD, Connection, type Hello } from './connection';
+import { Button, Cushion, Message } from './parts';
+import { Join, Phone } from './phone';
+import { forget, load, save, type SavedSeat } from './store';
+import { StartTv, Tv } from './tv';
+
+type Place = { at: 'start' } | { at: 'tv'; code: string } | { at: 'phone'; code: string };
+
+const placeOf = (address: string): Place => {
+  const tv = /^#tv-/i.test(address), code = normalizeCode(address.replace(/^#(tv-)?/i, ''));
+  if (code.length !== 4) return { at: 'start' };
+  return { at: tv ? 'tv' : 'phone', code };
+};
+const setAddress = (hash: string) => history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+
+/** A phone or a tablet that is held, no TV and no laptop */
+const isPhone = () => Math.min(screen.width, screen.height) < 700 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
+/** A page older than the server loads itself again, but only once for each version */
+function reloadFor(build: string | undefined): boolean {
+  try {
+    const key = `${BUILD}-${build ?? ''}`;
+    if (sessionStorage.getItem('couch.reloaded') === key) return false;
+    sessionStorage.setItem('couch.reloaded', key);
+  } catch { return false; }
+  location.reload();
+  return true;
+}
+
+export function App() {
+  const [place, setPlace] = useState<Place>(() => placeOf(location.hash));
+  const [phone, setPhone] = useState(isPhone);
+  const [session, setSession] = useState<SessionView | null>(null);
+  const [view, setView] = useState<unknown>(null);
+  const [online, setOnline] = useState(true);
+  const [error, setError] = useState<ErrorCode | 'gone' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const connection = useRef<Connection | null>(null);
+  const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
+
+  const connect = useCallback((hello: Hello): void => {
+    connection.current?.close();
+    setError(null);
+    setBusy(true);
+    const coming = hello.t === 'resume';
+    connection.current = new Connection(hello, {
+      joined: (code, token) => {
+        setBusy(false);
+        if (token) { save('seat', { code, token, at: Date.now() } satisfies SavedSeat); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }
+        else { setAddress(`#tv-${code}`); setPlace({ at: 'tv', code }); }
+      },
+      state: (s, v) => { setSession(s); setView(v); },
+      seen: (ids) => save('seen', ids),
+      online: setOnline,
+      error: (code, build) => {
+        setBusy(false);
+        if (code === 'version' && reloadFor(build)) return;
+        if (code === 'lost') {
+          forget('seat');
+          // The round may still be there, only this seat is not: then the name is asked again
+          setSession(null);
+          setError(coming ? 'gone' : 'lost');
+          return;
+        }
+        setError(code);
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('tv', onTv);
+  }, [onTv]);
+
+  useEffect(() => {
+    const go = (): void => {
+      const to = placeOf(location.hash);
+      setPlace(to);
+      const seat = load<SavedSeat>('seat');
+      switch (to.at) {
+        case 'tv': connect({ t: 'watch', code: to.code }); return;
+        case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); return;
+        // Opened the page again without the code: back to the seat of this evening
+        case 'start': if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
+      }
+    };
+    go();
+    window.addEventListener('hashchange', go);
+    return () => window.removeEventListener('hashchange', go);
+  }, [connect]);
+
+  const reset = (): void => {
+    connection.current?.close();
+    connection.current = null;
+    setSession(null);
+    setError(null);
+    setAddress('');
+    setPlace({ at: 'start' });
+  };
+
+  if (error && !(error === 'notFound' && !onTv) && !(error === 'gone' && place.at === 'start')) {
+    const code = error === 'gone' || error === 'lost' || error === 'notFound' ? (onTv ? 'goneTv' : 'gone') : error;
+    const retry = (): void => {
+      const seat = load<SavedSeat>('seat');
+      if (error === 'version') { location.reload(); return; }
+      if (error === 'elsewhere' && seat) { connect({ t: 'resume', token: seat.token }); return; }
+      reset();
+    };
+    return (
+      <div class="phone centered">
+        <Message picture={<Cushion color={0} mood="sleep" />} title={text.errors[code]}>
+          <Button onClick={retry}>{{ version: text.reload, elsewhere: text.here }[error as string] ?? text.again}</Button>
+        </Message>
+      </div>
+    );
+  }
+
+  const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
+  if (onTv) {
+    if (place.at === 'start') return <StartTv busy={busy} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [] })} onPhone={() => setPhone(true)} />;
+    return <>{session && <Tv session={session} view={view} />}{lost}</>;
+  }
+  const c = connection.current;
+  if (session?.you && c) {
+    return (
+      <>
+        <Phone session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
+        {lost}
+      </>
+    );
+  }
+  return (
+    <>
+      <Join
+        code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy}
+        onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }}
+        onJoin={(code, name) => { save('name', name); connect({ t: 'join', code, name }); }}
+        onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
+      />
+      {lost}
+    </>
+  );
+}
