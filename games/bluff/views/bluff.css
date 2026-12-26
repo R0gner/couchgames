@@ -1,0 +1,130 @@
+/* Every class begins with "bluff", the styles of other games may still be loaded. */
+.bluff { --back: #c8b6ff; }
+.bluff-write-tv { --back: #ffb870; }
+.bluff-choose, .bluff-choose-tv, .bluff-reveal-tv { --back: #9fd8c0; }
+
+/* ---- the phone: inventing ---- */
+.bluff-write { position: fixed; left: 0; right: 0; background: #ffb870; display: grid; grid-auto-rows: max-content; grid-gap: 10px; align-content: start; justify-content: center; grid-template-columns: minmax(0, 520px);
+  padding: calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); }
+.bluff-write p { font-size: 20px; line-height: 1.2; font-weight: 600; }
+.bluff-write p.bluff-close { color: #8d1410; font-weight: 800; }
+.phone .bluff-write h1 { font-size: 25px; }
+.bluff-line { display: grid; grid-gap: 10px; }
+.bluff-line input { width: 100%; height: 68px; border: 4px solid var(--ink); border-radius: 34px; padding: 0 22px; font-size: 24px; font-weight: 700; background: #fff; outline: none; -webkit-appearance: none; appearance: none; }
+.bluff-line input::placeholder { color: #7d6a83; font-weight: 500; }
+.button.bluff-send { background: var(--green); }
+.button.bluff-send:disabled { background: var(--ink); }
+.bluff-write .time { justify-self: center; min-width: 220px; }
+.bluff-write.flat { grid-gap: 7px; padding-top: calc(6px + env(safe-area-inset-top)); grid-template-columns: minmax(0, 760px); }
+.phone .bluff-write.flat h1 { font-size: 20px; }
+.flat .bluff-line { grid-template-columns: minmax(0, 1fr) 112px; grid-gap: 8px; }
+.flat .bluff-line input { height: 64px; padding: 0 16px; font-size: 21px; }
+.flat .button { min-height: 64px; padding: 4px; font-size: 21px; }
+
+/* ---- the phone: choosing ---- */
+.bluff-choose { grid-template-rows: auto 1fr; grid-gap: 10px; }
+.phone.bluff-choose h1 { font-size: 22px; max-width: 760px; margin: 0 auto; }
+.bluff-options { display: grid; grid-gap: 10px; align-content: center; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; }
+.bluff-options .button { min-height: 72px; min-width: 0; font-size: 23px; padding: 6px 14px; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; }
+.bluff-options.many { grid-template-columns: 1fr 1fr; grid-gap: 8px; grid-auto-rows: minmax(64px, 104px); }
+.bluff-options.many .button { min-height: 64px; font-size: 20px; line-height: 1.1; padding: 4px 8px; border-radius: 24px; box-shadow: 0 3px 0 rgba(55, 18, 63, .18); }
+.button.bluff-chosen { background: #fff3d2; box-shadow: inset 0 0 0 5px var(--ink); }
+.phone .bluff-long { font-size: 25px; line-height: 1.2; }
+.phone .big-value, .bluff-word { overflow-wrap: anywhere; word-break: break-word; }
+@media (max-height: 600px) { .phone.bluff-choose h1 { font-size: 20px; line-height: 1.12; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .phone.bluff-choose h1 { font-size: 20px; }
+  .bluff-options { grid-template-columns: 1fr 1fr; }
+  .bluff-options.many { grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(64px, 110px); }
+  .bluff-choose.timed { grid-template-rows: auto 1fr; }
+  .bluff-choose.timed h1 { margin-top: 30px; }
+}
+
+/* ---- the TV ---- */
+.bluff-round { display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); padding: 1.8rem 4rem 1.5rem; grid-gap: 1rem; }
+.bluff-round > * { position: relative; min-width: 0; min-height: 0; }
+.bluff-round > .backdrop { position: absolute; }
+.bluff header { text-align: center; }
+.bluff-count { display: inline-block; font-size: 1.8rem; font-weight: 800; background: rgba(255, 255, 255, .6); border-radius: 2rem; padding: .2rem 1.6rem; }
+.bluff header h1 { font-size: 4.4rem; margin-top: .8rem; animation: bluff-rise .7s both; }
+.bluff header h1.long { font-size: 3.7rem; }
+.bluff-choose-tv header h1, .bluff-reveal-tv header h1 { font-size: 3rem; margin-top: .5rem; }
+.bluff-choose-tv header h1.long, .bluff-reveal-tv header h1.long { font-size: 2.7rem; }
+.bluff header h1 b { color: var(--green); }
+.bluff-gap { display: inline-block; width: 4.2em; height: .16em; border-radius: .1em; background: var(--ink); margin: 0 .12em; }
+.bluff main { display: grid; place-items: center; animation: bluff-rise .8s .2s both; }
+
+.bluff-thinking { display: flex; justify-content: center; align-items: flex-end; }
+.bluff-thinking i { position: relative; width: 9.6rem; margin: 5rem .6rem 0; }
+.bluff-thinking u { position: absolute; left: 50%; top: -4.6rem; width: 7rem; margin-left: -3.5rem; height: 3.6rem; border-radius: 2rem; background: #fff; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: opacity .4s, transform .4s; }
+.bluff-thinking .done u { opacity: 0; transform: scale(.3); }
+.bluff-thinking s { width: 1.1rem; height: 1.1rem; margin: 0 .3rem; border-radius: 50%; background: var(--ink); animation: bluff-dot 1.4s var(--delay) ease-in-out infinite; }
+.bluff-thinking s:nth-child(2) { margin-top: -.5rem; }
+@keyframes bluff-dot { 50% { opacity: .2; } }
+
+.bluff-cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; width: 100%; }
+.bluff-card { width: 28.6rem; height: 11.6rem; margin: .5rem .8rem; padding: .6rem 1.2rem; background: #fff; border-radius: 2.2rem; display: flex; flex-direction: column; justify-content: center; text-align: center; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), opacity .5s, background-color .5s, box-shadow .5s; }
+.bluff-card p { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 2.9rem; font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
+.bluff-card p.long { font-size: 2.3rem; }
+.four .bluff-card { width: 41rem; }
+.nine .bluff-card { height: 7.9rem; margin: .3rem .7rem; padding: .3rem 1rem; border-radius: 1.8rem; }
+.nine .bluff-card p { font-size: 2.3rem; }
+.nine .bluff-card p.long { font-size: 1.9rem; }
+.bluff-card.now { transform: scale(1.07); z-index: 1; box-shadow: 0 0 0 .5rem var(--ink); }
+.bluff-card.lie { background: #e9dfee; }
+.bluff-card.lie:not(.now) { opacity: .72; }
+.bluff-card.truth { background: #d8f5dc; box-shadow: 0 0 0 .6rem var(--green); }
+.bluff-under { flex: none; display: flex; align-items: center; justify-content: center; height: 3.4rem; }
+.nine .bluff-under { height: 2.8rem; }
+.bluff-believers { display: flex; }
+.bluff-believers i { width: 2.9rem; margin: 0 .1rem; animation: bluff-land .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
+.nine .bluff-believers i { width: 2.4rem; }
+.bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 1rem; margin-left: .6rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.truth .bluff-tag { background: var(--green); }
+@keyframes bluff-land { from { opacity: 0; transform: translateY(-3rem) scale(.4); } }
+@keyframes bluff-rise { from { opacity: 0; transform: translateY(2rem); } }
+
+.bluff-below { display: grid; align-content: center; text-align: center; font-size: 2.4rem; font-weight: 700; line-height: 1.2; min-height: 3rem; animation: bluff-rise .5s both; }
+.bluff-reveal-tv .bluff-below { min-height: 5.8rem; }
+.bluff-below.long { font-size: 2.2rem; }
+.stage-liar .bluff-below, .stage-truth .bluff-below { font-weight: 800; }
+
+.bluff-row { display: flex; justify-content: center; }
+.bluff-seat { position: relative; display: flex; align-items: center; background: #fff; border-radius: 2.6rem; padding: .4rem 1.7rem .4rem .7rem; margin: 0 .7rem; min-width: 13rem; height: 5.8rem; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+.bluff-seat .cushion { width: 4.4rem; flex: none; margin-right: 1rem; }
+.bluff-seat b { display: block; font-size: 1.9rem; line-height: 1.15; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bluff-seat span { font-size: 2.1rem; font-weight: 800; line-height: 1.15; }
+.bluff-seat em { font-style: normal; color: var(--green); margin-left: .8rem; font-size: 1.9rem; }
+.bluff-seat.done { transform: translateY(-.5rem); }
+.bluff-seat.got { animation: bluff-bump .5s; }
+.bluff-tick { position: absolute; right: -.6rem; top: -.9rem; width: 2.8rem; animation: bluff-land .4s cubic-bezier(.3, 1.8, .5, 1); }
+.bluff-row.many .bluff-seat { margin: 0 .3rem; padding: .3rem .8rem .3rem .4rem; min-width: 0; }
+.bluff-row.many .cushion { width: 3rem; margin-right: .5rem; }
+.bluff-row.many b { max-width: 7.3rem; font-size: 1.7rem; }
+.bluff-row.many span { font-size: 1.8rem; }
+.bluff-row.many em { font-size: 1.7rem; margin-left: .3rem; }
+@keyframes bluff-bump { 40% { transform: scale(1.12); } }
+
+.bluff-intro { display: grid; align-content: center; justify-items: center; }
+.bluff-intro h1 { position: relative; font-size: 9rem; letter-spacing: -.02em; animation: bluff-land .8s cubic-bezier(.3, 1.6, .5, 1); }
+.bluff-intro ol { position: relative; list-style: none; margin-top: 2.4rem; }
+.bluff-intro li { display: flex; align-items: center; font-size: 3.1rem; font-weight: 700; margin-top: 1.4rem; animation: bluff-rise .6s var(--delay) both; }
+.bluff-intro li b { flex: none; width: 5.2rem; line-height: 5.2rem; text-align: center; margin-right: 2rem; background: var(--ink); color: #fff; border-radius: 50%; }
+
+.bluff-end { display: grid; grid-template-rows: auto 1fr auto; padding: 3rem 8rem 2.4rem; }
+.bluff-end > * { min-width: 0; min-height: 0; }
+.bluff-end h1 { position: relative; font-size: 5rem; text-align: center; }
+.bluff-ranking { position: relative; align-self: center; display: grid; grid-gap: 1.2rem; }
+.bluff-rank { display: flex; align-items: center; animation: bluff-slide .8s var(--delay) cubic-bezier(.3, 1.3, .5, 1) both; }
+.bluff-rank .cushion { width: 6rem; margin-right: 1.4rem; flex: none; }
+.bluff-bar { display: flex; align-items: center; justify-content: space-between; height: 6rem; border-radius: 3rem; color: #fff; padding: 0 2.4rem; font-size: 2.8rem; white-space: nowrap; }
+.bluff-bar span { font-weight: 700; margin-left: 2rem; }
+.bluff-rank.first .cushion { width: 8.4rem; }
+.bluff-rank.first .bluff-bar { height: 8rem; border-radius: 4rem; font-size: 3.6rem; }
+.bluff-ranking.many { grid-gap: .6rem; }
+.many .bluff-rank .cushion { width: 3.8rem; }
+.many .bluff-bar { height: 3.9rem; font-size: 2.1rem; }
+.many .bluff-rank.first .cushion { width: 4.6rem; }
+.many .bluff-rank.first .bluff-bar { height: 4.4rem; font-size: 2.6rem; }
+.bluff-evening { position: relative; text-align: center; font-size: 2rem; font-weight: 700; }
+@keyframes bluff-slide { from { opacity: 0; transform: translateX(-8rem); } }

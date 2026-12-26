@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
-import { gameTexts, guessLength, timeLimit } from './texts/de';
+import { bluffLength, gameTexts, guessLength, timeLimit } from './texts/de';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -37,6 +37,10 @@ export const entries: GameEntry[] = [
     id: 'guess', ...gameTexts.guess, choices: [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }],
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
+  },
+  {
+    id: 'bluff', ...gameTexts.bluff, choices: [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }],
+    load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews),
   },
   { id: 'rotbox', ...gameTexts.rotbox, link: 'https://rotbox.maxkroner.de' },
 ];

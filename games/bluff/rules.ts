@@ -3,7 +3,7 @@ import type { Context, Game, PlayerId } from '../../frame/game';
 import { checkLie, clean, sameAnswer, tooClose } from './compare';
 import { roundPoints } from './points';
 import { questions as all } from './questions/index';
-import { TIME } from './shared';
+import { LIMITS, LONGEST, TIME } from './shared';
 import type { BluffQuestion } from './types';
 
 export const LENGTHS = [5, 8, 12] as const;
@@ -42,6 +42,13 @@ export interface State {
   choices: Record<PlayerId, number>;
   /** Changing their answer at the moment */
   editing: PlayerId[];
+  /** Seconds for writing and for choosing, 0 is as long as everybody needs */
+  limit: number;
+  /** Milliseconds of them that are left. Stands still while the game does, because all phones are gone. */
+  left: number;
+  ticked: number;
+  /** What is typed and not sent yet. Only with a time limit: it counts when the time is over. */
+  drafts: Record<PlayerId, string>;
   /** Went missing earlier: nobody waits for them until they are back */
   absent: PlayerId[];
   /** Since when nobody is missing who is here, 0 if somebody is */
@@ -75,6 +82,8 @@ export interface ScreenView {
   done: PlayerId[];
   waiting: PlayerId[];
   ready: boolean;
+  /** Seconds until the time is over, null without a limit and as long as it does not run */
+  left: number | null;
   options: OptionView[];
   fact: string;
   /** Only with the stage "points" */
@@ -94,6 +103,11 @@ export interface PhoneView {
   /** They had no idea and got it from the game */
   given: boolean;
   editing: boolean;
+  /** What was typed and not sent, for a phone that has loaded the page again */
+  draft: string | null;
+  /** The phone tells what is typed while it is typed */
+  limit: boolean;
+  left: number | null;
   /** What they have typed was too close to the truth */
   close: boolean;
   /** Without their own */
@@ -107,7 +121,7 @@ export interface PhoneView {
   rank: number;
 }
 
-export type Move = { t: 'lie'; text: string } | { t: 'noIdea' } | { t: 'choose'; id: number } | { t: 'edit' } | { t: 'skip' } | { t: 'next' };
+export type Move = { t: 'lie'; text: string } | { t: 'draft'; text: string } | { t: 'noIdea' } | { t: 'choose'; id: number } | { t: 'edit' } | { t: 'skip' } | { t: 'next' };
 
 const current = (s: State): BluffQuestion => s.questions[s.at]!;
 const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
@@ -139,7 +153,10 @@ function enter(s: State, phase: Phase, ctx: Context): void {
   s.since = ctx.now;
   s.editing = [];
   s.close = [];
+  s.drafts = {};
   s.readyAt = 0;
+  s.left = s.limit * 1000;
+  s.ticked = ctx.now;
 }
 
 function write(s: State, at: number, ctx: Context): void {
@@ -162,6 +179,11 @@ function prepared(s: State, player: PlayerId, ctx: Context): string {
 }
 
 function choose(s: State, ctx: Context): void {
+  // The time was over, or the host did not want to wait
+  for (const p of missing(s, ctx)) {
+    const text = checkLie(s.drafts[p.id]);
+    if (text && !tooClose(current(s), text)) s.lies[p.id] = { text, given: false };
+  }
   s.absent = missing(s, ctx).filter((p) => !p.here).map((p) => p.id);
   const wrong: Option[] = [];
   const add = (text: string): Option => {
@@ -220,9 +242,21 @@ const scored = (s: State): boolean => s.phase === 'reveal' && s.stages[s.stage]!
 const maySkip = (s: State, player: PlayerId, ctx: Context): boolean => {
   if (!asking(s) || player !== ctx.host || missing(s, ctx).some((p) => p.id === player)) return false;
   const others = awaited(s, ctx);
-  return others.length > 0 && (others.some((p) => !p.here) || ctx.now - s.since > TIME.patience);
+  return others.length > 0 && (others.some((p) => !p.here) || (!s.limit && ctx.now - s.since > TIME.patience));
 };
 const mayNext = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && (s.phase === 'intro' || scored(s));
+
+/** After a longer pause than this the game has stood still */
+const PAUSE = 5000;
+/** Counts down, true once the time is over and the last answers had time to arrive */
+function timeOver(s: State, ctx: Context): boolean {
+  const passed = Math.min(PAUSE, ctx.now - s.ticked);
+  s.ticked = ctx.now;
+  if (!s.limit || !awaited(s, ctx).length) return false;
+  s.left -= passed;
+  return s.left <= -TIME.late;
+}
+const leftOf = (s: State): number | null => (s.limit && asking(s) ? Math.max(0, Math.ceil(s.left / 1000)) : null);
 
 /** Not their own, whether they have invented it or got it */
 const offered = (s: State, player: PlayerId, id: number): boolean => {
@@ -262,8 +296,11 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
   players: { min: 1, max: 8 },
 
   start(ctx, option) {
+    // It comes straight from a browser. A number alone is how many rounds.
+    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown };
     return {
-      phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === option) ?? USUAL), at: 0,
+      phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === wanted.length) ?? USUAL), at: 0,
+      limit: LIMITS.find((l) => l === wanted.limit) ?? 0, left: 0, ticked: ctx.now, drafts: {},
       lies: {}, close: [], options: [], choices: {}, editing: [], absent: [], readyAt: 0, stages: [], stage: 0, points: {}, total: {},
     };
   },
@@ -278,12 +315,18 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
         s.close = without(s.close, player);
         if (tooClose(current(s), text)) { s.close.push(player); return; }
         s.lies[player] = { text, given: false };
+        delete s.drafts[player];
         s.editing = without(s.editing, player);
         return;
       }
+      case 'draft':
+        if (!s.limit || s.phase !== 'write' || (player in s.lies && !s.editing.includes(player)) || typeof m.text !== 'string') return;
+        s.drafts[player] = m.text.slice(0, LONGEST);
+        return;
       case 'noIdea':
         if (s.phase !== 'write' || (player in s.lies && !s.editing.includes(player))) return;
         s.lies[player] = { text: prepared(s, player, ctx), given: true };
+        delete s.drafts[player];
         s.close = without(s.close, player);
         s.editing = without(s.editing, player);
         return;
@@ -314,6 +357,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
         return;
       case 'write':
       case 'choose': {
+        if (timeOver(s, ctx)) { goOn(s, ctx); return; }
         const others = awaited(s, ctx), anybody = Object.keys(s.phase === 'write' ? s.lies : s.choices).length > 0;
         if (others.some((p) => p.here) || !anybody) { s.readyAt = 0; return; }
         if (!s.readyAt) s.readyAt = ctx.now;
@@ -344,7 +388,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
     return {
       phase: s.phase, stage: stage?.t ?? null, now: now(), n: s.at + 1, of: s.questions.length,
       text: s.phase === 'intro' || s.phase === 'end' ? '' : current(s).text,
-      done, waiting, ready: done.length > 0 && !waiting.length,
+      done, waiting, left: leftOf(s), ready: done.length > 0 && !waiting.length,
       options: s.phase === 'choose' || s.phase === 'reveal' ? s.options.map((o, i) => optionView(s, o, i)) : [],
       fact: open ? current(s).fact : '',
       points: scored(s) ? s.points : {},
@@ -362,6 +406,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
       phase: s.phase, scored: scored(s), n: s.at + 1, of: s.questions.length,
       text: asking(s) ? current(s).text : '',
       mine: mine(), given: s.phase === 'write' && !!lie?.given, editing: s.editing.includes(player), close: s.close.includes(player),
+      draft: s.drafts[player] ?? null, limit: s.limit > 0, left: leftOf(s),
       options: s.phase === 'choose' ? s.options.map((o, id) => ({ id, text: o.text })).filter((o) => offered(s, player, o.id)) : [],
       waiting: asking(s) ? awaited(s, ctx).map((p) => p.id) : [],
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),

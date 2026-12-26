@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
@@ -46,9 +47,12 @@ function Extras({ code }: { code?: string }) {
   );
 }
 
-const GameArt = ({ id }: { id: string }) => id === 'rotbox'
-  ? <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#2b2f3a" /><rect x="22" y="22" width="36" height="36" rx="8" fill="#e23d3d" /><circle cx="86" cy="26" r="9" fill="#7fb069" /><circle cx="96" cy="50" r="9" fill="#7fb069" /><circle cx="74" cy="60" r="9" fill="#7fb069" /><path d="M58 38h16" stroke="#ffc63f" stroke-width="5" stroke-linecap="round" /></svg>
-  : <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#ff9d84" /><path d="M12 58h96" stroke="#37123f" stroke-width="5" stroke-linecap="round" /><circle cx="28" cy="42" r="10" fill="#2463d6" /><circle cx="52" cy="42" r="10" fill="#16834a" /><circle cx="96" cy="42" r="10" fill="#8a3fd1" /><path d="M70 56l-11-22a13 13 0 1 1 22 0z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /></svg>;
+const ART: Readonly<Record<string, ComponentChildren>> = {
+  rotbox: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#2b2f3a" /><rect x="22" y="22" width="36" height="36" rx="8" fill="#e23d3d" /><circle cx="86" cy="26" r="9" fill="#7fb069" /><circle cx="96" cy="50" r="9" fill="#7fb069" /><circle cx="74" cy="60" r="9" fill="#7fb069" /><path d="M58 38h16" stroke="#ffc63f" stroke-width="5" stroke-linecap="round" /></svg>,
+  bluff: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#9fd8c0" /><path d="M20 14h40a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H36L24 55V44h-4a9 9 0 0 1-9-9V23a9 9 0 0 1 9-9Z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /><path d="M24 29h32" stroke="#d8372f" stroke-width="6" stroke-linecap="round" /><path d="M62 32h38a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9h-4v11L84 60H62a9 9 0 0 1-9-9V41a9 9 0 0 1 9-9Z" fill="#16834a" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /><path d="M71 46l8 7 13-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>,
+  guess: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#ff9d84" /><path d="M12 58h96" stroke="#37123f" stroke-width="5" stroke-linecap="round" /><circle cx="28" cy="42" r="10" fill="#2463d6" /><circle cx="52" cy="42" r="10" fill="#16834a" /><circle cx="96" cy="42" r="10" fill="#8a3fd1" /><path d="M70 56l-11-22a13 13 0 1 1 22 0z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /></svg>,
+};
+const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
 export function StartTv({ busy, onNew, onPhone }: { busy: boolean; onNew(): void; onPhone(): void }) {
   return (

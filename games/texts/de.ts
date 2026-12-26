@@ -1,5 +1,6 @@
 export const gameTexts = {
   guess: { name: 'Schätz mal', about: 'Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt.' },
+  bluff: { name: 'Wer flunkert?', about: 'Alle erfinden falsche Antworten. Wer findet die Wahrheit? Am schönsten ab drei Leuten.' },
   rotbox: { name: 'Rotbox', about: 'Zusammen gegen Zombies. Für Leute, die gern mit dem Controller spielen.' },
 };
 
@@ -10,6 +11,15 @@ export const timeLimit = {
     { value: 90, name: '90 Sekunden' },
     { value: 60, name: '60 Sekunden' },
     { value: 30, name: '30 Sekunden' },
+  ],
+};
+
+export const bluffLength = {
+  title: 'Wie lange wollt ihr spielen?',
+  options: [
+    { value: 5, name: 'Kurz: 5 Runden' },
+    { value: 8, name: 'Mittel: 8 Runden', usual: true },
+    { value: 12, name: 'Lang: 12 Runden' },
   ],
 };
 

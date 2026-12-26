@@ -45,7 +45,7 @@ export async function join(browser: Browser, code: string, name: string, width =
 
 /** The host starts a game of this length, usually without a time limit */
 export async function start(host: Page, length = 'Kurz', before?: (page: Page, what: string) => Promise<void>, limit = 'So viel jeder braucht'): Promise<void> {
-  await host.getByRole('button', { name: 'Los geht' }).tap();
+  await host.getByRole('button', { name: 'Schätz mal' }).tap();
   await expect(host.getByRole('heading')).toHaveText('Wie lange wollt ihr spielen?');
   if (before) await before(host, 'length');
   await host.getByRole('button', { name: length }).tap();

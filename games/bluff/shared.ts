@@ -3,7 +3,7 @@
 /** The longest answer */
 export const LONGEST = 40;
 
-/** How long everything takes, in milliseconds. Nothing of it is a time limit for anybody. */
+/** How long everything takes, in milliseconds. Nothing of it is a time limit for anybody, that is LIMITS. */
 export const TIME = {
   /** What the game is about, before the first question */
   intro: 14_000,
@@ -21,4 +21,9 @@ export const TIME = {
   gone: 45_000,
   /** So long the host waits before they may go on without somebody who is thinking */
   patience: 45_000,
+  /** A time limit is over: so long the last thing that was typed may take to arrive */
+  late: 1500,
 };
+
+/** Seconds for writing and for choosing, if the host wants that. 0: as long as everybody needs. */
+export const LIMITS: readonly number[] = [0, 90, 60, 30];

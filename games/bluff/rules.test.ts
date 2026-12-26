@@ -285,3 +285,27 @@ test('somebody who comes or leaves in the middle breaks nothing, and a game ends
   for (const p of Object.values(result)) expect(p).toBeLessThanOrEqual(2 * ROUND_POINTS);
   expect(t.phone('A').rank).toBe(1);
 });
+
+test('with a time limit whatever is typed by then counts, and nobody waits any longer', () => {
+  const t = table(['A', 'B', 'C', 'D']);
+  expect(bluff.start(t.ctx, { length: 5, limit: 60 })).toMatchObject({ limit: 60 });
+  expect(bluff.start(t.ctx, { length: 5, limit: 7 })).toMatchObject({ limit: 0 });
+  expect(t.screen().left).toBeNull();
+  Object.assign(t.state, { limit: 60, left: 60_000 });
+  t.lie('A', 'ein Pony');
+  t.move('B', { t: 'draft', text: 'ein Es' });
+  t.move('B', { t: 'draft', text: 'ein Esel' });
+  t.move('C', { t: 'draft', text: 'ein Zebra' });
+  t.wait(50_000);
+  expect([t.screen().left, t.phone('B').left, t.phone('B').draft, t.phone('A').draft]).toEqual([10, 10, 'ein Esel', null]);
+  t.wait(10_000 + TIME.late + 250);
+  expect(t.state.phase).toBe('choose');
+  expect(t.state.options.map((o) => o.text)).toEqual(expect.arrayContaining(['Ein Pony', 'Ein Esel', 'Ein Zebra']));
+  expect(t.state.options).toHaveLength(5);
+  expect(t.state.options.flatMap((o) => o.by).sort()).toEqual(['A', 'B']);
+  expect(t.screen().left).toBe(60);
+  t.choose('A', 'ein Zebra');
+  t.wait(60_000 + TIME.late + 250);
+  expect(t.state.phase).toBe('reveal');
+  expect(t.screen().left).toBeNull();
+});
