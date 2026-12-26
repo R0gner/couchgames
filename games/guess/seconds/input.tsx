@@ -21,6 +21,10 @@ export function SecondsInput({ question, onSend }: { question: { text: string };
     const timer = window.setTimeout(stop, MOST * 1000);
     return () => window.clearTimeout(timer);
   }, [running]);
+  // The time limit is over while it runs: this is where it has come to
+  const last = useRef(stop);
+  last.current = running ? stop : () => undefined;
+  useEffect(() => () => last.current(), []);
   // When the finger comes down, not when it leaves: that is the moment that counts
   const press = () => {
     if (running) { stop(); return; }

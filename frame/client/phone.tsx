@@ -29,6 +29,8 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   const game = useGame(session.game);
   const [choosing, setChoosing] = useState(choose);
   const [starting, setStarting] = useState<GameEntry | null>(null);
+  /** What was chosen so far for the game that is about to start */
+  const [picked, setPicked] = useState<Record<string, string | number>>({});
   const [wanted, setWanted] = useState<FigureId | null>(null);
   const me = session.players.find((p) => p.id === session.you), host = session.players.find((p) => p.id === session.host);
   // The question how long comes again before the next start
@@ -45,6 +47,19 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); }} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
+  const step = starting?.choices?.find((c) => !(c.key in picked));
+  if (starting && step && isHost) {
+    const choose = (value: string | number) => {
+      const all = { ...picked, [step.key]: value };
+      setPicked(all);
+      if (starting.choices!.every((c) => c.key in all)) send({ t: 'start', game: starting.id, option: all as never });
+    };
+    return (
+      <div class="phone centered">
+        <Message title={step.title}>{step.options.map((o) => <Button key={`${step.key}${o.value}`} kind={o.usual ? 'main' : 'second'} onClick={() => choose(o.value)}>{o.name}</Button>)}</Message>
+      </div>
+    );
+  }
   if (starting?.choice && isHost) {
     return (
       <div class="phone centered">
@@ -61,7 +76,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
         {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{text.nothingToDo}</p></>}
         {isHost && playable.map((e) => (
-          <Button key={e.id} onClick={() => (e.choice ? setStarting(e) : send({ t: 'start', game: e.id }))}>{playable.length > 1 ? e.name : text.start}</Button>
+          <Button key={e.id} onClick={() => (e.choice || e.choices ? (setPicked({}), setStarting(e)) : send({ t: 'start', game: e.id }))}>{playable.length > 1 ? e.name : text.start}</Button>
         ))}
         <div class="pair"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button></div>
       </Message>

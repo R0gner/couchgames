@@ -14,13 +14,12 @@ const yearProblem = (typed: string): string => {
   return Number(typed) > new Date().getFullYear() ? text.notYet : '';
 };
 
-export function NumberInput({ question, start, onSend }: InputProps) {
+export function NumberInput({ question, start, onSend, onDraft }: InputProps) {
   const [typed, setTyped] = useState(typeof start === 'number' ? String(start) : '');
-  const year = question.kind === 'year', problem = year ? yearProblem(typed) : '';
+  const year = question.kind === 'year', problem = year ? yearProblem(typed) : question.kind === 'age' && Number(typed) > 120 ? text.tooOld : '';
   const digits = { year: 4, age: 3 }[question.kind as string] ?? 6, hint = { year: text.typeYear, age: text.typeAge }[question.kind as string] ?? text.typeNumber;
   const unit = { year: '', age: text.years }[question.kind as string] ?? question.unit;
-  const tooOld = question.kind === 'age' && Number(typed) > 120;
-  const ready = year ? typed.length === 4 && !problem : !!typed && !tooOld;
+  const ready = !!typed && !problem && (!year || typed.length === 4);
   return (
     <div class="ask ask-number">
       <div class="ask-top">
@@ -30,31 +29,31 @@ export function NumberInput({ question, start, onSend }: InputProps) {
           {typed ? <b>{year ? typed : formatNumber(Number(typed))}</b> : unit ? <b class="blank" /> : <span>{hint}</span>}
           {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
-        {(problem || tooOld) && <p class="wrong">{problem || text.tooOld}</p>}
       </div>
-      <Keypad value={typed} digits={digits} onChange={setTyped} />
-      <Button class="send" disabled={!ready} onClick={() => onSend(Number(typed))}>{typed || !unit ? text.send : hint}</Button>
+      <Keypad value={typed} digits={digits} onChange={(v) => { setTyped(v); onDraft(v ? Number(v) : null); }} />
+      {/* Why it cannot be sent stands on the button itself */}
+      <Button class={`send ${problem ? 'why' : ''}`} disabled={!ready} onClick={() => onSend(Number(typed))}>{problem || (typed || !unit ? text.send : hint)}</Button>
     </div>
   );
 }
 
-export function PlaceInput({ question, start, onSend }: InputProps) {
+export function PlaceInput({ question, start, onSend, onDraft }: InputProps) {
   const [place, setPlace] = useState<LatLon | null>(start && typeof start === 'object' && 'lat' in start ? start : null);
   return (
     <div class="ask ask-place">
       <div class="ask-top"><h1 class={question.text.length > 80 ? 'longest' : 'long'}>{question.text}</h1></div>
-      <div class="ask-map"><MapInput map={question.map} value={place} onChange={setPlace} /></div>
+      <div class="ask-map"><MapInput map={question.map} value={place} onChange={(p) => { setPlace(p); onDraft(p); }} /></div>
       <Button class="send" disabled={!place} onClick={() => place && onSend(place)}>{place ? text.send : text.tapMap}</Button>
     </div>
   );
 }
 
-export function CountryAnswer({ question, start, onSend }: InputProps) {
+export function CountryAnswer({ question, start, onSend, onDraft }: InputProps) {
   const [code, setCode] = useState(typeof start === 'string' ? start : null);
   return (
     <div class="ask ask-place">
       <div class="ask-top"><h1 class="long">{question.text}</h1></div>
-      <div class="ask-map"><CountryInput value={code} onChange={setCode} /></div>
+      <div class="ask-map"><CountryInput value={code} onChange={(c) => { setCode(c); onDraft(c); }} /></div>
       <Button class="send" disabled={!code} onClick={() => code && onSend(code)}>{code ? text.thisCountry(countryName(code)) : text.tapCountry}</Button>
     </div>
   );

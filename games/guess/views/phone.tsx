@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
+import { TimeLeft } from '../../../frame/client/time';
 import { formatPoints, names } from '../../../frame/texts/de';
 import type { PhoneView } from '../rules';
 import { text } from '../texts/de';
@@ -40,9 +41,12 @@ function Ask({ session, view, you, move }: Props) {
     );
   }
   if (q.visible) return <LookAtTv title={q.kind === 'draw' ? text.remember : text.lookNow}><p>{q.kind === 'draw' ? text.drawSoon : text.counting}</p></LookAtTv>;
+  if (view.left === 0) return <LookAtTv title={text.timeOver}><p>{text.allCounts}</p></LookAtTv>;
+  const time = view.left === null ? null : <TimeLeft seconds={view.left} />;
   return (
-    <div class={`phone ${view.hear ? 'with-hear' : ''}`}>
-      <kind.Input key={view.n} question={q} start={view.mine} onSend={(value) => move({ t: 'guess', value })} />
+    <div class={`phone ${view.hear ? 'with-hear' : ''} ${view.limit && q.kind !== 'word' ? 'timed' : ''}`}>
+      {q.kind !== 'word' && time}
+      <kind.Input key={view.n} question={q} start={view.draft ?? view.mine} time={time} onSend={(value) => move({ t: 'guess', value })} onDraft={(value) => { if (view.limit) move({ t: 'draft', value }); }} />
       {view.hear && <Button kind="quiet" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
     </div>
   );
@@ -53,8 +57,8 @@ function Result({ session, view, you, move }: Props) {
   const words = r && (r.off === undefined ? closeness(q.kind, r.points, !!right) : r.off === 0 ? text.exact : text.off(q.kind, r.off));
   return (
     <div class="phone centered">
-      <Message picture={<Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
-        {r ? words && <p>{words}</p> : <p>{text.noGuessMore}</p>}
+      <Message picture={<Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : view.limit ? text.tooLate : text.noGuess}>
+        {r ? words && <p>{words}</p> : <p>{view.limit ? text.tooLateMore : text.noGuessMore}</p>}
         {r && right && words !== text.exact && <p>{text.right} <b>{right}</b></p>}
         {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
       </Message>

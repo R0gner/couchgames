@@ -6,13 +6,18 @@ import type { Point } from './shapes';
 import { drawText as text } from './texts/de';
 import './draw.css';
 
-export interface DrawInputProps { question: { text: string }; start: Drawing | null; onSend(value: Drawing): void }
+export interface DrawInputProps { question: { text: string }; start: Drawing | null; onSend(value: Drawing): void; onDraft?(value: Drawing | null): void }
 
 /** The paper in its own units: the longer side is PAPER */
 interface Sheet { width: number; height: number }
 
 const ink = (lines: readonly Point[][]): number =>
   lines.reduce((sum, l) => sum + l.reduce((s, p, i) => s + (i ? Math.hypot(p[0] - l[i - 1]![0], p[1] - l[i - 1]![1]) : 0), 0), 0);
+
+/** Less than this is a dot and no drawing */
+const ENOUGH = 20;
+/** With a time limit the server hears so often what is there while a line is drawn */
+const TELL_MS = 500;
 
 /** After the phone was turned the drawing may stick out. Then it is moved, and made smaller if it has to be. */
 function fitted(lines: Point[][], { width, height }: Sheet): Point[][] {
@@ -25,7 +30,7 @@ function fitted(lines: Point[][], { width, height }: Sheet): Point[][] {
   return lines.map((l) => l.map((p) => [x + (p[0] - left) * scale, y + (p[1] - top) * scale] as const));
 }
 
-export function DrawInput({ question, start, onSend }: DrawInputProps) {
+export function DrawInput({ question, start, onSend, onDraft }: DrawInputProps) {
   const [lines, setLines] = useState<Point[][]>(() => (start ? strokes(start) : []));
   /** What "Nochmal" has taken away, until something new is drawn */
   const [gone, setGone] = useState<Point[][] | null>(null);
@@ -51,6 +56,9 @@ export function DrawInput({ question, start, onSend }: DrawInputProps) {
     const box = paper.current!.getBoundingClientRect(), scale = PAPER / Math.max(box.width, box.height);
     return [Math.max(0, Math.min(sheet.width, (e.clientX - box.left) * scale)), Math.max(0, Math.min(sheet.height, (e.clientY - box.top) * scale))];
   };
+  const told = useRef(0);
+  /** Everything so far, with the line that is being drawn */
+  const tell = (all: Point[][]) => { told.current = performance.now(); onDraft?.(ink(all) < ENOUGH ? null : pack(all)); };
   const show = () => live.current?.setAttribute('d', smooth(line.current));
   const down = (e: PointerEvent) => {
     // The palm of the hand is a second finger
@@ -68,6 +76,7 @@ export function DrawInput({ question, start, onSend }: DrawInputProps) {
     if (Math.hypot(next[0] - last[0], next[1] - last[1]) < 1) return;
     line.current.push(next);
     show();
+    if (performance.now() - told.current > TELL_MS) tell(lines.concat([line.current]));
   };
   const up = (e: PointerEvent) => {
     if (e.pointerId !== finger.current) return;
@@ -76,11 +85,13 @@ export function DrawInput({ question, start, onSend }: DrawInputProps) {
     line.current = [];
     show();
     setLines((now) => now.concat([done]));
+    tell(lines.concat([done]));
   };
   const again = () => {
-    if (gone) { setLines(fitted(gone, sheet)); setGone(null); return; }
+    if (gone) { setLines(fitted(gone, sheet)); setGone(null); tell(gone); return; }
     setGone(lines);
     setLines([]);
+    tell([]);
   };
 
   return (
@@ -94,7 +105,7 @@ export function DrawInput({ question, start, onSend }: DrawInputProps) {
         {!lines.length && <p>{text.empty}</p>}
       </div>
       <Button kind="second" class="draw-again" disabled={!lines.length && !gone} onClick={again}>{gone ? text.back : text.again}</Button>
-      <Button class="send" disabled={ink(lines) < 20} onClick={() => onSend(pack(lines))}>{text.send}</Button>
+      <Button class="send" disabled={ink(lines) < ENOUGH} onClick={() => onSend(pack(lines))}>{text.send}</Button>
     </div>
   );
 }

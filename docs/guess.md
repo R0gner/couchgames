@@ -10,6 +10,10 @@
 
 `/#test` lets everybody try every kind alone on one device, those that are switched off as well. What was shown there counts as seen for games on this browser. Nothing links there. Everybody guesses, the closer the more points.
 
+## Time limit
+
+The host may choose 90, 60 or 30 seconds for every question, usually there is no limit. `State.left` counts down in the rules, from when a question can be answered: after the picture that is visible for some seconds is gone, after a sound was there once. To count seconds in the head they come on top. A phone tells the server what is typed while it is typed (`draft`), so it counts when the time is over, also from a phone that has fallen asleep. Whoever was changing their answer and has nothing new keeps the old one. While all phones are gone the time stands still.
+
 ## Points
 
 0 to 100 for a question, so a longer game counts more. All curves fall quickly at first and never quite end, so that a bad guess is still worth more than a very bad one. The formulas are in `games/guess/points.ts`.

@@ -31,6 +31,10 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 - The session adds up the points of the evening over all games.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.
 
+## Before the start
+
+A game says in `choices` in `games/views.ts` what the host decides. The frame asks one after the other and sends one object with an entry for every `key` as `option` to `start()`. "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.
+
 ## A game
 
 See `frame/game.ts`. The server holds the state and calls the rules, and after every change sends every TV and every phone its own view of it. A view is all that is needed to draw it, so somebody who comes back needs nothing else. This is for games in which a tenth of a second does not matter. Quick games (like Rotbox) will get another kind of connection later, but the same session.

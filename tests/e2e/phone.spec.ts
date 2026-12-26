@@ -37,7 +37,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);
     await measure(host, 'lobby of the host');
     await measure(guest, 'lobby');
-    await start(host, 'Lang', async (page) => { await measure(page, 'how long'); await shot(page, `${size}-2-length`); });
+    await start(host, 'Lang', async (page, what) => { await measure(page, what); await shot(page, `${size}-2-${what}`); });
     await host.getByRole('button', { name: 'Verstanden' }).waitFor();
     await measure(host, 'intro');
     await host.getByRole('button', { name: 'Verstanden' }).tap();

@@ -1,5 +1,5 @@
 /** What every kind of question looks like: how to answer it on the phone, the TV during the question, and how it is revealed. One entry per kind. */
-import type { ComponentType } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import type { Seat } from '../../../frame/protocol';
 import type { Guess, LatLon } from '../kinds';
 import type { QuestionView, ScreenView } from '../rules';
@@ -25,7 +25,15 @@ import { CountryReveals, PlaceReveal } from './place';
 import { SecondsInput } from '../seconds/input';
 import { Clock, Photo, PlaceAsk, Scene, Wonder, WordAsk, YearAsk } from './pictures';
 
-export interface InputProps { question: QuestionView; start: Guess | null; onSend(value: Guess): void }
+export interface InputProps {
+  question: QuestionView;
+  start: Guess | null;
+  onSend(value: Guess): void;
+  /** With a time limit: whatever is there so far, null if it is nothing. It counts when the time is over. */
+  onDraft(value: Guess | null): void;
+  /** The time that is left, for inputs that have to find a place for it themselves */
+  time: ComponentChildren;
+}
 export interface RevealProps { view: ScreenView; question: QuestionView; players: Seat[] }
 
 interface KindViews {
@@ -56,13 +64,13 @@ const views: Partial<Record<Question['kind'], KindViews>> = {
   country: { Input: CountryAnswer, Ask: ({ question }) => <div class="country"><CountryPicture show={question.show ?? 'flag'} picture={question.picture ?? ''} /></div>, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
   sound: { Input: ChoiceInput, Ask: SoundAsk, Reveal: ChoiceReveal, say: (g) => g as string, answer: (a) => a.value as string },
   draw: {
-    Input: ({ question, start, onSend }) => <DrawInput question={question} start={start as Drawing | null} onSend={onSend} />,
+    Input: ({ question, start, onSend, onDraft }) => <DrawInput question={question} start={start as Drawing | null} onSend={onSend} onDraft={onDraft} />,
     Ask: ({ question }) => <DrawPicture shape={question.shape} />,
     Reveal: ({ view, question, players }) => <DrawReveal shape={question.shape ?? ''} step={view.step as 0 | 1 | 2} guesses={who(view, players) as DrawGuess[]} delay={later} />,
     say: () => drawText.sent,
   },
   word: {
-    Input: ({ question, start, onSend }) => <WordInput text={question.text} value={start as string | null} onSend={onSend} />,
+    Input: ({ question, start, onSend, onDraft, time }) => <WordInput text={question.text} value={start as string | null} onSend={onSend} onDraft={onDraft} time={time} />,
     Ask: WordAsk,
     Reveal: ({ view, question, players }) => <WordReveal question={question.text} answer={view.answer ? (view.answer.value as string) : null} guesses={who(view, players).map((g) => ({ ...g, text: g.value as string }))} delay={later} />,
     say: (g, q) => quoted(g as string, q.text), answer: (a) => quoted(a.value as string),

@@ -3,7 +3,7 @@
 Read `docs/architecture.md` first.
 
 - Everything in this repository is in English: code, comments, docs, tests, commit messages, pull requests. Only `texts/de.ts` files and the questions in `games/*/questions/` are German. The players see German, other languages may follow, so no visible text outside of those.
-- **The perfect player has never played anything and is 75 years old.** One thing at a time on the phone, nothing to scroll, nothing to discover, no gestures that have to be known, no time pressure. Text at least 20 px, whatever can be tapped at least 64 px high. Every state says what to do now, or whom everybody is waiting for. A wrong tap never costs anything.
+- **The perfect player has never played anything and is 75 years old.** One thing at a time on the phone, nothing to scroll, nothing to discover, no gestures that have to be known, no time pressure. The only exception is a time limit that the host has chosen: the usual choice is none, and when it is over whatever is typed counts, sent or not. Text at least 20 px, whatever can be tapped at least 64 px high. Every state says what to do now, or whom everybody is waiting for. A wrong tap never costs anything.
 - Everything can be done with the phones alone. The TV may be a Chromecast later, without mouse and keys.
 - Phones may be old: the build is for Safari 14 and Chrome 87. No sideways scrolling, no scrollbars, it fits on 360 x 560 and in both directions of the phone. The TV picture fits 1280 x 720 to 3840 x 2160 and is readable from 4 metres away: at least 3 % of its height for any text that matters.
 - A phone that sleeps, reloads or loses its connection is back in the same seat by itself. The game never waits forever for one that is gone.

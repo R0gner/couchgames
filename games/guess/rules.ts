@@ -1,7 +1,7 @@
 /** "Schätz mal": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
 import { type Context, type Game, type PlayerId } from '../../frame/game';
 import { amountMaker } from './amounts/make';
-import { TIME } from './shared';
+import { LIMITS, TIME } from './shared';
 import { drawMaker } from './draw/make';
 import { secondsMaker } from './seconds/make';
 import { kindOf, type Answer, type Guess, type QuestionExtra } from './kinds';
@@ -26,6 +26,13 @@ export interface State {
   absent: PlayerId[];
   /** How often the host wants to hear the sound once more */
   again: number;
+  /** Seconds for every question, 0 is as long as everybody needs */
+  limit: number;
+  /** Milliseconds of them that are left. Stands still while the game does, because all phones are gone. */
+  left: number;
+  ticked: number;
+  /** What is on the phones and not sent yet. Only with a time limit: it counts when the time is over. */
+  drafts: Record<PlayerId, Guess>;
   /** Since when nobody is missing who is here, 0 if somebody is */
   readyAt: number;
   points: Record<PlayerId, number>;
@@ -61,6 +68,8 @@ export interface ScreenView {
   /** A sound is played whenever this changes */
   again: number;
   total: Record<PlayerId, number>;
+  /** Seconds until the time is over, null without a limit and as long as it does not run */
+  left: number | null;
 }
 
 export interface PhoneView {
@@ -71,6 +80,12 @@ export interface PhoneView {
   question: QuestionView | null;
   /** What was sent */
   mine: Guess | null;
+  /** What was typed and not sent, for a phone that has loaded the page again */
+  draft: Guess | null;
+  /** The phone tells what is typed while it is typed */
+  limit: boolean;
+  /** Like on the TV */
+  left: number | null;
   editing: boolean;
   waiting: PlayerId[];
   /** What was sent may still be changed */
@@ -87,7 +102,7 @@ export interface PhoneView {
   rank: number;
 }
 
-export type Move = { t: 'guess'; value: Guess } | { t: 'edit' } | { t: 'hear' } | { t: 'skip' } | { t: 'next' };
+export type Move = { t: 'guess'; value: Guess } | { t: 'draft'; value: Guess | null } | { t: 'edit' } | { t: 'hear' } | { t: 'skip' } | { t: 'next' };
 
 const today = (ctx: Context) => new Date(ctx.now).getUTCFullYear();
 const current = (s: State): Question => s.questions[s.at]!;
@@ -101,7 +116,10 @@ function ask(s: State, at: number, ctx: Context): void {
   s.phase = 'ask';
   s.step = 0;
   s.since = ctx.now;
+  s.left = s.limit * 1000;
+  s.ticked = ctx.now;
   s.guesses = {};
+  s.drafts = {};
   s.editing = [];
   s.points = {};
   s.readyAt = 0;
@@ -110,6 +128,7 @@ function ask(s: State, at: number, ctx: Context): void {
 }
 
 function show(s: State, ctx: Context): void {
+  for (const p of missing(s, ctx)) if (p.id in s.drafts) s.guesses[p.id] = s.drafts[p.id]!;
   s.absent = missing(s, ctx).filter((p) => !p.here).map((p) => p.id);
   s.editing = [];
   s.phase = 'show';
@@ -136,7 +155,7 @@ function step(s: State, to: number, ctx: Context): void {
 const maySkip = (s: State, player: PlayerId, ctx: Context): boolean => {
   if (s.phase !== 'ask' || player !== ctx.host || missing(s, ctx).some((p) => p.id === player)) return false;
   const others = awaited(s, ctx);
-  return others.length > 0 && (others.some((p) => !p.here) || ctx.now - s.since > TIME.patience);
+  return others.length > 0 && (others.some((p) => !p.here) || (!s.limit && ctx.now - s.since > TIME.patience));
 };
 const mayNext = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && (s.phase === 'intro' || (s.phase === 'show' && s.step === 2));
 
@@ -146,6 +165,24 @@ const visible = (s: State, ctx: Context): boolean => {
   const q = current(s);
   return ctx.now - s.since < (kindOf(q).seconds?.(q) ?? 0) * 1000;
 };
+
+/** From when on it can be answered: the picture is gone again, the sound was there once. Whoever counts seconds needs them on top. */
+const opens = (q: Question): number => {
+  if (q.kind === 'sound') return q.seconds * 1000 + TIME.beforeSound;
+  return (q.kind === 'seconds' ? q.answer : kindOf(q).seconds?.(q) ?? 0) * 1000;
+};
+/** After a longer pause than this the game has stood still */
+const PAUSE = 5000;
+/** Counts down, true once the time is over and the last answers had time to arrive */
+function timeOver(s: State, ctx: Context): boolean {
+  const passed = Math.min(PAUSE, ctx.now - s.ticked);
+  s.ticked = ctx.now;
+  if (!s.limit || ctx.now - s.since < opens(current(s)) || !awaited(s, ctx).length) return false;
+  s.left -= passed;
+  return s.left <= -TIME.late;
+}
+const leftOf = (s: State, ctx: Context): number | null =>
+  s.limit && s.phase === 'ask' && ctx.now - s.since >= opens(current(s)) ? Math.max(0, Math.ceil(s.left / 1000)) : null;
 
 const creditOf = (q: Question) => {
   const from = 'picture' in q ? q.picture : q.kind === 'sound' ? q : null;
@@ -179,10 +216,12 @@ export const guess: Game<State, ScreenView, PhoneView> = {
   players: { min: 1, max: 8 },
 
   start(ctx, option) {
-    const count = LENGTHS.find((l) => l === option) ?? USUAL;
+    // It comes straight from a browser. A number alone is how many questions.
+    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown };
+    const count = LENGTHS.find((l) => l === wanted.length) ?? USUAL, limit = LIMITS.find((l) => l === wanted.limit) ?? 0;
     return {
       phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx)), at: 0,
-      guesses: {}, editing: [], absent: [], readyAt: 0, again: 0, points: {}, total: {},
+      limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, points: {}, total: {},
     };
   },
 
@@ -195,7 +234,14 @@ export const guess: Game<State, ScreenView, PhoneView> = {
         const value = kindOf(current(s)).check(m.value, today(ctx), current(s));
         if (value === null) return;
         s.guesses[player] = value;
+        delete s.drafts[player];
         s.editing = s.editing.filter((id) => id !== player);
+        return;
+      }
+      case 'draft': {
+        if (!s.limit || s.phase !== 'ask' || kindOf(current(s)).final || (player in s.guesses && !s.editing.includes(player))) return;
+        const value = kindOf(current(s)).check(m.value, today(ctx), current(s));
+        if (value === null) delete s.drafts[player]; else s.drafts[player] = value;
         return;
       }
       case 'edit':
@@ -222,6 +268,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
         if (passed > TIME.intro) ask(s, 0, ctx);
         return;
       case 'ask': {
+        if (timeOver(s, ctx)) { show(s, ctx); return; }
         const others = awaited(s, ctx);
         if (others.some((p) => p.here) || !Object.keys(s.guesses).length) { s.readyAt = 0; return; }
         if (!s.readyAt) s.readyAt = ctx.now;
@@ -254,7 +301,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
       answer: answered ? kind.answer(q) : null,
       credit: answered ? creditOf(q) : null,
       again: s.again,
-      total: s.total,
+      total: s.total, left: leftOf(s, ctx),
     };
   },
 
@@ -262,7 +309,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
     const q = current(s), kind = kindOf(q), mine = s.guesses[player] ?? null, answered = s.phase === 'show' && s.step === 2;
     return {
       phase: s.phase, step: s.step, n: s.at + 1, of: s.questions.length, question: questionView(s, ctx, false),
-      mine, editing: s.editing.includes(player),
+      mine, draft: s.drafts[player] ?? null, limit: s.limit > 0, left: leftOf(s, ctx), editing: s.editing.includes(player),
       waiting: s.phase === 'ask' ? awaited(s, ctx).map((p) => p.id) : [],
       change: s.phase === 'ask' && mine !== null && !kind.final, hear: mayHear(s, player, ctx),
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),

@@ -302,3 +302,95 @@ test('somebody who comes in the middle plays from there on', () => {
   expect(state.phase).toBe('show');
   expect(() => guess.screen(state, ctx)).not.toThrow();
 });
+
+/** A game with a time limit, at its first question */
+function timed(names: string[], questions: Question[], limit = 30) {
+  const all = table(names, questions);
+  Object.assign(all.state, { limit });
+  all.wait(TIME.intro + 500);
+  const left = (who?: string) => ((who ? guess.phone(all.state, who, all.ctx) : guess.screen(all.state, all.ctx)) as { left: number | null }).left;
+  const draft = (who: string, value: unknown) => all.move(who, { t: 'draft', value });
+  return { ...all, left, draft };
+}
+
+test('the host may choose a time limit, and nothing else counts as one', () => {
+  const { ctx } = table(['A']), of = (option: unknown) => { const s = guess.start(ctx, option) as State; return [s.questions.length, s.limit]; };
+  expect(of({ length: 10, limit: 30 })).toEqual([10, 30]);
+  expect(of({ limit: 90 })).toEqual([USUAL, 90]);
+  expect(of(20)).toEqual([20, 0]);
+  for (const nonsense of [{ limit: 1 }, { limit: '30' }, { limit: -5 }, null, [], { length: {} }]) expect(of(nonsense)).toEqual([USUAL, 0]);
+});
+
+test('when the time is over, what is typed counts, sent or not, also from a phone that has fallen asleep', () => {
+  const { state, players, wait, send, move, draft, left, ctx } = timed(['A', 'B', 'C', 'D', 'E'], [number, share]);
+  expect(left()).toBe(30);
+  draft('A', 400);
+  draft('B', 45);
+  draft('B', 450);
+  players[1]!.here = false;
+  // C changes their guess and has deleted everything: the old one stays. D changes it and is not finished.
+  send('C', 500);
+  move('C', { t: 'edit' });
+  draft('C', 7);
+  draft('C', null);
+  send('D', 500);
+  draft('D', 1);
+  move('D', { t: 'edit' });
+  draft('D', 600);
+  expect(JSON.stringify(guess.screen(state, ctx))).not.toMatch(/400|450|600/);
+  expect(guess.phone(state, 'A', ctx)).toMatchObject({ mine: null, draft: 400 });
+  expect(JSON.stringify(guess.phone(state, 'E', ctx))).not.toMatch(/400|450|600/);
+  wait(20_000);
+  expect([left(), left('A')]).toEqual([10, 10]);
+  wait(10_000);
+  expect([state.phase, left()]).toEqual(['ask', 0]);
+  // On its way when the time was over
+  draft('A', 420);
+  wait(TIME.late + 250);
+  expect(state.phase).toBe('show');
+  expect(state.guesses).toEqual({ A: 420, B: 450, C: 500, D: 600 });
+  while (state.step < 2) wait(250);
+  expect(guess.phone(state, 'E', ctx)).toMatchObject({ result: null, limit: true, total: 0 });
+  while (state.at === 0) wait(250);
+  expect([left(), state.drafts]).toEqual([30, {}]);
+});
+
+test('with a time limit it goes on as soon as everybody is done, and also when nobody has answered', () => {
+  const { state, wait, send } = timed(['A', 'B'], [number, share]);
+  send('A', 500);
+  send('B', 500);
+  wait(TIME.settle + 500);
+  expect(state.phase).toBe('show');
+  while (state.at === 0) wait(250);
+  wait(30_000 + TIME.late + 500);
+  expect([state.phase, state.guesses]).toEqual(['show', {}]);
+  while (state.phase !== 'end') wait(250);
+});
+
+test('the time runs from when it can be answered, a sound played again does not add any', () => {
+  const heard = timed(['A'], [{ ...sound, seconds: 8 }]);
+  expect(heard.left()).toBeNull();
+  heard.wait(8000 + TIME.beforeSound);
+  expect(heard.left()).toBe(30);
+  heard.wait(5000);
+  heard.move('A', { t: 'hear' });
+  heard.wait(5000);
+  expect(heard.left()).toBe(20);
+  const counted = timed(['A'], [amount]);
+  while ((guess.phone(counted.state, 'A', counted.ctx) as { question: { visible: boolean } }).question.visible) { expect(counted.left()).toBeNull(); counted.wait(250); }
+  expect(counted.left()).toBeGreaterThanOrEqual(29);
+});
+
+test('while all phones are gone the time stands still, without a limit nothing is kept that was not sent', () => {
+  const { ctx, state, wait, left } = timed(['A'], [number]);
+  wait(10_000);
+  ctx.now += 3600_000;
+  wait(1000);
+  expect(state.phase).toBe('ask');
+  expect(left()).toBeGreaterThan(12);
+  const free = timed(['A'], [number], 0);
+  free.draft('A', 400);
+  expect([free.state.drafts, free.left()]).toEqual([{}, null]);
+  free.wait(3600_000);
+  expect(free.state.phase).toBe('ask');
+});

@@ -1,4 +1,5 @@
 /** One text field and a button. The keyboard of the phone covers half of the page without telling it, so both follow what is left. */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { LONGEST, checkWord } from './match';
@@ -27,18 +28,21 @@ export interface WordInputProps {
   /** What was sent before, when somebody changes it */
   value?: string | null;
   onSend(text: string): void;
+  onDraft?(text: string): void;
+  /** The time that is left, instead of the line above the question */
+  time?: ComponentChildren;
 }
 
-export function WordInput({ text, value: before, onSend }: WordInputProps) {
+export function WordInput({ text, value: before, onSend, onDraft, time }: WordInputProps) {
   const [typed, setTyped] = useState(before ?? ''), room = useRoom(), field = useRef<HTMLInputElement>(null);
   const value = checkWord(typed);
   return (
-    <form class={`word ${room.height < FLAT ? 'flat' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
+    <form class={`word ${room.height < FLAT ? 'flat' : ''} ${time ? 'timed' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
       onSubmit={(e) => { e.preventDefault(); if (value) { field.current?.blur(); onSend(value); } }}>
-      <p>{goesOn}</p>
+      {time ?? <p>{goesOn}</p>}
       <h1>{text}</h1>
       <input ref={field} type="text" value={typed} maxLength={LONGEST} placeholder={typeHere} aria-label={text} autocomplete="off" autocapitalize="sentences" spellcheck={false} enterkeyhint="done"
-        onInput={(e) => setTyped(e.currentTarget.value)} />
+        onInput={(e) => { setTyped(e.currentTarget.value); onDraft?.(e.currentTarget.value); }} />
       <Button type="submit" class="send" disabled={!value}>{send}</Button>
     </form>
   );

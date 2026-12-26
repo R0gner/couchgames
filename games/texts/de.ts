@@ -3,6 +3,16 @@ export const gameTexts = {
   rotbox: { name: 'Rotbox', about: 'Zusammen gegen Zombies. Für Leute, die gern mit dem Controller spielen.' },
 };
 
+export const timeLimit = {
+  title: 'Wie viel Zeit für jede Frage?',
+  options: [
+    { value: 0, name: 'So viel jeder braucht', usual: true },
+    { value: 90, name: '90 Sekunden' },
+    { value: 60, name: '60 Sekunden' },
+    { value: 30, name: '30 Sekunden' },
+  ],
+};
+
 export const guessLength = {
   title: 'Wie lange wollt ihr spielen?',
   options: [

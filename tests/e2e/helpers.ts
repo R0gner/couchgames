@@ -43,20 +43,23 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
-/** The host starts a game of this length */
-export async function start(host: Page, length = 'Kurz', before?: (page: Page) => Promise<void>): Promise<void> {
+/** The host starts a game of this length, usually without a time limit */
+export async function start(host: Page, length = 'Kurz', before?: (page: Page, what: string) => Promise<void>, limit = 'So viel jeder braucht'): Promise<void> {
   await host.getByRole('button', { name: 'Los geht' }).tap();
   await expect(host.getByRole('heading')).toHaveText('Wie lange wollt ihr spielen?');
-  if (before) await before(host);
+  if (before) await before(host, 'length');
   await host.getByRole('button', { name: length }).tap();
+  await expect(host.getByRole('heading')).toHaveText('Wie viel Zeit für jede Frage?');
+  if (before) await before(host, 'limit');
+  await host.getByRole('button', { name: limit }).tap();
 }
 
 /** What people answer with: whichever of these is on the phone */
 const INPUTS = '.ask, .seconds, form.word';
 export const asked = (page: Page): Promise<void> => page.locator(INPUTS).first().waitFor();
 
-/** Answers whatever is asked, and sends it */
-export async function answer(page: Page, number = '450'): Promise<void> {
+/** Answers whatever is asked, and sends it. sent: false leaves it there without sending, where that is possible. */
+export async function answer(page: Page, number = '450', sent = true): Promise<void> {
   await asked(page);
   const send = page.locator('.send'), there = async (selector: string) => (await page.locator(selector).count()) > 0;
   const input = async (): Promise<void> => {
@@ -81,9 +84,10 @@ export async function answer(page: Page, number = '450'): Promise<void> {
       for (const d of typed) await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
     }
     await expect(send).toBeEnabled();
-    await send.tap();
+    if (sent) await send.tap();
   };
   await input();
+  if (!sent) return;
   await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
 }
 
@@ -93,7 +97,7 @@ export async function measure(page: Page, what: string): Promise<void> {
     const out: string[] = [], w = innerWidth, h = innerHeight;
     const root = document.scrollingElement!;
     if (root.scrollWidth > w || root.scrollHeight > h) out.push(`scrolls: ${root.scrollWidth}x${root.scrollHeight}`);
-    document.querySelectorAll<HTMLElement>('.phone h1, .phone p, .phone label, .phone output, .phone button, .phone input, .phone svg.cushion, .ask-map').forEach((e) => {
+    document.querySelectorAll<HTMLElement>('.phone h1, .phone .time, .phone p, .phone label, .phone output, .phone button, .phone input, .phone svg.cushion, .ask-map').forEach((e) => {
       const r = e.getBoundingClientRect(), name = `${e.tagName}.${e.className} "${(e.textContent ?? '').slice(0, 30)}"`;
       if (!r.width) return;
       if (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5) out.push(`cut off: ${name} ${Math.round(r.top)}-${Math.round(r.bottom)}`);
@@ -101,7 +105,7 @@ export async function measure(page: Page, what: string): Promise<void> {
       if (e.tagName !== 'INPUT' && !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`too wide: ${name}`);
       if (e.textContent && !(e instanceof SVGElement) && parseFloat(getComputedStyle(e).fontSize) < 20) out.push(`small text: ${name}`);
     });
-    const parts = Array.from(document.querySelectorAll('.message-words > *, .born > *, .born-words > *, .born-buttons > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    const parts = Array.from(document.querySelectorAll('.phone > .time, .message-words > *, .born > *, .born-words > *, .born-buttons > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
     parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
       if (a.e.contains(b.e) || b.e.contains(a.e)) return;
       if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);

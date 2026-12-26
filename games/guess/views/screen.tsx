@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ScreenProps } from '../../views';
 import { Backdrop } from '../../../frame/client/tv';
 import { COLORS, type Mood } from '../../../frame/client/parts';
+import { TimeLeft } from '../../../frame/client/time';
 import { play } from '../../../frame/client/sound';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/de';
@@ -138,6 +139,7 @@ export function Screen({ session, view }: Props) {
     <div class={`screen guess kind-${q.kind} ${showing ? 'showing' : 'asking'} step-${step}`}>
       <Backdrop />
       <header>
+        <TimeLeft seconds={view.left} />
         <span class="count">{text.question(view.n, view.of)}</span>
         <h1 key={n} class={q.text.length > 55 ? 'long' : ''}>{q.text}</h1>
       </header>
