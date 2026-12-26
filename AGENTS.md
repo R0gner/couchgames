@@ -1,0 +1,19 @@
+# Couchgames: rules for agents
+
+Read `docs/architecture.md` first.
+
+- Everything in this repository is in English: code, comments, docs, tests, commit messages, pull requests. Only `texts/de.ts` files and the questions in `games/*/questions/` are German. The players see German, other languages may follow, so no visible text outside of those.
+- **The perfect player has never played anything and is 75 years old.** One thing at a time on the phone, nothing to scroll, nothing to discover, no gestures that have to be known, no time pressure. Text at least 20 px, whatever can be tapped at least 64 px high. Every state says what to do now, or whom everybody is waiting for. A wrong tap never costs anything.
+- Everything can be done with the phones alone. The TV may be a Chromecast later, without mouse and keys.
+- Phones may be old: the build is for Safari 14 and Chrome 87. No sideways scrolling, no scrollbars, it fits on 360 x 560 and in both directions of the phone. The TV picture fits 1280 x 720 to 3840 x 2160 and is readable from 4 metres away: at least 3 % of its height for any text that matters.
+- A phone that sleeps, reloads or loses its connection is back in the same seat by itself. The game never waits forever for one that is gone.
+- The server decides. It sends every phone and the TV only what they may know: no answer is in any message before it is revealed, a test checks that for every game.
+- `frame/` never imports from `games/`, apart from the two lists in `games/index.ts` and `games/views.ts`. Games import only from `frame/`, never from each other.
+- The rules of a game are free of the DOM, the clock and `Math.random()`: time and chance come in through the context. The state is plain JSON.
+- **Points are the same everywhere:** 0 to 100 for one question or round, at most 1000 for a whole game, and somebody who plays averagely gets about half of that. So the points of different games can be added up over an evening.
+- No emojis and no symbol characters as pictures, only own SVG icons.
+- No `else if` chains: tables, `switch` or early returns.
+- Photos only with a free licence (public domain, CC0, CC BY, CC BY-SA), with author, licence and origin next to the question. Facts need a source.
+- No requests to other servers from the pages: no fonts, maps, scripts or pictures from elsewhere. The Content Security Policy forbids it.
+- Before every commit: types and unit tests. Browser tests run on GitHub, on this machine only the one that is being worked on, with one worker.
+- A merge into `main` is published by itself, as soon as nobody is playing. So `main` has to work.
