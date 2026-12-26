@@ -65,7 +65,7 @@ const views: Partial<Record<Question['kind'], KindViews>> = {
     Input: ({ question, start, onSend }) => <WordInput text={question.text} value={start as string | null} onSend={onSend} />,
     Ask: WordAsk,
     Reveal: ({ view, question, players }) => <WordReveal question={question.text} answer={view.answer ? (view.answer.value as string) : null} guesses={who(view, players).map((g) => ({ ...g, text: g.value as string }))} delay={later} />,
-    say: (g) => quoted(g as string), answer: (a) => quoted(a.value as string),
+    say: (g, q) => quoted(g as string, q.text), answer: (a) => quoted(a.value as string),
   },
   place: { Input: PlaceInput, Ask: PlaceAsk, Reveal: PlaceReveal, say: () => text.sentPlace, answer: (a) => a.name ?? '' },
 };

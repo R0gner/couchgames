@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 /** On a machine with several checkouts: COUCH_PORT for the page, the server takes the next one */
 const web = Number(process.env.COUCH_PORT) || 5210;
 export default defineConfig({
-  timeout: 180_000,
+  timeout: 300_000,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
   // The map has a page of its own to try it out

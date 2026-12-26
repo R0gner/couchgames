@@ -66,7 +66,7 @@ export async function answer(page: Page, number = '450'): Promise<void> {
       return;
     }
     if (await there('.choices')) { await page.locator('.choices button').nth(Number(number) % 3).tap(); return; }
-    if (await there('form.word')) await page.locator('form.word input').fill(number === '300' ? 'Gold im Mund' : 'ganz viel Kuchen');
+    if (await there('form.word')) await page.locator('form.word input').fill({ 300: 'Gold im Mund', 888888: 'Donaudampfschifffahrtsgesellschaftskapitänsmütze und noch viel mehr Kuchen dazu' }[number] ?? 'ganz viel Kuchen');
     else if (await there('.draw-paper')) {
       const box = (await page.locator('.draw-paper').boundingBox())!, at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
       await page.mouse.move(...at(0.2, 0.2));

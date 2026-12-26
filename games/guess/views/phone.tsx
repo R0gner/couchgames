@@ -25,11 +25,12 @@ function Skip({ who, onYes }: { who: string; onYes(): void }) {
 function Ask({ session, view, you, move }: Props) {
   const q = view.question!, kind = viewsOf(q.kind), me = session.players.find((p) => p.id === you)!;
   if (view.mine !== null && !view.editing) {
+    const said = kind.say(view.mine, q);
     const others = names(session.players.filter((p) => view.waiting.includes(p.id) && p.id !== you).map((p) => p.name));
     return (
       <div class="phone centered">
         <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
-          <p class="big-value">{kind.say(view.mine, q)}</p>
+          <p class={`big-value ${said.length > 24 ? 'long' : ''}`}>{said}</p>
           <p>{others ? text.waiting(others) : text.ready}</p>
           {view.change && <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
           {view.hear && <Button kind="second" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}

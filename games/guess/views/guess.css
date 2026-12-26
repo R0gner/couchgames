@@ -171,3 +171,4 @@ html.trial { font-size: 12.8px !important; }
 .trial-phone .word { position: absolute; top: 0 !important; height: 100% !important; }
 .kind-country { --back: #86d5e6; }
 .country { width: 60rem; height: 100%; }
+.big-value.long { font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; word-break: break-word; }
