@@ -3,7 +3,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useMemo } from 'preact/hooks';
 import type { AmountQuestion } from '../types';
 import './picture.css';
-import { arrange, HEIGHT, isScene, JAR, LAYERS, TIERS, TREE_X, WIDTH, type SceneName, type Thing } from './scenes';
+import { type Drawn, arrange, HEIGHT, isScene, JAR, LAYERS, TIERS, TREE_X, WIDTH, type SceneName, type Thing } from './scenes';
 
 const BRIGHT = ['#e8453c', '#ffc63f', '#2f9e5b', '#3b82e0', '#f27fb2', '#ff8a2b', '#8a4fd1'];
 const choose = <T,>(list: readonly T[], at: number): T => list[Math.floor(at * list.length)]!;
@@ -147,9 +147,18 @@ const Layer = ({ moves, n = 0, children }: { moves?: string; n?: number; childre
 
 export function AmountPicture({ question }: { question: Pick<AmountQuestion, 'what' | 'answer' | 'seed'> }) {
   const { what, answer, seed } = question;
+  return useMemo(() => (isScene(what) ? <Picture what={what} things={arrange(what, answer, seed).things} /> : null), [what, answer, seed]);
+}
+
+/** The same on a phone, which only gets what is to be drawn */
+export function DrawnPicture({ drawn }: { drawn: Drawn }) {
+  const { what, size, at } = drawn;
+  return useMemo(() => <Picture what={what} things={at.map(([x, y, look, pose, layer]) => ({ x: x!, y: y!, size, look: look!, pose: pose!, layer: layer! }))} />, [at.length, what]);
+}
+
+function Picture({ what, things }: { what: SceneName; things: Thing[] }) {
   const picture = useMemo(() => {
-    if (!isScene(what)) return null;
-    const { behind, draw, moves } = LOOKS[what], { things } = arrange(what, answer, seed);
+    const { behind, draw, moves } = LOOKS[what];
     const show = (list: Thing[]) => list.map((t) => <g key={`${t.x} ${t.y}`} data-thing transform={`translate(${t.x.toFixed(1)} ${t.y.toFixed(1)}) scale(${(t.size / 100).toFixed(4)})`}>{draw(t)}</g>);
     return (
       <div class="amount">
@@ -158,6 +167,6 @@ export function AmountPicture({ question }: { question: Pick<AmountQuestion, 'wh
           : Array.from({ length: LAYERS }, (_, n) => <Layer key={n} n={n} moves={moves}>{show(things.filter((t) => t.layer === n))}</Layer>)}
       </div>
     );
-  }, [what, answer, seed]);
+  }, [what, things]);
   return picture;
 }

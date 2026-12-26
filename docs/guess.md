@@ -14,6 +14,10 @@
 
 The host may choose 90, 60 or 30 seconds for every question, usually there is no limit. `State.left` counts down in the rules, from when a question can be answered: after the picture that is visible for some seconds is gone, after a sound was there once. To count seconds in the head they come on top. A phone tells the server what is typed while it is typed (`draft`), so it counts when the time is over, also from a phone that has fallen asleep. Whoever was changing their answer and has nothing new keeps the old one. While all phones are gone the time stands still.
 
+## The picture on the phone
+
+Whatever there is to look at can be shown on the whole phone (`views/look.tsx`). It lies above the answer, which stays as it is, and is only loaded when somebody opens it. The phone knows a photo or a flag by the same hash as the TV. What is visible for some seconds only comes with the view for exactly that long; for counting it is the list of what is to be drawn (`drawnFor` in `amounts/scenes.ts`), never the number or the seed.
+
 ## Points
 
 0 to 100 for a question, so a longer game counts more. All curves fall quickly at first and never quite end, so that a bad guess is still worth more than a very bad one. The formulas are in `games/guess/points.ts`.

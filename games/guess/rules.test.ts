@@ -194,7 +194,8 @@ test('no answer is in any view before it is revealed', () => {
     phones.forEach((p) => expect(p).not.toContain('987654'));
     if (answered) { revealed++; continue; }
     for (const s of secrets) { if (!(s === 'example' && state.questions[state.at]!.kind === 'amount')) expect(tv).not.toContain(s); phones.forEach((p) => expect(p).not.toContain(s)); }
-    phones.forEach((p) => expect(p).not.toContain('137'));
+    // What a phone gets to draw are places in the picture, one of them may be 137 by chance
+    phones.forEach((p) => expect(p.replace(/"at":\[\[.*?\]\]/, '')).not.toContain('137'));
     // Nobody learns what the others have guessed before everybody is done
     if (state.phase === 'ask') {
       const value = state.questions[state.at]!.kind === 'place' ? { lat: 1.111, lon: 2.222 } : 1888;
@@ -219,9 +220,9 @@ test('no kind tells its answer too early', () => {
     const q = state.questions[state.at]!, tv = guess.screen(state, ctx) as { question: { shape?: string; visible?: boolean } }, phones = ['A', 'B'].map((p) => JSON.stringify(guess.phone(state, p, ctx)));
     if (state.phase === 'show' && state.step >= 1) { revealed.add(q.kind); continue; }
     for (const view of [JSON.stringify(tv), ...phones]) expect(view).not.toMatch(/FACT|SECRET|"answer":[^n]|example\.|https:|Niemand|97|PE|Peru/);
-    // The shape is on the TV for some seconds only, and never on a phone
-    phones.forEach((p) => expect(p).not.toContain('star'));
+    // The shape is there for some seconds only, on a phone exactly as long as on the TV
     if (q.kind === 'draw' && state.phase !== 'intro') expect(tv.question.shape).toBe(tv.question.visible ? 'star' : undefined);
+    phones.forEach((p) => expect(p.includes('star')).toBe(tv.question?.shape === 'star'));
     if (state.phase === 'ask') { send('A', guesses[q.kind]); if (i % 40 === 0) send('B', guesses[q.kind]); }
   }
   expect(state.phase).toBe('end');
@@ -393,4 +394,25 @@ test('while all phones are gone the time stands still, without a limit nothing i
   expect([free.state.drafts, free.left()]).toEqual([{}, null]);
   free.wait(3600_000);
   expect(free.state.phase).toBe('ask');
+});
+
+test('a phone can show what is on the TV, as long as it is there, and never learns how many it is', () => {
+  const look = (q: Question) => {
+    const { state, ctx, wait } = table(['A'], [q]);
+    const views = () => [guess.screen(state, ctx), guess.phone(state, 'A', ctx)].map((v) => (v as { question: Record<string, unknown> | null }).question!);
+    wait(TIME.intro + 500);
+    return { views, wait, state };
+  };
+  for (const q of [age, country, { ...place, picture: age.picture }, { ...year, picture: age.picture }]) {
+    const [tv, phone] = look(q).views();
+    expect(phone!.picture, q.kind).toBeTruthy();
+    expect([phone!.picture, phone!.show]).toEqual([tv!.picture, tv!.show]);
+    expect(String(phone!.picture)).toMatch(/^[0-9a-z]+$/);
+  }
+  const { views, wait, state } = look({ ...amount, what: 'geese', answer: 137, seed: 987_654 }), drawn = views()[1]!.drawn as { at: number[][] };
+  expect(Object.keys(drawn).sort()).toEqual(['at', 'size', 'what']);
+  expect(drawn.at).toHaveLength(137);
+  while (views()[0]!.visible) { expect(views()[1]!.drawn).toBe(drawn); wait(250); }
+  expect(views()[1]!.drawn).toBeUndefined();
+  expect(state.phase).toBe('ask');
 });

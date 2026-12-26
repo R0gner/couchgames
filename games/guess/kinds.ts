@@ -2,6 +2,7 @@
 import { distance, townPoints } from './map/geo';
 import { countryPoints, isCountry } from './map/countries';
 import { secondsFor as amountSeconds } from './amounts/make';
+import { drawnFor, isScene, type Drawn } from './amounts/scenes';
 import type { Drawing } from './draw/drawing';
 import * as drawing from './draw/make';
 import * as seconds from './seconds/make';
@@ -27,8 +28,9 @@ export interface Kind<Q extends Question = Question> {
   seconds?(q: Q): number;
   /** Cannot be changed any more once it is sent */
   final?: true;
-  /** More for the view during the question than its text. tv is only sent to the TV, both to everybody. Never the answer. */
+  /** More for the view during the question than its text. tv is only sent to the TV, phone only to the phones, both to everybody. Never the answer. */
   tv?(q: Q, visible: boolean): QuestionExtra;
+  phone?(q: Q, visible: boolean): QuestionExtra;
   both?(q: Q): QuestionExtra;
   /** All that belongs to the answer. Goes out only once it is revealed. */
   answer(q: Q): Answer;
@@ -42,6 +44,8 @@ export interface QuestionExtra {
   show?: 'flag' | 'outline';
   /** What amounts/ needs to draw, while it is visible */
   scene?: AmountQuestion;
+  /** The same for a phone, without the number */
+  drawn?: Drawn;
   /** What draw/ shows, while it is visible */
   shape?: string;
   /** Opaque name of the file */
@@ -72,13 +76,14 @@ const amount: Kind<AmountQuestion> = {
   seconds: (q) => amountSeconds(q.answer),
   // The TV has to know what it draws. The phones do not.
   tv: (q, visible) => (visible ? { scene: q } : {}),
+  phone: (q, visible) => (visible && isScene(q.what) ? { drawn: drawnFor(q.what, q.answer, q.seed) } : {}),
   answer: (q) => ({ value: q.answer }),
 };
 const year: Kind<YearQuestion> = {
   check: (v, today) => whole(v, 1000, today),
   points: (q, g, today) => yearPoints(q.year, g as number, today),
   off: (q, g) => Math.abs((g as number) - q.year),
-  tv: (q) => (q.picture ? { picture: hash(q.picture.file) } : {}),
+  both: (q) => (q.picture ? { picture: hash(q.picture.file) } : {}),
   answer: (q) => ({ value: q.year, fact: q.fact }),
 };
 const place: Kind<PlaceQuestion> = {
@@ -89,8 +94,7 @@ const place: Kind<PlaceQuestion> = {
   },
   points: (q, g) => (q.map === 'germany' ? townPoints : placePoints)(distance(q, g as LatLon)),
   off: (q, g) => Math.round(distance(q, g as LatLon)),
-  both: (q) => (q.map === 'germany' ? { map: 'germany' } : {}),
-  tv: (q) => (q.picture ? { picture: hash(q.picture.file) } : {}),
+  both: (q) => ({ ...(q.map === 'germany' ? { map: 'germany' } : {}), ...(q.picture ? { picture: hash(q.picture.file) } : {}) }),
   answer: (q) => ({ value: { lat: q.lat, lon: q.lon }, name: q.name, fact: q.fact }),
 };
 
@@ -107,19 +111,20 @@ const draw: Kind<DrawQuestion> = {
   points: (q, g) => drawing.points(q, g as Drawing),
   seconds: () => drawing.SHOW_SECONDS,
   tv: (q, visible) => (visible ? { shape: q.shape } : {}),
+  phone: (q, visible) => (visible ? { shape: q.shape } : {}),
   answer: (q) => ({ value: '', name: q.shape }),
 };
 const age: Kind<AgeQuestion> = {
   check: (v) => whole(v, 1, 120),
   points: (q, g) => agePoints(q.answer, g as number),
   off: (q, g) => Math.abs((g as number) - q.answer),
-  tv: (q) => ({ picture: hash(q.picture.file) }),
+  both: (q) => ({ picture: hash(q.picture.file) }),
   answer: (q) => ({ value: q.answer, name: q.name, fact: q.fact }),
 };
 const country: Kind<CountryQuestion> = {
   check: (v) => (isCountry(v) ? v : null),
   points: (q, g) => countryPoints(q.country, g as string),
-  tv: (q) => ({ picture: hash(q.country), show: q.show }),
+  both: (q) => ({ picture: hash(q.country), show: q.show }),
   answer: (q) => ({ value: q.country, name: q.name, fact: q.fact }),
 };
 const sound: Kind<SoundQuestion> = {

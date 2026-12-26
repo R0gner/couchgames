@@ -6,6 +6,7 @@ import { countryName } from '../map/countries';
 import { CountryInput, MapInput } from '../map/input';
 import { text } from '../texts/de';
 import type { InputProps } from './kinds';
+import { LookButton } from './look';
 
 /** Why a year cannot be sent yet. Nothing is wrong before all four digits are there. */
 const yearProblem = (typed: string): string => {
@@ -14,7 +15,7 @@ const yearProblem = (typed: string): string => {
   return Number(typed) > new Date().getFullYear() ? text.notYet : '';
 };
 
-export function NumberInput({ question, start, onSend, onDraft }: InputProps) {
+export function NumberInput({ question, start, onSend, onDraft, onLook }: InputProps) {
   const [typed, setTyped] = useState(typeof start === 'number' ? String(start) : '');
   const year = question.kind === 'year', problem = year ? yearProblem(typed) : question.kind === 'age' && Number(typed) > 120 ? text.tooOld : '';
   const digits = { year: 4, age: 3 }[question.kind as string] ?? 6, hint = { year: text.typeYear, age: text.typeAge }[question.kind as string] ?? text.typeNumber;
@@ -30,30 +31,32 @@ export function NumberInput({ question, start, onSend, onDraft }: InputProps) {
           {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
       </div>
-      <Keypad value={typed} digits={digits} onChange={(v) => { setTyped(v); onDraft(v ? Number(v) : null); }} />
+      <Keypad corner={onLook && <LookButton onClick={onLook} />} value={typed} digits={digits} onChange={(v) => { setTyped(v); onDraft(v ? Number(v) : null); }} />
       {/* Why it cannot be sent stands on the button itself */}
       <Button class={`send ${problem ? 'why' : ''}`} disabled={!ready} onClick={() => onSend(Number(typed))}>{problem || (typed || !unit ? text.send : hint)}</Button>
     </div>
   );
 }
 
-export function PlaceInput({ question, start, onSend, onDraft }: InputProps) {
+export function PlaceInput({ question, start, onSend, onDraft, onLook }: InputProps) {
   const [place, setPlace] = useState<LatLon | null>(start && typeof start === 'object' && 'lat' in start ? start : null);
   return (
-    <div class="ask ask-place">
+    <div class={`ask ask-place ${onLook ? 'with-look' : ''}`}>
       <div class="ask-top"><h1 class={question.text.length > 80 ? 'longest' : 'long'}>{question.text}</h1></div>
       <div class="ask-map"><MapInput map={question.map} value={place} onChange={(p) => { setPlace(p); onDraft(p); }} /></div>
+      {onLook && <LookButton onClick={onLook} />}
       <Button class="send" disabled={!place} onClick={() => place && onSend(place)}>{place ? text.send : text.tapMap}</Button>
     </div>
   );
 }
 
-export function CountryAnswer({ question, start, onSend, onDraft }: InputProps) {
+export function CountryAnswer({ question, start, onSend, onDraft, onLook }: InputProps) {
   const [code, setCode] = useState(typeof start === 'string' ? start : null);
   return (
-    <div class="ask ask-place">
+    <div class={`ask ask-place ${onLook ? 'with-look' : ''}`}>
       <div class="ask-top"><h1 class="long">{question.text}</h1></div>
       <div class="ask-map"><CountryInput value={code} onChange={(c) => { setCode(c); onDraft(c); }} /></div>
+      {onLook && <LookButton onClick={onLook} />}
       <Button class="send" disabled={!code} onClick={() => code && onSend(code)}>{code ? text.thisCountry(countryName(code)) : text.tapCountry}</Button>
     </div>
   );

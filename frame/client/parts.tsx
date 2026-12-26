@@ -44,12 +44,13 @@ const Delete = () => (
 );
 
 /** Like on a telephone. The value is what has been typed so far. */
-export function Keypad({ value, digits, onChange }: { value: string; digits: number; onChange(value: string): void }) {
+/** corner: something for the free place next to the 0 */
+export function Keypad({ value, digits, onChange, corner }: { value: string; digits: number; onChange(value: string): void; corner?: ComponentChildren }) {
   const add = (d: string) => { if (value.length < digits && !(d === '0' && !value)) onChange(value + d); };
   return (
     <div class="keypad">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button type="button" key={d} onClick={() => add(d)}>{d}</button>)}
-      <span />
+      {corner ?? <span />}
       <button type="button" onClick={() => add('0')}>0</button>
       <button type="button" class="delete" aria-label={text.delete} disabled={!value} onClick={() => onChange(value.slice(0, -1))}><Delete /></button>
     </div>

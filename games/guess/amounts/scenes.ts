@@ -115,6 +115,20 @@ function pile({ biggest, heap }: Scene, n: number, random: () => number): { poin
 }
 
 /** Everything that is to be seen, exactly n of them, the ones in front last */
+/** The picture for a phone: only what is to be drawn, so that it learns neither the number nor what it is made from */
+export interface Drawn { what: SceneName; size: number; /** x, y, look, pose, layer of every thing */ at: number[][] }
+const short = (n: number) => Math.round(n * 1000) / 1000;
+let last: { key: string; drawn: Drawn } | null = null;
+export function drawnFor(what: SceneName, n: number, seed: number): Drawn {
+  const key = `${what} ${n} ${seed}`;
+  // Asked for again and again as long as it is visible
+  if (last?.key !== key) {
+    const { things } = arrange(what, n, seed);
+    last = { key, drawn: { what, size: short(things[0]?.size ?? 0), at: things.map((t) => [Math.round(t.x * 10) / 10, Math.round(t.y * 10) / 10, short(t.look), short(t.pose), t.layer]) } };
+  }
+  return last.drawn;
+}
+
 export function arrange(what: SceneName, n: number, seed: number): { things: Thing[]; gap: number } {
   const scene = SCENES[what], random = randomFrom(seed);
   const { points, gap } = scene.heap ? pile(scene, n, random) : spread(scene, n, random);

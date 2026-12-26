@@ -195,8 +195,7 @@ function questionView(s: State, ctx: Context, tv: boolean): QuestionView | null 
   const kind = kindOf(q), view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '', ...kind.both?.(q) };
   if (kind.seconds) view.visible = s.phase === 'ask' && visible(s, ctx);
   // What was visible for some seconds comes back with the answer
-  if (tv) Object.assign(view, kind.tv?.(q, !!view.visible || (s.phase === 'show' && (s.step > 0 || q.kind === 'amount'))));
-  return view;
+  return Object.assign(view, tv ? kind.tv?.(q, !!view.visible || (s.phase === 'show' && (s.step > 0 || q.kind === 'amount'))) : kind.phone?.(q, !!view.visible));
 }
 
 /** Kinds that are made up by chance */

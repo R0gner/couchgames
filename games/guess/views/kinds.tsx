@@ -31,6 +31,8 @@ export interface InputProps {
   onSend(value: Guess): void;
   /** With a time limit: whatever is there so far, null if it is nothing. It counts when the time is over. */
   onDraft(value: Guess | null): void;
+  /** Shows the picture of the question on the whole phone, if it has one. What was typed stays. */
+  onLook?: () => void;
   /** The time that is left, for inputs that have to find a place for it themselves */
   time: ComponentChildren;
 }
