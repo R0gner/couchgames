@@ -391,3 +391,115 @@ const rows: Row[] = [
 
 export const moreYears2: YearQuestion[] = rows.map(([id, text, year, fact, source]) => (
   { kind: 'year', id: `year-${id}`, text, year, fact, source }));
+
+/** With a picture. The page of the picture (origin) proves the year, `source` proves the fact. Pictures are scaled down, some are cropped, also because the painter had written the year on it. */
+export const morePhotoYears: YearQuestion[] = [
+  {
+    kind: 'year', id: 'year-1502-hase', text: 'Das ist der berühmte Hase von Albrecht Dürer. In welchem Jahr hat er ihn gemalt?', year: 1502,
+    fact: 'Wer ganz genau hinschaut, sieht im Auge des Hasen ein Fenster gespiegelt.',
+    source: wiki('Feldhase_(Dürer)'),
+    picture: { file: '1502-hase.webp', author: 'Albrecht Dürer', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1563-babel', text: 'Der Turmbau zu Babel von Pieter Bruegel. Aus welchem Jahr ist dieses Gemälde?', year: 1563,
+    fact: 'Vorbild für den Turm war das Kolosseum in Rom.',
+    source: wiki('Großer_Turmbau_zu_Babel'),
+    picture: { file: '1563-babel.webp', author: 'Pieter Bruegel the Elder', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1839-poet', text: '„Der arme Poet“ von Carl Spitzweg. Aus welchem Jahr ist dieses Gemälde?', year: 1839,
+    fact: 'Der Schirm hängt da, weil das Dach undicht ist. Vielleicht zerdrückt der Dichter gerade einen Floh.',
+    source: wiki('Der_arme_Poet'),
+    picture: { file: '1839-poet.webp', author: 'Carl Spitzweg', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Carl_Spitzweg_-_Der_arme_Poet_(Neue_Pinakothek).jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1878-kopf', text: 'In Paris wird schon einmal der Kopf der Freiheitsstatue gezeigt. In welchem Jahr war das?', year: 1878,
+    fact: 'Das war auf der Weltausstellung. Der Rest der Statue war noch lange nicht fertig.',
+    source: wiki('Freiheitsstatue'),
+    picture: { file: '1878-kopf.webp', author: 'Albert Fernique', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Head_Statue_of_Liberty,_Paris_1878.png' },
+  },
+  {
+    kind: 'year', id: 'year-1889-sternennacht', text: 'Vincent van Gogh malt seine „Sternennacht“. In welchem Jahr war das?', year: 1889,
+    fact: 'Der helle Punkt über dem Horizont soll die Venus sein. Das Bild hängt heute in New York.',
+    source: wiki('Sternennacht'),
+    picture: { file: '1889-sternennacht.webp', author: 'Vincent van Gogh', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1893-schrei', text: '„Der Schrei“ von Edvard Munch. Aus welchem Jahr ist dieses Gemälde?', year: 1893,
+    fact: 'Munch hat das Motiv mehrmals gemalt. Die Figur presst sich die Hände auf die Ohren.',
+    source: wiki('Der_Schrei'),
+    picture: { file: '1893-schrei.webp', author: 'Edvard Munch', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1895-lilienthal', text: 'Otto Lilienthal fliegt mit seinem Doppeldecker. In welchem Jahr wurde das Foto gemacht?', year: 1895,
+    fact: 'Zum Üben ließ er sich bei Berlin einen eigenen Hügel aufschütten, 15 Meter hoch.',
+    source: wiki('Otto_Lilienthal'),
+    picture: { file: '1895-lilienthal.webp', author: 'R. Neuhauss / F. Fülleborn', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:LilienthalDoppeldecker_1895-10-19.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1911-suedpol', text: 'Roald Amundsen und seine Leute stehen als Erste am Südpol. In welchem Jahr war das?', year: 1911,
+    fact: 'Mitgenommen hatten sie 97 Schlittenhunde aus Grönland.',
+    source: wiki('Roald_Amundsen'),
+    picture: { file: '1911-suedpol.webp', author: 'Olav Bjaaland', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Aan_de_Zuidpool_-_p1913-160.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1927-physiker', text: 'Die berühmtesten Physiker der Welt treffen sich in Brüssel. In welchem Jahr war das?', year: 1927,
+    fact: 'In der ersten Reihe sitzt in der Mitte Albert Einstein, weiter links Marie Curie.',
+    source: wiki('Solvay-Konferenz'),
+    picture: { file: '1927-physiker.webp', author: 'Benjamin Couprie', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Solvay_conference_1927_(group_photograph)_bw.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-1997-komet', text: 'Wochenlang stand abends dieser Komet am Himmel. In welchem Jahr war das?', year: 1997,
+    fact: 'Er heißt Hale-Bopp. Thomas Bopp, einer der Entdecker, hatte vorher noch nie einen Kometen gesehen.',
+    source: wiki('C/1995_O1_(Hale-Bopp)'),
+    picture: { file: '1997-komet.webp', author: 'Philipp Salzgeber', license: 'CC BY-SA 2.0 at', origin: 'https://commons.wikimedia.org/wiki/File:Comet-Hale-Bopp-29-03-1997_hires_adj_filtered.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2000-roller', text: 'Mit solchen Rollern fuhren viele über die Expo in Hannover. In welchem Jahr war das?', year: 2000,
+    fact: 'Erfunden hat den kleinen Klapproller ein Schweizer.',
+    source: wiki('Tretroller'),
+    picture: { file: '2000-roller.webp', author: 'Dapo Leuchten Vertriebs-GmbH', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Inklapbare_aluminium_step_%E2%80%9CCity_Line%E2%80%9D,_ook_bekend_als_flitsstep,_kickboard_of_skatescooter,_objectnr_78440-A-C(1).JPG' },
+  },
+  {
+    kind: 'year', id: 'year-2006-hauptbahnhof', text: 'Berlin feiert mit viel Licht seinen neuen Hauptbahnhof. In welchem Jahr war das?', year: 2006,
+    fact: 'An derselben Stelle stand früher schon einmal ein großer Bahnhof, der Lehrter Bahnhof.',
+    source: wiki('Berlin_Hauptbahnhof'),
+    picture: { file: '2006-hauptbahnhof.webp', author: 'Times (Wikimedia Commons)', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Opening_Berlin_Central_Station.JPG' },
+  },
+  {
+    kind: 'year', id: 'year-2010-vulkan', text: 'Dieser Vulkan auf Island legte in Europa die Flugzeuge lahm. In welchem Jahr war das?', year: 2010,
+    fact: 'Er heißt Eyjafjallajökull. Tausende Flüge fielen wegen seiner Asche aus.',
+    source: wiki('Ausbruch_des_Eyjafjallajökull_2010'),
+    picture: { file: '2010-vulkan.webp', author: 'David Karnå', license: 'CC BY 1.0', origin: 'https://commons.wikimedia.org/wiki/File:Eyjafjallaj%C3%B6kull_major_eruption_20100510.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2012-mars', text: 'Der Rover „Curiosity“ macht auf dem Mars ein Selfie. In welchem Jahr war das?', year: 2012,
+    fact: 'Er war erst im August gelandet. Sein Name heißt auf Deutsch „Neugier“.',
+    source: wiki('Curiosity_(Rover)'),
+    picture: { file: '2012-mars.webp', author: 'NASA / JPL-Caltech / MSSS, Julian Herzog', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:PIA16239_High-Resolution_Self-Portrait_by_Curiosity_Rover_Arm_Camera.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2014-lichtgrenze', text: 'Ballons leuchten dort, wo früher die Berliner Mauer war. In welchem Jahr war das?', year: 2014,
+    fact: 'Es waren 6880 Stück auf gut 15 Kilometern. Am Ende ließ man sie fliegen.',
+    source: wiki('Lichtgrenze'),
+    picture: { file: '2014-lichtgrenze.webp', author: 'Rolf Krahl', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Lichtgrenze_25_Jahre_Fall_Berliner_Mauer_2014_02.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2015-elmau', text: 'Angela Merkel und Barack Obama treffen sich in Bayern. In welchem Jahr war das?', year: 2015,
+    fact: 'Das war auf Schloss Elmau. Bei dem Treffen ging es vor allem um das Klima.',
+    source: wiki('G7-Gipfel_auf_Schloss_Elmau_2015'),
+    picture: { file: '2015-elmau.webp', author: 'Pete Souza / Weißes Haus', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Merkel_and_Obama_at_G7_2015_Pete_Souza.jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2018-weltraumauto', text: 'Elon Musk schießt sein eigenes Auto ins Weltall. In welchem Jahr war das?', year: 2018,
+    fact: 'Am Steuer sitzt eine Puppe im Raumanzug. Sie heißt „Starman“, nach einem Lied von David Bowie.',
+    source: wiki('Tesla_Roadster_(2008)'),
+    picture: { file: '2018-weltraumauto.webp', author: 'SpaceX', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Elon_Musk%27s_Tesla_Roadster_(40143096241).jpg' },
+  },
+  {
+    kind: 'year', id: 'year-2022-webb', text: 'Das Weltraumteleskop „James Webb“ schickt seine ersten Bilder. In welchem Jahr war das?', year: 2022,
+    fact: 'Es ist etwa 1,5 Millionen Kilometer von der Erde entfernt.',
+    source: wiki('James-Webb-Weltraumteleskop'),
+    picture: { file: '2022-webb.webp', author: 'NASA / ESA / CSA / STScI', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg' },
+  },
+];

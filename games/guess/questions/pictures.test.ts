@@ -2,10 +2,12 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ages } from './ages';
 import { morePlaces } from './more-places';
+import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
-import { years } from './years';
+import { years as firstYears } from './years';
 
 const places = [...firstPlaces, ...morePlaces];
+const years = [...firstYears, ...morePhotoYears];
 const folder = new URL('../pictures/', import.meta.url);
 const all = [...places, ...years, ...ages].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
@@ -41,7 +43,7 @@ test('pictures are small enough and carry no metadata', () => {
     expect(width, file).toBeLessThanOrEqual(1600);
     expect(chunks.filter((c) => c === 'EXIF' || c === 'XMP '), file).toEqual([]);
   }
-  expect(sum).toBeLessThanOrEqual(18 * 1024 * 1024);
+  expect(sum).toBeLessThanOrEqual(22 * 1024 * 1024);
 });
 
 test('ids are there once and say what kind they are', () => {
