@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ALMOST, LONGEST, RIGHT, checkWord, mistakes, wordPoints } from './match';
+import { ALMOST, LONGEST, RIGHT, SHOWN, checkWord, mistakes, shorten, wordPoints } from './match';
 
 const gold = { text: 'Morgenstund hat ...', answer: 'Gold im Mund' };
 const door = { text: 'Jeder kehre vor ...', answer: 'seiner eigenen Tür' };
@@ -36,4 +36,14 @@ test('keeps what can be read and shown', () => {
   expect(checkWord('x'.repeat(200))).toBe('x'.repeat(LONGEST));
   expect(checkWord('<b>Öl\u202e\u0000</b>')).toBe('bÖl/b');
   for (const bad of [null, undefined, 7, {}, [], '', '   ', '...', '\u200b', 'x'.repeat(5000)]) expect(checkWord(bad), String(bad).slice(0, 9)).toBeNull();
+});
+
+test('shows only the ending of a long answer, and never more than fits', () => {
+  const start = 'Einem geschenkten Gaul ...';
+  expect(shorten('Gold im Mund', start)).toBe('Gold im Mund');
+  expect(shorten('Einem geschenkten Gaul schaut man nicht ins Maul', start)).toBe('schaut man nicht ins Maul');
+  for (const long of ['x'.repeat(LONGEST), 'ab '.repeat(26).trim(), `Einem geschenkten Gaul ${'gibt man Zucker '.repeat(3)}`]) {
+    expect(shorten(long, start).length).toBeLessThanOrEqual(SHOWN);
+    expect(shorten(long, start)).toMatch(/ \.\.\.$/);
+  }
 });

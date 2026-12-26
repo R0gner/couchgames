@@ -1,5 +1,5 @@
 /** What everybody has written, one after the other, and then how it really goes on. Silly answers are half of the fun, so all of them stay. */
-import { ALMOST } from './match';
+import { ALMOST, shorten } from './match';
 import { beginning, quoted } from './texts/de';
 import './words.css';
 
@@ -40,7 +40,7 @@ export function WordReveal({ question, guesses, answer, delay }: WordRevealProps
         {guesses.map((g, i) => (
           <div key={g.id} class={`words-card ${(g.points ?? 0) >= ALMOST ? 'right' : ''}`} data-from={g.id} style={{ width: `${width}rem`, '--color': g.color, '--delay': `${delay?.(i) ?? 0}ms` }}>
             <b>{g.name}</b>
-            <span style={{ fontSize: `${letters(g.text, n, width)}rem` }}>{quoted(g.text)}</span>
+            <span style={{ fontSize: `${letters(shorten(g.text, question), n, width)}rem` }}>{quoted(g.text, question)}</span>
           </div>
         ))}
       </div>

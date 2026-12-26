@@ -1,8 +1,10 @@
 /** Is that how the proverb goes on? Kind to everybody who is no good at typing. Pure, the server uses it as well. */
 import type { WordQuestion } from '../types';
 
-/** Longer answers are cut off, so that they always fit on the TV */
-export const LONGEST = 40;
+/** Room for the whole proverb, from its first word on */
+export const LONGEST = 80;
+/** More than this is cut off where it is shown */
+export const SHOWN = 40;
 export const RIGHT = 100, ALMOST = 70;
 
 /** What somebody has typed, as it may be kept and shown. null: nothing that could be read. It comes straight from a browser. */
@@ -14,7 +16,7 @@ export function checkWord(value: unknown): string | null {
 
 const ARTICLES = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines']);
 /** Say nothing about whether somebody knows the proverb */
-const SMALL = new Set([...Array.from(ARTICLES), 'und', 'oder', 'im', 'in', 'am', 'an', 'auf', 'aus', 'mit', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'bei', 'ist', 'sind', 'hat', 'wird', 'man', 'er', 'es', 'sie', 'sich', 'nicht', 'auch', 'so', 'wie', 'als', 'da', 'dann', 'doch', 'nur', 'was', 'wer', 'uns', 'dir', 'mir', 'ihm',
+const SMALL = new Set([...Array.from(ARTICLES), 'und', 'oder', 'im', 'in', 'am', 'an', 'auf', 'aus', 'mit', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'bei', 'ist', 'sind', 'hat', 'wird', 'man', 'er', 'es', 'sie', 'sich', 'nicht', 'auch', 'so', 'wie', 'als', 'aber', 'da', 'dann', 'doch', 'nur', 'was', 'wer', 'uns', 'dir', 'mir', 'ihm',
   'sein', 'seine', 'seiner', 'seinen', 'seinem', 'dein', 'deine', 'deiner', 'deinen', 'deinem', 'mein', 'meine', 'meiner', 'meinen', 'meinem']);
 
 /** Lower case, without accents and punctuation: "Übung macht's!" is "uebung machts" */
@@ -69,4 +71,13 @@ function compare(wanted: string[], typed: string[]): number {
 export function wordPoints(q: Pick<WordQuestion, 'text' | 'answer' | 'also'>, guess: string): number {
   const typed = wordsOf(guess), tries = [typed, ending(typed, wordsOf(q.text))].map(withoutArticle);
   return Math.max(...[q.answer].concat(q.also ?? []).map((a) => Math.max(...tries.map((t) => compare(withoutArticle(wordsOf(a)), t)))));
+}
+
+/** What is shown of an answer: without the beginning, which is there anyway, if it is too long with it */
+export function shorten(typed: string, start = ''): string {
+  const cut = (s: string): string => (s.length <= SHOWN ? s : `${s.slice(0, SHOWN - 4).trim()} ...`);
+  if (typed.length <= SHOWN) return typed;
+  const parts = typed.split(' '), rest = ending(wordsOf(typed), wordsOf(start)).length;
+  // Only if every part is one word, otherwise it is not clear where the beginning ends
+  return cut(parts.length === wordsOf(typed).length && rest > 0 ? parts.slice(parts.length - rest).join(' ') : typed);
 }

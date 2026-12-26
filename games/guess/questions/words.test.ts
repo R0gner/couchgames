@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { LONGEST, RIGHT, wordPoints } from '../words/match';
+import { RIGHT, SHOWN, checkWord, wordPoints } from '../words/match';
 import { words } from './words';
 
 test('there are enough, every one only once', () => {
@@ -16,7 +16,7 @@ test.each(words.map((q) => [q.id, q] as const))('%s fits on phone and TV', (_id,
   expect(q.fact).toMatch(/[.!]$/);
   expect(new URL(q.source).protocol).toBe('https:');
   for (const right of [q.answer].concat(q.also ?? [])) {
-    expect(right.length).toBeLessThanOrEqual(LONGEST);
+    expect(right.length).toBeLessThanOrEqual(SHOWN);
     expect(right.split(' ').length).toBeLessThanOrEqual(6);
     expect(wordPoints(q, right), right).toBe(RIGHT);
   }
@@ -24,4 +24,11 @@ test.each(words.map((q) => [q.id, q] as const))('%s fits on phone and TV', (_id,
 
 test('nobody is right with the ending of another one', () => {
   for (const q of words) for (const other of words) if (other !== q) expect(wordPoints(q, other.answer), `${q.text} ${other.answer}`).toBeLessThan(RIGHT);
+});
+
+test('the whole proverb, typed from its first word to its last, is right', () => {
+  for (const q of words) for (const right of [q.answer].concat(q.also ?? [])) {
+    const typed = checkWord(q.text.replace('...', right));
+    expect(typed && wordPoints(q, typed), `${q.text} ${right}`).toBe(RIGHT);
+  }
 });
