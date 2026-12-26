@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 
-const ROOT = join(import.meta.dirname, '../..'), OUT = join(ROOT, 'dist-test');
+const ROOT = join(import.meta.dirname, '../..'), OUT = process.env.COUCH_OUT ?? join(ROOT, 'dist-test');
 const web = Number(process.env.COUCH_PORT) || 5210, game = web + 1;
 const children = [];
 const end = () => { children.forEach((c) => c.kill()); process.exit(0); };

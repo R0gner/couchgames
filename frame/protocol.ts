@@ -10,6 +10,11 @@ export const MAX_PLAYERS = 8, NAME_LENGTH = 12;
 export const cleanName = (name: unknown): string =>
   Array.from(String(name ?? '').replace(/[\p{C}<>]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, NAME_LENGTH).join('').trim();
 
+export const EARLIEST_BIRTH = 1900;
+/** A year in which somebody at the table can be born, undefined for everything else */
+export const cleanBorn = (year: unknown, now: number): number | undefined =>
+  typeof year === 'number' && Number.isInteger(year) && year >= EARLIEST_BIRTH && year <= new Date(now).getUTCFullYear() ? year : undefined;
+
 export type ErrorCode =
   | 'notFound' /** No session with this code */
   | 'full'
@@ -23,7 +28,7 @@ export type ClientMessage =
   | { t: 'create'; build: string; seen?: string[] }
   /** A TV that shows a session */
   | { t: 'watch'; code: string; build: string }
-  | { t: 'join'; code: string; name: string; look?: string; build: string }
+  | { t: 'join'; code: string; name: string; look?: string; /** Year of birth, never sent back to anybody */ born?: number; build: string }
   | { t: 'resume'; token: string; build: string }
   | { t: 'leave' }
   /** Another figure, if nobody else has it */
