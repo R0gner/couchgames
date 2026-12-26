@@ -18,19 +18,22 @@ export function NumberInput({ question, start, onSend }: InputProps) {
   const [typed, setTyped] = useState(typeof start === 'number' ? String(start) : '');
   const year = question.kind === 'year', problem = year ? yearProblem(typed) : '';
   const digits = { year: 4, age: 3 }[question.kind as string] ?? 6, hint = { year: text.typeYear, age: text.typeAge }[question.kind as string] ?? text.typeNumber;
+  const unit = { year: '', age: text.years }[question.kind as string] ?? question.unit;
   const tooOld = question.kind === 'age' && Number(typed) > 120;
   const ready = year ? typed.length === 4 && !problem : !!typed && !tooOld;
   return (
     <div class="ask ask-number">
       <div class="ask-top">
         <h1 class={question.text.length > 60 ? 'long' : ''}>{question.text}</h1>
-        <output class={typed ? '' : 'empty'}>
-          {typed ? <><b>{year ? typed : formatNumber(Number(typed))}</b>{!year && <span>{question.kind === 'age' ? text.years : question.unit}</span>}</> : <span>{hint}</span>}
+        {/* The unit is there before the first digit, so that nobody types meters where kilometers are asked for */}
+        <output class={typed || unit ? '' : 'empty'}>
+          {typed ? <b>{year ? typed : formatNumber(Number(typed))}</b> : unit ? <b class="blank" /> : <span>{hint}</span>}
+          {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
         {(problem || tooOld) && <p class="wrong">{problem || text.tooOld}</p>}
       </div>
       <Keypad value={typed} digits={digits} onChange={setTyped} />
-      <Button class="send" disabled={!ready} onClick={() => onSend(Number(typed))}>{text.send}</Button>
+      <Button class="send" disabled={!ready} onClick={() => onSend(Number(typed))}>{typed || !unit ? text.send : hint}</Button>
     </div>
   );
 }
