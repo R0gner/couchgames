@@ -1,0 +1,39 @@
+# Wer flunkert?
+
+Everybody invents a wrong answer, and then everybody looks for the right one among them. 5, 8 or 12 rounds, with the same time limits as "Schätz mal" if the host wants one, for writing and for choosing each. Best from three people on; alone it is a quiz with prepared answers.
+
+## One round
+
+1. **Writing.** The TV shows a sentence with a gap. Everybody types something wrong that sounds true, at most 40 characters. Whoever types the truth is told so on their own phone only. "Mir fällt nichts ein" gives a prepared answer.
+2. **Choosing.** All answers in any order, the truth among them, always at least four and at most nine. Prepared ones fill up and take the place of whoever has written nothing. The same answer from several people is there once and belongs to all of them. Nobody is offered their own, whether it is invented or given.
+3. **Reveal.** First each wrong answer that somebody has believed: who has fallen for it, then whose it is. The one that most have believed comes last. Then all others together, then the truth, then the points and a sentence about it. The wrong ones take at most 24 seconds together, everything about 45 with eight people, and the host may go on as soon as the points are there.
+
+What is typed is cleaned for the TV (`compare.ts`): capital first letter, no full stop, no quotation marks, for the truth and the prepared answers too. Two answers are the same whatever their article, their ending, their umlauts and small typing mistakes. An answer that contains everything telling about the truth is the truth.
+
+Nobody waits for ever: whoever is gone has 45 seconds to come back, the host may go on without somebody who thinks for longer than that. With a time limit whatever is typed by then counts.
+
+No message says which answer is true or whose one is before its turn. `rules.test.ts` looks at all of them.
+
+## Points
+
+80 for finding the truth, 40 for everybody who believes the own answer (60 if only two play, there is only one who can), at most 100. Nothing for prepared answers. `balance.test.ts` plays it with the real rules, `BALANCE=1 npx vitest run games/bluff/balance.test.ts` prints this table: average points per round if everybody finds the truth that often and otherwise believes any other answer.
+
+| Players | 30 % | 40 % | 50 % |
+|---|---|---|---|
+| 2 | 40 | 45 | 50 |
+| 3 | 47 | 51 | 54 |
+| 4 | 47 | 50 | 54 |
+| 5 | 47 | 51 | 54 |
+| 6 | 47 | 51 | 54 |
+| 7 | 46 | 50 | 54 |
+| 8 | 46 | 50 | 54 |
+
+## More questions
+
+Every list that a file in `games/bluff/questions/` exports takes part by itself. One row in `first.ts` is one question: id, sentence with `...` as the gap, truth, other ways to say it, three prepared wrong answers, a sentence for the end, and the page of the German Wikipedia it was read on.
+
+- The truth is so strange that a wrong answer can stand next to it, and it can be explained in one sentence.
+- Nothing about its form gives it away: the article is in the sentence, or all four answers have one.
+- Other ways to say it are single telling words: "Bus" also catches "den Reifen vom Bus". Whatever else would be true belongs in there too, so that nobody invents a second truth.
+- The prepared answers must be wrong for sure.
+- Read on a page, never from memory. `questions.test.ts` checks the lengths, the gap, and that no prepared answer means the truth.

@@ -1,6 +1,6 @@
 export const gameTexts = {
   guess: { name: 'Schätz mal', about: 'Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt.' },
-  bluff: { name: 'Wer flunkert?', about: 'Alle erfinden falsche Antworten. Wer findet die Wahrheit? Am schönsten ab drei Leuten.' },
+  bluff: { name: 'Wer flunkert?', about: 'Alle erfinden etwas Falsches. Wer findet die Wahrheit? Am schönsten ab drei.' },
   rotbox: { name: 'Rotbox', about: 'Zusammen gegen Zombies. Für Leute, die gern mit dem Controller spielen.' },
 };
 
