@@ -1,6 +1,8 @@
+import type { Sort } from '../pick';
 import type { Question } from '../types';
 import { formatNumber } from '../../../frame/texts/de';
 
+export const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 const years = (n: number) => (n === 1 ? '1 Jahr' : `${formatNumber(n)} Jahre`);
 
 export const text = {
@@ -9,7 +11,7 @@ export const text = {
   introPhone: 'Gleich kommt die erste Frage. Sie steht auf dem Fernseher und hier.',
   introNext: 'Verstanden, weiter',
   question: (n: number, of: number) => `Frage ${n} von ${of}`,
-  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', amount: 'Schau genau hin, gleich ist das Bild weg' } as Partial<Record<Question['kind'], string>>,
+  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', seconds: 'Jeder zählt für sich, auf dem eigenen Handy', amount: 'Schau genau hin, gleich ist das Bild weg' } as Partial<Record<Question['kind'], string>>,
   amountGone: 'Tippe deine Schätzung ins Handy',
   waiting: (who: string) => `Wir warten noch auf ${who}`,
   ready: 'Alle sind fertig',
@@ -29,8 +31,9 @@ export const text = {
   skipSure: (who: string) => `Wirklich nicht mehr auf ${who} warten?`,
   yes: 'Ja, weiter',
   no: 'Nein, warten',
+  seconds: (n: number) => `${decimal(n)} Sekunden`,
   exact: 'Genau richtig!',
-  off: (kind: string, n: number) => ({ year: `Du lagst ${years(n)} daneben`, place: `Du warst ${formatNumber(n)} km entfernt` }[kind] ?? `Du lagst ${formatNumber(n)} daneben`),
+  off: (kind: string, n: number) => ({ year: `Du lagst ${years(n)} daneben`, place: `Du warst ${formatNumber(n)} km entfernt`, seconds: `Du lagst ${decimal(n)} Sekunden daneben` }[kind] ?? `Du lagst ${formatNumber(n)} daneben`),
   offShort: (kind: string, n: number) => ({ year: years(n), place: `${formatNumber(n)} km` }[kind] ?? formatNumber(n)),
   right: 'Richtig ist',
   noGuess: 'Diesmal ohne dich',
@@ -48,5 +51,13 @@ export const text = {
   },
   again: 'Nochmal',
   other: 'Anderes Spiel',
+  trial: 'Ausprobieren',
+  trialNext: 'Nächste',
+  trialAll: 'Alle Arten',
+  switchedOff: (name: string) => `${name} (noch aus)`,
+  sorts: {
+    number: 'Zahl', photo: 'Ort mit Foto', town: 'Stadt in Deutschland', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
+    sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
+  } as Record<Sort, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
 };

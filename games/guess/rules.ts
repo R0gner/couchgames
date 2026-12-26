@@ -1,28 +1,12 @@
-/** "Schätz mal": ten questions, everybody guesses on the phone, the closer the more points. */
+/** "Schätz mal": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
 import { type Context, type Game, type PlayerId } from '../../frame/game';
 import { amountMaker, secondsFor } from './amounts/make';
-import { kindOf, type Answer, type Guess } from './kinds';
-import { pick } from './pick';
+import { TIME } from './shared';
+import { secondsMaker } from './seconds/make';
+import { kindOf, type Answer, type Guess, type QuestionExtra } from './kinds';
+import { LENGTHS, USUAL, pick, type Makers } from './pick';
 import { award } from './points';
 import type { Question } from './types';
-
-/** How long everything takes, in milliseconds. Nothing of it is a time limit for anybody. */
-export const TIME = {
-  /** What the game is about, before the first question */
-  intro: 12_000,
-  /** After the last "Fertig": time to change it after all */
-  settle: 2500,
-  /** The guesses appear one after the other */
-  beforeGuesses: 1200, perGuess: 1300, suspense: 2200,
-  /** The answer alone, before the points */
-  answer: 4000,
-  /** Points and the sentence about it, then it goes on by itself */
-  points: 17_000,
-  /** Everybody else is done, and the ones who are missing are gone: so long they may take to come back */
-  gone: 45_000,
-  /** So long the host waits before they may go on without somebody who is thinking */
-  patience: 45_000,
-};
 
 export type Phase = 'intro' | 'ask' | 'show' | 'end';
 
@@ -45,12 +29,10 @@ export interface State {
   total: Record<PlayerId, number>;
 }
 
-export interface QuestionView {
+export interface QuestionView extends QuestionExtra {
   kind: Question['kind'];
   text: string;
   unit: string;
-  /** Opaque name of the photo, TV only */
-  picture?: string;
   /** What amounts/ needs to draw, TV only */
   scene?: Question;
   /** false: the picture to count is gone again */
@@ -102,16 +84,6 @@ export type Move = { t: 'guess'; value: Guess } | { t: 'edit' } | { t: 'skip' } 
 
 const today = (ctx: Context) => new Date(ctx.now).getUTCFullYear();
 const current = (s: State): Question => s.questions[s.at]!;
-
-/** Pictures are called after what they show, so nobody gets to see that name before the end */
-export function hash(name: string): string {
-  let a = 0x811c9dc5, b = 5381;
-  for (let i = 0; i < name.length; i++) {
-    a = Math.imul(a ^ name.charCodeAt(i), 0x01000193) >>> 0;
-    b = (Math.imul(b, 33) + name.charCodeAt(i)) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
 
 /** Whose guess is not final. absent ones count as long as nobody has given up on them. */
 const missing = (s: State, ctx: Context) => ctx.players.filter((p) => !(p.id in s.guesses) || s.editing.includes(p.id));
@@ -168,24 +140,34 @@ const visible = (s: State, ctx: Context): boolean => {
 function questionView(s: State, ctx: Context, tv: boolean): QuestionView | null {
   if (s.phase === 'intro' || s.phase === 'end') return null;
   const q = current(s);
-  const view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '' };
+  const kind = kindOf(q), view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '', ...kind.both?.(q), ...(tv ? kind.tv?.(q) : {}) };
   if (q.kind === 'amount') view.visible = s.phase === 'show' || visible(s, ctx);
   if (!tv) return view;
-  if ('picture' in q && q.picture) view.picture = hash(q.picture.file);
   // The TV has to know what it draws. The phones do not.
   if (q.kind === 'amount' && view.visible) view.scene = q;
   return view;
 }
 
+/** Kinds that are made up by chance */
+export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random), seconds: secondsMaker(ctx.random) });
+
 const ranks = (s: State, id: PlayerId, ctx: Context) => 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[id] ?? 0)).length;
+
+/** A game with these questions, begins with the first one right away. For trying things out. */
+export function only(questions: Question[], ctx: Context): State {
+  const s: State = { ...guess.start(ctx) as State, questions };
+  ask(s, 0, ctx);
+  return s;
+}
 
 export const guess: Game<State, ScreenView, PhoneView> = {
   id: 'guess',
   players: { min: 1, max: 8 },
 
-  start(ctx) {
+  start(ctx, option) {
+    const count = LENGTHS.find((l) => l === option) ?? USUAL;
     return {
-      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, 10, { amount: amountMaker(ctx.random) }), at: 0,
+      phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx)), at: 0,
       guesses: {}, editing: [], absent: [], readyAt: 0, points: {}, total: {},
     };
   },

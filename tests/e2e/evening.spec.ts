@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, join, newRound, problems, shot } from './helpers';
+import { answer, join, newRound, problems, shot, start } from './helpers';
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
   const { tv, code } = await newRound(browser);
@@ -14,7 +14,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(papa, 'phone-1-waiting');
   await expect(papa.getByText('Max startet gleich')).toBeVisible();
   await expect(papa.getByRole('button', { name: 'Los geht' })).toHaveCount(0);
-  await max.getByRole('button', { name: 'Los geht' }).tap();
+  await start(max);
   await expect(tv.getByRole('heading', { name: 'Schätz mal' })).toBeVisible();
   await shot(papa, 'phone-2-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
@@ -64,7 +64,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(papa, 'phone-6-end');
   await max.getByRole('button', { name: 'Anderes Spiel' }).tap();
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
-  await max.getByRole('button', { name: 'Los geht' }).tap();
+  await start(max, 'Lang');
   await expect(papa.getByText('Schau jetzt auf den Fernseher')).toBeVisible();
   expect(problems).toEqual([]);
 });

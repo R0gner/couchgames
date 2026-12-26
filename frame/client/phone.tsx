@@ -1,5 +1,5 @@
-import { useRef, useState } from 'preact/hooks';
-import { entries } from '../../games/views';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { entries, type GameEntry } from '../../games/views';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type ClientMessage, type Seat, type SessionView } from '../protocol';
 import { text } from '../texts/de';
 import { useGame } from './game';
@@ -59,8 +59,11 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   useAwake(true);
   const game = useGame(session.game);
   const [choosing, setChoosing] = useState(choose);
+  const [starting, setStarting] = useState<GameEntry | null>(null);
   const [wanted, setWanted] = useState<FigureId | null>(null);
   const me = session.players.find((p) => p.id === session.you), host = session.players.find((p) => p.id === session.host);
+  // The question how long comes again before the next start
+  useEffect(() => setStarting(null), [session.game]);
   if (!me) return null;
   const isHost = host?.id === me.id;
   if (session.game) {
@@ -73,6 +76,15 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); }} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
+  if (starting?.choice && isHost) {
+    return (
+      <div class="phone centered">
+        <Message title={starting.choice.title}>
+          {starting.choice.options.map((o) => <Button key={o.value} kind={o.usual ? 'main' : 'second'} onClick={() => send({ t: 'start', game: starting.id, option: o.value })}>{o.name}</Button>)}
+        </Message>
+      </div>
+    );
+  }
   const playable = entries.filter((e) => e.load);
   return (
     <div class="phone centered">
@@ -80,7 +92,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
         {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{text.nothingToDo}</p></>}
         {isHost && playable.map((e) => (
-          <Button key={e.id} onClick={() => send({ t: 'start', game: e.id })}>{playable.length > 1 ? e.name : text.start}</Button>
+          <Button key={e.id} onClick={() => (e.choice ? setStarting(e) : send({ t: 'start', game: e.id }))}>{playable.length > 1 ? e.name : text.start}</Button>
         ))}
         <div class="pair"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button></div>
       </Message>

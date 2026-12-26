@@ -36,8 +36,8 @@ export function PlaceInput({ question, start, onSend }: InputProps) {
   const [place, setPlace] = useState<LatLon | null>(start && typeof start === 'object' ? start : null);
   return (
     <div class="ask ask-place">
-      <div class="ask-top"><h1 class="long">{question.text}</h1></div>
-      <div class="ask-map"><MapInput value={place} onChange={setPlace} /></div>
+      <div class="ask-top"><h1 class={question.text.length > 80 ? 'longest' : 'long'}>{question.text}</h1></div>
+      <div class="ask-map"><MapInput map={question.map} value={place} onChange={setPlace} /></div>
       <Button class="send" disabled={!place} onClick={() => place && onSend(place)}>{place ? text.send : text.tapMap}</Button>
     </div>
   );

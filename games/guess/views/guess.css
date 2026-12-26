@@ -126,3 +126,19 @@
 .beside { display: grid; grid-template-columns: 38rem 1fr; grid-gap: 3rem; width: 100%; height: 100%; align-items: center; }
 .beside-picture { position: relative; height: 100%; max-height: 27rem; }
 .beside .line { min-width: 0; }
+
+/* ---- /#test: the TV is a small stage of 1280 x 720 ---- */
+html.trial { font-size: 12.8px !important; }
+.trial-list { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow-y: auto; padding: 16px; background: var(--back); }
+.trial-list > * + * { margin-top: 12px; }
+.trial-list .button { max-width: 460px; }
+.trial-tv { position: absolute; top: 0; left: 0; overflow: hidden; }
+.trial-tv > div { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; }
+.trial-tv .late { display: none; }
+.trial-phone { position: absolute; overflow: hidden; transform: translateZ(0); }
+.trial-buttons { position: absolute; display: grid; grid-gap: 6px; padding: 4px; background: var(--back); }
+.trial-buttons.row-of-two { grid-template-columns: 1fr 1fr; }
+.trial-buttons .button { min-height: 58px; padding: 4px; font-size: 18px; border-radius: 20px; }
+.kind-seconds { --back: #c3b1f2; }
+.phone .ask h1.longest { font-size: 20px; line-height: 1.18; }
+.no-photo .place-side { grid-template-rows: 1fr; align-items: center; }

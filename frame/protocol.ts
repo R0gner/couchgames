@@ -29,7 +29,7 @@ export type ClientMessage =
   /** Another figure, if nobody else has it */
   | { t: 'look'; look: string }
   /** Host only */
-  | { t: 'start'; game: string }
+  | { t: 'start'; game: string; /** Left out: like the last time */ option?: string | number }
   | { t: 'lobby' }
   /** Something for the game */
   | { t: 'move'; move: unknown };

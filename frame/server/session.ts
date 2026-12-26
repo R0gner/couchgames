@@ -1,5 +1,5 @@
 /** One evening: seats, screens and the game that is being played. No network and no clock in here, so that tests can play it. */
-import { GAME_POINTS, type Context, type Game, type PlayerId } from '../game';
+import { ROUND_POINTS, type Context, type Game, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
 import { MAX_PLAYERS, cleanName, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
 
@@ -36,6 +36,7 @@ export class Session {
   private readonly last = new Map<Link, string>();
   private game: Game | null = null;
   private state: unknown = null;
+  private option: unknown = undefined;
   private over = false;
   private played = 0;
   private nextId = 1;
@@ -137,9 +138,10 @@ export class Session {
         const game = Object.prototype.hasOwnProperty.call(this.games, msg.game) ? this.games[msg.game]! : null;
         const here = this.members.length;
         if (!host || !game || (this.game && !this.over) || here < game.players.min || here > game.players.max) return;
+        if (msg.option !== undefined) this.option = msg.option;
         this.game = game;
         this.over = false;
-        this.state = game.start(this.context());
+        this.state = game.start(this.context(), this.option);
         this.tellSeen();
         break;
       }
@@ -205,7 +207,7 @@ export class Session {
       if (result) {
         this.over = true;
         this.played++;
-        for (const m of this.members) m.points += Math.max(0, Math.min(GAME_POINTS, Math.round(result[m.id] ?? 0)));
+        for (const m of this.members) m.points += Math.max(0, Math.min(ROUND_POINTS * 100, Math.round(result[m.id] ?? 0)));
       }
     }
     const session: SessionView = {

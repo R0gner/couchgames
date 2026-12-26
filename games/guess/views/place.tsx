@@ -14,10 +14,10 @@ export function PlaceReveal({ view, question, players }: RevealProps) {
     return { name: p.name, color: COLORS[p.color]!, lat: at?.lat ?? null, lon: at?.lon ?? null, km: g?.off ?? null };
   });
   return (
-    <div class="place">
-      <div class="reveal-map"><MapReveal answer={answer} guesses={guesses} step={STEPS[view.step]} /></div>
+    <div class={`place ${question.picture ? '' : 'no-photo'}`}>
+      <div class="reveal-map"><MapReveal map={question.map} answer={answer} guesses={guesses} step={STEPS[view.step]} /></div>
       <div class="place-side">
-        <div class="place-photo"><Photo question={question} /></div>
+        {question.picture && <div class="place-photo"><Photo question={question} /></div>}
         <div class="place-fact">{view.step === 2 && <Fact view={view} />}</div>
       </div>
     </div>

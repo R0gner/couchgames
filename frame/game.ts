@@ -28,13 +28,14 @@ export interface Context {
   use(id: string): void;
 }
 
-/** At most this many points for one question or round, and for a whole game. Somebody average gets about half. */
-export const ROUND_POINTS = 100, GAME_POINTS = 1000;
+/** At most this many points for one question or round. Somebody average gets about half. A longer game counts more. */
+export const ROUND_POINTS = 100;
 
 export interface Game<State = unknown, ScreenView = unknown, PhoneView = unknown> {
   id: string;
   players: { min: number; max: number };
-  start(ctx: Context): State;
+  /** option: what the host has chosen before, for example how long. It comes straight from a browser as well. */
+  start(ctx: Context, option?: unknown): State;
   /** Something was tapped. It comes straight from a browser: check it, and ignore what makes no sense. */
   move(state: State, player: PlayerId, move: unknown, ctx: Context): void;
   /** About four times per second */
@@ -42,6 +43,6 @@ export interface Game<State = unknown, ScreenView = unknown, PhoneView = unknown
   /** What the TV may know, and what one phone may know. Never an answer that is not revealed yet. */
   screen(state: State, ctx: Context): ScreenView;
   phone(state: State, player: PlayerId, ctx: Context): PhoneView;
-  /** Points of everybody once it is over, 0 to GAME_POINTS */
+  /** Points of everybody once it is over, at most ROUND_POINTS for each question or round */
   result(state: State): Record<PlayerId, number> | null;
 }

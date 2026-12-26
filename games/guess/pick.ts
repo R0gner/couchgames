@@ -80,13 +80,17 @@ function arrange(chosen: readonly Question[], random: () => number): Question[] 
   return out;
 }
 
-/** The questions of one game: about 60 % of MAIN, the rest as different as possible, and nothing this group has seen as long as there is something new. */
-export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
-  const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const piles = new Map<Sort, Question[]>(), had = new Map<Sort, number>();
-  // New ones first, then what was seen the longest ago
+/** All there is for each kind, new ones first, then what was seen the longest ago */
+export function pilesOf(ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions): Map<Sort, Question[]> {
+  const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i])), piles = new Map<Sort, Question[]>();
   for (const q of shuffled(pool, ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
   for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: PLAN[sort].most ?? count }, (_, n) => makers[sort]!(ctx, n)));
+  return piles;
+}
+
+/** The questions of one game: about 60 % of MAIN, the rest as different as possible, and nothing this group has seen as long as there is something new. */
+export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
+  const piles = pilesOf(ctx, count, makers, pool), had = new Map<Sort, number>();
 
   const free = (sort: Sort) => PLAN[sort].on && (had.get(sort) ?? 0) < (PLAN[sort].most ?? count) && !!piles.get(sort)?.length;
   const times = (sort: Sort) => had.get(sort) ?? 0;

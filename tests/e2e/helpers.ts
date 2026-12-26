@@ -38,6 +38,14 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
+/** The host starts a game of this length */
+export async function start(host: Page, length = 'Kurz', before?: (page: Page) => Promise<void>): Promise<void> {
+  await host.getByRole('button', { name: 'Los geht' }).tap();
+  await expect(host.getByRole('heading')).toHaveText('Wie lange wollt ihr spielen?');
+  if (before) await before(host);
+  await host.getByRole('button', { name: length }).tap();
+}
+
 /** Answers whatever is asked, and sends it */
 export async function answer(page: Page, number = '450'): Promise<void> {
   const send = page.locator('.send');

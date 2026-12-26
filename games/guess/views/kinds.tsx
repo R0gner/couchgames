@@ -9,7 +9,8 @@ import { formatNumber } from '../../../frame/texts/de';
 import { NumberInput, PlaceInput } from './inputs';
 import { LineReveal } from './line';
 import { PlaceReveal } from './place';
-import { Photo, Scene, Wonder } from './pictures';
+import { SecondsInput } from '../seconds/input';
+import { Clock, Photo, PlaceAsk, Scene, Wonder } from './pictures';
 
 export interface InputProps { question: QuestionView; start: Guess | null; onSend(value: Guess): void }
 export interface RevealProps { view: ScreenView; question: QuestionView; players: Seat[] }
@@ -30,7 +31,8 @@ const views: Partial<Record<Question['kind'], KindViews>> = {
   number: { Input: NumberInput, Ask: Wonder, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   amount: { Input: NumberInput, Ask: Scene, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   year: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
-  place: { Input: PlaceInput, Ask: Photo, Reveal: PlaceReveal, say: () => text.sentPlace, answer: (a) => a.name ?? '' },
+  seconds: { Input: ({ question, onSend }) => <SecondsInput question={question} onSend={onSend} />, Ask: Clock, Reveal: LineReveal, say: (g) => text.seconds(g as number), answer: (a) => text.seconds(a.value as number) },
+  place: { Input: PlaceInput, Ask: PlaceAsk, Reveal: PlaceReveal, say: () => text.sentPlace, answer: (a) => a.name ?? '' },
 };
 
 /** Everything that is switched on in PLAN is there */

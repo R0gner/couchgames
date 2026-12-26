@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
-import { GAME_POINTS, ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
+import { ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
-import { LENGTHS, PLAN, pick, sortOf } from './pick';
+import { LENGTHS, PLAN, USUAL, pick, sortOf } from './pick';
 import { amount, number, place, share, year } from './questions/examples';
-import { TIME, guess, type State } from './rules';
+import { guess, type State } from './rules';
+import { TIME } from './shared';
 import type { Question } from './types';
 
 const NOW = Date.UTC(2026, 11, 26);
@@ -25,10 +26,10 @@ function table(names: string[], questions?: Question[]) {
 }
 const LONG = 60_000;
 
-test('ten questions, nothing twice, the first one is easy to explain', () => {
+test('fifteen questions, nothing twice, the first one is easy to explain', () => {
   const { state } = table(['A']);
-  expect(state.questions).toHaveLength(10);
-  expect(new Set(state.questions.map((q) => q.id)).size).toBe(10);
+  expect(state.questions).toHaveLength(15);
+  expect(new Set(state.questions.map((q) => q.id)).size).toBe(15);
   expect(['number', 'place', 'year']).toContain(state.questions[0]!.kind);
   expect(JSON.parse(JSON.stringify(state))).toEqual(state);
 });
@@ -45,6 +46,9 @@ test('a game of every length is mixed as PLAN says', () => {
     for (const s of [sorts[0]!, sorts[count - 1]!]) expect(PLAN[s].inside).toBeFalsy();
     expect(['number', 'place', 'year']).toContain(kinds[0]);
     kinds.slice(1).forEach((k, i) => expect(k).not.toBe(kinds[i]));
+  }
+  for (const [option, length] of [[20, 20], [10, 10], [undefined, USUAL], ['20', USUAL], [1e9, USUAL]] as const) {
+    expect((guess.start(ctx, option) as State).questions).toHaveLength(length);
   }
   // Only one kind left: better the same again than no game
   const only = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
@@ -174,7 +178,7 @@ test('no answer is in any view before it is revealed', () => {
   expect(revealed).toBeGreaterThan(20);
 });
 
-test('points: at most 100 for a question and 1000 for the game, a whole game ends by itself', () => {
+test('points: at most 100 for a question a whole game ends by itself', () => {
   const { ctx, state, wait } = table(['A', 'B'], Array.from({ length: 10 }, (_, i) => ({ ...number, id: `n${i}` })));
   expect(guess.result(state)).toBeNull();
   for (let i = 0; i < 4000 && state.phase !== 'end'; i++) {
@@ -182,7 +186,7 @@ test('points: at most 100 for a question and 1000 for the game, a whole game end
     if (state.phase === 'ask') { guess.move(state, 'A', { t: 'guess', value: 533 }, ctx); guess.move(state, 'B', { t: 'guess', value: 1066 }, ctx); }
     Object.values(state.points).forEach((p) => expect(p).toBeLessThanOrEqual(ROUND_POINTS));
   }
-  expect(guess.result(state)).toEqual({ A: GAME_POINTS, B: 460 });
+  expect(guess.result(state)).toEqual({ A: 1000, B: 460 });
   expect(guess.phone(state, 'B', ctx)).toMatchObject({ rank: 2, total: 460 });
 });
 

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
-import { gameTexts } from './texts/de';
+import { gameTexts, guessLength } from './texts/de';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -17,6 +17,10 @@ export interface GameEntry {
   id: string;
   name: string;
   about: string;
+  /** Asked before the start, one tap each. The usual one is marked. */
+  choice?: { title: string; options: readonly { value: string | number; name: string; usual?: boolean }[] };
+  /** To try the parts of the game alone on one device, at /#test */
+  trial?: () => Promise<ComponentType>;
   /** Loaded when it is played */
   load?: () => Promise<GameViews>;
   /** Lives somewhere else */
@@ -24,6 +28,10 @@ export interface GameEntry {
 }
 
 export const entries: GameEntry[] = [
-  { id: 'guess', ...gameTexts.guess, load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews) },
+  {
+    id: 'guess', ...gameTexts.guess, choice: guessLength,
+    trial: () => import('./guess/views/trial').then((m) => m.Trial),
+    load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
+  },
   { id: 'rotbox', ...gameTexts.rotbox, link: 'https://rotbox.maxkroner.de' },
 ];

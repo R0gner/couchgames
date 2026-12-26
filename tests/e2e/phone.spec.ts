@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, join, measure, newRound, phoneContext, problems, shot } from './helpers';
+import { answer, join, measure, newRound, phoneContext, problems, shot, start } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`every screen of the phone fits on ${width} x ${height}`, async ({ browser }) => {
@@ -22,7 +22,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);
     await measure(host, 'lobby of the host');
     await measure(guest, 'lobby');
-    await host.getByRole('button', { name: 'Los geht' }).tap();
+    await start(host, 'Kurz', async (page) => { await measure(page, 'how long'); await shot(page, `${size}-2-length`); });
     await host.getByRole('button', { name: 'Verstanden' }).waitFor();
     await measure(host, 'intro');
     await host.getByRole('button', { name: 'Verstanden' }).tap();
@@ -72,7 +72,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
 test('one person alone can play, and a phone whose round is gone is told so', async ({ browser }) => {
   const { tv, code } = await newRound(browser);
   const phone = await join(browser, code, 'Papa');
-  await phone.getByRole('button', { name: 'Los geht' }).tap();
+  await start(phone);
   await phone.getByRole('button', { name: 'Verstanden' }).tap();
   await answer(phone);
   await expect(tv.locator('.showing.step-0')).toBeVisible();

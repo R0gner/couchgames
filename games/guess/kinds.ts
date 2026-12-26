@@ -1,7 +1,9 @@
 /** What is different between the kinds of questions, as far as the rules go. What they look like is in views/kinds.tsx. */
-import { distance } from './map/geo';
+import { distance, townPoints } from './map/geo';
+import * as seconds from './seconds/make';
 import { numberPoints, placePoints, ratioPoints, yearPoints } from './points';
-import type { AmountQuestion, NumberQuestion, PlaceQuestion, Question, YearQuestion } from './types';
+import { hash } from './shared';
+import type { AmountQuestion, NumberQuestion, PlaceQuestion, Question, SecondsQuestion, YearQuestion } from './types';
 
 export interface LatLon { lat: number; lon: number }
 export type Guess = number | LatLon;
@@ -12,8 +14,17 @@ export interface Kind<Q extends Question = Question> {
   points(q: Q, guess: Guess, today: number): number;
   /** How far away: steps, years, kilometres */
   off(q: Q, guess: Guess): number;
+  /** More for the view during the question than its text. tv is only sent to the TV, both to everybody. Never the answer. */
+  tv?(q: Q): QuestionExtra;
+  both?(q: Q): QuestionExtra;
   /** All that belongs to the answer. Goes out only once it is revealed. */
   answer(q: Q): Answer;
+}
+export interface QuestionExtra {
+  /** Which map */
+  map?: 'world' | 'germany';
+  /** Opaque name of the photo */
+  picture?: string;
 }
 export interface Answer {
   value: Guess;
@@ -41,6 +52,7 @@ const year: Kind<YearQuestion> = {
   check: (v, today) => whole(v, 1000, today),
   points: (q, g, today) => yearPoints(q.year, g as number, today),
   off: (q, g) => Math.abs((g as number) - q.year),
+  tv: (q) => ({ picture: hash(q.picture.file) }),
   answer: (q) => ({ value: q.year, fact: q.fact }),
 };
 const place: Kind<PlaceQuestion> = {
@@ -49,11 +61,20 @@ const place: Kind<PlaceQuestion> = {
     if (typeof lat !== 'number' || typeof lon !== 'number' || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) return null;
     return { lat, lon };
   },
-  points: (q, g) => placePoints(distance(q, g as LatLon)),
+  points: (q, g) => (q.map === 'germany' ? townPoints : placePoints)(distance(q, g as LatLon)),
   off: (q, g) => Math.round(distance(q, g as LatLon)),
+  both: (q) => (q.map === 'germany' ? { map: 'germany' } : {}),
+  tv: (q) => (q.picture ? { picture: hash(q.picture.file) } : {}),
   answer: (q) => ({ value: { lat: q.lat, lon: q.lon }, name: q.name, fact: q.fact }),
 };
 
+const secondsKind: Kind<SecondsQuestion> = {
+  check: (v) => seconds.check(v),
+  points: (q, g) => seconds.points(q, g as number),
+  off: (q, g) => Math.round(Math.abs((g as number) - q.answer) * 10) / 10,
+  answer: (q) => ({ value: q.answer }),
+};
+
 /** Kinds that are not there yet must not be switched on in PLAN */
-const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place };
+const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind };
 export const kindOf = (q: Question): Kind => kinds[q.kind] as Kind;

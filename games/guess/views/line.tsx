@@ -3,7 +3,9 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { COLORS } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
 import { formatNumber } from '../../../frame/texts/de';
-import { TIME, type GuessView } from '../rules';
+import type { GuessView } from '../rules';
+import { TIME } from '../shared';
+import { decimal } from '../texts/de';
 import { viewsOf, type RevealProps } from './kinds';
 import { Photo, Scene } from './pictures';
 
@@ -44,7 +46,7 @@ const NARROW_EDGE = 16, NARROW_LABEL = 28;
 
 export function LineReveal({ view, question, players }: RevealProps) {
   const value = (g: GuessView) => g.value as number, answer = view.answer ? (view.answer.value as number) : null;
-  const year = question.kind === 'year', { step, guesses } = view;
+  const year = question.kind === 'year', say = { year: String, seconds: decimal }[question.kind as string] ?? formatNumber, { step, guesses } = view;
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
   const Picture = year ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
@@ -73,7 +75,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
             <div key={g.id} class={`line-guess ${g.points === best ? 'best' : ''}`} style={{ left: `${x(value(g))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
               <i style={{ height: `${1.6 + row[i]! * pitch}rem` }} />
               <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.5}rem`, fontSize: `${Math.min(2.5, pitch * 0.55)}rem` }}>
-                <span>{p.name}</span><b>{year ? value(g) : formatNumber(value(g))}</b>
+                <span>{p.name}</span><b>{say(value(g))}</b>
               </div>
             </div>
           );

@@ -44,7 +44,8 @@ const wss = new WebSocketServer({
 function newCode(): string {
   for (;;) {
     const code = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
-    if (!sessions.has(code)) return code;
+    // /#test is the page to try things out
+    if (!sessions.has(code) && code !== 'TEST') return code;
   }
 }
 

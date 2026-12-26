@@ -10,7 +10,7 @@ Read `docs/architecture.md` first.
 - The server decides. It sends every phone and the TV only what they may know: no answer is in any message before it is revealed, a test checks that for every game.
 - `frame/` never imports from `games/`, apart from the two lists in `games/index.ts` and `games/views.ts`. Games import only from `frame/`, never from each other.
 - The rules of a game are free of the DOM, the clock and `Math.random()`: time and chance come in through the context. The state is plain JSON.
-- **Points are the same everywhere:** 0 to 100 for one question or round, at most 1000 for a whole game, and somebody who plays averagely gets about half of that. So the points of different games can be added up over an evening.
+- **Points are the same everywhere:** 0 to 100 for one question or round, and somebody who plays averagely gets about half of that. A longer game counts more. So the points of different games can be added up over an evening.
 - No emojis and no symbol characters as pictures, only own SVG icons.
 - No `else if` chains: tables, `switch` or early returns.
 - Photos only with a free licence (public domain, CC0, CC BY, CC BY-SA), with author, licence and origin next to the question. Facts need a source.

@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
+import { entries } from '../../games/views';
 import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
 import { text } from '../texts/de';
 import { useAwake } from './awake';
@@ -8,9 +10,10 @@ import { Join, Phone } from './phone';
 import { forget, load, save, type SavedSeat } from './store';
 import { StartTv, Tv } from './tv';
 
-type Place = { at: 'start' } | { at: 'tv'; code: string } | { at: 'phone'; code: string };
+type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string } | { at: 'phone'; code: string };
 
 const placeOf = (address: string): Place => {
+  if (/^#\/?test\/?$/i.test(address)) return { at: 'test' };
   const tv = /^#tv-/i.test(address), code = normalizeCode(address.replace(/^#(tv-)?/i, ''));
   if (code.length !== 4) return { at: 'start' };
   return { at: tv ? 'tv' : 'phone', code };
@@ -29,6 +32,13 @@ function reloadFor(build: string | undefined): boolean {
   } catch { return false; }
   location.reload();
   return true;
+}
+
+/** Trying out what games are made of, without a session. Nothing links here. */
+function TrialPage() {
+  const [trial, setTrial] = useState<{ Page: ComponentType } | null>(null);
+  useEffect(() => { void entries.find((e) => e.trial)?.trial!().then((Page) => setTrial({ Page })); }, []);
+  return trial && <trial.Page />;
 }
 
 export function App() {
@@ -133,6 +143,7 @@ export function App() {
     setPlace({ at: 'start' });
   };
 
+  if (place.at === 'test') return <TrialPage />;
   if (error && !(error === 'notFound' && !onTv) && !(error === 'gone' && place.at === 'start')) {
     const code = error === 'gone' || error === 'lost' || error === 'notFound' ? (onTv ? 'goneTv' : 'gone') : error;
     const retry = (): void => {
@@ -168,7 +179,7 @@ export function App() {
     <>
       <Join
         code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy}
-        onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }}
+        onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace(placeOf(`#${code}`)); }}
         onJoin={(code, name) => { save('name', name); setFresh(true); connect({ t: 'join', code, name, look: load<string>('look') ?? undefined }); }}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
       />

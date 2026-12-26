@@ -4,9 +4,9 @@ import { MAX_PLAYERS, type ServerMessage, type SessionView } from '../protocol';
 import { Session, type Link, type Member } from './session';
 
 /** Ends as soon as somebody says so */
-const toy: Game<{ over: boolean; ticks: number }> = {
+const toy: Game<{ over: boolean; ticks: number; option: unknown }> = {
   id: 'toy', players: { min: 1, max: 8 },
-  start: () => ({ over: false, ticks: 0 }),
+  start: (_, option) => ({ over: false, ticks: 0, option }),
   move: (s) => { s.over = true; },
   tick: (s) => { s.ticks++; },
   screen: () => 'tv', phone: (_, id) => id,
@@ -97,7 +97,7 @@ test('while the host is gone the next one is it, and only the host may start', (
   expect(session.host).toBe('p1');
 });
 
-test('the points of the evening add up, at most 1000 for a game', () => {
+test('the points of the evening add up', () => {
   const { session, join, say, connect, now } = evening();
   const a = join('A'), b = join('B'), tv = connect();
   session.watch(tv.link, now());
@@ -105,11 +105,21 @@ test('the points of the evening add up, at most 1000 for a game', () => {
     say(a.member, { t: 'start', game: 'toy' });
     expect(tv.state()).toMatchObject({ view: 'tv', session: { over: false, you: null } });
     say(b.member, { t: 'move', move: 1 });
-    expect(tv.state().session).toMatchObject({ over: true, played: i, players: [{ points: 1000 * i }, { points: 300 * i }] });
+    expect(tv.state().session).toMatchObject({ over: true, played: i, players: [{ points: 5000 * i }, { points: 300 * i }] });
   }
   say(a.member, { t: 'lobby' });
   expect(tv.state().session.game).toBeNull();
   expect(tv.state().session.players).toHaveLength(2);
+});
+
+test('what the host has chosen is kept for playing again', () => {
+  const { session, join, say } = evening();
+  const a = join('A'), option = () => (session as unknown as { state: { option: unknown } }).state.option;
+  say(a.member, { t: 'start', game: 'toy', option: 20 });
+  expect(option()).toBe(20);
+  say(a.member, { t: 'move', move: 1 });
+  say(a.member, { t: 'start', game: 'toy' });
+  expect(option()).toBe(20);
 });
 
 test('the game stands still while all phones are gone, and nothing is sent twice', () => {
