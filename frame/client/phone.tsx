@@ -22,7 +22,7 @@ export function Join({ code, wrong, busy, onCode, onJoin, onTv }: JoinProps) {
         <input id="code" class="code-input" value={typed} placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false} enterkeyhint="go"
           onInput={(e) => { const v = normalizeCode(e.currentTarget.value); e.currentTarget.value = v; setTyped(v); }} />
         <Button type="submit" disabled={!ready}>{text.next}</Button>
-        <Button kind="quiet" onClick={onTv}>{text.iAmTv}</Button>
+        {!wrong && <Button kind="quiet" onClick={onTv}>{text.iAmTv}</Button>}
       </form>
     );
   }

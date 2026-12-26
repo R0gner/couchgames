@@ -20,7 +20,7 @@ export function Cushion({ color, mood = 'wait', crown, size }: { color: number; 
       <path d="M9 14Q50 3 91 14Q99 52 91 91Q50 101 9 91Q1 52 9 14Z" fill={COLORS[color % COLORS.length]} />
       <path d="M17 21Q50 13 83 21" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round" />
       <g class="face" fill="#fff" stroke="none">{FACES[mood]}</g>
-      {crown && <path class="crown" d="M27 11L23-10L38-1L50-13L62-1L77-10L73 11Q50 5 27 11Z" fill="#ffc63f" stroke="#37123f" stroke-width="3" stroke-linejoin="round" />}
+      {crown && <path class="crown" d="M27 11L23-10L38-1L50-13L62-1L77-10L73 11Q50 5 27 11Z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" />}
     </svg>
   );
 }

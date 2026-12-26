@@ -76,7 +76,7 @@
 .line-guess { position: absolute; bottom: 0; width: 0; transition: left 1.4s cubic-bezier(.4, 0, .2, 1); }
 .line-guess i { position: absolute; bottom: 0; left: -.2rem; width: .4rem; background: var(--color); border-radius: .2rem; transform-origin: bottom; animation: grow .5s var(--delay) both; transition: height 1.4s; }
 .line-guess i::after { content: ""; position: absolute; bottom: -1.1rem; left: -.8rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color); border: .3rem solid #fff; }
-.line-label { position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
+.line-label { z-index: 1; position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
 .line-label span { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; font-weight: 600; margin-right: .7rem; }
 .best .line-label { box-shadow: 0 0 0 .5rem var(--sun), 0 0 0 .8rem var(--ink); }
 @keyframes grow { from { transform: scaleY(0); } }
@@ -117,3 +117,6 @@
 .line-answer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; animation: label2 .7s .9s cubic-bezier(.3, 1.6, .5, 1) both; }
 .line-answer i { position: absolute; top: -.2rem; margin-left: -1.8rem; border: 1.8rem solid transparent; border-top: 0; border-bottom: 3rem solid var(--ink); }
 @keyframes label2 { from { opacity: 0; transform: translateY(5rem) scale(.5); } }
+.beside { display: grid; grid-template-columns: 38rem 1fr; grid-gap: 3rem; width: 100%; height: 100%; align-items: center; }
+.beside-picture { position: relative; height: 100%; max-height: 27rem; }
+.beside .line { min-width: 0; }

@@ -20,7 +20,7 @@ const build = (...args) => new Promise((done, failed) => {
 });
 await build('--outDir', join(OUT, 'web'));
 await build('--ssr', 'frame/server/index.ts', '--outDir', join(OUT, 'server'));
-run([join(OUT, 'server/server.mjs')], { PORT: String(game), SPEED: process.env.SPEED ?? '4' }).on('exit', (code) => { console.error(`the server has ended (${code})`); process.exit(1); });
+run([join(OUT, 'server/server.mjs')], { PORT: String(game), SPEED: process.env.SPEED ?? '6' }).on('exit', (code) => { console.error(`the server has ended (${code})`); process.exit(1); });
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.json': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";

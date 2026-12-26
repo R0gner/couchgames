@@ -5,6 +5,7 @@ import { play } from '../../../frame/client/sound';
 import { formatNumber } from '../../../frame/texts/de';
 import { TIME, type GuessView } from '../rules';
 import { kindViews, type RevealProps } from './kinds';
+import { Photo, Scene } from './pictures';
 
 /** Where a value is on the line, 0 to 1. Very different numbers are shown by ratio, otherwise the small ones would all be in one spot. */
 export function scale(values: readonly number[], byRatio: boolean): (v: number) => number {
@@ -38,14 +39,17 @@ function Answer({ at, children }: { at: number; children: string }) {
 
 /** In percent of the width */
 const EDGE = 11, LABEL = 19, HEIGHT = 21;
+/** Next to the picture there is less room */
+const NARROW_EDGE = 16, NARROW_LABEL = 28;
 
 export function LineReveal({ view, question, players }: RevealProps) {
   const value = (g: GuessView) => g.value as number, answer = view.answer ? (view.answer.value as number) : null;
   const year = question.kind === 'year', { step, guesses } = view;
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
-  const x = (v: number) => EDGE + at(v) * (100 - 2 * EDGE);
-  const row = rows(guesses.map((g) => x(value(g))), LABEL), count = Math.max(1, ...row.map((r) => r + 1));
+  const Picture = year ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
+  const x = (v: number) => edge + at(v) * (100 - 2 * edge);
+  const row = rows(guesses.map((g) => x(value(g))), Picture ? NARROW_LABEL : LABEL), count = Math.max(1, ...row.map((r) => r + 1));
   const pitch = Math.min(5.4, HEIGHT / count), best = Math.min(...guesses.map((g) => g.off ?? Infinity));
 
   // Came back in the middle: do not play what is over
@@ -58,7 +62,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [amount]);
 
-  return (
+  const line = (
     <div class="line">
       <div class="line-guesses" style={{ height: `${Math.max(10, 3.4 + count * pitch)}rem` }}>
         {guesses.map((g, i) => {
@@ -83,4 +87,5 @@ export function LineReveal({ view, question, players }: RevealProps) {
       </div>
     </div>
   );
+  return Picture ? <div class="beside"><div class="beside-picture"><Picture question={question} /></div>{line}</div> : line;
 }

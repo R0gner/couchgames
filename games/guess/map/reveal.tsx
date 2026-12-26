@@ -29,6 +29,9 @@ export const revealTimes = (guesses: number) => {
   return { guesses: 0, answer, distances, end: distances + GROW };
 };
 
+/** A hundredth of the height of the map, or of most of the TV if the map is only a part of it: names have to be readable from far away */
+const unit = (size: Size): number => Math.max(size.height, Math.min(window.innerHeight, window.innerWidth * 0.5625) * 0.85) / 100;
+
 type Placed = MapGuess & { lat: number; lon: number };
 const isPlaced = (guess: MapGuess): guess is Placed => guess.lat !== null && guess.lon !== null;
 
@@ -76,7 +79,7 @@ export const MapReveal = ({ answer, guesses, step }: Props) => {
   useEffect(() => {
     if (!view || !size || !scene) return;
     // A television is weak and far away, more than this many pixels only make it slow
-    const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = size.height / 100;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = unit(size);
     fillCanvas(canvas.current!, size, ratio);
     const ctx = canvas.current!.getContext('2d', { alpha: false })!;
     paint(ctx, view, size, ratio, scene.colors, u / 5);
@@ -96,7 +99,7 @@ export const MapReveal = ({ answer, guesses, step }: Props) => {
   }, [scene, view?.x, view?.y, view?.scale, moving]);
 
   const answered = ease(since('answer') / 500), grown = ease(since('distances') / GROW);
-  const u = (size?.height ?? 0) / 100;
+  const u = size ? unit(size) : 0;
   return (
     <div class="map-reveal" ref={root} data-testid="map-reveal" data-busy={String(busy)} style={{ '--u': `${u}px` }}>
       <canvas ref={canvas} />
@@ -156,7 +159,7 @@ const textWidth = (font: string, text: string) => {
 
 /** Where everything stands once the picture has stopped moving */
 const arrange = (size: Size, answer: MapAnswer | null, guesses: readonly Placed[], strip: boolean, element: Element) => {
-  const u = size.height / 100, dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
+  const u = unit(size), dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
   const color = (name: string, otherwise: string) => style.getPropertyValue(`--map-${name}`).trim() || otherwise;
   const all = [
     ...(answer ? [{ ...answer, answer: true, color: color('answer', '#1d7a3e'), km: null, turn: 0 }] : []),
