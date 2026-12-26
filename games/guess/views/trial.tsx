@@ -4,7 +4,7 @@ import type { Context } from '../../../frame/game';
 import { Button } from '../../../frame/client/parts';
 import { allowSound } from '../../../frame/client/sound';
 import type { SessionView } from '../../../frame/protocol';
-import { load } from '../../../frame/client/store';
+import { load, save } from '../../../frame/client/store';
 import { PLAN, pilesOf, type Sort } from '../pick';
 import { guess, makersFor, only, type State } from '../rules';
 import { text } from '../texts/de';
@@ -19,13 +19,14 @@ const ME = 'me', TV = { width: 1280, height: 720 };
 const PHONE_HEIGHT = 520;
 
 export function Trial() {
-  const seen = useRef(new Set<string>());
+  // The same memory as the one of a TV, so that a real game in this browser does not ask it again
+  const seen = useRef(new Set(load<string[]>('seen') ?? []));
   const [sort, setSort] = useState<Sort | null>(null);
   const [state, setState] = useState<State | null>(null);
   const [, draw] = useState(0);
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight });
   const context = (): Context => ({
-    now: Date.now(), random: Math.random, host: ME, seen: seen.current, use: (id) => { seen.current.add(id); },
+    now: Date.now(), random: Math.random, host: ME, seen: seen.current, use: (id) => { seen.current.delete(id); seen.current.add(id); save('seen', Array.from(seen.current)); },
     players: [{ id: ME, name: load<string>('name') ?? 'Test', color: 1, look: 'grandpa', here: true }],
   });
   useEffect(() => {

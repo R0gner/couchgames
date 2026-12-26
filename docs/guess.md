@@ -1,8 +1,8 @@
 # Schätz mal
 
-10, 15 or 20 questions, the host chooses. About 60 % are numbers, places (photo, town and riddle take turns) and years, the rest is spread over all other kinds. The first one is a number, a place or a year, and no kind comes twice in a row. `PLAN` in `games/guess/pick.ts` says which kinds come at all (`on`), how often at most, and which are never the first or the last. Two places closer than 30 km or the flag and the outline of the same country never come in one game. A new kind needs a line there, one in `kinds.ts` and one in `views/kinds.tsx`.
+10, 15 or 20 questions, the host chooses. About 60 % are numbers, places (photo, town and riddle take turns) and years, the rest is spread over all other kinds. The first one is a number, a place or a year, and no kind comes twice in a row. `PLAN` in `games/guess/pick.ts` says which kinds come at all (`on`), how often at most, and which are never the first or the last. Questions from files called `more-*.ts` come first, then the others the group has not seen, then what it has seen the longest ago. Drawing comes in every second game, counting or stopping in every fourth (`SELDOM`). Two places closer than 30 km or the flag and the outline of the same country never come in one game. A new kind needs a line there, one in `kinds.ts` and one in `views/kinds.tsx`.
 
-`/#test` lets everybody try every kind alone on one device, those that are switched off as well. Nothing links there. Everybody guesses, the closer the more points.
+`/#test` lets everybody try every kind alone on one device, those that are switched off as well. What was shown there counts as seen for games on this browser. Nothing links there. Everybody guesses, the closer the more points.
 
 ## Points
 

@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
 import { distance } from './map/geo';
-import { APART, LENGTHS, PLAN, USUAL, pick, sortOf } from './pick';
+import { APART, LENGTHS, PLAN, USUAL, pick, pilesOf, sortOf } from './pick';
 import { age, amount, country, draw, number, place, seconds, share, sound, word, year } from './questions/examples';
 import { guess, makersFor, type State } from './rules';
 import { TIME } from './shared';
@@ -61,6 +61,27 @@ test('a game of every length is mixed as PLAN says', () => {
   // Only one kind left: better the same again than no game
   const only = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
   expect(pick(ctx, 10, {}, only)).toHaveLength(10);
+});
+
+test('counting and stopping are seldom, drawing comes in every second game, and nothing takes over', () => {
+  const { ctx } = table(['A']), makers = makersFor(ctx);
+  for (const count of LENGTHS) {
+    const games = Array.from({ length: 400 }, () => pick(ctx, count, makers).map(sortOf)), share = (...sorts: string[]) => games.filter((g) => g.some((s) => sorts.includes(s))).length / games.length;
+    expect(Math.abs(share('draw') - 0.5)).toBeLessThan(0.1);
+    expect(Math.abs(share('amount', 'seconds') - 0.25)).toBeLessThan(0.1);
+    for (const g of games) {
+      expect(g.includes('amount') && g.includes('seconds')).toBe(false);
+      for (const s of ['country', 'age', 'sound', 'word', 'draw']) expect(g.filter((x) => x === s).length, s).toBeLessThanOrEqual(3);
+    }
+  }
+});
+
+test('the newest questions come first, then the others that are new to this group', () => {
+  const { ctx } = table(['A']), pool = Array.from({ length: 30 }, (_, i) => ({ ...number, id: `n${i}` }));
+  ctx.seen = new Set(['n1', 'n20']);
+  const ids = pilesOf(ctx, 10, {}, pool, new Set(Array.from({ length: 10 }, (_, i) => `n${i}`))).get('number')!.map((q) => q.id);
+  expect(ids.slice(0, 9).sort()).toEqual(['n0', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9']);
+  expect(ids.slice(-2)).toEqual(['n1', 'n20']);
 });
 
 test('what was seen comes only when there is nothing new, the oldest first', () => {

@@ -26,6 +26,8 @@ test('every kind of question can be tried alone on a phone, without a server', a
   await page.locator('.send').tap();
   await expect(page.locator('.trial-phone').getByRole('heading')).toHaveText(/Punkte?$/, { timeout: 20_000 });
   await shot(page, 'trial-result');
+  // A real game in this browser will not ask the same again
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('couch.seen')!).length)).toBeGreaterThan(names.length);
   expect(problems).toEqual([]);
 });
 
@@ -33,7 +35,8 @@ test('on a laptop as well', async ({ browser }) => {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await page.goto('/#test');
   await page.getByRole('button', { name: 'Jahr', exact: true }).click();
-  await expect(page.locator('.trial-tv img')).toBeVisible();
+  await expect(page.locator('.trial-tv .photo img, .trial-tv .wonder')).toBeVisible();
+  await shot(page, 'trial-laptop-ask');
   for (const d of '1975') await page.locator('.keypad').getByRole('button', { name: d, exact: true }).click();
   await shot(page, 'trial-laptop');
   await page.locator('.send').click();

@@ -1,7 +1,7 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
-export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? 'age').split(',').includes(k));
+export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
 
 /** With SHOTS=<folder> the tests save what every screen looks like */
 export const shot = async (page: Page, name: string): Promise<void> => {

@@ -1,7 +1,7 @@
 import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
 import { number, share } from './questions/examples';
-import { questions } from './questions/index';
+import { newest, questions } from './questions/index';
 import type { Question } from './types';
 
 export type KindName = Question['kind'];
@@ -24,7 +24,7 @@ export const PLAN: Readonly<Record<Sort, Plan>> = {
   riddle: { on: true },
   year: { on: true },
   country: { on: true },
-  age: { on: false },
+  age: { on: true },
   sound: { on: true },
   word: { on: true },
   draw: { on: true, most: 1, inside: true },
@@ -34,7 +34,12 @@ export const PLAN: Readonly<Record<Sort, Plan>> = {
 /** What the game is mostly about, evenly. Those in one list take turns. One of them begins. */
 const MAIN: readonly (readonly Sort[])[] = [['number'], ['photo', 'town', 'riddle'], ['year']];
 const MAIN_SHARE = 0.6;
-const EXTRA: readonly Sort[] = ['country', 'age', 'sound', 'word', 'draw', 'seconds', 'amount'];
+const EXTRA: readonly Sort[] = ['country', 'age', 'sound', 'word'];
+/** Good now and then only: in this share of the games there is one of them, never two of one line */
+const SELDOM: readonly { sorts: readonly Sort[]; share: number }[] = [{ sorts: ['draw'], share: 0.5 }, { sorts: ['amount', 'seconds'], share: 0.25 }];
+declare const __BUILD__: string;
+/** The browser tests want to see everything in one game */
+const EVERYTHING = __BUILD__ === 'e2e';
 
 /** How many questions the host can choose */
 export const LENGTHS = [10, 15, 20] as const;
@@ -89,10 +94,11 @@ function arrange(chosen: readonly Question[], random: () => number): Question[] 
   return out;
 }
 
-/** All there is for each kind, new ones first, then what was seen the longest ago */
-export function pilesOf(ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions): Map<Sort, Question[]> {
+/** All there is for each kind: the newest ones first, then the others that are new to this group, then what was seen the longest ago */
+export function pilesOf(ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions, first: ReadonlySet<string> = newest): Map<Sort, Question[]> {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i])), piles = new Map<Sort, Question[]>();
-  for (const q of shuffled(pool, ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
+  const turn = (q: Question): number => age.get(q.id) ?? (first.has(q.id) ? -2 : -1);
+  for (const q of shuffled(pool, ctx.random).sort((a, b) => turn(a) - turn(b))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
   for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: PLAN[sort].most ?? count }, (_, n) => makers[sort]!(ctx, n)));
   return piles;
 }
@@ -117,8 +123,13 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
     take(shuffled(group.filter(free), ctx.random).sort((a, b) => times(a) - times(b))[0]!);
     return true;
   };
-  const main = Math.round(count * MAIN_SHARE), extra = EXTRA.map((sort) => [sort]);
-  while (chosen.length < main && least(MAIN)) { /* taken */ }
+  for (const { sorts, share: often } of SELDOM) {
+    const there = sorts.filter(free);
+    if (EVERYTHING) there.forEach(take);
+    else if (there.length && ctx.random() < often) take(there[Math.floor(ctx.random() * there.length)]!);
+  }
+  const seldom = chosen.length, main = Math.round(count * MAIN_SHARE), extra = EXTRA.map((sort) => [sort]);
+  while (chosen.length < main + seldom && least(MAIN)) { /* taken */ }
   while (chosen.length < count && least(extra)) { /* taken */ }
   while (chosen.length < count && least(MAIN)) { /* taken */ }
 
