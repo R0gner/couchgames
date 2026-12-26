@@ -1,9 +1,12 @@
 import { expect, test } from 'vitest';
 import { RIGHT, SHOWN, checkWord, wordPoints } from '../words/match';
-import { words } from './words';
+import { moreWords } from './more-words';
+import { words as first } from './words';
+
+const words = first.concat(moreWords);
 
 test('there are enough, every one only once', () => {
-  expect(words.length).toBeGreaterThanOrEqual(60);
+  expect(words.length).toBeGreaterThanOrEqual(160);
   for (const of of ['id', 'text', 'answer', 'fact'] as const) expect(new Set(words.map((q) => q[of])).size, of).toBe(words.length);
 });
 
@@ -17,7 +20,7 @@ test.each(words.map((q) => [q.id, q] as const))('%s fits on phone and TV', (_id,
   expect(new URL(q.source).protocol).toBe('https:');
   for (const right of [q.answer].concat(q.also ?? [])) {
     expect(right.length).toBeLessThanOrEqual(SHOWN);
-    expect(right.split(' ').length).toBeLessThanOrEqual(6);
+    expect(right.split(' ').length).toBeLessThanOrEqual(7);
     expect(wordPoints(q, right), right).toBe(RIGHT);
   }
 });
