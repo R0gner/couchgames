@@ -75,12 +75,6 @@ export const years: YearQuestion[] = [
     picture: { file: '1927-potsdamer-platz.webp', author: 'Willy Pragher', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Berlin_Potsdamer_Platz_000137B.jpg' },
   },
   {
-    kind: 'year', id: 'year-1928-jiu-jitsu', text: 'Berlinerinnen üben Jiu-Jitsu. In welchem Jahr wurde dieses Foto gemacht?', year: 1928,
-    fact: 'Die erste deutsche Jiu-Jitsu-Schule gab es schon seit 1906, natürlich in Berlin.',
-    source: 'https://de.wikipedia.org/wiki/Erich_Rahn',
-    picture: { file: '1928-jiu-jitsu.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Gevechtsport,_Jiu_Jitsu_beoefend_door_Dames,_SFA022001112.jpg' },
-  },
-  {
     kind: 'year', id: 'year-1938-spaziergang', text: 'Drei Damen schieben ihre Kinderwagen durch den Park. In welchem Jahr war das?', year: 1938,
     fact: 'Im selben Jahr kam in der Schweiz der erste Nescafé in die Läden.',
     source: 'https://de.wikipedia.org/wiki/Nescaf%C3%A9',
@@ -147,12 +141,6 @@ export const years: YearQuestion[] = [
     picture: { file: '1963-kennedy.webp', author: 'Philip R Hunt', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:JFK,_Willy_Brandt,_Konrad_Adenauer.jpg' },
   },
   {
-    kind: 'year', id: 'year-1964-beatles', text: 'Die Beatles landen zum ersten Mal in Amerika. In welchem Jahr war das?', year: 1964,
-    fact: 'Zwei Tage später sahen ihnen 73 Millionen Amerikaner im Fernsehen zu.',
-    source: 'https://en.wikipedia.org/wiki/The_Beatles_in_the_United_States',
-    picture: { file: '1964-beatles.webp', author: 'United Press International', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:The_Beatles_arrive_at_JFK_Airport.jpg' },
-  },
-  {
     kind: 'year', id: 'year-1965-plattensee', text: 'Autos an der Fähre am Plattensee. In welchem Jahr wurde dieses Foto gemacht?', year: 1965,
     fact: 'Der Plattensee ist riesig, aber im Schnitt nur gut drei Meter tief.',
     source: 'https://de.wikipedia.org/wiki/Balaton',
@@ -202,8 +190,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1984-computer', text: 'Arbeit an einem Computer in Dresden. In welchem Jahr war das?', year: 1984,
-    fact: 'Für zu Hause gab es schon den Commodore 64. Zum Start in Deutschland kostete er 1495 Mark.',
-    source: 'https://de.wikipedia.org/wiki/Commodore_64',
+    fact: 'Robotron war das größte Industriekombinat der DDR. 1989 arbeiteten dort 68.000 Menschen.',
+    source: 'https://de.wikipedia.org/wiki/Kombinat_Robotron',
     picture: { file: '1984-computer.webp', author: 'Bundesarchiv, Bild 183-1984-1128-003 / Matthias Hiekel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1984-1128-003,_VEB_Robotron_Elektronik_Dresden,_Computer_Newa_1M.jpg' },
   },
   {
