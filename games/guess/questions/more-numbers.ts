@@ -209,5 +209,16 @@ const rows: Row[] = [
     'Ein Tag dort ist nur rund 40 Minuten länger als bei uns.', 'Mars_(Planet)'],
 ];
 
+/** The year of those that belong to one: when it was paid, built or won, or when somebody was on everybody's lips. What is true today or always is not here. */
+const eras: Readonly<Record<string, number>> = {
+  'cocoa-turkey': 1500, 'stollen-1730': 1730, 'phonebook-1878': 1878, 'duden-1880': 1880, 'crates-liberty': 1885, 'minutes-hamburger': 1933,
+  'minutes-gone-with-wind': 1939, 'currency-1948': 1948, 'power-duck': 1949, 'price-letter-1950': 1950, 'price-bild-1952': 1952,
+  'price-kabinenroller-1953': 1953, 'price-300sl-1954': 1954, 'crowd-bern': 1954, 'child-benefit-1955': 1955, 'count-goggomobil': 1958,
+  'films-elvis': 1962, 'episodes-grzimek': 1965, 'jump-beamon': 1968, 'episodes-lembke': 1970, 'price-manta-1972': 1972, 'episodes-enterprise': 1972,
+  'games-maier': 1974, 'episodes-dalli': 1977, 'speed-concorde': 1980, 'games-koerbel': 1980, 'mobile-1983': 1983, 'episodes-derrick': 1985,
+  'welcome-money': 1989, 'postcode-book': 1993, 'overtime-gottschalk': 1996, 'speed-thrust': 1997, 'wins-schumacher': 2000, 'sms-letters': 2000,
+  'goals-klose': 2006, 'knut-birth': 2007, 'medals-phelps': 2008, 'steps-bolt': 2009, 'cost-elbphilharmonie': 2017,
+};
+
 export const moreNumbers: NumberQuestion[] = rows.map(([id, text, answer, unit, fact, page, span]) => (
-  { kind: 'number', id, text, answer, unit, scale: span ? { span } : 'ratio', fact, source: wiki(page).replace('?', '%3F') }));
+  { kind: 'number', id, era: eras[id], text, answer, unit, scale: span ? { span } : 'ratio', fact, source: wiki(page).replace('?', '%3F') }));

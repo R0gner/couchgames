@@ -2,6 +2,7 @@ import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
 import { number, share } from './questions/examples';
 import { newest, questions } from './questions/index';
+import { sharing } from './shares';
 import type { Question } from './types';
 
 export type KindName = Question['kind'];
@@ -37,6 +38,8 @@ const MAIN_SHARE = 0.6;
 const EXTRA: readonly Sort[] = ['country', 'age', 'sound', 'word'];
 /** Good now and then only: in this share of the games there is one of them, never two of one line */
 const SELDOM: readonly { sorts: readonly Sort[]; share: number }[] = [{ sorts: ['draw'], share: 0.5 }, { sorts: ['amount', 'seconds'], share: 0.25 }];
+/** Kinds with questions that belong to a time. Chosen in this order: of the first ones there are the fewest, and the years can make up for what was not in them. */
+const TIMED: readonly Sort[] = ['age', 'word', 'number', 'year'];
 declare const __BUILD__: string;
 /** The browser tests want to see everything in one game */
 const EVERYTHING = __BUILD__ === 'e2e';
@@ -72,18 +75,22 @@ export const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   return out;
 };
 
-/** Never the same kind twice in a row, what does not belong at the ends is not there, and something of MAIN begins. null if it did not work out. */
-function arrange(chosen: readonly Question[], random: () => number): Question[] | null {
+/**
+ * Never the same kind twice in a row, what does not belong at the ends is not there, and something of MAIN begins. null if it did not work out.
+ * loose: with few kinds that cannot be, then as much of it as there can be.
+ */
+function arrange(chosen: readonly Question[], random: () => number, loose = false): Question[] | null {
   const main = MAIN.reduce<Sort[]>((all, list) => all.concat(list), []);
   const left = new Map<KindName, Question[]>(), out: Question[] = [];
   for (const q of shuffled(chosen, random)) left.set(q.kind, (left.get(q.kind) ?? []).concat(q));
   while (out.length < chosen.length) {
     const last = out[out.length - 1]?.kind, end = !out.length || out.length === chosen.length - 1;
-    const may = Array.from(left.entries()).filter(([kind, list]) => {
-      if (!list.length || kind === last) return false;
+    const all = Array.from(left.entries()).filter(([, list]) => list.length), others = all.filter(([kind]) => kind !== last);
+    const best = others.filter(([, list]) => {
       const sort = sortOf(list[0]!);
       return !(end && PLAN[sort].inside) && (out.length > 0 || main.includes(sort));
     });
+    const may = best.length || !loose ? best : [others, all].find((l) => l.length)!;
     // Those with the most left come more often, so that they do not all remain for the end
     const weights = may.map(([, list]) => list.length ** 2);
     let at = random() * weights.reduce((a, b) => a + b, 0);
@@ -95,26 +102,48 @@ function arrange(chosen: readonly Question[], random: () => number): Question[] 
 }
 
 /** All there is for each kind: the newest ones first, then the others that are new to this group, then what was seen the longest ago */
-export function pilesOf(ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions, first: ReadonlySet<string> = newest): Map<Sort, Question[]> {
+export function pilesOf(
+  ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions, first: ReadonlySet<string> = newest,
+  most = (sort: Sort): number => PLAN[sort].most ?? count,
+): Map<Sort, Question[]> {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i])), piles = new Map<Sort, Question[]>();
   const turn = (q: Question): number => age.get(q.id) ?? (first.has(q.id) ? -2 : -1);
   for (const q of shuffled(pool, ctx.random).sort((a, b) => turn(a) - turn(b))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
-  for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: PLAN[sort].most ?? count }, (_, n) => makers[sort]!(ctx, n)));
+  for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: most(sort) }, (_, n) => makers[sort]!(ctx, n)));
   return piles;
 }
 
-/** The questions of one game: about 60 % of MAIN, the rest as different as possible, and nothing this group has seen as long as there is something new. */
-export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
-  const chosen: Question[] = [], piles = pilesOf(ctx, count, makers, pool), had = new Map<Sort, number>();
+/** With fewer kinds than this the host has chosen something special, and the usual shares give way */
+const ENOUGH = 4;
+/** How many there may be of each. What usually comes seldom comes more often then, but only half as much as each of the others. */
+function mostOf(count: number, on: (sort: Sort) => boolean): { few: boolean; most: (sort: Sort) => number } {
+  const sorts = (Object.keys(PLAN) as Sort[]).filter(on), seldom = SELDOM.reduce((n, line) => n + line.sorts.filter(on).length, 0);
+  // Photo, town and riddle are one kind
+  const others = MAIN.filter((group) => group.some(on)).length + EXTRA.filter(on).length, few = others < ENOUGH && sorts.length > 0;
+  const more = others ? Math.max(1, Math.round(count / (2 * others + seldom))) : count;
+  return { few, most: (sort) => (few && PLAN[sort].most ? more : PLAN[sort].most ?? count) };
+}
 
-  const fits = (q: Question): boolean => !chosen.some((c) => sameTarget(c, q));
-  const free = (sort: Sort) => PLAN[sort].on && (had.get(sort) ?? 0) < (PLAN[sort].most ?? count) && !!piles.get(sort)?.some(fits);
+/**
+ * The questions of one game: about 60 % of MAIN, the rest as different as possible, everybody gets their share of what belongs to a time (shares.ts),
+ * and nothing this group has seen as long as there is something new. sorts: only these, all if it is left out or empty.
+ */
+export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share], sorts?: ReadonlySet<Sort>): Question[] {
+  const on = (sort: Sort): boolean => PLAN[sort].on && (!sorts?.size || sorts.has(sort)), { few, most } = mostOf(count, on);
+  const chosen: Question[] = [], piles = pilesOf(ctx, count, makers, pool, newest, most), had = new Map<Sort, number>();
+
   const times = (sort: Sort) => had.get(sort) ?? 0;
+  const fits = (q: Question): boolean => !chosen.some((c) => sameTarget(c, q));
+  // Those of TIMED are only counted at first, so they are all still in their pile
+  const free = (sort: Sort) => on(sort) && times(sort) < most(sort) && (TIMED.includes(sort) ? (piles.get(sort)?.length ?? 0) > times(sort) : !!piles.get(sort)?.some(fits));
   const take = (sort: Sort): void => {
     had.set(sort, times(sort) + 1);
+    if (TIMED.includes(sort)) return;
     const pile = piles.get(sort)!;
     chosen.push(pile.splice(pile.findIndex(fits), 1)[0]!);
   };
+  /** How many questions there are so far */
+  const size = (): number => Array.from(had.values()).reduce((a, b) => a + b, 0);
   /** One more of whatever there has been the least of, chance decides between equals. false: there is nothing left. */
   const least = (groups: readonly (readonly Sort[])[]): boolean => {
     const total = (group: readonly Sort[]) => group.reduce((sum, s) => sum + times(s), 0);
@@ -123,20 +152,31 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
     take(shuffled(group.filter(free), ctx.random).sort((a, b) => times(a) - times(b))[0]!);
     return true;
   };
-  for (const { sorts, share: often } of SELDOM) {
-    const there = sorts.filter(free);
-    if (EVERYTHING) there.forEach(take);
+  const extra = EXTRA.map((sort) => [sort]);
+  for (const { sorts: line, share: often } of SELDOM) {
+    const there = line.filter(free);
+    if (few) there.forEach((sort) => { while (free(sort) && size() < count) take(sort); });
+    else if (EVERYTHING) there.forEach(take);
     else if (there.length && ctx.random() < often) take(there[Math.floor(ctx.random() * there.length)]!);
   }
-  const seldom = chosen.length, main = Math.round(count * MAIN_SHARE), extra = EXTRA.map((sort) => [sort]);
-  while (chosen.length < main + seldom && least(MAIN)) { /* taken */ }
-  while (chosen.length < count && least(extra)) { /* taken */ }
-  while (chosen.length < count && least(MAIN)) { /* taken */ }
+  // With few kinds all of them come evenly
+  while (few && size() < count && least(MAIN.concat(extra))) { /* taken */ }
+  const seldom = size(), main = Math.round(count * MAIN_SHARE);
+  while (size() < Math.min(count, main + seldom) && least(MAIN)) { /* taken */ }
+  while (size() < count && least(extra)) { /* taken */ }
+  while (size() < count && least(MAIN)) { /* taken */ }
+
+  const next = sharing(ctx);
+  for (const sort of TIMED) for (let pile = piles.get(sort) ?? [], n = times(sort); n > 0; n--) {
+    const q = next(pile);
+    if (!q) break;
+    pile.splice(pile.indexOf(q), 1);
+    chosen.push(q);
+  }
 
   for (let i = 0; i < 300; i++) {
     const order = arrange(chosen, ctx.random);
     if (order) return order;
   }
-  // Too few kinds for that: better in any order than no game
-  return shuffled(chosen, ctx.random);
+  return arrange(chosen, ctx.random, true)!;
 }

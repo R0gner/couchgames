@@ -186,5 +186,16 @@ const rows: Row[] = [
     '„Eine kleine Nachtmusik“ hat die Nummer 525.', wiki('Köchelverzeichnis')],
 ];
 
+/** The year of those that belong to one: when it was paid, built or won, or when somebody was on everybody's lips. What is true today or always is not here. */
+const eras: Readonly<Record<string, number>> = {
+  'heidelberg-barrel': 1751, 'mozart-works': 1785, 'benz-speed': 1886, 'bertha-benz': 1888, 'length-titanic': 1912, 'price-ludo-1914': 1914,
+  'tour-1926': 1926, 'tallest-man': 1938, 'airlift-flights': 1949, 'price-bulli-1950': 1950, 'price-rororo-1950': 1950, 'price-micky-1951': 1951,
+  'price-isetta-1955': 1955, 'price-quickly-1955': 1955, 'price-kaefer-1958': 1958, 'price-fiat500-1958': 1958, 'price-petrol-1960': 1960,
+  'price-wiesn-1960': 1960, 'wage-1960': 1960, 'price-kadett-1962': 1962, 'price-mallorca-1963': 1963, 'price-cassette-1963': 1963,
+  'price-schwalbe-1964': 1964, 'goals-seeler': 1965, 'price-colour-tv-1967': 1967, 'moon-rocks': 1970, 'goals-mueller': 1972,
+  'price-golf-1974': 1974, 'price-c64-1983': 1983, 'price-trabant-1985': 1985, 'ice-record-1988': 1988, 'price-gameboy-1990': 1990,
+  'graf-weeks': 1990, 'lindenstrasse': 1990,
+};
+
 export const numbers: NumberQuestion[] = rows.map(([id, text, answer, unit, fact, source, span]) => (
-  { kind: 'number', id, text, answer, unit, scale: span ? { span } : 'ratio', fact, source }));
+  { kind: 'number', id, era: eras[id], text, answer, unit, scale: span ? { span } : 'ratio', fact, source }));
