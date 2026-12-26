@@ -1,0 +1,27 @@
+import { expect, test } from 'vitest';
+import { LONGEST, RIGHT, wordPoints } from '../words/match';
+import { words } from './words';
+
+test('there are enough, every one only once', () => {
+  expect(words.length).toBeGreaterThanOrEqual(60);
+  for (const of of ['id', 'text', 'answer', 'fact'] as const) expect(new Set(words.map((q) => q[of])).size, of).toBe(words.length);
+});
+
+test.each(words.map((q) => [q.id, q] as const))('%s fits on phone and TV', (_id, q) => {
+  expect(q.id).toMatch(/^word-[a-z-]+$/);
+  // One line above the keyboard of a phone on its side
+  expect(q.text.length).toBeLessThanOrEqual(50);
+  expect(q.text).toMatch(/ \.\.\.$/);
+  expect(q.fact.length).toBeLessThanOrEqual(140);
+  expect(q.fact).toMatch(/[.!]$/);
+  expect(new URL(q.source).protocol).toBe('https:');
+  for (const right of [q.answer].concat(q.also ?? [])) {
+    expect(right.length).toBeLessThanOrEqual(LONGEST);
+    expect(right.split(' ').length).toBeLessThanOrEqual(6);
+    expect(wordPoints(q, right), right).toBe(RIGHT);
+  }
+});
+
+test('nobody is right with the ending of another one', () => {
+  for (const q of words) for (const other of words) if (other !== q) expect(wordPoints(q, other.answer), `${q.text} ${other.answer}`).toBeLessThan(RIGHT);
+});

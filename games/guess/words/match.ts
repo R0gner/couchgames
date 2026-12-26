@@ -1,0 +1,72 @@
+/** Is that how the proverb goes on? Kind to everybody who is no good at typing. Pure, the server uses it as well. */
+import type { WordQuestion } from '../types';
+
+/** Longer answers are cut off, so that they always fit on the TV */
+export const LONGEST = 40;
+export const RIGHT = 100, ALMOST = 70;
+
+/** What somebody has typed, as it may be kept and shown. null: nothing that could be read. It comes straight from a browser. */
+export function checkWord(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 1000) return null;
+  const clean = Array.from(value.replace(/\s+/g, ' ').replace(/[\p{C}<>]/gu, '').trim()).slice(0, LONGEST).join('').trim();
+  return /[\p{L}\p{N}]/u.test(clean) ? clean : null;
+}
+
+const ARTICLES = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines']);
+/** Say nothing about whether somebody knows the proverb */
+const SMALL = new Set([...Array.from(ARTICLES), 'und', 'oder', 'im', 'in', 'am', 'an', 'auf', 'aus', 'mit', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'bei', 'ist', 'sind', 'hat', 'wird', 'man', 'er', 'es', 'sie', 'sich', 'nicht', 'auch', 'so', 'wie', 'als', 'da', 'dann', 'doch', 'nur', 'was', 'wer', 'uns', 'dir', 'mir', 'ihm',
+  'sein', 'seine', 'seiner', 'seinen', 'seinem', 'dein', 'deine', 'deiner', 'deinen', 'deinem', 'mein', 'meine', 'meiner', 'meinen', 'meinem']);
+
+/** Lower case, without accents and punctuation: "Übung macht's!" is "uebung machts" */
+const plain = (s: string): string => s.toLowerCase().normalize('NFC')
+  .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFD').replace(/['’‘`´\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/** A keyboard without umlauts, or somebody in a hurry: "uber" for "über" */
+const bare = (s: string): string => s.replace(/([aou])e/g, '$1');
+const wordsOf = (s: string): string[] => plain(s).split(' ').filter(Boolean);
+
+/** How many letters are wrong, missing, too many or swapped with the next one */
+export function mistakes(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1] ? 0 : 1;
+      let least = Math.min(d[i - 1]![j]! + 1, d[i]![j - 1]! + 1, d[i - 1]![j - 1]! + same);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) least = Math.min(least, d[i - 2]![j - 2]! + 1);
+      d[i]![j] = least;
+    }
+  }
+  return d[a.length]![b.length]!;
+}
+
+/** Short words turn into others with a single letter: Hund, Mund, rund */
+const allowed = (length: number): number => {
+  if (length < 5) return 0;
+  return length < 10 ? 1 : 2;
+};
+const same = (wanted: string, typed: string): boolean =>
+  wanted === typed || bare(wanted) === bare(typed) || mistakes(wanted, typed) <= allowed(wanted.length);
+
+const withoutArticle = (words: string[]): string[] => (words.length > 1 && ARTICLES.has(words[0]!) ? words.slice(1) : words);
+
+/** Without the beginning, if somebody has typed it again, or only the last words of it: "macht den Meister" */
+function ending(typed: string[], start: string[]): string[] {
+  const from = start.findIndex((_, i) => start.slice(i).every((w, k) => typed[k] !== undefined && same(w, typed[k]!)));
+  return from < 0 ? typed : typed.slice(start.length - from);
+}
+
+function compare(wanted: string[], typed: string[]): number {
+  if (!typed.length) return 0;
+  // Every word may have its mistake, but "kein Gold im Mund" is not "Gold im Mund"
+  if (wanted.length === typed.length && wanted.every((w, i) => same(w, typed[i]!))) return RIGHT;
+  // Spaces do not matter: "Porzellan Kiste"
+  if (same(wanted.join(''), typed.join(''))) return RIGHT;
+  const telling = wanted.filter((w) => !SMALL.has(w)), found = telling.filter((w) => typed.some((t) => same(w, t)));
+  return telling.length > 0 && found.length * 2 >= telling.length ? ALMOST : 0;
+}
+
+/** 100 for right, 70 if at least half of the telling words are there, otherwise 0 */
+export function wordPoints(q: Pick<WordQuestion, 'text' | 'answer' | 'also'>, guess: string): number {
+  const typed = wordsOf(guess), tries = [typed, ending(typed, wordsOf(q.text))].map(withoutArticle);
+  return Math.max(...[q.answer].concat(q.also ?? []).map((a) => Math.max(...tries.map((t) => compare(withoutArticle(wordsOf(a)), t)))));
+}

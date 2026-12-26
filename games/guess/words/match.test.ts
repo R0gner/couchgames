@@ -1,0 +1,39 @@
+import { expect, test } from 'vitest';
+import { ALMOST, LONGEST, RIGHT, checkWord, mistakes, wordPoints } from './match';
+
+const gold = { text: 'Morgenstund hat ...', answer: 'Gold im Mund' };
+const door = { text: 'Jeder kehre vor ...', answer: 'seiner eigenen Tür' };
+const practice = { text: 'Übung macht ...', answer: 'den Meister' };
+const cup = { text: 'Vorsicht ist die Mutter ...', answer: 'der Porzellankiste' };
+const deep = { text: 'Stille Wasser sind ...', answer: 'tief' };
+
+test.each([
+  [gold, 'Gold im Mund'], [gold, 'gold im mund'], [gold, ' GOLD  im Mund!! '], [gold, 'goldimmund'], [gold, 'Morgenstund hat Gold im Mund'], [gold, 'hat Gold im Mund'],
+  [door, 'seiner eigenen Tuer'], [door, 'seiner eigenen Tur'], [door, 'seiner eigenen Tür.'], [door, 'seiner eignen Tür'],
+  [practice, 'Meister'], [practice, 'den Meister'], [practice, 'der Meister'], [practice, 'den Miester'], [practice, 'Übung macht den Meister'], [practice, 'Ubung macht den Meister'], [practice, 'macht den Meister'],
+  [cup, 'Porzelankiste'], [cup, 'der Porzellan Kiste'], [cup, 'der Porzelankisste'], [deep, 'tief'], [deep, 'Tief.'],
+])('%o: "%s" is right', (q, guess) => expect(wordPoints(q, guess)).toBe(RIGHT));
+
+test.each([
+  [gold, 'Gold in der Hand'], [gold, 'Silber im Mund'], [gold, 'kein Gold im Mund'], [door, 'der Tür vom Nachbarn'], [practice, 'noch keinen Meister'], [deep, 'sehr tief'],
+])('%o: "%s" is almost right', (q, guess) => expect(wordPoints(q, guess)).toBe(ALMOST));
+
+test.each([
+  [gold, 'Mundgeruch'], [gold, 'im'], [gold, 'Morgenstund hat'], [gold, 'Hund im Bett'], [practice, 'müde'], [practice, 'den'], [deep, 'nass'], [deep, 'schief'], [door, 'dem Haus'],
+])('%o: "%s" is wrong', (q, guess) => expect(wordPoints(q, guess)).toBe(0));
+
+test('other endings are just as right', () => {
+  const q = { text: 'Der Apfel fällt nicht weit ...', answer: 'vom Stamm', also: ['vom Baum'] };
+  expect([wordPoints(q, 'vom Baum'), wordPoints(q, 'vom Stamm'), wordPoints(q, 'vom Dach')]).toEqual([RIGHT, RIGHT, 0]);
+});
+
+test('counts mistakes', () => {
+  expect([mistakes('mund', 'mund'), mistakes('mund', 'hund'), mistakes('meister', 'miester'), mistakes('', 'ab'), mistakes('korn', 'kor')]).toEqual([0, 1, 1, 2, 1]);
+});
+
+test('keeps what can be read and shown', () => {
+  expect(checkWord('  Gold \n im\tMund ')).toBe('Gold im Mund');
+  expect(checkWord('x'.repeat(200))).toBe('x'.repeat(LONGEST));
+  expect(checkWord('<b>Öl\u202e\u0000</b>')).toBe('bÖl/b');
+  for (const bad of [null, undefined, 7, {}, [], '', '   ', '...', '\u200b', 'x'.repeat(5000)]) expect(checkWord(bad), String(bad).slice(0, 9)).toBeNull();
+});

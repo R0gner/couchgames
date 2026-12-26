@@ -1,0 +1,45 @@
+/** One text field and a button. The keyboard of the phone covers half of the page without telling it, so both follow what is left. */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Button } from '../../../frame/client/parts';
+import { LONGEST, checkWord } from './match';
+import { goesOn, send, typeHere } from './texts/de';
+import './words.css';
+
+/** The part of the page that the keyboard has left */
+function useRoom(): { top: number; height: number } {
+  const measure = () => ({ top: window.visualViewport?.offsetTop ?? 0, height: window.visualViewport?.height ?? window.innerHeight });
+  const [room, setRoom] = useState(measure);
+  useEffect(() => {
+    const on = () => setRoom(measure()), view: EventTarget = window.visualViewport ?? window;
+    view.addEventListener('resize', on);
+    view.addEventListener('scroll', on);
+    return () => { view.removeEventListener('resize', on); view.removeEventListener('scroll', on); };
+  }, []);
+  return room;
+}
+
+/** Below this the field and the button are next to each other */
+const FLAT = 290;
+
+export interface WordInputProps {
+  /** The beginning: "Morgenstund hat ..." */
+  text: string;
+  /** What was sent before, when somebody changes it */
+  value?: string | null;
+  onSend(text: string): void;
+}
+
+export function WordInput({ text, value: before, onSend }: WordInputProps) {
+  const [typed, setTyped] = useState(before ?? ''), room = useRoom(), field = useRef<HTMLInputElement>(null);
+  const value = checkWord(typed);
+  return (
+    <form class={`word ${room.height < FLAT ? 'flat' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
+      onSubmit={(e) => { e.preventDefault(); if (value) { field.current?.blur(); onSend(value); } }}>
+      <p>{goesOn}</p>
+      <h1>{text}</h1>
+      <input ref={field} type="text" value={typed} maxLength={LONGEST} placeholder={typeHere} aria-label={text} autocomplete="off" autocapitalize="sentences" spellcheck={false} enterkeyhint="done"
+        onInput={(e) => setTyped(e.currentTarget.value)} />
+      <Button type="submit" class="send" disabled={!value}>{send}</Button>
+    </form>
+  );
+}
