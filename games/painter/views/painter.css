@@ -51,6 +51,8 @@
 .mw-task p { font-size: 3rem; font-weight: 700; margin-top: 1.4rem; }
 .mw-task h1 { font-size: 6.6rem; }
 .mw-single { display: grid; place-items: center; animation: mw-rise .6s both; }
+/* Beside the picture there is always room */
+.mw-single h1 { position: absolute; left: 0; top: 50%; width: 23.5rem; transform: translateY(-50%); font-size: 3.2rem; text-align: left; }
 .mw-single .mw-frame { width: 35.5rem; height: 35.5rem; }
 .mw-frame { position: relative; border: .9rem solid #7a4a25; border-radius: .5rem; background: #fff; box-shadow: 0 0 0 .3rem #55301a, 0 1rem 1.4rem rgba(55, 18, 63, .28); }
 .mw-frame .mw-paper { width: 100%; height: 100%; }
@@ -69,7 +71,9 @@
 .many .mw-seat b { font-size: 1.7rem; max-width: 7.4rem; }
 
 .mw-hall { grid-template-rows: auto minmax(0, 1fr) auto; padding: 1.4rem 2rem 1rem; grid-gap: .8rem; text-align: center; }
-.mw-hall header h1 { display: inline-block; font-size: 3.2rem; max-width: 50rem; }
+/* On the left, the right corner belongs to the address and the code */
+.mw-hall header { text-align: left; padding-left: 1rem; }
+.mw-hall header h1 { display: inline-block; font-size: 3rem; white-space: nowrap; }
 .mw-wall { display: flex; flex-wrap: wrap; justify-content: center; align-content: space-evenly; align-items: flex-end; }
 .mw-wall figure { margin: 0 1.1rem; width: var(--size); animation: mw-pop .7s var(--delay) cubic-bezier(.3, 1.4, .5, 1) both; }
 .mw-wall .mw-frame { width: var(--size); height: var(--size); }

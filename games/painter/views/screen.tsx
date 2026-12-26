@@ -128,10 +128,10 @@ export function Screen({ session, view }: Props) {
       <Backdrop />
       <header>
         <TimeLeft seconds={view.left} />
-        <span class="mw-count">{rating ? `${view.thing}: ${text.picture(nth, view.pictures)}` : text.round(n, view.of)}</span>
+        <span class="mw-count">{rating ? text.picture(nth, view.pictures) : text.round(n, view.of)}</span>
       </header>
       {rating
-        ? <main key={`${n}-${nth}`} class="mw-single"><div class="mw-frame"><Paper picture={view.picture!} /></div></main>
+        ? <main key={`${n}-${nth}`} class="mw-single"><h1>{view.thing}</h1><div class="mw-frame"><Paper picture={view.picture!} /></div></main>
         : <main key={n} class="mw-task"><Palette /><p>{text.paintThis}</p><h1>{view.thing}</h1></main>}
       <p class="mw-status">{view.ready ? text.ready : status}</p>
       <Row players={players} view={view} />
