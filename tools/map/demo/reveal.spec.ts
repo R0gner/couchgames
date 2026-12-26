@@ -46,3 +46,16 @@ test('shows countries, with neighbours and somebody who did not guess', async ({
   await expect(plates(page)).toHaveText(['Peru', 'Opa: BrasilienNachbarland', 'Max: PeruRichtig', /^Felix: Japan13\.\d+ km$/]);
   await expect(page.getByText('Ohne Tipp: Anna-Katharina')).toBeVisible();
 });
+
+test('cuts off no country when the map is only a part of the TV', async ({ page }) => {
+  await page.goto('/#land-PE-RU,RU,RU,GB-distances');
+  await page.addStyleTag({ content: '#app { width: 700px; height: 560px !important; }' });
+  await expect.poll(() => page.getByTestId('map-reveal').evaluate(e => e.clientWidth)).toBe(700);
+  await done(page);
+  await expect(plates(page)).toHaveCount(5);
+  const cut = await plates(page).locator('span').evaluateAll(all => all.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent));
+  expect(cut).toEqual([]);
+  for (const box of await plates(page).evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON()))) {
+    expect(box.left).toBeGreaterThanOrEqual(0); expect(box.right).toBeLessThanOrEqual(700);
+  }
+});

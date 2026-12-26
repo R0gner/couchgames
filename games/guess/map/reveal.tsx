@@ -190,7 +190,7 @@ const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: re
   const labels = all.map(p => {
     const name = textWidth(`700 ${u * (p.answer ? 4.4 : 3.6)}px ${family}`, p.name) + u * 4.2;
     const wanted = name + (p.far ? textWidth(`700 ${u * 3.6}px ${family}`, p.far) + u * 1.8 : 0);
-    return { at: toScreen(p.point, view, size), width: Math.min(wanted, size.width * (p.answer ? 0.6 : 0.36)), height: u * (p.answer ? 7 : 5.6) };
+    return { at: toScreen(p.point, view, size), width: Math.min(wanted, size.width * (p.answer ? 0.6 : p.country ? 0.7 : 0.36)), height: u * (p.answer ? 7 : 5.6) };
   });
   const bottom: Box[] = strip ? [{ left: 0, right: size.width, top: size.height - u * 9, bottom: size.height }] : [];
   const spots = placeLabels(labels, dot, size, bottom);

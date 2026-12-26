@@ -26,7 +26,9 @@ export const placeLabels = (labels: readonly Label[], dot: number, area: Size, t
     for (let ring = 0; ring < RINGS && least > 0; ring++) for (const angle of ANGLES) {
       const cos = Math.cos(angle), sin = Math.sin(angle), away = dot * 1.3 + ring * height * 0.6;
       // From the edge of the pin to the edge of the label
-      const spot = { x: at.x + cos * away + Math.sign(Math.round(cos * 100)) * width / 2, y: at.y + sin * (away + height / 2) };
+      const wanted = at.x + cos * away + Math.sign(Math.round(cos * 100)) * width / 2, side = width / 2 + gap;
+      // A long one is pushed back into the picture
+      const spot = { x: Math.max(side, Math.min(area.width - side, wanted)), y: at.y + sin * (away + height / 2) };
       const box = boxAt(spot, width + gap * 2, height + gap * 2);
       const outside = width * height - overlap(boxAt(spot, width, height), { left: gap, top: gap, right: area.width - gap, bottom: area.height - gap });
       const bad = (outside > 1 ? outside * 4 : 0) + [...placed, ...dots].reduce((sum, other) => sum + overlap(box, other), 0);

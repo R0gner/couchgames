@@ -21,3 +21,10 @@ it('puts a lonely name to the right of its pin', () => {
   expect(spot!.y).toBe(300);
   expect(spot!.x).toBeGreaterThan(650);
 });
+
+it('keeps a long name inside of a narrow picture, and off its pin', () => {
+  const narrow = { width: 700, height: 560 }, at = { x: 485, y: 240 };
+  const box = boxAt(placeLabels([{ at, width: 480, height: 34 }], 10, narrow)[0]!, 480, 34);
+  expect(box.left).toBeGreaterThanOrEqual(0); expect(box.right).toBeLessThanOrEqual(700);
+  expect(overlap(box, boxAt(at, 20, 20))).toBe(0);
+});
