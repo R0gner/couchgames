@@ -30,6 +30,8 @@ test('shows everything at once to a screen that comes later, in every size', asy
   await expect(plates(page)).toHaveCount(9, { timeout: 1500 });
   for (const size of [{ width: 1920, height: 1080 }, { width: 3840, height: 2160 }]) {
     await page.setViewportSize(size);
+    // The page notices the new size a moment later
+    await expect.poll(() => plates(page).first().evaluate(e => e.getBoundingClientRect().height)).toBeGreaterThan(size.height * 0.05);
     await done(page);
     for (const box of await plates(page).evaluateAll(all => all.map(e => e.getBoundingClientRect().toJSON()))) {
       expect(box.left).toBeGreaterThanOrEqual(0); expect(box.right).toBeLessThanOrEqual(size.width);
