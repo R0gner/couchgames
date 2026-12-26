@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { between, BOTTOM, clampView, distance, fit, fromScreen, project, toScreen, TOP, unproject, ways, world, zoomAt } from './geo';
+import { between, clampView, distance, fit, fromScreen, onMap, project, REGIONS, toScreen, unproject, ways, world, zoomAt } from './geo';
 
 const berlin = { lat: 52.52, lon: 13.4 }, paris = { lat: 48.857, lon: 2.352 }, sydney = { lat: -33.857, lon: 151.215 };
 const honolulu = { lat: 21.3, lon: -157.86 }, auckland = { lat: -36.85, lon: 174.76 }, fiji = { lat: -17.7, lon: 178 }, samoa = { lat: -13.8, lon: -172 };
@@ -50,8 +50,8 @@ describe('views', () => {
   });
   it('does not go beyond the poles', () => {
     const view = clampView({ x: 0.5, y: 5, scale: 4000 }, phone);
-    expect(view.y + phone.height / 2 / view.scale).toBeCloseTo(BOTTOM);
-    expect(clampView({ x: 0.5, y: -5, scale: 4000 }, phone).y - phone.height / 2 / 4000).toBeCloseTo(TOP);
+    expect(view.y + phone.height / 2 / view.scale).toBeCloseTo(REGIONS.world.limits.bottom);
+    expect(clampView({ x: 0.5, y: -5, scale: 4000 }, phone).y - phone.height / 2 / 4000).toBeCloseTo(REGIONS.world.limits.top);
   });
   it('zooms around a point that stays where it is', () => {
     const at = { x: 100, y: 200 }, before = { ...project(paris), scale: 3000 }, after = zoomAt(before, 6000, at, phone);
@@ -103,5 +103,22 @@ describe('ways', () => {
     // Both leave the picture on its own side
     expect(two[0]![1].x).toBeLessThan(0);
     expect(two[1]![0].x).toBeGreaterThan(tv.width);
+  });
+});
+
+describe('the map of Germany', () => {
+  const { germany } = REGIONS, corners = [{ lat: 55, lon: 8.4 }, { lat: 47.4, lon: 10.2 }, { lat: 51, lon: 5.9 }, { lat: 51.3, lon: 15 }];
+  it('shows all of it at first', () => {
+    for (const size of [phone, wide, tv]) for (const place of corners) {
+      const p = toScreen(project(place), world(size, germany), size);
+      expect(p.x).toBeGreaterThan(0); expect(p.x).toBeLessThan(size.width);
+      expect(p.y).toBeGreaterThan(0); expect(p.y).toBeLessThan(size.height);
+    }
+  });
+  it('cannot be left, and nothing outside can be tapped', () => {
+    const view = clampView({ ...project(sydney), scale: 40000 }, phone, germany);
+    expect(view.x + phone.width / 2 / view.scale).toBeCloseTo(germany.limits.right);
+    corners.forEach(place => expect(onMap(project(place), germany)).toBe(true));
+    [paris, { lat: 45, lon: 10 }].forEach(place => expect(onMap(project(place), germany)).toBe(false));
   });
 });

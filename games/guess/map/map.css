@@ -1,6 +1,7 @@
 /*
  * Colours that may be set from outside, on any element around the map:
- * --map-sea, --map-land, --map-coast, --map-border, --map-pin, --map-answer, --map-button, --map-button-text, --map-label, --map-label-text, --map-country
+ * --map-sea, --map-land, --map-coast, --map-border, --map-pin, --map-answer, --map-button, --map-button-text, --map-label, --map-label-text, --map-country,
+ * on the map of Germany also --map-abroad, --map-river, --map-frontier
  */
 .map-input, .map-reveal { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; background: var(--map-sea, #a8d4ea); }
 .map-input { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

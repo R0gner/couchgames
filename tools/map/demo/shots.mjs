@@ -16,8 +16,8 @@ const tv = async (set, step = 'distances') => {
   await page.waitForSelector('[data-busy=false]');
   await page.screenshot({ path: `${folder}/tv-${set}-${step}.png` });
 };
-const phone = async (width, height) => {
-  const page = await open('', width, height, 2), shot = name => page.screenshot({ path: `${folder}/phone-${width}-${name}.png` });
+const phone = async (width, height, hash = '') => {
+  const page = await open(hash, width, height, 2), shot = name => page.screenshot({ path: `${folder}/phone${hash.replace('#', '-')}-${width}-${name}.png` });
   await page.waitForTimeout(500);
   await shot('first');
   await page.touchscreen.tap(width / 2, height * 0.45);
@@ -27,6 +27,7 @@ const phone = async (width, height) => {
   await page.waitForTimeout(1000);
   await shot('closer');
 };
-await Promise.all([phone(360, 560), phone(640, 320), tv('0'), tv('1'), tv('2'), tv('8'), tv('close'), tv('world'), tv('date')]);
+await Promise.all([phone(360, 560), phone(640, 320), tv('0'), tv('1'), tv('2'), tv('8'), tv('close'), tv('world'), tv('date'),
+  phone(360, 560, '#germany'), phone(640, 320, '#germany'), tv('town'), tv('near')]);
 await browser.close();
 console.log(errors.length ? errors.join('\n') : 'no errors');

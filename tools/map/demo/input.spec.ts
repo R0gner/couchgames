@@ -83,3 +83,22 @@ for (const size of [{ width: 360, height: 560 }, { width: 640, height: 320 }]) t
     expect(await picked(page)).toEqual(early);
   });
 });
+
+for (const size of [{ width: 360, height: 560 }, { width: 640, height: 320 }]) test(`the map of Germany at ${size.width} x ${size.height}`, async ({ page }) => {
+  await page.setViewportSize(size);
+  await page.goto('/#germany');
+  await still(page);
+  // Abroad there is nothing to tap
+  await finger(page, [[size.width / 2, size.height / 2 + size.width]]);
+  expect(await picked(page)).toBeNull();
+  await page.touchscreen.tap(size.width / 2, size.height / 2);
+  await expect(page.getByTestId('map-pin')).toBeVisible();
+  await still(page);
+  const place = (await picked(page))!;
+  expect(Math.abs(place.lon - 10.45)).toBeLessThan(0.3);
+  expect(Math.abs(place.lat - 51.3)).toBeLessThan(0.5);
+  // One finger is about 10 km wide now
+  await page.touchscreen.tap(size.width / 2 + 20, size.height / 2);
+  await expect.poll(async () => (await picked(page))!.lon - place.lon).toBeGreaterThan(0.1);
+  expect((await picked(page))!.lon - place.lon).toBeLessThan(0.5);
+});

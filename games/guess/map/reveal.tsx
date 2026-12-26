@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ease, fillCanvas, watchSize } from './canvas';
-import { between, fit, project, toScreen, ways, world, type Point, type Size, type View } from './geo';
+import { between, fit, project, REGIONS, toScreen, ways, world, type MapName, type Point, type Size, type View } from './geo';
 import { boxAt, overlap, placeLabels, type Box } from './labels';
 import { paint, readColors } from './paint';
 import { kilometres, noGuess, SHORT } from './texts/de';
 import { COUNTRIES } from './texts/countries.de';
+import { STATES } from './texts/states.de';
 import './map.css';
 
 export interface MapAnswer { lat: number; lon: number; name: string }
@@ -19,6 +20,8 @@ interface Props {
   guesses: readonly MapGuess[];
   /** Left out: everything plays by itself, one after the other. */
   step?: RevealStep;
+  /** The world if it is left out */
+  map?: MapName;
 }
 
 const GLIDE = 2000, PIN = 900, PAUSE = 1000, ANSWER = 2500, GROW = 900;
@@ -36,7 +39,7 @@ type Placed = MapGuess & { lat: number; lon: number };
 const isPlaced = (guess: MapGuess): guess is Placed => guess.lat !== null && guess.lon !== null;
 
 /** The map on the TV that shows who was how close, fills the element around it. */
-export const MapReveal = ({ answer, guesses, step }: Props) => {
+export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<Size | null>(null), [now, setNow] = useState(() => performance.now());
   const placed = guesses.filter(isPlaced), missing = guesses.filter(g => !isPlaced(g));
@@ -51,14 +54,14 @@ export const MapReveal = ({ answer, guesses, step }: Props) => {
 
   useEffect(() => watchSize(root.current!, setSize), []);
 
-  const key = JSON.stringify([answer, guesses, size]);
-  const scene = useMemo(() => size && arrange(size, answer, placed, missing.length > 0, root.current!), [key]);
+  const key = JSON.stringify([answer, guesses, size, map]);
+  const scene = useMemo(() => size && arrange(map, size, answer, placed, missing.length > 0, root.current!), [key]);
 
   // Where the picture comes from and goes to
   const camera = useRef<{ from: View; to: View; start: number } | null>(null), seen = useRef<Size | null>(null);
   if (scene && size && camera.current?.to !== scene.view) {
     const turned = seen.current !== size, first = !camera.current;
-    const from = first ? world(size) : turned ? scene.view : viewAt(camera.current!, now);
+    const from = first ? world(size, REGIONS[map]) : turned ? scene.view : viewAt(camera.current!, now);
     const late = first && step && step !== 'guesses';
     camera.current = { from: late ? scene.view : from, to: scene.view, start: first ? mounted.current : performance.now() };
     seen.current = size;
@@ -82,7 +85,7 @@ export const MapReveal = ({ answer, guesses, step }: Props) => {
     const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = unit(size);
     fillCanvas(canvas.current!, size, ratio);
     const ctx = canvas.current!.getContext('2d', { alpha: false })!;
-    paint(ctx, view, size, ratio, scene.colors, u / 5);
+    paint(ctx, map, view, size, ratio, scene.colors, u / 5);
     ctx.globalAlpha = ease((now - camera.current!.start - GLIDE * 0.7) / (GLIDE * 0.3));
     ctx.font = scene.countryFont;
     ctx.textAlign = 'center';
@@ -157,15 +160,17 @@ const textWidth = (font: string, text: string) => {
   return pencil.measureText(text).width;
 };
 
+const NAMES = { world: COUNTRIES, germany: [...STATES, ...COUNTRIES.filter(([name]) => name !== 'Deutschland')] };
+
 /** Where everything stands once the picture has stopped moving */
-const arrange = (size: Size, answer: MapAnswer | null, guesses: readonly Placed[], strip: boolean, element: Element) => {
+const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: readonly Placed[], strip: boolean, element: Element) => {
   const u = unit(size), dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
   const color = (name: string, otherwise: string) => style.getPropertyValue(`--map-${name}`).trim() || otherwise;
   const all = [
     ...(answer ? [{ ...answer, answer: true, color: color('answer', '#1d7a3e'), km: null, turn: 0 }] : []),
     ...guesses.map((g, turn) => ({ ...g, answer: false, turn })),
   ].map(p => ({ ...p, point: project(p) }));
-  const view = fit(all.map(p => p.point), size, { x: size.width * 0.17, y: size.height * 0.15 }, 24);
+  const view = fit(all.map(p => p.point), size, { x: size.width * 0.17, y: size.height * 0.15 }, REGIONS[map].least, REGIONS[map]);
 
   const labels = all.map(p => {
     const name = textWidth(`700 ${u * (p.answer ? 4.4 : 3.6)}px ${family}`, p.name) + u * 4.2;
@@ -184,7 +189,7 @@ const arrange = (size: Size, answer: MapAnswer | null, guesses: readonly Placed[
   const countryFont = `600 ${u * 3}px ${family}`;
   const taken: Box[] = [...bottom, ...spots.map((s, i) => boxAt(s, labels[i]!.width, labels[i]!.height)), ...labels.map(l => boxAt(l.at, dot * 3, dot * 3))];
   const countries: { name: string; at: Point }[] = [];
-  for (const [long, lat, lon, wide] of COUNTRIES) {
+  for (const [long, lat, lon, wide] of NAMES[map]) {
     const name = SHORT[long] ?? long, at = project({ lat, lon }), p = toScreen(at, view, size), width = textWidth(countryFont, name);
     const box = boxAt(p, width + u * 2, u * 4);
     const inside = box.left > 0 && box.top > 0 && box.right < size.width && box.bottom < size.height;
