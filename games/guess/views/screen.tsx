@@ -8,6 +8,7 @@ import { formatNumber, formatPoints, names, text as frame } from '../../../frame
 import type { ScreenView } from '../rules';
 import { text } from '../texts/de';
 import { kindViews } from './kinds';
+import { Fact } from './pictures';
 
 type Props = ScreenProps<ScreenView>;
 
@@ -139,11 +140,11 @@ export function Screen({ session, view }: Props) {
         <h1 key={n} class={q.text.length > 55 ? 'long' : ''}>{q.text}</h1>
       </header>
       <main key={`${n}-${phase}`}>{showing ? <Reveal view={view} question={q} players={players} /> : <Ask question={q} />}</main>
-      <p class="below" key={`${phase}-${step === 2}`}>
+      {!(showing && q.kind === 'place') && <p class="below" key={`${phase}-${step === 2}`}>
         {showing
-          ? step === 2 && <><span>{view.answer?.fact}</span>{view.credit && <small>{text.photo(view.credit.author, view.credit.license)}</small>}</>
+          ? step === 2 && <Fact view={view} />
           : <span>{view.ready ? text.ready : someDone ? text.waiting(nameOf(players, view.waiting)) : hint}</span>}
-      </p>
+      </p>}
       <Row players={players} view={view} />
     </div>
   );

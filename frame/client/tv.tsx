@@ -68,6 +68,7 @@ export function StartTv({ busy, onNew, onPhone }: { busy: boolean; onNew(): void
         })}
       </div>
       <button type="button" class="corner-link" onClick={onPhone}>{text.iAmPhone}</button>
+      <small class="photo-note">{text.photos}</small>
     </div>
   );
 }

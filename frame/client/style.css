@@ -9,8 +9,12 @@
 html, body, #app { height: 100%; margin: 0; overflow: hidden; }
 body { background: var(--back); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 h1, p, ol { margin: 0; padding: 0; }
+/* Nothing but text fields can be selected or has a text cursor, not even with caret browsing */
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; caret-color: transparent; }
+input { -webkit-user-select: text; user-select: text; caret-color: var(--ink); }
+html.still, html.still * { cursor: none !important; }
 button, input { font: inherit; color: inherit; margin: 0; }
-button { border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 svg { display: block; }
 
 .cushion .face { stroke: none; }
@@ -75,6 +79,7 @@ svg { display: block; }
 html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .screen { position: fixed; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--back); transition: background-color .8s; font-size: 2.2rem; line-height: 1.25; }
 .screen h1 { font-weight: 800; line-height: 1.08; }
+.backdrop { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 .backdrop i { position: absolute; border-radius: 50%; background: rgba(255, 255, 255, .22); animation: drift 26s ease-in-out infinite alternate; }
 .backdrop i:nth-child(1) { width: 52rem; height: 52rem; left: -16rem; top: -22rem; }
 .backdrop i:nth-child(2) { width: 34rem; height: 34rem; right: -9rem; top: 6rem; animation-delay: -9s; }
@@ -95,6 +100,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .game-card b { display: block; font-size: 2.8rem; line-height: 1.2; }
 .game-card span span { font-size: 1.8rem; line-height: 1.3; display: block; }
 .corner-link { position: absolute; left: 6rem; bottom: 2rem; }
+.photo-note { position: absolute; right: 6rem; bottom: 2.6rem; font-size: 1.1rem; max-width: 40rem; text-align: right; }
 .button:focus-visible, .game-card:focus-visible, .corner-link:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
 
 .lobby { text-align: left; }

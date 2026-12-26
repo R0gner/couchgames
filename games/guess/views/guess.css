@@ -90,7 +90,13 @@
 .line-wait u:nth-child(3) { animation-delay: .4s; }
 @keyframes hop { to { transform: translateY(-1.4rem); } }
 
-.kind-place .reveal-map { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: .6rem solid #fff; border-radius: 2rem; overflow: hidden; }
+.kind-place.showing { grid-template-rows: auto 1fr auto; }
+.kind-place .place { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 27rem; grid-gap: 2.4rem; }
+.place-side { display: grid; grid-template-rows: 1fr 1fr; grid-gap: 1.4rem; min-height: 0; }
+.place-photo { position: relative; min-height: 0; }
+.place-fact { font-size: 2.1rem; line-height: 1.25; font-weight: 600; animation: rise .5s both; }
+.place-fact small { display: block; font-size: 1.1rem; font-weight: 400; margin-top: .6rem; }
+.kind-place .reveal-map { min-width: 0; min-height: 0; border: .6rem solid #fff; border-radius: 2rem; overflow: hidden; }
 
 .intro { align-content: center; justify-items: center; }
 .intro h1 { position: relative; font-size: 9rem; letter-spacing: -.02em; animation: pop .8s cubic-bezier(.3, 1.6, .5, 1); }

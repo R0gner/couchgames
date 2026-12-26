@@ -22,6 +22,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   for (let n = 1; n <= 10; n++) {
     await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 10`);
     const kind = (await tv.locator('.screen').getAttribute('class'))!.match(/kind-(\w+)/)![1]!;
+    if (kind === 'amount' && process.env.SHOTS) await tv.waitForTimeout(700);
     if (kind === 'amount') await shot(tv, `tv-3-count-${n}`);
     await papa.locator('.send').waitFor();
     await tv.waitForTimeout(500);

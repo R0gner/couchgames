@@ -1,5 +1,6 @@
 import { AmountPicture } from '../amounts/picture';
-import { hash, type QuestionView } from '../rules';
+import { hash, type QuestionView, type ScreenView } from '../rules';
+import { text } from '../texts/de';
 
 const files = import.meta.glob<string>('../pictures/*.webp', { eager: true, query: '?url', import: 'default' });
 const addresses = new Map(Object.keys(files).map((path) => [hash(path.split('/').pop()!), files[path]!]));
@@ -8,6 +9,11 @@ export function Photo({ question }: { question: QuestionView }) {
   const address = addresses.get(question.picture ?? '');
   return <div class="photo">{address && <img src={address} alt="" />}</div>;
 }
+
+/** The sentence about the answer, and whose photo it is */
+export const Fact = ({ view }: { view: ScreenView }) => (
+  <><span>{view.answer?.fact}</span>{view.credit && <small>{text.photo(view.credit.author, view.credit.license)}</small>}</>
+);
 
 /** Nothing to see, only something to think about */
 export function Wonder({ question }: { question: QuestionView }) {

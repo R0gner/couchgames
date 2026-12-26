@@ -2,7 +2,7 @@ export const text = {
   title: 'Couchgames',
   claim: 'Spiele für alle auf dem Sofa. Das Bild ist hier, gespielt wird mit dem Handy.',
   newRound: 'Neue Runde',
-  soon: 'Weitere Spiele kommen',
+  photos: 'Fotos sind verkleinert und zum Teil zugeschnitten. Namen und Lizenzen stehen bei jeder Auflösung.',
   fullscreen: 'Ganzer Bildschirm',
   cast: 'Auf den Fernseher',
 

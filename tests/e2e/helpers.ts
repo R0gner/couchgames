@@ -16,6 +16,7 @@ export function listen(page: Page): Page {
 export async function newRound(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
   const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
   await tv.goto('/');
+  await shot(tv, 'tv-0-start');
   await tv.getByRole('button', { name: 'Neue Runde' }).click();
   const code = (await tv.locator('.invite-code b').textContent())!;
   return { tv, code };
