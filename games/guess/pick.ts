@@ -1,4 +1,5 @@
 import type { Context } from '../../frame/game';
+import { distance } from './map/geo';
 import { number, share } from './questions/examples';
 import { questions } from './questions/index';
 import type { Question } from './types';
@@ -19,15 +20,15 @@ interface Plan {
 export const PLAN: Readonly<Record<Sort, Plan>> = {
   number: { on: true },
   photo: { on: true },
-  town: { on: false },
-  riddle: { on: false },
+  town: { on: true },
+  riddle: { on: true },
   year: { on: true },
-  country: { on: false },
+  country: { on: true },
   age: { on: false },
-  sound: { on: false },
-  word: { on: false },
-  draw: { on: false, most: 1, inside: true },
-  seconds: { on: false, most: 1, inside: true },
+  sound: { on: true },
+  word: { on: true },
+  draw: { on: true, most: 1, inside: true },
+  seconds: { on: true, most: 1, inside: true },
   amount: { on: true, most: 1, inside: true },
 };
 /** What the game is mostly about, evenly. Those in one list take turns. One of them begins. */
@@ -47,6 +48,14 @@ export const sortOf = (q: Question): Sort => {
   if (q.kind !== 'place') return q.kind;
   if (q.picture) return 'photo';
   return q.id.startsWith('riddle-') ? 'riddle' : 'town';
+};
+
+/** Closer together than this, in km, and the one gives the other away: Bremen and its town musicians */
+export const APART = 30;
+/** Not a town and then its photo, not the flag and then the outline of the same country */
+const sameTarget = (a: Question, b: Question): boolean => {
+  if (a.kind === 'place' && b.kind === 'place') return distance(a, b) < APART;
+  return a.kind === 'country' && b.kind === 'country' && a.country === b.country;
 };
 
 export const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
@@ -90,12 +99,16 @@ export function pilesOf(ctx: Context, count: number, makers: Makers, pool: reado
 
 /** The questions of one game: about 60 % of MAIN, the rest as different as possible, and nothing this group has seen as long as there is something new. */
 export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share]): Question[] {
-  const piles = pilesOf(ctx, count, makers, pool), had = new Map<Sort, number>();
+  const chosen: Question[] = [], piles = pilesOf(ctx, count, makers, pool), had = new Map<Sort, number>();
 
-  const free = (sort: Sort) => PLAN[sort].on && (had.get(sort) ?? 0) < (PLAN[sort].most ?? count) && !!piles.get(sort)?.length;
+  const fits = (q: Question): boolean => !chosen.some((c) => sameTarget(c, q));
+  const free = (sort: Sort) => PLAN[sort].on && (had.get(sort) ?? 0) < (PLAN[sort].most ?? count) && !!piles.get(sort)?.some(fits);
   const times = (sort: Sort) => had.get(sort) ?? 0;
-  const chosen: Question[] = [];
-  const take = (sort: Sort): void => { had.set(sort, times(sort) + 1); chosen.push(piles.get(sort)!.shift()!); };
+  const take = (sort: Sort): void => {
+    had.set(sort, times(sort) + 1);
+    const pile = piles.get(sort)!;
+    chosen.push(pile.splice(pile.findIndex(fits), 1)[0]!);
+  };
   /** One more of whatever there has been the least of, chance decides between equals. false: there is nothing left. */
   const least = (groups: readonly (readonly Sort[])[]): boolean => {
     const total = (group: readonly Sort[]) => group.reduce((sum, s) => sum + times(s), 0);

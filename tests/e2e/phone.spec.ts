@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, join, measure, newRound, phoneContext, problems, shot, start } from './helpers';
+import { answer, asked, join, measure, newRound, phoneContext, problems, shot, start } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`every screen of the phone fits on ${width} x ${height}`, async ({ browser }) => {
@@ -22,17 +22,17 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);
     await measure(host, 'lobby of the host');
     await measure(guest, 'lobby');
-    await start(host, 'Kurz', async (page) => { await measure(page, 'how long'); await shot(page, `${size}-2-length`); });
+    await start(host, 'Lang', async (page) => { await measure(page, 'how long'); await shot(page, `${size}-2-length`); });
     await host.getByRole('button', { name: 'Verstanden' }).waitFor();
     await measure(host, 'intro');
     await host.getByRole('button', { name: 'Verstanden' }).tap();
     const seen = new Set<string>();
-    for (let n = 1; n <= 10; n++) {
-      await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 10`);
+    for (let n = 1; n <= 20; n++) {
+      await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 20`);
       const kind = (await tv.locator('.screen').getAttribute('class'))!.match(/kind-(\w+)/)![1]!;
       const known = seen.has(kind);
       if (!known) await measure(guest, `${kind}: before`);
-      await host.locator('.send').waitFor();
+      await asked(host);
       if (!known) await measure(host, `${kind}: asking`);
       if (!known) await shot(host, `${size}-3-ask-${kind}`);
       await answer(host, '888888');
@@ -46,7 +46,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
         await host.getByRole('button', { name: 'Nein, warten' }).tap();
         // And it is back in the same seat by itself
         await guest.goto(`/#${code}`);
-        await expect(guest.locator('.send')).toBeVisible();
+        await asked(guest);
         await expect(tv.locator('.row-seat')).toHaveCount(2);
       }
       await answer(guest, '1');
@@ -59,7 +59,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
         await shot(host, `${size}-5-result-${kind}`);
       }
       seen.add(kind);
-      await host.getByRole('button', { name: n < 10 ? 'Nächste Frage' : 'Zum Ergebnis' }).tap({ timeout: 2500 }).catch(() => undefined);
+      await host.getByRole('button', { name: n < 20 ? 'Nächste Frage' : 'Zum Ergebnis' }).tap({ timeout: 2500 }).catch(() => undefined);
     }
     await host.getByRole('button', { name: 'Nochmal' }).waitFor();
     await measure(host, 'end of the host');

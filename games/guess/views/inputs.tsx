@@ -2,7 +2,8 @@ import { useState } from 'preact/hooks';
 import { Button, Keypad } from '../../../frame/client/parts';
 import { formatNumber } from '../../../frame/texts/de';
 import type { LatLon } from '../kinds';
-import { MapInput } from '../map/input';
+import { countryName } from '../map/countries';
+import { CountryInput, MapInput } from '../map/input';
 import { text } from '../texts/de';
 import type { InputProps } from './kinds';
 
@@ -16,29 +17,52 @@ const yearProblem = (typed: string): string => {
 export function NumberInput({ question, start, onSend }: InputProps) {
   const [typed, setTyped] = useState(typeof start === 'number' ? String(start) : '');
   const year = question.kind === 'year', problem = year ? yearProblem(typed) : '';
-  const ready = year ? typed.length === 4 && !problem : !!typed;
+  const digits = { year: 4, age: 3 }[question.kind as string] ?? 6, hint = { year: text.typeYear, age: text.typeAge }[question.kind as string] ?? text.typeNumber;
+  const tooOld = question.kind === 'age' && Number(typed) > 120;
+  const ready = year ? typed.length === 4 && !problem : !!typed && !tooOld;
   return (
     <div class="ask ask-number">
       <div class="ask-top">
         <h1 class={question.text.length > 60 ? 'long' : ''}>{question.text}</h1>
         <output class={typed ? '' : 'empty'}>
-          {typed ? <><b>{year ? typed : formatNumber(Number(typed))}</b>{!year && <span>{question.unit}</span>}</> : <span>{year ? text.typeYear : text.typeNumber}</span>}
+          {typed ? <><b>{year ? typed : formatNumber(Number(typed))}</b>{!year && <span>{question.kind === 'age' ? text.years : question.unit}</span>}</> : <span>{hint}</span>}
         </output>
-        {problem && <p class="wrong">{problem}</p>}
+        {(problem || tooOld) && <p class="wrong">{problem || text.tooOld}</p>}
       </div>
-      <Keypad value={typed} digits={year ? 4 : 6} onChange={setTyped} />
+      <Keypad value={typed} digits={digits} onChange={setTyped} />
       <Button class="send" disabled={!ready} onClick={() => onSend(Number(typed))}>{text.send}</Button>
     </div>
   );
 }
 
 export function PlaceInput({ question, start, onSend }: InputProps) {
-  const [place, setPlace] = useState<LatLon | null>(start && typeof start === 'object' ? start : null);
+  const [place, setPlace] = useState<LatLon | null>(start && typeof start === 'object' && 'lat' in start ? start : null);
   return (
     <div class="ask ask-place">
       <div class="ask-top"><h1 class={question.text.length > 80 ? 'longest' : 'long'}>{question.text}</h1></div>
       <div class="ask-map"><MapInput map={question.map} value={place} onChange={setPlace} /></div>
       <Button class="send" disabled={!place} onClick={() => place && onSend(place)}>{place ? text.send : text.tapMap}</Button>
+    </div>
+  );
+}
+
+export function CountryAnswer({ question, start, onSend }: InputProps) {
+  const [code, setCode] = useState(typeof start === 'string' ? start : null);
+  return (
+    <div class="ask ask-place">
+      <div class="ask-top"><h1 class="long">{question.text}</h1></div>
+      <div class="ask-map"><CountryInput value={code} onChange={setCode} /></div>
+      <Button class="send" disabled={!code} onClick={() => code && onSend(code)}>{code ? text.thisCountry(countryName(code)) : text.tapCountry}</Button>
+    </div>
+  );
+}
+
+/** One tap chooses and sends, it can be changed afterwards */
+export function ChoiceInput({ question, start, onSend }: InputProps) {
+  return (
+    <div class="ask ask-choice">
+      <div class="ask-top"><h1>{question.text}</h1></div>
+      <div class="choices">{question.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
     </div>
   );
 }

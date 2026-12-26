@@ -45,3 +45,27 @@ const sounds = {
 };
 export type SoundName = keyof typeof sounds;
 export const play = (name: SoundName): void => { if (audio?.state === 'running') sounds[name](); };
+
+/** false: nobody has clicked on this page yet, so the browser keeps it silent */
+export const soundReady = (): boolean => audio?.state === 'running';
+
+const recordings = new Map<string, Promise<AudioBuffer>>();
+
+/** Plays a recording, as loud as it is. Gives back how to stop it. There is no <audio>, the Content Security Policy has no media-src. */
+export async function playFile(address: string, onEnd: () => void): Promise<() => void> {
+  if (!audio) throw new Error('nobody has clicked yet');
+  const at = audio;
+  let recording = recordings.get(address);
+  if (!recording) {
+    // Old Safari only knows the callbacks
+    recording = fetch(address).then((r) => r.arrayBuffer()).then((data) => new Promise<AudioBuffer>((done, failed) => { void at.decodeAudioData(data, done, failed); }));
+    recordings.set(address, recording);
+    recording.catch(() => recordings.delete(address));
+  }
+  const source = at.createBufferSource();
+  source.buffer = await recording;
+  source.connect(at.destination);
+  source.onended = onEnd;
+  source.start();
+  return () => { source.onended = null; try { source.stop(); } catch { /* is over */ } };
+}

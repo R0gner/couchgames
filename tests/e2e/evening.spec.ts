@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { answer, join, newRound, problems, shot, start } from './helpers';
+import { KINDS, answer, asked, join, newRound, problems, shot, start } from './helpers';
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
   const { tv, code } = await newRound(browser);
@@ -14,28 +14,30 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(papa, 'phone-1-waiting');
   await expect(papa.getByText('Max startet gleich')).toBeVisible();
   await expect(papa.getByRole('button', { name: 'Los geht' })).toHaveCount(0);
-  await start(max);
+  await start(max, 'Lang');
   await expect(tv.getByRole('heading', { name: 'Schätz mal' })).toBeVisible();
   await shot(papa, 'phone-2-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
 
   // Pictures need the animations to be over, one round of every kind is enough
   const seen = new Set<string>();
-  for (let n = 1; n <= 10; n++) {
-    await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 10`);
+  let changed = false;
+  for (let n = 1; n <= 20; n++) {
+    await expect(tv.locator('.count')).toHaveText(`Frage ${n} von 20`);
     const kind = (await tv.locator('.screen').getAttribute('class'))!.match(/kind-(\w+)/)![1]!;
     const pictures = !!process.env.SHOTS && !seen.has(kind);
     seen.add(kind);
     if (kind === 'amount' && pictures) await tv.waitForTimeout(700);
     if (kind === 'amount') await shot(tv, `tv-3-count-${n}`);
-    await papa.locator('.send').waitFor();
+    await asked(papa);
     if (pictures) await tv.waitForTimeout(700);
     await shot(tv, `tv-3-ask-${n}-${kind}`);
     await shot(papa, `phone-3-ask-${n}-${kind}`);
     await answer(papa, '300');
     await expect(tv.locator('[data-player=Papa]')).toHaveClass(/done/);
     // It can be changed until everybody is done
-    if (n === 1) {
+    if (kind === 'number' && !changed) {
+      changed = true;
       await shot(papa, 'phone-4-sent');
       await papa.getByRole('button', { name: 'Ändern' }).tap();
       await papa.getByRole('button', { name: 'Letzte Ziffer' }).tap();
@@ -53,10 +55,12 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
     await expect(tv.locator('.showing.step-2')).toBeVisible();
     await expect(max.getByRole('heading')).toHaveText(/\d+ Punkte?/);
     if (pictures) { await tv.waitForTimeout(2700); await shot(tv, `tv-6-points-${n}-${kind}`); await shot(max, `phone-5-result-${n}-${kind}`); }
-    const go = max.getByRole('button', { name: n < 10 ? 'Nächste Frage' : 'Zum Ergebnis' });
+    const go = max.getByRole('button', { name: n < 20 ? 'Nächste Frage' : 'Zum Ergebnis' });
     // With the clock of the tests it may already have gone on by itself
     await go.tap({ timeout: 2500 }).catch(() => undefined);
   }
+  // The longest game has some of everything that is switched on
+  expect(Array.from(seen).sort()).toEqual(KINDS);
   await expect(tv.locator('.rank')).toHaveCount(3);
   if (process.env.SHOTS) await tv.waitForTimeout(4500);
   await shot(tv, 'tv-7-end');
@@ -64,7 +68,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(papa, 'phone-6-end');
   await max.getByRole('button', { name: 'Anderes Spiel' }).tap();
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
-  await start(max, 'Lang');
+  await start(max);
   await expect(papa.getByText('Schau jetzt auf den Fernseher')).toBeVisible();
   expect(problems).toEqual([]);
 });

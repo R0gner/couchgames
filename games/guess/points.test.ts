@@ -36,6 +36,7 @@ test('the closest one gets at least 20, nobody more than 100', () => {
   expect(award({ a: 3.2, b: 1, c: 0.2 })).toEqual({ a: 20, b: 1, c: 0 });
   expect(award({ a: 3.2, b: 3.2 })).toEqual({ a: 20, b: 20 });
   expect(award({ a: 63.7, b: 19 })).toEqual({ a: 64, b: 19 });
+  expect(award({ a: 0, b: 0 })).toEqual({ a: 0, b: 0 });
   expect(award({ a: 100 })).toEqual({ a: 100 });
   expect(award({})).toEqual({});
 });

@@ -46,3 +46,22 @@ test('on a laptop as well', async ({ browser }) => {
   await expect(page.getByRole('heading', { name: 'Ausprobieren' })).toBeVisible();
   expect(problems).toEqual([]);
 });
+
+test('a sound plays by itself and again when the host wants to', async ({ browser }) => {
+  const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
+  await page.goto('/#test');
+  await page.getByRole('button', { name: /^Geräusch/ }).click();
+  const playing = page.locator('.listen .playing');
+  await expect(playing).toBeVisible();
+  await shot(page, 'sound-ask');
+  await expect(playing).toHaveCount(0, { timeout: 20_000 });
+  await page.getByRole('button', { name: 'Nochmal anhören' }).click();
+  await expect(playing).toBeVisible();
+  await expect(page.getByText('Einmal auf diese Seite klicken')).toHaveCount(0);
+  await page.locator('.choices button').first().click();
+  await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
+  await expect(page.locator('.tiles .right')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.trial-phone').getByRole('heading')).toHaveText(/Punkte?$/, { timeout: 20_000 });
+  await shot(page, 'sound-result');
+  expect(problems).toEqual([]);
+});

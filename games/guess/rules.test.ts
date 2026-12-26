@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 import { ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
-import { LENGTHS, PLAN, USUAL, pick, sortOf } from './pick';
-import { amount, number, place, share, year } from './questions/examples';
-import { guess, type State } from './rules';
+import { distance } from './map/geo';
+import { APART, LENGTHS, PLAN, USUAL, pick, sortOf } from './pick';
+import { age, amount, country, draw, number, place, seconds, share, sound, word, year } from './questions/examples';
+import { guess, makersFor, type State } from './rules';
 import { TIME } from './shared';
 import type { Question } from './types';
 
@@ -36,7 +37,7 @@ test('fifteen questions, nothing twice, the first one is easy to explain', () =>
 
 test('a game of every length is mixed as PLAN says', () => {
   const { ctx } = table(['A']);
-  const makers = { amount: () => ({ ...amount, id: `a${ctx.random()}` }) };
+  const makers = makersFor(ctx);
   for (const count of LENGTHS) for (let game = 0; game < 100; game++) {
     const all = pick(ctx, count, makers), sorts = all.map(sortOf), kinds = all.map((q) => q.kind);
     expect(all).toHaveLength(count);
@@ -44,12 +45,19 @@ test('a game of every length is mixed as PLAN says', () => {
     for (const s of sorts) expect(PLAN[s].on, s).toBe(true);
     for (const s of new Set(sorts)) expect(sorts.filter((x) => x === s).length).toBeLessThanOrEqual(PLAN[s].most ?? count);
     for (const s of [sorts[0]!, sorts[count - 1]!]) expect(PLAN[s].inside).toBeFalsy();
+    const places = all.filter((q) => q.kind === 'place');
+    places.forEach((a, i) => places.slice(i + 1).forEach((b) => expect(distance(a, b), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(APART)));
     expect(['number', 'place', 'year']).toContain(kinds[0]);
     kinds.slice(1).forEach((k, i) => expect(k).not.toBe(kinds[i]));
   }
   for (const [option, length] of [[20, 20], [10, 10], [undefined, USUAL], ['20', USUAL], [1e9, USUAL]] as const) {
     expect((guess.start(ctx, option) as State).questions).toHaveLength(length);
   }
+  // The flag and the outline of the same country are too easy together
+  const twice = Array.from({ length: 12 }, (_, i) => [{ ...country, id: `flag-${i}`, country: `C${i >> 1}` }, { ...number, id: `n${i}` }]).flat();
+  const names = pick(ctx, 10, {}, twice).filter((q) => q.kind === 'country').map((q) => (q as { country: string }).country);
+  expect(names.length).toBeGreaterThan(2);
+  expect(new Set(names).size).toBe(names.length);
   // Only one kind left: better the same again than no game
   const only = Array.from({ length: 12 }, (_, i) => ({ ...number, id: `n${i}` }));
   expect(pick(ctx, 10, {}, only)).toHaveLength(10);
@@ -176,6 +184,71 @@ test('no answer is in any view before it is revealed', () => {
   }
   expect(state.phase).toBe('end');
   expect(revealed).toBeGreaterThan(20);
+});
+
+const DRAWING = [[10, 10, 90, 10, 90, 90, 10, 90, 10, 10]];
+
+test('no kind tells its answer too early', () => {
+  const { ctx, state, wait, send } = table(['A', 'B'], [{ ...age, answer: 97, fact: 'FACT' }, { ...sound, fact: 'FACT' }, { ...word, answer: 'SECRET', fact: 'FACT' }, { ...country, fact: 'FACT' }, draw]);
+  const guesses: Record<string, unknown> = { age: 55, sound: 'Eule', word: 'Mond', country: 'BR', draw: DRAWING };
+  const revealed = new Set<string>();
+  for (let i = 0; i < 4000 && state.phase !== 'end'; i++) {
+    wait(250);
+    if ((state.phase as string) === 'end') break;
+    const q = state.questions[state.at]!, tv = guess.screen(state, ctx) as { question: { shape?: string; visible?: boolean } }, phones = ['A', 'B'].map((p) => JSON.stringify(guess.phone(state, p, ctx)));
+    if (state.phase === 'show' && state.step >= 1) { revealed.add(q.kind); continue; }
+    for (const view of [JSON.stringify(tv), ...phones]) expect(view).not.toMatch(/FACT|SECRET|"answer":[^n]|example\.|https:|Niemand|97|PE|Peru/);
+    // The shape is on the TV for some seconds only, and never on a phone
+    phones.forEach((p) => expect(p).not.toContain('star'));
+    if (q.kind === 'draw' && state.phase !== 'intro') expect(tv.question.shape).toBe(tv.question.visible ? 'star' : undefined);
+    if (state.phase === 'ask') { send('A', guesses[q.kind]); if (i % 40 === 0) send('B', guesses[q.kind]); }
+  }
+  expect(state.phase).toBe('end');
+  expect([...revealed].sort()).toEqual(['age', 'country', 'draw', 'sound', 'word']);
+});
+
+test('the order of the answers to choose from says nothing', () => {
+  const first = Array.from({ length: 200 }, (_, i) => {
+    const { ctx, state } = table(['A'], [{ ...sound, id: `s${i}` }]);
+    state.phase = 'ask';
+    const phone = guess.phone(state, 'A', ctx) as { question: { options: string[] } }, tv = guess.screen(state, ctx) as { question: { options: string[] } };
+    expect(phone.question.options).toEqual(tv.question.options);
+    return phone.question.options.indexOf('Specht');
+  });
+  for (const at of [0, 1, 2, 3]) expect(first.filter((x) => x === at).length).toBeGreaterThan(25);
+});
+
+test('nonsense is ignored in every kind', () => {
+  for (const q of [age, country, sound, word, draw, seconds]) {
+    const { state, wait, send } = table(['A'], [q]);
+    wait(TIME.intro + 7000);
+    for (const v of [0, -1, 1e9, '', '   ', 'x'.repeat(5000), null, undefined, NaN, {}, [], [[]], [['a', 'b']], [[1, 2, NaN, 4]], [Array(5000).fill(1)], { lat: 1, lon: 2 }]) send('A', v);
+    expect(state.guesses, q.kind).toEqual({});
+  }
+});
+
+test('what was stopped stays, and only the host can hear a sound again', () => {
+  const { ctx, state, wait, send, move } = table(['A', 'B'], [seconds, sound]);
+  wait(TIME.intro + 500);
+  send('A', 6.8);
+  send('A', 7);
+  move('A', { t: 'edit' });
+  move('A', { t: 'hear' });
+  expect([state.guesses.A, state.again]).toEqual([6.8, 0]);
+  expect(guess.phone(state, 'A', ctx)).toMatchObject({ change: false, hear: false });
+  send('B', 9);
+  while (state.at === 0) wait(250);
+  move('B', { t: 'hear' });
+  expect(state.again).toBe(0);
+  move('A', { t: 'hear' });
+  expect(state.again).toBe(1);
+  expect(guess.screen(state, ctx)).toMatchObject({ again: 1 });
+  send('A', 'Eule');
+  send('B', 'Taube');
+  while (state.phase === 'ask' || state.step < 2) wait(250);
+  // Wrong is wrong, there is no closest one
+  expect(state.points).toMatchObject({ A: expect.any(Number) });
+  expect((guess.phone(state, 'A', ctx) as { result: { points: number } }).result.points).toBe(0);
 });
 
 test('points: at most 100 for a question a whole game ends by itself', () => {

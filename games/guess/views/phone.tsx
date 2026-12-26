@@ -31,23 +31,30 @@ function Ask({ session, view, you, move }: Props) {
         <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
           <p class="big-value">{kind.say(view.mine, q)}</p>
           <p>{others ? text.waiting(others) : text.ready}</p>
-          <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>
+          {view.change && <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
+          {view.hear && <Button kind="second" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
           {view.skip && others && <Skip who={others} onYes={() => move({ t: 'skip' })} />}
         </Message>
       </div>
     );
   }
-  if (q.kind === 'amount' && q.visible) return <LookAtTv title={text.lookNow}><p>{text.counting}</p></LookAtTv>;
-  return <div class="phone"><kind.Input key={view.n} question={q} start={view.mine} onSend={(value) => move({ t: 'guess', value })} /></div>;
+  if (q.visible) return <LookAtTv title={q.kind === 'draw' ? text.remember : text.lookNow}><p>{q.kind === 'draw' ? text.drawSoon : text.counting}</p></LookAtTv>;
+  return (
+    <div class={`phone ${view.hear ? 'with-hear' : ''}`}>
+      <kind.Input key={view.n} question={q} start={view.mine} onSend={(value) => move({ t: 'guess', value })} />
+      {view.hear && <Button kind="quiet" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
+    </div>
+  );
 }
 
 function Result({ session, view, you, move }: Props) {
-  const q = view.question!, me = session.players.find((p) => p.id === you)!, r = view.result;
+  const q = view.question!, me = session.players.find((p) => p.id === you)!, r = view.result, right = r && viewsOf(q.kind).answer?.(r.answer, q);
+  const words = r && (r.off === undefined ? closeness(q.kind, r.points, !!right) : r.off === 0 ? text.exact : text.off(q.kind, r.off));
   return (
     <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />} title={r ? formatPoints(r.points) : text.noGuess}>
-        {r ? <p>{r.off === 0 ? text.exact : text.off(q.kind, r.off)}</p> : <p>{text.noGuessMore}</p>}
-        {r && r.off > 0 && <p>{text.right} <b>{viewsOf(q.kind).answer(r.answer, q)}</b></p>}
+        {r ? words && <p>{words}</p> : <p>{text.noGuessMore}</p>}
+        {r && right && words !== text.exact && <p>{text.right} <b>{right}</b></p>}
         {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
       </Message>
     </div>
@@ -67,6 +74,13 @@ function End({ session, view, you, isHost, again, lobby }: Props) {
     </div>
   );
 }
+
+/** For the kinds that do not say how far away: right, or nearly, or nothing */
+const closeness = (kind: string, points: number, known: boolean): string => {
+  if (points === 100 && known) return text.exact;
+  if (kind === 'country' && points === 60) return text.neighbour;
+  return kind === 'word' && points > 0 ? text.almost : '';
+};
 
 export function Phone(props: Props) {
   const { view, move } = props;

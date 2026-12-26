@@ -6,32 +6,67 @@ import type { QuestionView, ScreenView } from '../rules';
 import type { Question } from '../types';
 import { text } from '../texts/de';
 import { formatNumber } from '../../../frame/texts/de';
-import { NumberInput, PlaceInput } from './inputs';
+import { COLORS } from '../../../frame/client/parts';
+import type { Drawing } from '../draw/drawing';
+import { DrawInput } from '../draw/input';
+import { DrawPicture, DrawReveal, type DrawGuess } from '../draw/show';
+import { drawText } from '../draw/texts/de';
+import { secondsText } from '../seconds/texts/de';
+import { TIME } from '../shared';
+import { WordInput } from '../words/input';
+import { WordReveal } from '../words/reveal';
+import { quoted } from '../words/texts/de';
+import { ChoiceReveal, SoundAsk } from './choice';
+import { CountryPicture } from '../flags/picture';
+import { countryName } from '../map/countries';
+import { ChoiceInput, CountryAnswer, NumberInput, PlaceInput } from './inputs';
 import { LineReveal } from './line';
-import { PlaceReveal } from './place';
+import { CountryReveals, PlaceReveal } from './place';
 import { SecondsInput } from '../seconds/input';
-import { Clock, Photo, PlaceAsk, Scene, Wonder } from './pictures';
+import { Clock, Photo, PlaceAsk, Scene, Wonder, WordAsk } from './pictures';
 
 export interface InputProps { question: QuestionView; start: Guess | null; onSend(value: Guess): void }
 export interface RevealProps { view: ScreenView; question: QuestionView; players: Seat[] }
 
 interface KindViews {
   Input: ComponentType<InputProps>;
-  Ask: ComponentType<{ question: QuestionView }>;
+  Ask: ComponentType<{ question: QuestionView; again: number }>;
   Reveal: ComponentType<RevealProps>;
   /** The guess in words, for "Abgeschickt" */
   say(guess: Guess, question: QuestionView): string;
-  /** The answer in words */
-  answer(view: { value: Guess; name?: string }, question: QuestionView): string;
+  /** The answer in words, for the kinds that have one */
+  answer?(view: { value: Guess; name?: string }, question: QuestionView): string;
 }
 
 const withUnit = (g: Guess, q: QuestionView) => `${formatNumber(g as number)} ${q.unit}`.trim();
+
+/** Everybody who has guessed, for the reveals of the kinds that bring their own */
+const who = (view: ScreenView, players: Seat[]) => players.reduce<{ id: string; name: string; color: string; value: Guess; points: number }[]>((all, p) => {
+  const g = view.guesses.find((x) => x.id === p.id);
+  return g ? all.concat({ id: p.id, name: p.name, color: COLORS[p.color]!, value: g.value, points: g.points ?? 0 }) : all;
+}, []);
+const later = (i: number) => TIME.beforeGuesses + i * TIME.perGuess;
 
 const views: Partial<Record<Question['kind'], KindViews>> = {
   number: { Input: NumberInput, Ask: Wonder, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   amount: { Input: NumberInput, Ask: Scene, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   year: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
-  seconds: { Input: ({ question, onSend }) => <SecondsInput question={question} onSend={onSend} />, Ask: Clock, Reveal: LineReveal, say: (g) => text.seconds(g as number), answer: (a) => text.seconds(a.value as number) },
+  seconds: { Input: ({ question, onSend }) => <SecondsInput question={question} onSend={onSend} />, Ask: Clock, Reveal: LineReveal, say: () => secondsText.sent, answer: (a) => text.seconds(a.value as number) },
+  age: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => text.age(g as number), answer: (a) => text.age(a.value as number) },
+  country: { Input: CountryAnswer, Ask: ({ question }) => <div class="country"><CountryPicture show={question.show ?? 'flag'} picture={question.picture ?? ''} /></div>, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
+  sound: { Input: ChoiceInput, Ask: SoundAsk, Reveal: ChoiceReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  draw: {
+    Input: ({ question, start, onSend }) => <DrawInput question={question} start={start as Drawing | null} onSend={onSend} />,
+    Ask: ({ question }) => <DrawPicture shape={question.shape} />,
+    Reveal: ({ view, question, players }) => <DrawReveal shape={question.shape ?? ''} step={view.step as 0 | 1 | 2} guesses={who(view, players) as DrawGuess[]} delay={later} />,
+    say: () => drawText.sent,
+  },
+  word: {
+    Input: ({ question, start, onSend }) => <WordInput text={question.text} value={start as string | null} onSend={onSend} />,
+    Ask: WordAsk,
+    Reveal: ({ view, question, players }) => <WordReveal question={question.text} answer={view.answer ? (view.answer.value as string) : null} guesses={who(view, players).map((g) => ({ ...g, text: g.value as string }))} delay={later} />,
+    say: (g) => quoted(g as string), answer: (a) => quoted(a.value as string),
+  },
   place: { Input: PlaceInput, Ask: PlaceAsk, Reveal: PlaceReveal, say: () => text.sentPlace, answer: (a) => a.name ?? '' },
 };
 

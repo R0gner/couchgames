@@ -5,7 +5,7 @@ import { play } from '../../../frame/client/sound';
 import { formatNumber } from '../../../frame/texts/de';
 import type { GuessView } from '../rules';
 import { TIME } from '../shared';
-import { decimal } from '../texts/de';
+import { secondsText } from '../seconds/texts/de';
 import { viewsOf, type RevealProps } from './kinds';
 import { Photo, Scene } from './pictures';
 
@@ -46,10 +46,10 @@ const NARROW_EDGE = 16, NARROW_LABEL = 28;
 
 export function LineReveal({ view, question, players }: RevealProps) {
   const value = (g: GuessView) => g.value as number, answer = view.answer ? (view.answer.value as number) : null;
-  const year = question.kind === 'year', say = { year: String, seconds: decimal }[question.kind as string] ?? formatNumber, { step, guesses } = view;
+  const year = question.kind === 'year', say = { year: String, seconds: secondsText.value }[question.kind as string] ?? formatNumber, { step, guesses } = view;
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
-  const Picture = year ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
+  const Picture = year || question.kind === 'age' ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
   const x = (v: number) => edge + at(v) * (100 - 2 * edge);
   const row = rows(guesses.map((g) => x(value(g))), Picture ? NARROW_LABEL : LABEL), count = Math.max(1, ...row.map((r) => r + 1));
   const pitch = Math.min(5.4, HEIGHT / count), best = Math.max(...guesses.map((g) => g.points ?? 0));
@@ -84,7 +84,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
       <div class="line-axis" />
       <div class="line-answer-space">
         {answer !== null && view.answer
-          ? <Answer at={x(answer)}>{viewsOf(question.kind).answer(view.answer, question)}</Answer>
+          ? <Answer at={x(answer)}>{viewsOf(question.kind).answer?.(view.answer, question) ?? ''}</Answer>
           : <div class="line-wait" style={{ '--delay': `${TIME.beforeGuesses + guesses.length * TIME.perGuess}ms` }}><u /><u /><u /></div>}
       </div>
     </div>

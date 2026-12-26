@@ -1,5 +1,8 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
+/** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
+export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? 'age').split(',').includes(k));
+
 /** With SHOTS=<folder> the tests save what every screen looks like */
 export const shot = async (page: Page, name: string): Promise<void> => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
@@ -46,17 +49,39 @@ export async function start(host: Page, length = 'Kurz', before?: (page: Page) =
   await host.getByRole('button', { name: length }).tap();
 }
 
+/** What people answer with: whichever of these is on the phone */
+const INPUTS = '.ask, .seconds, form.word';
+export const asked = (page: Page): Promise<void> => page.locator(INPUTS).first().waitFor();
+
 /** Answers whatever is asked, and sends it */
 export async function answer(page: Page, number = '450'): Promise<void> {
-  const send = page.locator('.send');
-  await send.waitFor();
-  if (await page.locator('.ask-map').count()) await page.locator('.map-input').tap({ position: { x: 150, y: 120 } });
-  else {
-    const year = await page.getByText('Tippe ein Jahr').count();
-    for (const d of year ? '1975' : number) await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
-  }
-  await expect(send).toBeEnabled();
-  await send.tap();
+  await asked(page);
+  const send = page.locator('.send'), there = async (selector: string) => (await page.locator(selector).count()) > 0;
+  const input = async (): Promise<void> => {
+    if (await there('.seconds')) {
+      const button = page.locator('.seconds button');
+      await button.tap();
+      await page.waitForTimeout(900);
+      await button.tap();
+      return;
+    }
+    if (await there('.choices')) { await page.locator('.choices button').nth(Number(number) % 3).tap(); return; }
+    if (await there('form.word')) await page.locator('form.word input').fill(number === '300' ? 'Gold im Mund' : 'ganz viel Kuchen');
+    else if (await there('.draw-paper')) {
+      const box = (await page.locator('.draw-paper').boundingBox())!, at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
+      await page.mouse.move(...at(0.2, 0.2));
+      await page.mouse.down();
+      for (const [x, y] of [[0.8, 0.25], [0.7, 0.8], [0.25, 0.7], [0.2, 0.2]] as const) await page.mouse.move(...at(x, y), { steps: 4 });
+      await page.mouse.up();
+    } else if (await there('.map-input')) await page.locator('.map-input').tap({ position: { x: 215, y: 150 } });
+    else {
+      const typed = (await there('text=Tippe ein Jahr')) ? '1975' : (await there('text=Tippe ein Alter')) ? '64' : number;
+      for (const d of typed) await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
+    }
+    await expect(send).toBeEnabled();
+    await send.tap();
+  };
+  await input();
   await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
 }
 
@@ -74,7 +99,7 @@ export async function measure(page: Page, what: string): Promise<void> {
       if (e.tagName !== 'INPUT' && !(e instanceof SVGElement) && e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`too wide: ${name}`);
       if (e.textContent && !(e instanceof SVGElement) && parseFloat(getComputedStyle(e).fontSize) < 20) out.push(`small text: ${name}`);
     });
-    const parts = Array.from(document.querySelectorAll('.message-words > *, .ask > *, .ask-top > *, .form > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
+    const parts = Array.from(document.querySelectorAll('.message-words > *, .ask > *, .ask-top > *, .choices > *, .phone > .button, .form > *, .word > *, .seconds > *')).map((e) => ({ e, r: e.getBoundingClientRect() }));
     parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
       if (a.e.contains(b.e) || b.e.contains(a.e)) return;
       if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);

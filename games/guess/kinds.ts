@@ -1,21 +1,34 @@
 /** What is different between the kinds of questions, as far as the rules go. What they look like is in views/kinds.tsx. */
 import { distance, townPoints } from './map/geo';
+import { countryPoints, isCountry } from './map/countries';
+import { secondsFor as amountSeconds } from './amounts/make';
+import type { Drawing } from './draw/drawing';
+import * as drawing from './draw/make';
 import * as seconds from './seconds/make';
-import { numberPoints, placePoints, ratioPoints, yearPoints } from './points';
+import { secondsOff } from './seconds/rules';
+import { checkWord, wordPoints } from './words/match';
+import { agePoints, numberPoints, placePoints, ratioPoints, yearPoints } from './points';
 import { hash } from './shared';
-import type { AmountQuestion, NumberQuestion, PlaceQuestion, Question, SecondsQuestion, YearQuestion } from './types';
+import type {
+  AgeQuestion, AmountQuestion, CountryQuestion, DrawQuestion, NumberQuestion, PlaceQuestion, Question, SecondsQuestion, SoundQuestion, WordQuestion, YearQuestion,
+} from './types';
 
 export interface LatLon { lat: number; lon: number }
-export type Guess = number | LatLon;
+/** A number, a spot on the map, words or the code of a country, or a drawing */
+export type Guess = number | LatLon | string | Drawing;
 
 export interface Kind<Q extends Question = Question> {
   /** The guess as it may be kept, null for nonsense. It comes straight from a browser. */
-  check(value: unknown, today: number): Guess | null;
+  check(value: unknown, today: number, q: Q): Guess | null;
   points(q: Q, guess: Guess, today: number): number;
-  /** How far away: steps, years, kilometres */
-  off(q: Q, guess: Guess): number;
+  /** How far away: steps, years, kilometres. Not every kind has that. */
+  off?(q: Q, guess: Guess): number;
+  /** So many seconds the TV shows something, and then no more. The phones may answer after that. */
+  seconds?(q: Q): number;
+  /** Cannot be changed any more once it is sent */
+  final?: true;
   /** More for the view during the question than its text. tv is only sent to the TV, both to everybody. Never the answer. */
-  tv?(q: Q): QuestionExtra;
+  tv?(q: Q, visible: boolean): QuestionExtra;
   both?(q: Q): QuestionExtra;
   /** All that belongs to the answer. Goes out only once it is revealed. */
   answer(q: Q): Answer;
@@ -23,8 +36,18 @@ export interface Kind<Q extends Question = Question> {
 export interface QuestionExtra {
   /** Which map */
   map?: 'world' | 'germany';
-  /** Opaque name of the photo */
+  /** Opaque name of the photo or the flag */
   picture?: string;
+  /** What is to see of a country */
+  show?: 'flag' | 'outline';
+  /** What amounts/ needs to draw, while it is visible */
+  scene?: AmountQuestion;
+  /** What draw/ shows, while it is visible */
+  shape?: string;
+  /** Opaque name of the file */
+  sound?: string;
+  /** Answers to choose from */
+  options?: string[];
 }
 export interface Answer {
   value: Guess;
@@ -43,9 +66,12 @@ const number: Kind<NumberQuestion> = {
   answer: (q) => ({ value: q.answer, fact: q.fact }),
 };
 const amount: Kind<AmountQuestion> = {
-  check: number.check,
+  check: (v) => whole(v, 1, 999_999),
   points: (q, g) => ratioPoints(q.answer, g as number),
   off: (q, g) => Math.abs((g as number) - q.answer),
+  seconds: (q) => amountSeconds(q.answer),
+  // The TV has to know what it draws. The phones do not.
+  tv: (q, visible) => (visible ? { scene: q } : {}),
   answer: (q) => ({ value: q.answer }),
 };
 const year: Kind<YearQuestion> = {
@@ -71,10 +97,45 @@ const place: Kind<PlaceQuestion> = {
 const secondsKind: Kind<SecondsQuestion> = {
   check: (v) => seconds.check(v),
   points: (q, g) => seconds.points(q, g as number),
-  off: (q, g) => Math.round(Math.abs((g as number) - q.answer) * 10) / 10,
+  off: (q, g) => secondsOff(q.answer, g as number),
+  final: true,
   answer: (q) => ({ value: q.answer }),
 };
 
+const draw: Kind<DrawQuestion> = {
+  check: (v) => drawing.check(v),
+  points: (q, g) => drawing.points(q, g as Drawing),
+  seconds: () => drawing.SHOW_SECONDS,
+  tv: (q, visible) => (visible ? { shape: q.shape } : {}),
+  answer: (q) => ({ value: '', name: q.shape }),
+};
+const age: Kind<AgeQuestion> = {
+  check: (v) => whole(v, 1, 120),
+  points: (q, g) => agePoints(q.answer, g as number),
+  off: (q, g) => Math.abs((g as number) - q.answer),
+  tv: (q) => ({ picture: hash(q.picture.file) }),
+  answer: (q) => ({ value: q.answer, name: q.name, fact: q.fact }),
+};
+const country: Kind<CountryQuestion> = {
+  check: (v) => (isCountry(v) ? v : null),
+  points: (q, g) => countryPoints(q.country, g as string),
+  tv: (q) => ({ picture: hash(q.country), show: q.show }),
+  answer: (q) => ({ value: q.country, name: q.name, fact: q.fact }),
+};
+const sound: Kind<SoundQuestion> = {
+  check: (v, _today, q) => (typeof v === 'string' && q.options.includes(v) ? v : null),
+  points: (q, g) => (g === q.answer ? 100 : 0),
+  // In an order that does not say anything, and is the same everywhere
+  both: (q) => ({ options: q.options.slice().sort((a, b) => (hash(q.id + a) < hash(q.id + b) ? -1 : 1)) }),
+  tv: (q) => ({ sound: hash(q.file) }),
+  answer: (q) => ({ value: q.answer, fact: q.fact }),
+};
+const word: Kind<WordQuestion> = {
+  check: (v) => checkWord(v),
+  points: (q, g) => wordPoints(q, g as string),
+  answer: (q) => ({ value: q.answer, fact: q.fact }),
+};
+
 /** Kinds that are not there yet must not be switched on in PLAN */
-const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind };
+const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind, draw, age, country, sound, word };
 export const kindOf = (q: Question): Kind => kinds[q.kind] as Kind;

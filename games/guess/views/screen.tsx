@@ -132,7 +132,7 @@ export function Screen({ session, view }: Props) {
   const q = view.question;
   if (!q) return null;
   const { Ask, Reveal } = viewsOf(q.kind), showing = phase === 'show';
-  const hint = q.kind === 'amount' && !q.visible ? text.amountGone : text.hint[q.kind] ?? '';
+  const hint = q.visible === false ? text.gone[q.kind] ?? '' : text.hint[q.kind] ?? '';
   const someDone = done.length > 0;
   return (
     <div class={`screen guess kind-${q.kind} ${showing ? 'showing' : 'asking'} step-${step}`}>
@@ -141,8 +141,8 @@ export function Screen({ session, view }: Props) {
         <span class="count">{text.question(view.n, view.of)}</span>
         <h1 key={n} class={q.text.length > 55 ? 'long' : ''}>{q.text}</h1>
       </header>
-      <main key={`${n}-${phase}`}>{showing ? <Reveal view={view} question={q} players={players} /> : <Ask question={q} />}</main>
-      {!(showing && q.kind === 'place') && <p class="below" key={`${phase}-${step === 2}`}>
+      <main key={`${n}-${phase}`}>{showing ? <Reveal view={view} question={q} players={players} /> : <Ask question={q} again={view.again} />}</main>
+      {!(showing && (q.kind === 'place' || q.kind === 'country')) && <p class="below" key={`${phase}-${step === 2}`}>
         {showing
           ? step === 2 && <Fact view={view} />
           : <span>{view.ready ? text.ready : someDone ? text.waiting(nameOf(players, view.waiting)) : hint}</span>}

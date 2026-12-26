@@ -13,7 +13,7 @@ export function Photo({ question }: { question: QuestionView }) {
 
 /** The sentence about the answer, and whose photo it is */
 export const Fact = ({ view }: { view: ScreenView }) => (
-  <><span>{view.answer?.fact}</span>{view.credit && <small>{text.photo(view.credit.author, view.credit.license)}</small>}</>
+  <><span>{view.answer?.fact}</span>{view.credit && <small>{(view.question?.kind === 'sound' ? text.recording : text.photo)(view.credit.author, view.credit.license)}</small>}</>
 );
 
 /** A place that is asked for without a photo */
@@ -32,6 +32,13 @@ export const Clock = () => (
   </div>
 );
 
+/** A proverb that somebody has only half said */
+export const WordAsk = () => (
+  <div class="wonder" aria-hidden="true">
+    <svg viewBox="0 0 260 220"><path d="M36 14h188a26 26 0 0 1 26 26v98a26 26 0 0 1-26 26H112l-46 44v-44H36a26 26 0 0 1-26-26V40a26 26 0 0 1 26-26Z" fill="#fff" /><g fill="#d8372f"><circle cx="82" cy="90" r="15" /><circle cx="130" cy="90" r="15" /><circle cx="178" cy="90" r="15" /></g></svg>
+  </div>
+);
+
 /** Nothing to see, only something to think about */
 export function Wonder({ question }: { question: QuestionView }) {
   return (
@@ -44,6 +51,6 @@ export function Wonder({ question }: { question: QuestionView }) {
 
 /** The picture to count. After some seconds the server takes it away. */
 export function Scene({ question }: { question: QuestionView }) {
-  if (question.scene?.kind !== 'amount') return <Wonder question={question} />;
+  if (!question.scene) return <Wonder question={question} />;
   return <div class="photo scene"><AmountPicture question={question.scene} /></div>;
 }
