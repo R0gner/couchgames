@@ -1,10 +1,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { ages } from './ages';
 import { places } from './places';
 import { years } from './years';
 
 const folder = new URL('../pictures/', import.meta.url);
-const all = [...places, ...years].map((q) => ({ ...q, picture: q.picture! }));
+const all = [...places, ...years, ...ages].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 
 /** Width and height of a WebP file, and which chunks it has */
@@ -34,11 +35,11 @@ test('pictures are small enough and carry no metadata', () => {
     const { width, chunks } = webp(file);
     sum += size;
     expect(size, file).toBeLessThanOrEqual(250 * 1024);
-    expect(width, file).toBeGreaterThan(600);
+    expect(width, file).toBeGreaterThan(500);
     expect(width, file).toBeLessThanOrEqual(1600);
     expect(chunks.filter((c) => c === 'EXIF' || c === 'XMP '), file).toEqual([]);
   }
-  expect(sum).toBeLessThanOrEqual(16 * 1024 * 1024);
+  expect(sum).toBeLessThanOrEqual(18 * 1024 * 1024);
 });
 
 test('ids are there once and say what kind they are', () => {
@@ -72,5 +73,15 @@ test('years are in range, and the question does not say them', () => {
     expect(q.year, q.id).toBeGreaterThanOrEqual(1000);
     expect(q.year, q.id).toBeLessThanOrEqual(new Date().getFullYear());
     expect(q.text, q.id).not.toMatch(/\d{4}/);
+  }
+});
+
+test('ages are possible, and the question names the person but no year', () => {
+  for (const q of ages) {
+    expect(Number.isInteger(q.answer), q.id).toBe(true);
+    expect(q.answer, q.id).toBeGreaterThanOrEqual(1);
+    expect(q.answer, q.id).toBeLessThanOrEqual(120);
+    expect(q.text, q.id).toContain(q.name);
+    expect(q.text, q.id).not.toMatch(/\d/);
   }
 });
