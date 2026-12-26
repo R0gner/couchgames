@@ -2,7 +2,7 @@ import type { PlaceQuestion } from '../types';
 
 const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 
-/** The coordinates are those of the page. Ids stay as they are for ever. */
+/** The page proves the fact, the coordinates are those of Wikipedia for the place. Ids stay as they are for ever. */
 type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string];
 
 /** Something to work out first, then to find on the map. Nothing for experts: everybody has heard of it. */
@@ -75,7 +75,7 @@ const world: Row[] = [
   ['bruessel', 'Hier pinkelt seit rund 400 Jahren ein kleiner nackter Junge in einen Brunnen. In welcher Stadt?', 'Manneken Pis, Brüssel', 50.845, 4.35,
     'Er hat Hunderte Kostüme und wird oft umgezogen.', 'Manneken Pis'],
   ['wien', 'Weiße Pferde tanzen hier zu Musik, und danach gibt es Sachertorte. Welche Stadt ist das?', 'Spanische Hofreitschule, Wien', 48.2069, 16.3669,
-    'Die Pferde heißen Lipizzaner. Als Fohlen sind sie noch dunkel.', 'Lipizzaner'],
+    'Die Pferde heißen Lipizzaner. Als Fohlen sind sie noch dunkel.', 'Schimmel (Pferd)'],
   ['panama', 'Damit Schiffe nicht um ganz Südamerika herum fahren müssen, wurde hier das Land durchgegraben. Wo ist das?', 'Panamakanal', 9.08, -79.68,
     'Schleusen heben die Schiffe erst hinauf in einen See und lassen sie dann wieder hinunter.', 'Panamakanal'],
   ['troja', 'Ein großes Pferd aus Holz brachte dieser Stadt kein Glück. Wo stand sie?', 'Troja, in der heutigen Türkei', 39.9572, 26.2386,
@@ -83,7 +83,7 @@ const world: Row[] = [
   ['osterinsel', 'Mitten im Meer, weit weg von allem, stehen Hunderte riesige Köpfe aus Stein. Wo ist das?', 'Osterinsel', -27.1194, -109.3547,
     'Sie heißt so, weil ein Holländer sie 1722 am Ostersonntag entdeckte.', 'Osterinsel'],
   ['galapagos', 'Auf diesen Inseln leben Schildkröten, die so schwer sind wie drei Männer. Schon Darwin staunte über sie. Wo ist das?', 'Galápagos, Ecuador', -0.537, -90.521,
-    'Eine Schildkröte dort, Lonesome George, war die letzte ihrer Art.', 'Galapagosinseln'],
+    'Eine Schildkröte dort, Lonesome George, war die letzte ihrer Art.', 'Galapagos-Riesenschildkröten'],
   ['liverpool', 'Vier junge Männer mit Pilzköpfen kamen aus dieser Stadt und machten die Mädchen verrückt. Aus welcher?', 'Liverpool, England', 53.4092, -2.9856,
     'Bevor die Beatles berühmt wurden, spielten sie nächtelang in Hamburg.', 'The Beatles'],
   ['bethlehem', 'Ein Stern, ein Stall und eine Krippe: Wo beginnt die Weihnachtsgeschichte?', 'Bethlehem', 31.7031, 35.1956,
