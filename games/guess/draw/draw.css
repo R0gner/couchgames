@@ -1,0 +1,43 @@
+/* ---- the phone ---- */
+.draw-ask { grid-template-columns: 1fr 1.3fr; grid-template-rows: auto 1fr 68px; }
+.draw-ask h1, .draw-paper { grid-column: 1 / 3; }
+.draw-paper { position: relative; min-height: 0; background: #fff; border-radius: 26px; overflow: hidden; touch-action: none; cursor: crosshair; }
+.draw-paper svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.draw-paper path { fill: none; stroke: var(--ink); stroke-width: 7px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.draw-paper p { position: absolute; left: 0; right: 0; top: 50%; margin-top: -30px; padding: 0 30px; text-align: center; font-size: 22px; opacity: .7; pointer-events: none; }
+.ask .draw-again { min-height: 64px; font-size: 21px; padding: 6px; }
+.draw-again:disabled { opacity: .45; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .ask.draw-ask { max-width: none; grid-template-columns: 200px 1fr; grid-template-rows: 1fr 68px 68px; }
+  .draw-ask h1 { grid-column: 1; }
+  .draw-ask .draw-paper { grid-column: 2; grid-row: 1 / 4; }
+  .draw-ask .button { grid-column: 1; }
+}
+
+/* ---- the TV ---- */
+.draw-picture { height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-gap: 1rem; text-align: center; }
+.draw-picture svg { width: 100%; height: 100%; }
+.draw-picture b { font-size: 2.8rem; }
+.draw-pencil { transform-origin: 22px 80px; animation: draw-pencil 1.1s ease-in-out infinite alternate; }
+@keyframes draw-pencil { from { transform: translateX(-6px) rotate(-5deg); } to { transform: translateX(14px) rotate(6deg); } }
+
+.draw-cards { height: 100%; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); grid-gap: 1.6rem; justify-content: center; }
+.draw-card { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; background: #fff; border-radius: 2rem; padding: 1rem 1.2rem .8rem; border: .5rem solid var(--color); animation: draw-card .5s var(--delay) both; }
+.draw-card:nth-child(odd) { transform: rotate(-1.2deg); }
+.draw-card:nth-child(even) { transform: rotate(1deg); }
+.draw-card.best { box-shadow: 0 0 0 .8rem var(--sun), 0 0 0 1.2rem var(--ink); }
+.draw-card svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.draw-card b { color: var(--color); font-size: 2.6rem; line-height: 1.2; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.draw-card span { position: absolute; right: -.9rem; top: -.9rem; min-width: 5.4rem; padding: 0 1rem; border-radius: 2.7rem; background: var(--color); color: #fff; font-size: 3.2rem; line-height: 5.4rem; font-weight: 800; text-align: center; animation: draw-card .4s both; }
+.two .draw-card b { font-size: 1.95rem; }
+.two .draw-card span { min-width: 4.4rem; font-size: 2.6rem; line-height: 4.4rem; }
+.draw-card path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* It is drawn again before everybody's eyes, one stroke after the other */
+.draw-line { stroke: var(--color); stroke-width: 1rem; stroke-opacity: .8; animation: draw-in .01s calc(var(--delay) + var(--at) + 300ms) both; }
+.draw-shape { stroke: var(--ink); stroke-width: .42rem; stroke-dasharray: .9rem .85rem; animation: draw-shape .9s both; }
+.two .draw-line { stroke-width: .75rem; }
+.two .draw-shape { stroke-width: .32rem; stroke-dasharray: .65rem .65rem; }
+@keyframes draw-card { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw-shape { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .draw-pencil, .draw-card, .draw-line, .draw-shape, .draw-card span { animation: none; } }

@@ -1,11 +1,10 @@
 /** "Press stop after 12 seconds". Everybody measures on their own phone. Free of the DOM. */
+import type { SecondsQuestion } from '../types';
 import { secondsText } from './texts/de';
 
 export const SHORTEST = 4, LONGEST = 25;
 /** Longer than that nobody waits, the phone sends this and the server takes no more */
 export const MOST = 99;
-
-export interface SecondsQuestion { kind: 'seconds'; id: string; text: string; answer: number }
 
 export function makeSeconds(random: () => number): SecondsQuestion {
   const answer = SHORTEST + Math.floor(random() * (LONGEST - SHORTEST + 1));

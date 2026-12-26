@@ -2,10 +2,10 @@
 .seconds h1 { font-size: 27px; line-height: 1.2; }
 .seconds p { min-height: 54px; font-size: 21px; }
 .seconds button { width: 100%; height: 100%; min-height: 120px; padding: 0; border: 0; border-radius: 44px; color: #fff; font: inherit; font-size: 62px; font-weight: 800; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
-.seconds .start { background: #16834a; box-shadow: 0 8px 0 #0d5a32; }
-.seconds .stop { background: #d8372f; box-shadow: 0 8px 0 #98201a; }
+.seconds .seconds-start { background: #16834a; box-shadow: 0 8px 0 #0d5a32; }
+.seconds .seconds-stop { background: #d8372f; box-shadow: 0 8px 0 #98201a; }
 .seconds span { display: block; pointer-events: none; }
-.seconds .stop span { animation: seconds-run 1.7s ease-in-out infinite alternate; }
+.seconds .seconds-stop span { animation: seconds-run 1.7s ease-in-out infinite alternate; }
 /* On purpose not once per second, that would help */
 @keyframes seconds-run { to { transform: scale(1.06); } }
 @media (orientation: landscape) and (max-height: 480px) {

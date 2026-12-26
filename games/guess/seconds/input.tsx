@@ -30,7 +30,7 @@ export function SecondsInput({ question, onSend }: { question: { text: string };
   return (
     <div class="seconds">
       <h1>{question.text}</h1>
-      <button type="button" class={running ? 'stop' : 'start'} onPointerDown={(e) => { if (e.isPrimary && !e.button) press(); }}
+      <button type="button" class={running ? 'seconds-stop' : 'seconds-start'} onPointerDown={(e) => { if (e.isPrimary && !e.button) press(); }}
         onKeyDown={(e) => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); press(); } }}>
         <span>{running ? text.stop : text.start}</span>
       </button>
