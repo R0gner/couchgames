@@ -51,11 +51,9 @@ const sayings: Row[] = [
 
 const slogans: Row[] = [
   ['wisch', 'Werbung: Mit einem Wisch ...', 'ist alles weg', 'So warb Zewa. Der Spruch kommt bis heute, sobald etwas umkippt.', { era: 1975 }],
-  ['goldkante', 'Werbung: Achten Sie auf die ...', 'Goldkante', 'Es ging um Gardinen von Ado. Es lohnt sich, hieß es gleich danach.', { era: 1970 }],
   ['wasser-cd', 'Werbung: An meine Haut lasse ich nur ...', 'Wasser und CD', 'Der Spruch ist von 1976. Mit Musik hatte diese CD nichts zu tun.', { era: 1976 }],
   ['steine', 'Werbung: Auf diese Steine ...', 'können Sie bauen', 'Das versprach die Bausparkasse Schwäbisch Hall schon 1965.', { era: 1965, also: ['kann man bauen'] }],
   ['bauknecht', 'Werbung: Bauknecht weiß, ...', 'was Frauen wünschen', 'Es war dann meistens eine Waschmaschine. Gefragt hatte wohl keiner.', { era: 1957, also: ['was Frauen wollen'] }],
-  ['beton', 'Werbung: Beton - es kommt drauf an, ...', 'was man draus macht', 'So warb die Zementindustrie für das graueste Produkt im ganzen Land.', { era: 1975, also: ['was man daraus macht'] }],
   ['kluger-kopf', 'Werbung: Dahinter steckt immer ...', 'ein kluger Kopf', 'Dahinter, das war die Frankfurter Allgemeine. Man sah nur Beine und Finger.', { era: 1957 }],
   ['nachbar', "Werbung: Dann klappt's auch mit ...", 'dem Nachbarn', 'Es ging um saubere Gläser aus der Spülmaschine. Angeblich.', { era: 1995, also: ['den Nachbarn', 'der Nachbarin'] }],
   ['zubeissen', 'Werbung: Damit Sie auch morgen noch ...', 'kraftvoll zubeißen können', 'So warb Blend-a-med 1973. Für Lebkuchen vom letzten Jahr gilt es nicht.', { era: 1973 }],
@@ -74,25 +72,20 @@ const slogans: Row[] = [
   ['zu-stark', 'Werbung: Sind sie zu stark, ...', 'bist du zu schwach', "So warb Fisherman's Friend. Gesagt wird es auch gern über Witze.", { era: 1995 }],
   ['zahnbuerste', 'Werbung: Die klügere Zahnbürste ...', 'gibt nach', 'So warb Dr. Best. Die Klügeren in der Familie machen es genauso.', { era: 1990 }],
   ['bahn-wetter', 'Werbung: Alle reden vom Wetter. ...', 'Wir nicht', 'So warb die Bahn 1966. Seitdem reden alle von der Bahn.', { era: 1966 }],
-  ['proper', 'Werbung: Meister Proper putzt so sauber, ...', 'dass man sich drin spiegeln kann', 'Manche haben sich danach gefragt, ob sie das morgens wirklich wollen.', { era: 1970, also: ['dass man sich darin spiegeln kann'] }],
   ['uhu', 'Werbung: Im Falle eines Falles ...', 'klebt Uhu wirklich alles', 'Sehr oft waren es danach vor allem zwei Finger.', { era: 1960, also: ['klebt Uhu alles'] }],
   ['kuesse', 'Werbung: Nur Küsse ...', 'schmecken besser', 'Das behauptete ein Kirschlikör, der Eckes Edelkirsch.', { era: 1980, also: ['sind besser'] }],
   ['fliegen', 'Werbung: Nur Fliegen ...', 'ist schöner', 'So warb Opel 1970 für den Opel GT. Das Gepäck musste auch damals mit.', { era: 1970 }],
-  ['pril', 'Werbung: Willst du viel, ...', 'spül mit Pril', 'Auf den Flaschen waren Aufkleber mit bunten Blumen, die Prilblumen.', { era: 1975, also: ['nimm Pril', 'spüle mit Pril'] }],
   ['knoppers', 'Werbung: Morgens halb zehn ...', 'in Deutschland', 'Da gab es ein Knoppers. Und niemand fragte, was die Arbeit macht.', { era: 1995 }],
   ['teurer', 'Werbung: Es war schon immer etwas teurer, ...', 'einen besonderen Geschmack zu haben', 'So warb eine Zigarette, die Atika. Heute sagt man es an der Käsetheke.', { era: 1966, also: ['einen guten Geschmack zu haben'] }],
   ['weg-frei', 'Werbung: Wir machen den ...', 'Weg frei', 'Das versprachen die Volksbanken. Der Schneepflug wäre auch ein guter Kunde.', { era: 1990 }],
   ['haende', 'Werbung: Sie baden gerade ...', 'Ihre Hände drin', 'In Spülmittel, und zwar von Palmolive. Heute badet darin die Maschine.', { era: 1970, also: ['Ihre Hände darin', 'die Hände drin'] }],
   ['persil', 'Werbung: Persil. Da weiß man, ...', 'was man hat', 'Der Spruch stammt von 1973. Im Kleiderschrank weiß man es oft weniger genau.', { era: 1973 }],
-  ['baerenmarke', 'Werbung: Nichts geht über ...', 'Bärenmarke', 'Es ging um Milch für den Kaffee, und die kam selbstverständlich vom Bären.', { era: 1970 }],
   ['elmex', 'Werbung: Morgens Aronal, ...', 'abends Elmex', 'Wer die beiden verwechselt, muss den Tag noch einmal von vorn beginnen.', { era: 1985 }],
   ['oefter', 'Werbung: Nicht immer, aber ...', 'immer öfter', 'So warb 1990 ein Bier ohne Alkohol, das Clausthaler.', { era: 1990 }],
   ['zweites', 'Werbung: Mit dem Zweiten ...', 'sieht man besser', 'So warb das ZDF 2001. Beim Optiker gilt das leider nicht.', { era: 2001 }],
   ['goennt', 'Werbung: Man gönnt sich ...', 'ja sonst nichts', 'So warb ein Schnaps, der Malteserkreuz. Danach greift man zum dritten Stück Torte.', { era: 1987 }],
-  ['gebohrt', 'Werbung: Mutti, Mutti, er hat ...', 'überhaupt nicht gebohrt', 'So warb die Zahncreme Colgate. Es war der schönste Tag beim Zahnarzt.', { era: 1975, also: ['gar nicht gebohrt', 'nicht gebohrt'] }],
   ['dujardin', 'Werbung: Darauf einen ...', 'Dujardin', 'Das ist ein Weinbrand. Einen Grund dafür hat noch jeder gefunden.', { era: 1960 }],
   ['bleiben', 'Werbung: Ich will so bleiben, ...', 'wie ich bin', 'So warb die Marke Du darfst. Morgens vor dem Spiegel denkt man da anders.', { era: 1985 }],
-  ['tosca', 'Werbung: Mit Tosca ...', 'kam die Zärtlichkeit', 'Tosca war ein Parfüm. Bei anderen kam sie auch mit Kernseife.', { era: 1975 }],
 ];
 
 const people: Row[] = [
