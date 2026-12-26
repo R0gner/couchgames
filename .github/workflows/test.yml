@@ -42,12 +42,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: phone-1, only: '--project=games phone.spec --fully-parallel --shard=1/2' }
-          - { part: phone-2, only: '--project=games phone.spec --fully-parallel --shard=2/2' }
+          - { part: phone-1, only: '--project=games phone.spec --grep "360 x 560"' }
+          - { part: phone-2, only: '--project=games phone.spec --grep-invert "360 x 560"' }
           - { part: evening, only: '--project=games evening.spec look.spec' }
-          - { part: bluff, only: '--project=games bluff.spec painter.spec' }
+          - { part: bluff, only: '--project=games bluff.spec' }
           - { part: time, only: '--project=games time.spec trial.spec' }
-          - { part: others, only: '--grep-invert "(phone|evening|look|bluff|painter|time|trial).spec"' }
+          - { part: others, only: '--grep-invert "(phone|evening|look|bluff|time|trial).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
