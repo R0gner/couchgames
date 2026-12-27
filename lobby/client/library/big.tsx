@@ -279,7 +279,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
               : <div class="lb-mode"><Sign id={mode} /><span>{modeWords(state, mode, fit)}</span></div>)}
             {mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
             {helps && (
-              <div class="lb-code-large">
+              <div class={`lb-code-large ${fit.reasons.length > 1 ? 'less' : ''}`}>
                 <QrCode address={state.link} />
                 <p><b>{text.scan}</b></p>
                 <p>{needsScreen(fit) ? <>{text.openThere} {state.address}</> : text.orCode}</p>
