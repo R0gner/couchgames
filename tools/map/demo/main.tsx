@@ -13,9 +13,9 @@ import { countryName } from '../../../games/guess/map/countries';
 import { CountryReveal } from '../../../games/guess/map/country-reveal';
 import { CountryInput, MapInput } from '../../../games/guess/map/input';
 import { hash } from '../../../games/guess/shared';
+import { COLORS } from '../../../frame/colors';
 import { MapReveal, type MapAnswer, type RevealStep } from '../../../games/guess/map/reveal';
 
-const COLORS = ['#d6322b', '#1f6fd1', '#e08a00', '#7a3fb5', '#00877a', '#c2307f', '#5b6b1f', '#444c5c'];
 const NAMES = ['Opa', 'Max', 'Felix', 'Anna-Katharina', 'Jo', 'Oma', 'Sabine', 'Wolfgang'];
 const niagara = { lat: 43.08, lon: -79.07, name: 'Niagarafälle, Kanada' }, rome = { lat: 41.89, lon: 12.49, name: 'Kolosseum, Rom' };
 const fiji = { lat: -17.7, lon: 178, name: 'Fidschi' };
