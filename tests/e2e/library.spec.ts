@@ -1,5 +1,5 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { listen, phoneContext, problems, shot, wrong } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { listen, phoneContext, problems, shot, withPads, wrong } from './helpers';
 
 /** The library of games on its trial page (#32): with pretended groups, without a session */
 const address = (view: string, group: string, games: number) => `/library.html#view=${view}&group=${group}&games=${games}`;
@@ -14,20 +14,6 @@ const open = async (page: Page, view: string, group: string, games = 4): Promise
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `library-${what}`.replace(/\W+/g, '-')); expect.soft(await wrong(page), what).toEqual([]); };
 
 const GROUPS = ['couch', 'phones', 'mixed', 'eight'], COUNTS = [4, 12, 30];
-/** A page with controllers that are only pretended: press() holds a button until the page has seen it */
-interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
-const BUTTON = { choose: 0, back: 1, wish: 3, up: 12, down: 13, left: 14, right: 15 };
-async function withPads(browser: Browser, count: number): Promise<{ page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void> }> {
-  const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
-  await page.addInitScript((n) => {
-    const w = window as unknown as Pads;
-    w.pads = Array.from({ length: n }, (_, index) => ({ index, id: 'Pretended (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }));
-    navigator.getGamepads = () => w.pads as unknown as Gamepad[];
-  }, count);
-  const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
-  const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => page.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const);
-  return { page, press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
-}
 /** What the focus is on: a game, a person or a button of the open game */
 const focus = (page: Page): Promise<string> => page.evaluate(() => {
   const all = Array.from(document.querySelectorAll<HTMLElement>('.lb .on'));
@@ -53,10 +39,19 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
       if (await not.count()) { await not.click(); await fine(page, `${what} not`); }
     }
     await open(page, 'tv', 'couch');
-    await page.locator('[data-person=ben]').click();
+    await page.locator('[data-person=dora]').click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await fine(page, `tv ${width} hand over`);
     await page.getByRole('button', { name: 'Nein' }).click();
+    for (const [person, what] of [['ben', 'other'], ['ada', 'me']] as const) {
+      await page.locator(`[data-person=${person}]`).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await fine(page, `tv ${width} ${what}`);
+      if (what === 'other') await page.getByRole('button', { name: 'Zurück' }).click();
+    }
+    await page.getByRole('button', { name: 'Name ändern' }).click();
+    await fine(page, `tv ${width} name`);
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Einstellungen' }).click();
     await fine(page, `tv ${width} settings`);
     await open(page, 'laptop', 'mixed');
@@ -134,10 +129,10 @@ for (const games of COUNTS) {
     const { page, press } = await withPads(browser, 2);
     await open(page, 'tv', 'nobody', games);
     // Whoever presses first is there first, and chooses
-    await press('choose', 0);
-    await expect(page.locator('.lb-seat')).toHaveCount(1);
-    await press('choose', 1);
-    await expect(page.locator('.lb-seat')).toHaveCount(2);
+    for (const pad of [0, 1]) { await press('choose', pad); await expect(page.locator('.lb-seat')).toHaveCount(pad + 1); }
+    // Once more, and they are who they are
+    for (const pad of [0, 1]) await press('choose', pad);
+    await expect(page.locator('.lb-seat.choosing')).toHaveCount(0);
     const seen = new Set<string>([await at(page)]), go = async (to: 'up' | 'down' | 'left' | 'right'): Promise<string> => { await press(to); const now = await at(page); seen.add(now); return now; };
     // Row by row: to the right end, over to the open game and back, to the left end, down
     for (let row = 0, now = await at(page); row < 20 && now.startsWith('game'); row++) {
@@ -173,8 +168,7 @@ for (const games of COUNTS) {
 test('with controllers: wish, hand over the choosing, start, and everybody is back', async ({ browser }) => {
   const { page, press } = await withPads(browser, 2);
   await open(page, 'tv', 'nobody', 4);
-  await press('choose', 0);
-  await press('choose', 1);
+  for (const pad of [0, 1]) for (let i = 0; i < 2; i++) await press('choose', pad);
   const rotbox = page.locator('[data-game=rotbox]'), figures = page.locator('.lb-box .lb-wishes .figure');
   await expect(rotbox).toHaveClass(/\bon\b/);
   // Who does not choose can wish, and nothing else
@@ -199,9 +193,10 @@ test('with controllers: wish, hand over the choosing, start, and everybody is ba
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(seats.nth(0).locator('.lb-says')).toHaveCount(1);
   await press('choose');
-  await press('right');
-  await expect(page.locator('.lb-answers .no')).toHaveClass(/\bon\b/);
-  await press('left');
+  await press('up');
+  await expect(page.locator('.lb-list .no')).toHaveClass(/\bon\b/);
+  await press('down');
+  await expect(page.locator('.lb-list .on')).toHaveText(/ soll aussuchen$/);
   await press('choose');
   await expect(seats.nth(1).locator('.lb-says')).toHaveCount(1);
   await fine(page, 'tv handed over');

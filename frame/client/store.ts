@@ -17,3 +17,14 @@ export function forget(key: string): void {
 }
 
 export interface SavedSeat { code: string; token: string; at: number }
+
+/** So that this page is the same screen after a reload, with everybody who sits at it. Nobody else learns it. Another window is another screen. */
+export function screenSecret(): string {
+  const key = 'couch.screen';
+  let known = memory.get(key) ?? null;
+  try { known = sessionStorage.getItem(key) ?? known; } catch { /* not allowed */ }
+  const secret = known ?? Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('');
+  memory.set(key, secret);
+  try { sessionStorage.setItem(key, secret); } catch { /* not allowed */ }
+  return secret;
+}

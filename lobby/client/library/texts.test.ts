@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Reason } from './fits';
+import type { Reason } from '../../fits';
 import { textsIn } from './texts/index';
 
 const REASONS: { [W in Reason['why']]: Extract<Reason, { why: W }> } = {

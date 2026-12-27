@@ -1,0 +1,215 @@
+/** People and devices (#27): several at one screen with controllers and the keyboard, and their phones next to it. */
+import { expect, test, type Page } from '@playwright/test';
+import { choose, join, listen, newTv, phoneContext, problems, shot, withPads, wrong, type WithPads } from './helpers';
+
+const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); expect.soft(await wrong(page), what).toEqual([]); };
+const seats = (page: Page) => page.locator('.lb-seat'), choosing = (page: Page) => page.locator('.lb-seat.choosing');
+const newTvWithPads = async (...of: Parameters<typeof withPads>): Promise<WithPads & { code: string }> => {
+  const all = await withPads(...of);
+  await all.page.goto('/');
+  await all.page.getByRole('button', { name: 'Neue Runde' }).click();
+  return { ...all, code: (await all.page.locator('.lb-code').textContent())! };
+};
+const until = async (on: () => Promise<boolean>, press: () => Promise<void>): Promise<void> => { for (let i = 0; i < 40 && !await on(); i++) await press(); expect(await on()).toBe(true); };
+const has = (page: Page, what: string, name: string) => async (): Promise<boolean> => (await page.locator(`${what}.on`).allTextContents()).some((t) => t.includes(name));
+
+test.beforeEach(() => { problems.length = 0; });
+test.afterEach(() => { expect(problems).toEqual([]); });
+
+test('with controllers: a seat, a figure, a name, a phone, and then the game fits', async ({ browser }) => {
+  const { page: tv, press, code } = await newTvWithPads(browser, 2);
+  await expect(tv.getByText('Mit Controller oder Tastatur')).toBeVisible();
+  await fine(tv, 'nobody');
+  // Any button is enough, also one that does nothing else
+  await press('other', 0);
+  await expect(choosing(tv)).toHaveCount(1);
+  await press('choose', 1);
+  await expect(choosing(tv)).toHaveCount(2);
+  await fine(tv, 'choosing');
+  // Both at the same time, everybody for themselves
+  const names = async () => tv.locator('.lb-name > span').allTextContents(), before = await names();
+  await press('right', 0);
+  await expect.poll(async () => (await names())[0]).not.toBe(before[0]);
+  expect((await names())[1]).toBe(before[1]);
+  await press('left', 1);
+  await expect.poll(async () => (await names())[1]).not.toBe(before[1]);
+  await press('choose', 0);
+  await press('choose', 1);
+  await expect(choosing(tv)).toHaveCount(0);
+  await expect(tv.locator('.lb-shelf').filter({ hasText: 'fehlt noch ein Handy' })).toHaveCount(1);
+  await fine(tv, 'two');
+
+  // The second one gives themselves a name, letter by letter
+  await press('back', 1);
+  await expect(tv.getByRole('dialog')).toBeVisible();
+  await fine(tv, 'me');
+  // The first one cannot do anything there
+  await press('down', 0);
+  await until(has(tv, '.lb-list .lb-go', 'Name ändern'), () => press('down', 1));
+  await press('choose', 1);
+  await expect(tv.getByText('Wie heißt du?')).toBeVisible();
+  for (let i = 0; i < 4; i++) await press('right', 1);
+  await press('choose', 1);
+  await press('choose', 1);
+  await fine(tv, 'name');
+  await expect(tv.locator('.lb-typed output')).toHaveText('Ee');
+  await press('back', 1);
+  await press('wish', 1);
+  await expect(tv.getByRole('dialog')).toHaveCount(0);
+  await expect(seats(tv).nth(1)).toContainText('E');
+
+  // The host adds a phone: scanned, they find themselves there
+  await until(async () => (await tv.locator('.lb-seat.on').count()) > 0, () => press('down', 0));
+  await press('left', 0);
+  await press('choose', 0);
+  await until(has(tv, '.lb-list .lb-go', 'Handy dazunehmen'), () => press('down', 0));
+  await press('choose', 0);
+  await expect(tv.getByRole('dialog').locator('.qr')).toBeVisible();
+  await fine(tv, 'phone');
+  const phone = listen(await (await phoneContext(browser)).newPage());
+  await phone.goto(`/#${code}`);
+  await expect(phone.getByRole('heading', { name: 'Bist du schon dabei?' })).toBeVisible();
+  await expect(phone.locator('.lb-people button')).toHaveCount(2);
+  await fine(phone, 'which');
+  await phone.locator('[data-person=p1]').tap();
+  await phone.locator('#name').fill('Ada');
+  await phone.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(phone.getByRole('heading', { name: 'Was spielen wir, Ada?' })).toBeVisible();
+  // It is there, so there is nothing to scan any more
+  await expect(tv.getByRole('dialog')).toHaveCount(0);
+  await expect(seats(tv)).toHaveCount(2);
+  await expect(seats(tv).first()).toContainText('Ada');
+  // Who has said their name already is not asked for it
+  const second = listen(await (await phoneContext(browser, 740, 360)).newPage());
+  await second.goto(`/#${code}`);
+  await fine(second, 'which-lying');
+  await second.locator('[data-person=p2]').tap();
+  await expect(second.getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
+  await expect(tv.locator('.lb-shelf').filter({ hasText: 'Passt zu euch' }).locator('[data-game=bluff]')).toHaveCount(1);
+  await fine(tv, 'with-phones');
+  await press('back', 0);
+  await until(has(tv, '.lb-box', 'Wer flunkert'), () => press('right', 0));
+  await press('choose', 0);
+  for (const page of [tv, phone, second]) await expect(page.locator('iframe.visit')).toBeVisible();
+});
+
+test('pulled out, a reload, and back with another number: it is the same seat', async ({ browser }) => {
+  const { page: tv, press, plug } = await newTvWithPads(browser, 3);
+  for (const pad of [0, 1]) for (let i = 0; i < 2; i++) await press('choose', pad);
+  await expect(seats(tv)).toHaveCount(2);
+  const names = await tv.locator('.lb-name > span').allTextContents();
+  await tv.reload();
+  await expect(seats(tv)).toHaveCount(2);
+  await expect(tv.locator('.lb-name > span')).toHaveText(names);
+  await plug(0, false);
+  await press('choose', 2);
+  await expect.poll(() => tv.locator('.lb-seat').count()).toBe(2);
+  // The host is the host again, with the other one
+  await press('down', 2);
+  await expect(tv.locator('.lb .on')).toHaveCount(1);
+  await expect(choosing(tv)).toHaveCount(0);
+});
+
+test('the keyboard helps the host, until somebody plays with it', async ({ browser }) => {
+  const { tv, code } = await newTv(browser);
+  await tv.keyboard.press('KeyM');
+  await expect(choosing(tv)).toHaveCount(1);
+  await fine(tv, 'keyboard');
+  await tv.keyboard.press('Enter');
+  await expect(choosing(tv)).toHaveCount(0);
+  // By mouse and by typing
+  await seats(tv).first().click();
+  await tv.getByRole('button', { name: 'Name ändern' }).click();
+  await tv.keyboard.type('Wanda');
+  await tv.keyboard.press('Enter');
+  await expect(seats(tv).first()).toContainText('Wanda');
+  await seats(tv).first().click();
+  const figure = () => seats(tv).first().locator('svg').first().innerHTML(), was = await figure();
+  await tv.getByRole('button', { name: 'Andere Figur' }).click();
+  await expect.poll(figure).not.toBe(was);
+  await tv.getByRole('button', { name: 'Platz frei machen' }).click();
+  await expect(tv.getByText('Wer spielt mit?')).toBeVisible();
+
+  // Now a phone is the host: the keys choose games for it, and it can be taken from the settings
+  const max = await join(browser, code, 'Max');
+  await tv.keyboard.press('ArrowRight');
+  await expect(seats(tv)).toHaveCount(1);
+  await tv.getByRole('button', { name: 'Einstellungen' }).click();
+  await tv.getByRole('button', { name: 'Mit der Tastatur mitspielen' }).click();
+  await expect(seats(tv)).toHaveCount(2);
+  await tv.keyboard.press('Enter');
+  await fine(tv, 'keyboard-guest');
+  await tv.keyboard.press('KeyW');
+  await expect(tv.locator('.lb-box .lb-wishes .figure')).toHaveCount(1);
+
+  // Max notices that both are the same person
+  await max.locator('.lb-crew').tap();
+  await max.getByRole('button', { name: 'Über mich' }).tap();
+  await fine(max, 'myself');
+  await max.getByRole('button', { name: 'Ich habe auch einen Controller' }).tap();
+  await fine(max, 'same');
+  await max.locator('.lb-people button').tap();
+  await expect(seats(tv)).toHaveCount(1);
+  await tv.keyboard.press('ArrowRight');
+  await expect(choosing(tv)).toHaveCount(0);
+});
+
+for (const [width, height] of [[360, 560], [740, 360]] as const) {
+  test(`the host on the phone frees a seat on ${width} x ${height}`, async ({ browser }) => {
+    const { page: tv, press, plug, code } = await newTvWithPads(browser, 1), max = await join(browser, code, 'Max', width, height);
+    await press('choose');
+    await press('choose');
+    await expect(seats(tv)).toHaveCount(2);
+    const free = async (what: string) => {
+      await max.locator('.lb-crew').tap();
+      await max.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
+      await max.locator('.lb-people button').tap();
+      await fine(max, `${what}-${width}`);
+    };
+    await free('sure');
+    await expect(max.getByRole('button', { name: /^Ja, / })).toBeVisible();
+    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
+    await expect(seats(tv)).toHaveCount(1);
+    await press('choose');
+    await press('choose');
+    await expect(seats(tv)).toHaveCount(2);
+    await plug(0, false);
+    await max.waitForTimeout(6500);
+    await max.locator('.lb-crew').tap();
+    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
+    await max.locator('.lb-people button').tap();
+    await expect(max.getByRole('heading', { name: /ist gerade weg$/ })).toBeVisible();
+    await fine(max, `away-${width}`);
+    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
+    await expect(seats(tv)).toHaveCount(1);
+  });
+}
+
+test('somebody far away sits at their own screen, and a phone that scans its code is there as well', async ({ browser }) => {
+  const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), far = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
+  await far.goto('/');
+  await far.getByRole('button', { name: 'Ich bin woanders' }).click();
+  await far.locator('#far').fill(code);
+  await far.getByRole('button', { name: 'Weiter' }).click();
+  await expect(seats(far)).toHaveCount(1);
+  await far.keyboard.press('Enter');
+  await expect(tv.locator('.lb-room')).toHaveCount(2);
+  await fine(far, 'far-choosing');
+  await far.keyboard.press('Enter');
+  await fine(tv, 'far-tv');
+  await fine(far, 'far');
+  // Nobody there chooses for the others
+  const open = await tv.locator('.lb-panel').getAttribute('data-open');
+  await far.keyboard.press('ArrowRight');
+  await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', open!);
+  await expect(max.getByRole('heading', { name: /fehlt noch ein Handy$/ })).toBeVisible();
+  const phone = listen(await (await phoneContext(browser)).newPage());
+  await phone.goto(`/#${code}.s2`);
+  await phone.locator('[data-person=p2]').tap();
+  await phone.locator('#name').fill('Cem');
+  await phone.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(tv.locator('.lb-room.away .lb-seat')).toHaveCount(1);
+  await expect(max.getByRole('heading', { name: /fehlt noch ein Handy$/ })).toHaveCount(0);
+  await choose(max, 'Schätz mal');
+  for (const page of [tv, max, far, phone]) await expect(page.locator('iframe.visit')).toBeVisible();
+});

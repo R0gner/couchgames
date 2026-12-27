@@ -2,14 +2,15 @@
 import { expect, test } from 'vitest';
 import { frames } from '../games/index';
 import { checkDescription } from '../sdk/contract';
-import { companyOf, library, messageOf } from './client/state';
+import { companyOf } from './company';
+import { library, messageOf } from './client/state';
 import { shelves } from './client/library/shelves';
 import { stateOf } from './client/library/trial/groups';
 import { list } from './list';
 
 const look = 'cat' as const;
 const players = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `N${i}`, color: i, look, here: true, points: 0 }));
-const shelf = (n: number, watched = true) => shelves({ ...stateOf('nobody', 4), games: library, phonePads: false, company: companyOf({ players: players(n), host: 'p1', watched }) })
+const shelf = (n: number, watched = true) => shelves({ ...stateOf('nobody', 4), games: library, phonePads: false, company: companyOf({ players: players(n), host: 'p1', screens: watched ? [{ id: 's1', far: false }] : [], held: {}, phones: Object.fromEntries(players(n).map((p) => [p.id, null])) }) })
   .map((s) => [s.reason?.why ?? 'fits', ...s.entries.map((e) => e.id)].join(' '));
 
 test('every description is right, and every game is either played in a frame or only opened', () => {
@@ -28,7 +29,10 @@ test('what fits with a TV and phones', () => {
 });
 
 test('only what the server understands is sent', () => {
-  expect(messageOf({ t: 'start', game: 'toy', mode: 'couch' })).toEqual({ t: 'start', game: 'toy' });
-  expect(messageOf({ t: 'join', with: 'keyboard' })).toBeNull();
-  expect(messageOf({ t: 'myself' })).toBeNull();
+  expect(messageOf({ t: 'start', game: 'toy', mode: 'couch' }, 'phone')).toEqual({ t: 'start', game: 'toy' });
+  expect(messageOf({ t: 'join', with: 'controller', pad: 2 }, 'screen')).toEqual({ t: 'sit', with: 'controller', pad: 2 });
+  expect(messageOf({ t: 'myself' }, 'phone')).toBeNull();
+  // A phone speaks for its owner, a screen has to say for whom
+  expect(messageOf({ t: 'wish', person: 'p2', game: 'toy' }, 'phone')).toEqual({ t: 'wish', game: 'toy' });
+  expect(messageOf({ t: 'wish', person: 'p2', game: 'toy' }, 'screen')).toEqual({ t: 'for', person: 'p2', say: { t: 'wish', game: 'toy' } });
 });

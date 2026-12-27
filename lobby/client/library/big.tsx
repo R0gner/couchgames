@@ -3,10 +3,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { QrCode } from '../../../frame/client/qr';
 import type { Mode } from '../../../sdk/contract';
-import { placesOf, type Member, type Send, type State } from './data';
+import { placesOf, type Held, type Member, type Send, type State } from './data';
+import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
+import { nextFigure } from './figures';
 import { First } from './first';
 import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
-import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen } from './parts';
+import { Facts, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
 import { grid, shelves } from './shelves';
@@ -17,6 +19,9 @@ import { whoPressed, type Source } from './who';
 import './library.css';
 
 export interface Extra { name: string; does(): void }
+type Dialog = { what: 'settings' } | { what: 'hand' | 'other' | 'me' | 'name' | 'phone'; person: string };
+/** Not about oneself */
+const hostOnly = (d: Dialog): boolean => d.what === 'settings' || d.what === 'hand' || d.what === 'other';
 export interface BigProps {
   state: State;
   /** The id of this device in state.company.devices */
@@ -51,9 +56,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const [where, setWhere] = useState<Where | null>(null);
   // What was sent comes back later. Until then this device is already further.
   const sent = useRef<string[]>([]), seen = useRef<string | null | undefined>(undefined);
-  const [asking, setAsking] = useState<{ person: string; yes: boolean } | null>(null);
-  /** The settings are open, and which of them has the focus. The one after the last goes back. */
-  const [menu, setMenu] = useState<number | null>(null);
+  const [dialog, setDialog] = useState<(Dialog & { on: number }) | null>(null), typing = useRef<Typing>(null);
+  /** Those who have just sat down and choose their figure, several at once if they like */
+  const [choosing, setChoosing] = useState<readonly string[]>([]), sat = useRef(new Set<string>()), known = useRef<readonly string[]>([]);
   const [nudge, setNudge] = useState(0), [shake, setShake] = useState(0);
 
   const pages = grid(arranged.pages), order = seatOrder(state, here);
@@ -72,7 +77,6 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   useLayoutEffect(() => { if (now && (now.game !== where?.game || now.spot !== where.spot)) setWhere(now); });
 
   const open = entries.find((e) => e.id === now?.game), mode = open && modeOf(state, open.id, open.fit.fits);
-  const dialog = asking && company.people.find((p) => p.id === asking.person && p !== host && p.here) ? asking : null;
 
   const go = (next: Where): void => {
     setWhere(next);
@@ -83,46 +87,105 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const start = (): void => { if (open && mode) send({ t: 'start', game: open.id, mode }); else setShake((n) => n + 1); };
   const change = (): void => { if (open && open.fit.fits.length > 1) send({ t: 'mode', game: open.id, mode: open.fit.fits.find((m) => m !== mode)! }); };
   const wish = (p: Member, game: string): void => send({ t: 'wish', person: p.id, game: state.wishes[p.id] === game ? null : game });
-  const ask = (person: string): void => { if (person !== host?.id && company.people.some((p) => p.id === person && p.here)) setAsking({ person, yes: true }); };
-  const answer = (yes: boolean): void => { if (dialog && yes) { send({ t: 'host', person: dialog.person }); if (now) setWhere({ ...now, spot: { at: 'game' } }); } setAsking(null); };
 
-  const does = (i: number): void => { setMenu(null); extras[i]?.does(); };
+  // ---- who sits here
+
+  const has = (p: Member | undefined, what: Held['with']): boolean => !!p?.inputs.some((h) => h.with === what && (what === 'phone' || h.device === device));
+  const sits = (p: Member | undefined): p is Member => has(p, 'controller') || has(p, 'keyboard');
+  const keyboardOf = company.people.find((p) => has(p, 'keyboard'));
+  const sitDown = (source: Source): void => {
+    if (source.from === 'mouse') return;
+    sat.current.add(source.from === 'pad' ? `pad ${source.pad}` : 'keyboard');
+    send(source.from === 'pad' ? { t: 'join', with: 'controller', pad: source.pad } : { t: 'join', with: 'keyboard' });
+  };
+  useEffect(() => {
+    const before = known.current;
+    known.current = company.people.map((p) => p.id);
+    const fresh = company.people.filter((p) => !before.includes(p.id) && p.inputs.some((h) => h.with !== 'phone' && h.device === device && sat.current.has(h.with === 'controller' ? `pad ${h.pad}` : 'keyboard')));
+    if (fresh.length) sat.current.clear();
+    setChoosing((all) => (fresh.length || all.some((id) => !known.current.includes(id)) ? [...all.filter((id) => known.current.includes(id)), ...fresh.map((p) => p.id)] : all));
+  }, [company.people]);
+
+  // ---- what lies over everything
+
+  const close = (): void => setDialog(null), show = (d: Dialog): void => setDialog({ ...d, on: 0 });
+  const handOver = (person: string): void => { send({ t: 'host', person }); if (now) setWhere({ ...now, spot: { at: 'game' } }); };
+  /** null: nothing to ask any more, somebody has left or was quicker */
+  const questionOf = (d: Dialog): Question | null => {
+    const quit: Answer = { name: text.close, does: () => undefined, quiet: true };
+    if (d.what === 'settings') return { title: text.settings, answers: [...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
+    const p = company.people.find((x) => x.id === d.person);
+    if (!p) return null;
+    const letChoose = { name: text.letChoose(p.name), does: () => handOver(p.id) }, free = { name: text.free, does: () => send({ t: 'free', person: p.id }) };
+    switch (d.what) {
+      case 'hand': return p === host || !p.here ? null : { person: p, title: text.handOver(p.name), words: text.handOverMeans(p.name), pair: true, answers: [{ name: text.yes(p.name), does: () => handOver(p.id) }, { ...quit, name: text.no }] };
+      case 'other': return p === host ? null : { person: p, title: p.here ? p.name : text.isAway(p.name), answers: [...(p.here ? [letChoose] : []), free, quit] };
+      case 'me': return !sits(p) ? null : {
+        person: p, title: p.name,
+        answers: [
+          { name: text.changeLook, stays: true, does: () => send({ t: 'look', person: p.id, figure: nextFigure(company.people, p, 1) }) },
+          { name: text.changeName, stays: true, does: () => show({ what: 'name', person: p.id }) },
+          ...(has(p, 'phone') ? [] : [{ name: text.addPhone, stays: true, does: () => show({ what: 'phone', person: p.id }) }]),
+          { name: has(p, 'phone') ? (has(p, 'controller') ? text.putAway : text.putKeysAway) : text.free, does: () => send({ t: 'leave', person: p.id }) },
+          quit,
+        ],
+      };
+      // As soon as the phone is there, there is nothing to scan any more
+      case 'phone': return has(p, 'phone') ? null : { person: p, title: text.addPhone, words: text.addPhoneHow, children: <><QrCode address={state.link} /><span class="lb-code">{state.code}</span></>, answers: [quit] };
+      case 'name': return { title: '', answers: [] };
+    }
+  };
+  const question = dialog && questionOf(dialog), on = question ? Math.min(dialog.on, question.answers.length - 1) : 0;
+  const answer = (i: number): void => { const a = question?.answers[i]; if (!a) return; if (!a.stays) close(); else setDialog((d) => d && { ...d, on: i }); a.does(); };
+  useEffect(() => { if (dialog && !question) close(); });
+  const inDialog = (press: Press): void => {
+    if (dialog!.what === 'name') { typing.current?.press(press); return; }
+    const n = question!.answers.length;
+    switch (press) {
+      case 'up': case 'left': setDialog({ ...dialog!, on: (on + n - 1) % n }); return;
+      case 'down': case 'right': setDialog({ ...dialog!, on: (on + 1) % n }); return;
+      case 'choose': answer(on); return;
+      case 'back': close();
+    }
+  };
+  /** The settings and other people are for the host, about themselves everybody decides. A keyboard that belongs to nobody helps. */
+  const mayAnswer = (p: Member | null, source: Source): boolean => {
+    const of = dialog!.what === 'settings' || hostOnly(dialog!) ? host?.id : dialog!.person;
+    return !company.people.length || p?.id === of || (source.from === 'keyboard' && !keyboardOf);
+  };
+  const pick = (id: string): void => {
+    const p = company.people.find((x) => x.id === id);
+    if (p === host) { if (sits(p)) show({ what: 'me', person: id }); } else if (p) show({ what: p.here && has(p, 'phone') ? 'hand' : 'other', person: id });
+  };
 
   const choose = (spot: Spot): void => {
     switch (spot.at) {
       case 'game': start(); return;
-      case 'side': ({ go: start, mode: change, more: () => setMenu(0) })[spot.what](); return;
-      case 'person': ask(spot.id);
+      case 'side': ({ go: start, mode: change, more: () => show({ what: 'settings' }) })[spot.what](); return;
+      case 'person': pick(spot.id);
     }
   };
   const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else onBack?.(); };
-  const inDialog = (press: Press): void => {
-    switch (press) {
-      case 'left': case 'right': setAsking({ ...dialog!, yes: press === 'left' }); return;
-      case 'choose': answer(dialog!.yes); return;
-      case 'back': answer(false);
-    }
-  };
-  const inMenu = (press: Press): void => {
-    const all = extras.length + 1;
-    switch (press) {
-      case 'up': case 'left': setMenu((menu! + all - 1) % all); return;
-      case 'down': case 'right': setMenu((menu! + 1) % all); return;
-      case 'choose': does(menu!); return;
-      case 'back': setMenu(null);
-    }
-  };
-  const pressed = (press: Press, source: Source): void => {
+  const pressed = (press: Press | 'other', source: Source): void => {
     const p = whoPressed(company, device, source);
-    // As long as nobody is there everybody may
-    if (menu !== null && (p ?? undefined) === host) { inMenu(press); return; }
-    if (!p) { if (source.from === 'pad') send({ t: 'join', with: 'controller', pad: source.pad }); else if (press !== 'back') send({ t: 'join', with: 'keyboard' }); else onBack?.(); return; }
-    if (p !== host) {
-      if (press === 'wish' && now) wish(p, now.game);
-      else if (press === 'choose') setNudge((n) => n + 1);
+    if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press); return; }
+    if (!p) { if (source.from === 'keyboard' && press === 'back') onBack?.(); else sitDown(source); return; }
+    if (press === 'other') return;
+    if (choosing.includes(p.id)) {
+      if (press === 'left' || press === 'right') send({ t: 'look', person: p.id, figure: nextFigure(company.people, p, press === 'left' ? -1 : 1) });
+      else setChoosing(choosing.filter((id) => id !== p.id));
       return;
     }
-    if (dialog) { inDialog(press); return; }
+    // Nobody can keep the others from going on
+    if (question) { if (press === 'back' && p === host) close(); return; }
+    if (p !== host) {
+      switch (press) {
+        case 'wish': if (now) wish(p, now.game); return;
+        case 'choose': setNudge((n) => n + 1); return;
+        case 'back': if (sits(p)) show({ what: 'me', person: p.id });
+      }
+      return;
+    }
     if (!now) return;
     switch (press) {
       case 'choose': choose(now.spot); return;
@@ -135,11 +198,17 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
 
   const latest = useRef(pressed);
   latest.current = pressed;
+  const empty = useRef(true);
+  empty.current = !company.people.length;
   useEffect(() => watchPads(({ pad, press }) => latest.current(press, { from: 'pad', pad })), []);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
-      const press = pressOfKey(e.code), to = e.target;
-      if (!press || e.ctrlKey || e.altKey || e.metaKey || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
+      const to = e.target;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (typing.current?.key(e.key)) { e.preventDefault(); return; }
+      // The first one may press anything that is not for the browser itself
+      const press = pressOfKey(e.code) ?? (empty.current && Array.from(e.key).length === 1 ? 'other' : null);
+      if (!press || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
       // Otherwise the button that was clicked last is pressed as well
       e.preventDefault();
       if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' });
@@ -149,20 +218,14 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   }, []);
 
   const more = extras.length > 0 && (
-    <button type="button" tabIndex={-1} class={`lb-more ${now?.spot.at === 'side' && now.spot.what === 'more' ? 'on' : ''}`} aria-label={text.settings} onClick={() => setMenu(0)}><Sign id="more" /></button>
+    <button type="button" tabIndex={-1} class={`lb-more ${now?.spot.at === 'side' && now.spot.what === 'more' ? 'on' : ''}`} aria-label={text.settings} onClick={() => show({ what: 'settings' })}><Sign id="more" /></button>
   );
-  const settings = menu !== null && (
-    <div class="lb-dialog" role="dialog">
-      <div>
-        <h1>{text.settings}</h1>
-        <div class="lb-list">
-          {[...extras.map((e) => e.name), text.close].map((name, i) => <button key={name} type="button" tabIndex={-1} class={`lb-go ${i < extras.length ? '' : 'no'} ${menu === i ? 'on' : ''}`} onClick={() => does(i)}>{name}</button>)}
-        </div>
-      </div>
-    </div>
-  );
+  const named = dialog?.what === 'name' && question ? company.people.find((p) => p.id === dialog.person) : null;
+  if (!named) typing.current = null;
+  const over = named ? <NameDialog key={named.id} of={named} typing={typing} onName={(name) => send({ t: 'name', person: named.id, name })} onClose={close} />
+    : question && dialog && <Ask of={question} on={on} onPick={(i) => (mayAnswer(whoPressed(company, device, { from: 'mouse' }), { from: 'mouse' }) || !hostOnly(dialog) ? answer(i) : setNudge((n) => n + 1))} />;
   const line = notice && <p class="lb-notice">{notice}</p>;
-  if (!company.people.length || !now || !open) return <First state={state}>{line}{more}{settings}</First>;
+  if (!company.people.length || !now || !open) return <First state={state}>{line}{more}{over}</First>;
 
   /** A click or a tap. The host does it, everybody else at their own computer can only wish. */
   const byHand = (does: () => void, others?: (p: Member) => void) => (): void => {
@@ -171,10 +234,11 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   };
   const page = find(plan, now.game)?.page ?? 0, turn = (to: number): void => { const game = pages[to]?.[0]?.[0]; if (game) go({ game, spot: { at: 'game' } }); };
   const at = (what: Side): string => (now.spot.at === 'side' && now.spot.what === what ? 'on' : '');
+  const signsOfChoosing = Object.fromEntries(company.people.filter((p) => choosing.includes(p.id)).map((p) => { const pad = padAt(p, device); return [p.id, pad === null ? <KeyCap>{text.enter}</KeyCap> : <PadButton at={signOf(nameOfPad(pad), 'choose')} />]; }));
   const hostPad = padAt(host, device), others = company.people.filter((p) => p !== host), otherPad = others.map((p) => padAt(p, device)).find((n) => n !== null) ?? null;
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
-  const { game, fit } = open, helps = codeHelps(fit), asked = dialog && company.people.find((p) => p.id === dialog.person)!;
+  const { game, fit } = open, helps = codeHelps(fit);
 
   return (
     <div class="screen lb" onMouseDown={(e) => e.preventDefault()}>
@@ -194,6 +258,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
             <Picture game={game} />
             {more}
             {(otherPad !== null || otherKeys) && <span class="lb-hint">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'wish')} /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
+            {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'back')} /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}
           </div>
           <div class="lb-in">
             <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{!helps && <p>{aboutOf(game)}</p>}</div>
@@ -214,24 +279,12 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
             )}
           </div>
         </div>
-        <Seats state={state} here={here} focus={now.spot.at === 'person' ? now.spot.id : null} nudge={nudge} onPick={(p) => byHand(() => { go({ ...now, spot: { at: 'person', id: p } }); ask(p); })()} />
+        <Seats state={state} here={here} focus={now.spot.at === 'person' ? now.spot.id : null} nudge={nudge} choosing={signsOfChoosing}
+          onPick={(id) => { setChoosing(choosing.filter((c) => c !== id)); byHand(() => { go({ ...now, spot: { at: 'person', id } }); pick(id); }, (p) => (p.id === id && sits(p) ? show({ what: 'me', person: id }) : setNudge((n) => n + 1)))(); }} />
         {!helps && (
           <div class="lb-join"><QrCode address={state.link} /><div><p>{text.joinHere}<br />{state.address.split('.').slice(0, 1)}.<br />{state.address.split('.').slice(1).join('.')}</p><span class="lb-code">{state.code}</span></div></div>
         )}
-        {asked && (
-          <div class="lb-dialog" role="dialog">
-            <div>
-              <Person of={asked} />
-              <h1>{text.handOver(asked.name)}</h1>
-              <p>{text.handOverMeans(asked.name)}</p>
-              <div class="lb-answers">
-                <button type="button" tabIndex={-1} class={`lb-go ${dialog!.yes ? 'on' : ''}`} onClick={byHand(() => answer(true))}>{text.yes(asked.name)}</button>
-                <button type="button" tabIndex={-1} class={`lb-go no ${dialog!.yes ? '' : 'on'}`} onClick={byHand(() => answer(false))}>{text.no}</button>
-              </div>
-            </div>
-          </div>
-        )}
-        {settings}
+        {over}
       </div>
     </div>
   );

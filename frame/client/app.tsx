@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { entries } from '../../games/views';
+import { ScreenOutside } from '../../lobby/client/elsewhere';
 import { LobbyPhone } from '../../lobby/client/phone';
+import { isFar } from '../../lobby/client/state';
 import { LobbyTv } from '../../lobby/client/tv';
-import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView } from '../protocol';
+import { WhichOne } from '../../lobby/client/unclaimed';
+import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView, type Unclaimed } from '../protocol';
 import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { Connection, type Hello } from './connection';
@@ -15,15 +18,18 @@ import { Join } from './join';
 import { useMouse } from './mouse';
 import { Phone } from './phone';
 import { reloadFor } from './reload';
-import { forget, load, save, type SavedSeat } from './store';
+import { usePads } from './pads';
+import { forget, load, save, screenSecret, type SavedSeat } from './store';
 import { StartTv, Tv } from './tv';
 import { Visit } from './visit';
 import { useWarm } from './warm';
 
-type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string };
+type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string; /** The screen whose code was scanned, if it is not the one for all */ screen?: string };
 
 const placeOf = (address: string): Place => {
   if (/^#\/?test\/?$/i.test(address)) return { at: 'test' };
+  const scanned = /^#([a-z]{4})\.(s\d+)$/i.exec(address);
+  if (scanned) return { at: 'phone', code: normalizeCode(scanned[1]!), screen: scanned[2]!.toLowerCase() };
   const kind = /^#(tv|far)-/i.exec(address)?.[1]?.toLowerCase(), code = normalizeCode(address.replace(/^#((tv|far)-)?/i, ''));
   if (code.length !== 4) return { at: 'start' };
   return kind ? { at: 'tv', code, far: kind === 'far' } : { at: 'phone', code };
@@ -52,6 +58,12 @@ export function App() {
   const [busy, setBusy] = useState(false);
   /** Has just sat down, so they choose who they want to be */
   const [fresh, setFresh] = useState(false);
+  /** Everybody who sits there without a phone. null: not known yet. */
+  const [unclaimed, setUnclaimed] = useState<Unclaimed[] | null>(null);
+  /** The one of them that it is */
+  const [mine, setMine] = useState<Unclaimed | null>(null);
+  /** How often this page has come in: after every time the server knows nothing about it any more */
+  const [entered, setEntered] = useState(0);
   const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
@@ -68,7 +80,8 @@ export function App() {
   // From the first screen on until the page is closed, otherwise the laptop goes to sleep in the middle of a game
   const sleepy = useAwake(onTv);
 
-  const connect = useCallback((hello: Hello): void => {
+  /** lost: this phone had a seat there */
+  const connect = useCallback((hello: Hello, lost = false): void => {
     connection.current?.close();
     setError(null);
     setBusy(true);
@@ -77,11 +90,13 @@ export function App() {
     connection.current = new Connection(hello, {
       joined: (code, token) => {
         setBusy(false);
+        setEntered((n) => n + 1);
         if (token) { save('seat', { code, token, at: Date.now() } satisfies SavedSeat); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }
         else { const far = hello.t === 'watch' && !!hello.far; setAddress(`#${far ? 'far' : 'tv'}-${code}`); setPlace({ at: 'tv', code, far }); }
         guardBack();
       },
       state: (s, v) => { setSession(s); setView(v); },
+      who: (people) => { setBusy(false); setUnclaimed(people); },
       seen: (ids) => save('seen', ids),
       online: setOnline,
       error: (code, build) => {
@@ -89,12 +104,14 @@ export function App() {
         if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
         if (code === 'lost') {
           forget('seat');
-          // The round may still be there, only this seat is not: then the name is asked again
           setSession(null);
+          // The round may still be there, only this seat is not: then they are asked again who they are
+          const to = placeOf(location.hash);
+          if (coming && to.at === 'phone') { setUnclaimed(null); setMine(null); connect({ t: 'who', code: to.code }, true); return; }
           setError(coming ? 'gone' : 'lost');
           return;
         }
-        setError(code);
+        setError(lost && code === 'notFound' ? 'gone' : code);
       },
     });
   }, []);
@@ -108,14 +125,17 @@ export function App() {
   useFullScreen();
   useWarm(session && !session.visit ? session.framed.join() : '');
 
+  const ask = useCallback((code: string): void => { setUnclaimed(null); setMine(null); connect({ t: 'who', code }); }, [connect]);
+  usePads(onTv && !!session, entered, connection);
+
   useEffect(() => {
     const go = (): void => {
       const to = placeOf(location.hash);
       setPlace(to);
       const seat = load<SavedSeat>('seat');
       switch (to.at) {
-        case 'tv': connect({ t: 'watch', code: to.code, far: to.far }); return;
-        case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); return;
+        case 'tv': connect({ t: 'watch', code: to.code, far: to.far, screen: screenSecret() }); return;
+        case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); else ask(to.code); return;
         // Opened the page again without the code: back to the seat of this evening
         case 'start': if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
       }
@@ -155,27 +175,36 @@ export function App() {
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   const c = connection.current;
   if (onTv) {
-    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) })}
-      onFar={(code) => connect({ t: 'watch', code, far: true })} onPhone={() => setPhone(true)} />;
-    if (session?.visit && c) return <Visit key={session.visit.id} session={session} kind={place.at === 'tv' && place.far ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} />;
-    if (session?.framed.length && c) return <><LobbyTv session={session} far={place.at === 'tv' && place.far} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
+    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) })}
+      onFar={(code) => connect({ t: 'watch', code, far: true, screen: screenSecret() })} onPhone={() => setPhone(true)} />;
+    if (session?.visit && c) return session.visit.shown ? <Visit key={session.visit.id} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
+    if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
     return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   if (session?.you && c) {
-    if (session.visit?.key) return <Visit key={session.visit.id} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
+    if (session.visit?.shown) return <Visit key={session.visit.id} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
     const all = {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
-      onLeave: () => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); },
+      onLeave: () => { c.send({ t: 'leave' }); forget('seat'); setSession(null); ask(session.code); },
     };
     return <>{session.framed.length ? <LobbyPhone {...all} /> : <Phone {...all} view={view} />}{lost}</>;
   }
+  const code = place.at === 'phone' && error !== 'notFound' ? place.code : '';
+  if (code && !unclaimed) return <div class="phone">{lost}</div>;
+  const enter = (code: string, name: string, seat?: string): void => {
+    if (!seat) { save('name', name); setFresh(true); }
+    connect({ t: 'join', code, name, seat, at: place.at === 'phone' ? place.screen : undefined, look: load<string>('look') ?? undefined, language: device });
+  };
+  if (code && unclaimed!.length && !mine) return (
+    <><WhichOne title={text.whichOne} hint={text.whichHint} people={unclaimed!} onPick={(p) => { setMine(p); if (p.named) enter(code, p.name, p.id); }} other={text.iAmNew} onOther={() => setUnclaimed([])} />{lost}</>
+  );
   return (
     <>
       <Join
         onLanguage={changeLanguage}
-        code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy}
-        onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace(placeOf(`#${code}`)); }}
-        onJoin={(code, name) => { save('name', name); setFresh(true); connect({ t: 'join', code, name, look: load<string>('look') ?? undefined, language: device }); }}
+        code={code} wrong={error === 'notFound'} busy={busy}
+        onCode={(code) => { setAddress(`#${code}`); setPlace(placeOf(`#${code}`)); ask(code); }}
+        onJoin={(code, name) => enter(code, name, mine?.id)}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
       />
       {lost}

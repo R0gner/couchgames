@@ -1,17 +1,16 @@
+import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode } from '../protocol';
 import { text } from '../texts/index';
 import { LanguageButton } from './language';
 import { Button } from './parts';
-import { load } from './store';
+import { load, save } from './store';
 
 interface JoinProps { onLanguage(): void; code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void }
 
 /** First the code, unless it came with the QR code, then the name */
 export function Join({ onLanguage, code, wrong, busy, onCode, onJoin, onTv }: JoinProps) {
   const [typed, setTyped] = useState('');
-  const [name, setName] = useState(() => load<string>('name') ?? '');
-  const field = useRef<HTMLInputElement>(null);
   if (!code) {
     const ready = typed.length === CODE_LENGTH;
     return (
@@ -26,14 +25,20 @@ export function Join({ onLanguage, code, wrong, busy, onCode, onJoin, onTv }: Jo
       </form>
     );
   }
-  const clean = cleanName(name);
+  return <NameForm go={text.join} busy={busy} onName={(name) => onJoin(code, name)}><LanguageButton onChange={onLanguage} /></NameForm>;
+}
+
+interface NameProps { /** What the button says */ go: string; busy?: boolean; onName(name: string): void; children?: ComponentChildren }
+/** The name that was typed in here the last time stands there already */
+export function NameForm({ go, busy, onName, children }: NameProps) {
+  const [name, setName] = useState(() => load<string>('name') ?? ''), field = useRef<HTMLInputElement>(null), clean = cleanName(name);
   return (
-    <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (clean) { field.current?.blur(); onJoin(code, clean); } }}>
+    <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (clean) { field.current?.blur(); save('name', clean); onName(clean); } }}>
       <label for="name">{text.askName}</label>
       <input id="name" ref={field} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck={false} enterkeyhint="go"
         onInput={(e) => setName(e.currentTarget.value)} />
-      <Button type="submit" disabled={!clean || busy}>{text.join}</Button>
-      <LanguageButton onChange={onLanguage} />
+      <Button type="submit" disabled={!clean || busy}>{go}</Button>
+      {children}
     </form>
   );
 }

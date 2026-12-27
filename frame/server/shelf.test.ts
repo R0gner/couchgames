@@ -1,11 +1,13 @@
 /** What people point at in the lobby: the open game, wishes, whoever chooses. All of it goes on after a restart. */
 import { expect, test } from 'vitest';
+import type { Description } from '../../sdk/contract';
 import type { Game } from '../game';
 import type { LobbyView, ServerMessage } from '../protocol';
 import { Session, type Link, type Member } from './session';
 
 const toy: Game<object> = { id: 'toy', asksIn: () => 'de', players: { min: 1, max: 8 }, start: () => ({}), move: () => undefined, tick: () => undefined, screen: () => 'tv', phone: () => null, result: () => null };
-const games = { toy: toy as Game, two: { ...toy, id: 'two' } as Game }, frames = ['toy', 'two'], all = [...frames, 'link'];
+const game = (id: string): Description => ({ contract: 1, id, name: { en: id, de: id }, about: { en: id, de: id }, icon: 'i.svg', players: { min: 1, max: 8 }, modes: { couch: { inputs: ['phone'] } }, minutes: 5 });
+const games = { toy: toy as Game, two: { ...toy, id: 'two' } as Game }, frames = ['toy', 'two'], all = [...frames, 'link'].map(game);
 type Said = Parameters<Session['message']>[1];
 
 function evening(session = new Session('ABCD', games, 0, Math.random, frames, all), now = 0) {
@@ -24,7 +26,7 @@ function evening(session = new Session('ABCD', games, 0, Math.random, frames, al
 
 test('the host looks at games and everybody sees it, others and unknown games do not count', () => {
   const { watch, join } = evening(), tv = watch(), a = join('A'), b = join('B');
-  expect(tv.state()).toMatchObject({ focus: null, last: null, back: false, wishes: {}, watched: true });
+  expect(tv.state()).toMatchObject({ focus: null, last: null, back: false, wishes: {}, screens: [{ id: 's1', far: false }], screen: 's1' });
   a.say({ t: 'focus', game: 'two' });
   b.say({ t: 'focus', game: 'toy' });
   a.say({ t: 'focus', game: 'constructor' });
@@ -106,12 +108,14 @@ test('a screen that is gone for a moment is still there', () => {
   const { watch, join, gone, pass } = evening(), tv = watch(), a = join('A');
   gone(tv.link);
   pass(10_000);
-  expect(a.state().watched).toBe(true);
+  expect(a.state().screens).toHaveLength(1);
   pass(11_000);
-  expect(a.state().watched).toBe(false);
-  const far = watch(true);
-  expect(a.state().watched).toBe(true);
-  expect(far.state().watched).toBe(true);
+  expect(a.state().screens).toEqual([]);
+  // Nobody else has a picture, so this one is for all
+  watch(true);
+  expect(a.state().screens).toEqual([{ id: 's2', far: false }]);
+  watch(true);
+  expect(a.state().screens[1]).toEqual({ id: 's3', far: true });
 });
 
 test('it goes on after a restart, without what does not exist any more, and also from an older file', () => {
@@ -122,9 +126,9 @@ test('it goes on after a restart, without what does not exist any more, and also
   a.say({ t: 'wish', game: 'toy' });
   a.say({ t: 'host', person: 'p2' });
   const saved = JSON.stringify(session.save());
-  const next = (file: string, known = all) => { const s = Session.restore(JSON.parse(file) as ReturnType<Session['save']>, games, 5000, Math.random, 0, true, frames, known), e = evening(s, 5000), screen = e.watch(); s.resume(e.connect().link, 'token-B', 5000); return screen.state(); };
-  expect(next(saved)).toMatchObject({ focus: 'two', last: 'two', back: true, wishes: { p1: 'toy', p2: 'link' }, host: 'p2', watched: true });
-  expect(next(saved, ['toy'])).toMatchObject({ focus: null, last: null, back: false, wishes: { p1: 'toy' } });
+  const next = (file: string, known = all) => { const s = Session.restore(JSON.parse(file) as ReturnType<Session['save']>, games, 5000, Math.random, 0, true, frames.filter((f) => known.some((d) => d.id === f)), known), e = evening(s, 5000), screen = e.watch(); s.resume(e.connect().link, 'token-B', 5000); return screen.state(); };
+  expect(next(saved)).toMatchObject({ focus: 'two', last: 'two', back: true, wishes: { p1: 'toy', p2: 'link' }, host: 'p2', screens: [{ far: false }, { far: false }] });
+  expect(next(saved, [game('toy')])).toMatchObject({ focus: null, last: null, back: false, wishes: { p1: 'toy' } });
   const { shelf, ...old } = JSON.parse(saved) as ReturnType<Session['save']>;
   expect(shelf).toBeTruthy();
   expect(next(JSON.stringify(old))).toMatchObject({ focus: null, last: null, back: false, wishes: {}, host: 'p1' });

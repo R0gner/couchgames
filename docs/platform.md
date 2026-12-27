@@ -33,9 +33,24 @@ A library: the games are boxes on shelves, what fits the group stands in front, 
 - **What the host looks at is open on every screen**, whether they do it on their phone or at the TV. Whoever is at the keyboard or the mouse of the TV sits next to the host, so that counts as the host. A picture that somebody far away has for themselves only shows it.
 - **After a game** the last one is in front, and "Once more" is one tap for the host.
 - **Without a screen** (the TV is off for 20 seconds) the games that need one stand below "needs a screen".
-- **A game that only has a page of its own** (Rotbox until #7) is opened there. The lobby does not know what anybody has in their hands, so it only looks at how many they are.
+- **A game that only has a page of its own** (Rotbox until #7) is opened there. That page does not know the lobby, so only how many they are has to fit.
 - **Language, full screen and casting** are behind one button on the open game, for the mouse, the keyboard and a controller. On a phone figure, name and language are together.
 - **The back gesture** on a phone leads to the shelf.
+
+### People and devices
+
+A person is not a device. Somebody can have a phone, a controller, or both, and several people can sit at one screen.
+
+- **Whoever presses something takes a seat**: any button of a controller that belongs to nobody, or any key as long as nobody is there. They choose their figure right in the seat with left and right, several people at the same time, and are called like their figure until they say another name.
+- **The keyboard and the mouse of a screen belong to nobody at first**, and then they do what the host does. From "Settings" somebody can play with the keyboard, from then on it is theirs alone.
+- **About me** is on the back button for everybody but the host, and on their own seat for the host: figure, name, add a phone, go away. Names can be written with a controller.
+- **Adding a phone**: scan the code as always. If somebody sits there without a phone, the phone asks first whether it is one of them. Whoever joined with the phone first and took a controller later says so on the phone, "About me".
+- **A seat stays** when a controller is unplugged, a screen is loaded anew or its browser was closed. The next button that is pressed there on a controller without an owner gets the seat back that was lost last, whatever number the browser gives the controller now. Seats of people far away are not given to anybody else.
+- **Freeing a seat**: everybody their own. The host those of people who are gone or have no phone, never one whose phone is there.
+- **Places**: a screen that somebody has for themselves is a place of its own, with everybody who sits at it or has scanned the code on it. Everybody else is at home.
+- **One screen or own devices** is asked only where both fit. Together in one room the screen for all is proposed, with somebody far away their own devices.
+- **A game starts only if it fits**, the server checks it once more. Whoever comes later is in it if there is room and they have what it needs, otherwise their phone says why not. Who is in it keeps what they play with, as long as they have it.
+- **With controllers a game runs on one screen**, the one where most of them are. Every other screen and the phones of those people say where to look.
 
 ## A visit
 

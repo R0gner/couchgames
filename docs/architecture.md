@@ -15,6 +15,8 @@ sdk/              the contract for games from anywhere (docs/platform.md)
   rounds/         the engine for games in rounds, see below
 lobby/            the lobby as a library of games
   list.ts         every game in it, with its description
+  company.ts      who is there, with what, and where: the same for the server and the pages
+  fits.ts         which game fits them, who plays with what, and what is missing. Pure functions.
   client/         what the session knows in the words of the library, the TV and the phones
     library/      only draws: a State goes in, a Want comes out. trial/ and library.html show it with pretended groups.
 games/
@@ -34,7 +36,7 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 
 - A session has a code of four letters, seats for up to 8 people and any number of screens. It lives as long as somebody is connected, and for a while after that.
 - `/` is the start page: on a big screen it leads to a new session with a QR code, on a phone to joining. `/#ABCD` joins with the phone, that is what the QR code says. `/#tv-ABCD` shows the session on another screen.
-- Everybody has a secret token in their browser, with which they get their seat back.
+- Everybody with a phone has a secret token in their browser, with which they get their seat back. A screen has a secret of its own for its page (`frame/server/screens.ts`), so whoever sits there with a controller or at the keyboard is still there after a reload.
 - The first person is the host: chooses the game, starts, may go on without waiting. If they are gone for a while, the next one is.
 - What people point at (the open game, the last one, wishes, whoever was asked to choose) is the `Shelf` of a session and goes on after a restart. What the lobby does with it: "The lobby" in `docs/platform.md`.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.

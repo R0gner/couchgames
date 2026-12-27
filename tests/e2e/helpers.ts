@@ -172,6 +172,9 @@ export const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
     .map((e) => ({ e, r: e.getBoundingClientRect() }));
   if (!document.querySelector('.lb-dialog')) parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
     if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+    // A bubble may lie over the empty part of the next seat, not over who sits there
+    const [bubble, seat] = a.e.matches('.lb-says') ? [a, b] : [b, a];
+    if (bubble.e.matches('.lb-says') && seat.e.matches('.lb-seat') && Array.from(seat.e.querySelectorAll('.figure, .lb-name')).every((e) => { const r = e.getBoundingClientRect(); return Math.min(r.right, bubble.r.right) - Math.max(r.left, bubble.r.left) <= 2 || Math.min(r.bottom, bubble.r.bottom) - Math.max(r.top, bubble.r.top) <= 2; })) return;
     // The chosen box is a little larger than its place
     if (a.e.matches('.on') || b.e.matches('.on')) return;
     if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(`overlap: ${name(a.e)} and ${name(b.e)}`);
@@ -192,3 +195,19 @@ export const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
   document.querySelectorAll('.lb-window, .lb-pic').forEach((e) => { if (e.getBoundingClientRect().height < (tv ? Math.min(h, w * 9 / 16) * 0.05 : 40)) out.push(`no picture left: ${name(e.parentElement!)} ${e.getBoundingClientRect().height}`); });
   return out;
 });
+
+/** A page with controllers that are only pretended: press() holds a button until the page has seen it */
+interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
+const BUTTON = { choose: 0, back: 1, wish: 3, other: 9, up: 12, down: 13, left: 14, right: 15 };
+export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void> }
+export async function withPads(browser: Browser, count: number): Promise<WithPads> {
+  const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
+  await page.addInitScript((n) => {
+    const w = window as unknown as Pads;
+    w.pads = Array.from({ length: n }, (_, index) => ({ index, id: 'Pretended (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }));
+    navigator.getGamepads = () => w.pads.map((p) => (p.connected ? p : null)) as unknown as Gamepad[];
+  }, count);
+  const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
+  const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => page.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const);
+  return { page, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
+}

@@ -5,14 +5,17 @@ import { useAwake } from '../../frame/client/awake';
 import { useBack } from '../../frame/client/back';
 import { Figure, type FigureId } from '../../frame/client/figures';
 import { Button, Message } from '../../frame/client/parts';
+import { NameForm } from '../../frame/client/join';
 import { Choose } from '../../frame/client/phone';
 import { save } from '../../frame/client/store';
-import { Curtain, nameOf } from '../../frame/client/visit';
+import { Curtain } from '../../frame/client/visit';
 import type { ClientMessage, LobbyView } from '../../frame/protocol';
 import { text } from '../../frame/texts/index';
 import type { Want } from './library/data';
 import { PhoneLibrary } from './library/phone';
+import { PhoneOutside } from './elsewhere';
 import { gameOf, messageOf, useLibrary } from './state';
+import { WhichOne } from './unclaimed';
 
 interface LobbyPhoneProps {
   session: LobbyView;
@@ -25,10 +28,10 @@ interface LobbyPhoneProps {
 }
 export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave }: LobbyPhoneProps) {
   useAwake(true);
-  const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures'>(choose ? 'figures' : 'library');
+  const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which'>(choose ? 'figures' : 'library');
   /** Tapped, and the server has not answered yet */
   const [opening, setOpening] = useState(''), [wanted, setWanted] = useState<FigureId | null>(null);
-  useBack(at === 'myself' || (at === 'figures' && !choose), () => go('library'));
+  useBack(at !== 'library' && !choose, () => go('library'));
   useEffect(() => {
     if (!opening) return;
     const timer = window.setTimeout(() => setOpening(''), 8000);
@@ -41,29 +44,25 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   if (wanted && wanted !== me.look && session.players.some((p) => p.look === wanted)) return (
     <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.lookTaken}><Button onClick={() => setWanted(null)}>{text.next}</Button></Message></div>
   );
-  if (session.visit) {
-    const { id, game } = session.visit;
-    return (
-      <div class="phone centered">
-        <Message picture={<Figure look={me.look} color={me.color} mood="wait" />} title={text.othersPlay(nameOf(game))}>
-          <Button onClick={() => send({ t: 'in', visit: id })}>{text.playToo}</Button>
-        </Message>
-      </div>
-    );
-  }
+  if (session.visit) return <PhoneOutside session={session} me={me} send={send} />;
   if (opening) return <Curtain tv={false} game={opening} />;
-  if (at === 'myself') return (
+  if (at === 'name') return <NameForm go={text.save} onName={(name) => { send({ t: 'name', name }); go('library'); }}><Button kind="quiet" onClick={() => go('myself')}>{text.back}</Button></NameForm>;
+  // Whoever has joined with the phone first and then taken a controller sits there twice
+  const phoneless = session.players.filter((p) => !(p.id in session.phones)).map((p) => ({ ...p, named: true }));
+  if (at === 'which' && phoneless.length) return <WhichOne title={text.whichSeat} people={phoneless} onPick={(p) => { send({ t: 'same', person: p.id }); go('library'); }} other={text.back} onOther={() => go('myself')} />;
+  if (at === 'myself' || at === 'which') return (
     <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={me.name}>
-        <div class="pair"><Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button><Button kind="second" onClick={onLeave}>{text.changeName}</Button></div>
-        <Button kind="second" onClick={onLanguage}>{text.otherLanguage}</Button>
+        <div class="pair"><Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button><Button kind="second" onClick={() => go('name')}>{text.changeName}</Button></div>
+        {phoneless.length > 0 && <Button kind="second" onClick={() => go('which')}>{text.haveController}</Button>}
+        <div class="pair"><Button kind="second" onClick={onLanguage}>{text.otherLanguage}</Button><Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button></div>
         <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>
       </Message>
     </div>
   );
   const wants = (want: Want): void => {
     if (want.t === 'myself') { go('myself'); return; }
-    const link = want.t === 'start' && gameOf(want.game)?.link, m = messageOf(want);
+    const link = want.t === 'start' && gameOf(want.game)?.link, m = messageOf(want, 'phone');
     if (link) { location.assign(link); return; }
     if (want.t === 'start') setOpening(want.game);
     if (m) send(m);

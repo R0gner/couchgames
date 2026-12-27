@@ -1,13 +1,13 @@
 /** @jsxImportSource preact */
 /** Trial page for the library (#32): every screen with pretended groups, for TV, phone and controllers. Groups that the real lobby cannot have yet are only here (#27). */
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { useButtons } from '../../../../frame/client/buttons';
 import { LanguageButton, change, deviceLanguage, show } from '../../../../frame/client/language';
 import { Button } from '../../../../frame/client/parts';
 import '../../../../frame/client/style.css';
 import { BigLibrary } from '../big';
 import type { State, Want } from '../data';
-import { pressOfKey, watchPads } from '../pads';
 import { Picture, nameOf } from '../parts';
 import { PhoneLibrary } from '../phone';
 import { COUNTS, GROUPS, stateOf, type GroupId } from './groups';
@@ -27,31 +27,9 @@ function read(): Chosen {
 }
 const to = (c: Chosen): void => { location.hash = new URLSearchParams(Object.entries(c).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])).toString(); };
 
-/** Buttons one after the other, for controllers and keyboard: what is not part of the library needs no more than that */
-function useButtons(onBack: () => void): void {
-  const latest = useRef(onBack);
-  latest.current = onBack;
-  useEffect(() => {
-    const all = () => Array.from(document.querySelectorAll<HTMLButtonElement>('#app button')), step = (n: number) => { const list = all(), at = list.indexOf(document.activeElement as HTMLButtonElement); list[at < 0 ? 0 : (at + n + list.length) % list.length]?.focus(); };
-    const does = (press: string | null): boolean => {
-      switch (press) {
-        case 'up': case 'left': step(-1); return true;
-        case 'down': case 'right': step(1); return true;
-        case 'choose': (all().find((b) => b === document.activeElement) ?? all()[0])?.click(); return true;
-        case 'back': latest.current(); return true;
-        default: return false;
-      }
-    };
-    const key = (e: KeyboardEvent) => { if (does(pressOfKey(e.code))) e.preventDefault(); };
-    window.addEventListener('keydown', key);
-    const stop = watchPads(({ press }) => { does(press); });
-    return () => { window.removeEventListener('keydown', key); stop(); };
-  }, []);
-}
-
 function Choose({ chosen, onLanguage }: { chosen: Chosen; onLanguage(): void }) {
   const t = words(), { view, group } = chosen, back = () => to(group ? { view } : {});
-  useButtons(back);
+  useButtons('#app', back);
   const list: { name: string; next: Chosen }[] = !view ? VIEWS.map((v) => ({ name: t.views[v], next: { view: v } }))
     : !group ? GROUPS_FOR[view].map((g) => ({ name: t.groups[g], next: { view, group: g } }))
       : COUNTS.map((games) => ({ name: t.games(games), next: { view, group, games } }));
@@ -65,7 +43,7 @@ function Choose({ chosen, onLanguage }: { chosen: Chosen; onLanguage(): void }) 
 
 function Playing({ state, game, onBack }: { state: State; game: string; onBack(): void }) {
   const t = words(), g = state.games.find((x) => x.description.id === game)!;
-  useButtons(onBack);
+  useButtons('#app', onBack);
   return <div class="phone centered"><div class="message"><div class="trial-picture"><Picture game={g} /></div><div class="message-words"><h1>{t.begins(nameOf(g))}</h1><Button onClick={onBack}>{t.home}</Button></div></div></div>;
 }
 

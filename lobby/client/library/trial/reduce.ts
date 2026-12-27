@@ -1,8 +1,14 @@
 /** What the session will do one day with what somebody wants, here only pretended */
-import type { State, Want } from '../data';
+import type { Member, State, Want } from '../data';
 import type { FigureId } from '../../../../frame/look';
 
 const FREE: readonly FigureId[] = ['frog', 'penguin', 'snowman', 'bear'];
+
+const change = (state: State, id: string, to: (p: Member) => Member): State => ({ ...state, company: { ...state.company, people: state.company.people.map((p) => (p.id === id ? to(p) : p)) } });
+function without(state: State, id: string): State {
+  const people = state.company.people.filter((p) => p.id !== id);
+  return { ...state, company: { ...state.company, people, host: state.company.host === id ? people[0]?.id ?? null : state.company.host } };
+}
 
 export function reduce(state: State, want: Want, device: string, guest: (n: number) => string): State {
   const { company } = state;
@@ -17,10 +23,17 @@ export function reduce(state: State, want: Want, device: string, guest: (n: numb
     }
     case 'join': {
       if (company.people.length >= 8) return state;
-      const n = company.people.length, id = `new-${n}`, color = Array.from({ length: 8 }, (_, i) => i).find((i) => !company.people.some((p) => p.color === i)) ?? 0;
+      const n = company.people.length, id = `new-${Math.max(0, ...company.people.map((p) => Number(/^new-(\d+)$/.exec(p.id)?.[1] ?? -1) + 1))}`, color = Array.from({ length: 8 }, (_, i) => i).find((i) => !company.people.some((p) => p.color === i)) ?? 0;
       const figure = FREE.find((f) => !company.people.some((p) => p.figure === f)) ?? 'bear';
       return { ...state, company: { ...company, host: company.host ?? id, people: [...company.people, { id, name: guest(n + 1), color, figure, here: true, inputs: [want.with === 'keyboard' ? { with: 'keyboard', device } : { with: 'controller', device, pad: want.pad }] }] } };
     }
+    case 'look': return change(state, want.person, (p) => ({ ...p, figure: want.figure }));
+    case 'name': return change(state, want.person, (p) => ({ ...p, name: want.name }));
+    case 'leave': {
+      const next = change(state, want.person, (p) => ({ ...p, inputs: p.inputs.filter((h) => h.device !== device) }));
+      return next.company.people.some((p) => p.id === want.person && !p.inputs.length) ? without(next, want.person) : next;
+    }
+    case 'free': return without(state, want.person);
     case 'start': case 'myself': return state;
   }
 }

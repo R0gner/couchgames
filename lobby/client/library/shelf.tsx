@@ -4,7 +4,7 @@
  * games are divided into pages and rows, and draws one page. Everything else (moving, choosing, what fits) does not know it.
  */
 import type { LibraryGame, State } from './data';
-import type { Fit } from './fits';
+import type { Fit } from '../../fits';
 import { Picture, Wishes, nameOf, say, tagOf, wishesFor } from './parts';
 import { fitsOnOne, pages, type Page, type Shelf } from './shelves';
 import { Decor, Sign, type SignId } from './signs';

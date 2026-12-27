@@ -18,10 +18,14 @@ test('a button counts once, however long it is held', () => {
   expect(play(pad(), pad([0]), pad([0]), 2000, pad([0]), pad(), pad([0]))).toEqual(['choose', 'choose']);
   expect(play(pad(), pad([1]), pad(), pad([3]))).toEqual(['back', 'wish']);
 });
-test('what was held when it was first seen does not count', () => {
-  expect(play(pad([0]), pad([0]), pad(), pad([0]))).toEqual(['choose']);
-  expect(play(pad(), null, pad([0]), pad([0]))).toEqual([]);
-  expect(play(pad([12]), 3000, pad([12]))).toEqual([]);
+test('what was held when it was first seen does nothing, it only says that somebody is there', () => {
+  expect(play(pad([0]), pad([0]), pad(), pad([0]))).toEqual(['other', 'choose']);
+  expect(play(pad(), null, pad([0]), pad([0]))).toEqual(['other']);
+  expect(play(pad([12]), 3000, pad([12]))).toEqual(['other']);
+});
+test('every other button only says that somebody is there', () => {
+  expect(play(pad(), pad([9]), pad([9]), pad(), pad([4, 5]))).toEqual(['other', 'other']);
+  expect(play(pad(), pad([], [0.3, 0]))).toEqual([]);
 });
 test('directions repeat, from the cross and from the stick', () => {
   expect(play(pad(), pad([13]), 100, pad([13]), 400, pad([13]), 50, pad([13]), 140, pad([13]))).toEqual(['down', 'down', 'down']);

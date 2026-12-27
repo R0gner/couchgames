@@ -1,6 +1,6 @@
 /** Which game is where: what fits first, then the rest, sorted by what is missing. Then pages of rows, so that nobody has to scroll. */
 import type { Company, LibraryGame, State } from './data';
-import { fit, type Fit, type Reason } from './fits';
+import { fit, type Fit, type Reason } from '../../fits';
 
 export interface Entry { game: LibraryGame; id: string; fit: Fit }
 /** reason: why nothing on this shelf fits, null for those that do */

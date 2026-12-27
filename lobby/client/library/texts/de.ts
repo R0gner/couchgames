@@ -1,5 +1,5 @@
 import type { Input } from '../../../../sdk/contract';
-import type { Reason } from '../fits';
+import type { Reason } from '../../../fits';
 
 const and = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} und ${list[list.length - 1]}`);
 const or = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} oder ${list[list.length - 1]}`);
@@ -58,6 +58,25 @@ export const text = {
   here: 'Hier',
   away: 'Weit weg',
   asleep: 'gerade weg',
+
+  /** Somebody new: with what they have in their hands they choose who they are, right in their seat */
+  done: 'Fertig',
+  enter: 'Enter',
+  aboutMe: 'Über mich',
+  changeLook: 'Andere Figur',
+  changeName: 'Name ändern',
+  addPhone: 'Handy dazunehmen',
+  addPhoneHow: 'Kamera vom Handy auf das Muster halten und dort das eigene Bild antippen.',
+  putAway: 'Ohne Controller weiter',
+  putKeysAway: 'Ohne Tastatur weiter',
+  free: 'Platz frei machen',
+  isAway: (name: string) => `${name} ist gerade weg`,
+  letChoose: (name: string) => `${name} soll aussuchen`,
+  withKeyboard: 'Mit der Tastatur mitspielen',
+  askName: 'Wie heißt du?',
+  letters: ['ABCDEFGHIJ', 'KLMNOPQRST', 'UVWXYZÄÖÜ-'],
+  space: 'Leer',
+  delete: 'Löschen',
 
   joinHere: 'Mitspielen:',
   scan: 'Kamera hierauf halten',

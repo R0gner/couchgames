@@ -4,41 +4,9 @@
  */
 import type { FigureId } from '../../../frame/look';
 import type { Description, Mode } from '../../../sdk/contract';
+import type { Company } from '../../company';
 
-/** A connected browser */
-export interface Device {
-  id: string;
-  /** Everybody with the same place is in the same room and can look at the same screen */
-  place: string;
-  /** Large enough for several people to look at: a TV, a laptop. false: a phone. */
-  screen: boolean;
-}
-
-/** Something that somebody has in their hands, always at a device. A phone can be `phone`, `touch` and `controller` of the contract. */
-export type Held =
-  /** pad: its index in navigator.getGamepads() of that device */
-  | { with: 'controller'; device: string; pad: number }
-  | { with: 'keyboard'; device: string }
-  | { with: 'phone'; device: string };
-
-export interface Member {
-  id: string;
-  name: string;
-  /** Index in COLORS */
-  color: number;
-  figure: FigureId;
-  /** false: their device sleeps, or their controller is gone */
-  here: boolean;
-  inputs: Held[];
-}
-
-/** Everybody who spends the evening together. More than the `Group` of the contract, which is only for a game. */
-export interface Company {
-  people: Member[];
-  devices: Device[];
-  /** Whoever chooses. null: nobody is there yet. */
-  host: string | null;
-}
+export { placeOf, placesOf, type Company, type Device, type Held, type Member } from '../../company';
 
 export interface LibraryGame {
   description: Description;
@@ -66,8 +34,6 @@ export interface State {
   modes: Readonly<Record<string, Mode>>;
   /** Phones can be controllers (#30) */
   phonePads: boolean;
-  /** Whoever presses something on a controller or a keyboard takes a seat (#27) */
-  takesPads: boolean;
   /** Of the session, to join */
   code: string;
   /** What is typed in, without https:// */
@@ -88,23 +54,14 @@ export type Want =
   /** Somebody at this device has pressed something that belongs to nobody yet */
   | { t: 'join'; with: 'controller'; pad: number }
   | { t: 'join'; with: 'keyboard' }
+  /** Somebody who sits at this device changes something about themselves */
+  | { t: 'look'; person: string; figure: FigureId }
+  | { t: 'name'; person: string; name: string }
+  /** Somebody who sits at this device does not play with it any more. Without a phone their seat is free again. */
+  | { t: 'leave'; person: string }
+  /** From the host: the seat of somebody who is gone, or who has no phone, is free again */
+  | { t: 'free'; person: string }
   /** Another figure, name or language for whoever holds this phone */
   | { t: 'myself' };
 
 export type Send = (want: Want) => void;
-
-export const placeOf = (company: Company, person: Member): string => {
-  const places = new Map(company.devices.map((d) => [d.id, d.place]));
-  for (const h of person.inputs) { const place = places.get(h.device); if (place !== undefined) return place; }
-  return '';
-};
-
-/** Who is where, the place of this device first, then the largest */
-export function placesOf(company: Company, here?: string): { place: string; people: Member[] }[] {
-  const rooms = new Map<string, Member[]>();
-  const known = company.people.map((p) => placeOf(company, p)), host = company.people.findIndex((p) => p.id === company.host);
-  // Nobody is far away only because their device is gone
-  const usual = known[host] || known.find(Boolean) || '';
-  company.people.forEach((p, i) => { const place = known[i] || usual; rooms.set(place, [...(rooms.get(place) ?? []), p]); });
-  return Array.from(rooms, ([place, people]) => ({ place, people })).sort((a, b) => Number(b.place === here) - Number(a.place === here) || b.people.length - a.people.length);
-}

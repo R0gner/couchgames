@@ -56,7 +56,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await fits(ute, 'outside');
   await shot(ute, 'frames-outside');
   await expect(inside(tv).locator('[data-player]')).toHaveCount(2);
-  await ute.getByRole('button', { name: 'Wieder mitspielen' }).tap();
+  await ute.getByRole('button', { name: 'Mitspielen' }).tap();
   await inGame(ute);
   await expect(inside(tv).locator('[data-player]')).toHaveCount(3);
 

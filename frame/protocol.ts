@@ -1,4 +1,5 @@
 /** Messages between browser and server. All of them are JSON. */
+import type { Mode, Seat as ContractSeat } from '../sdk/contract';
 import type { Language } from './content';
 import type { PlayerId } from './game';
 import type { FigureId } from './look';
@@ -19,16 +20,26 @@ export type ErrorCode =
   | 'lost' /** The seat does not exist any more */
   | 'elsewhere'; /** The same seat was opened somewhere else */
 
-export type ClientMessage =
-  /** A TV that begins a new evening */
-  | { t: 'create'; build: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean }
-  /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
-  | { t: 'watch'; code: string; far?: boolean; build: string }
-  | { t: 'join'; code: string; name: string; look?: string; language?: Language; build: string }
-  | { t: 'resume'; token: string; build: string }
+/** What somebody can do about themselves, on their phone or with whatever they have in their hands at a screen */
+export type Personal =
   | { t: 'leave' }
   /** Another figure, if nobody else has it */
   | { t: 'look'; look: string }
+  | { t: 'name'; name: string }
+  /** What somebody would like to play. null: nothing any more. */
+  | { t: 'wish'; game: string | null };
+
+export type ClientMessage =
+  /** A TV that begins a new evening */
+  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean }
+  /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
+  | { t: 'watch'; code: string; far?: boolean; screen?: string; build: string }
+  /** Before joining: who sits there without a phone? */
+  | { t: 'who'; code: string; build: string }
+  /** seat: the phone belongs to somebody who sits there already. at: the screen whose code was scanned. */
+  | { t: 'join'; code: string; name: string; seat?: PlayerId; at?: string; look?: string; language?: Language; build: string }
+  | { t: 'resume'; token: string; build: string }
+  | Personal
   /** For what everybody reads together. From the host or from a TV, not during a game. */
   | { t: 'language'; language: Language }
   /** From the host or from a TV, not during a game */
@@ -39,8 +50,19 @@ export type ClientMessage =
   | { t: 'host'; person: PlayerId }
   /** Host only, in the old way */
   | { t: 'lobby' }
-  /** What somebody would like to play. null: nothing any more. */
-  | { t: 'wish'; game: string | null }
+  /** From the host or from a TV: how a game is played, where both are possible */
+  | { t: 'mode'; game: string; mode: Mode }
+  /** From the host or from a TV: the seat of somebody who is gone, or who has no phone, is free again */
+  | { t: 'free'; person: PlayerId }
+  /** From a screen: the controllers that are connected to it, by their index */
+  | { t: 'pads'; pads: number[] }
+  /** From a screen: somebody has pressed something that belongs to nobody */
+  | { t: 'sit'; with: 'controller'; pad: number }
+  | { t: 'sit'; with: 'keyboard' }
+  /** From a phone: whoever sits there without a phone is the same person. Their controller or keyboard comes to this seat, the other one is gone. */
+  | { t: 'same'; person: PlayerId }
+  /** From a screen, for somebody who sits at it */
+  | { t: 'for'; person: PlayerId; say: Personal }
   /** Out of a game in a frame, and in again. everybody: only from the host of the visit or from a TV, it ends for all. */
   | { t: 'out'; visit: string; everybody: boolean }
   | { t: 'in'; visit: string }
@@ -70,9 +92,18 @@ export interface VisitView {
   host: PlayerId;
   /** Who is in it. Whoever has left is still in the session. */
   people: PlayerId[];
-  /** Of the person at this device, null if they are not in it and on a TV */
-  key: string | null;
+  /** Together at one screen, or everybody on their own device */
+  mode: Mode;
+  /** Who plays at this device. On a TV usually nobody. */
+  seats: VisitSeat[];
+  /** This device shows the game: the picture for all, or whatever its people play with */
+  shown: boolean;
 }
+export type VisitSeat = Pick<ContractSeat, 'person' | 'key' | 'input' | 'pad'>;
+
+/** What somebody has in their hands at a screen */
+export type Hold = { with: 'controller'; screen: string; pad: number } | { with: 'keyboard'; screen: string };
+export interface ScreenView { id: string; /** Somebody has it for themselves, away from the others */ far: boolean }
 
 export interface SessionView {
   code: string;
@@ -99,8 +130,16 @@ export interface LobbyView extends SessionView {
   /** The games that are played in a frame, by id */
   framed: string[];
   visit: VisitView | null;
-  /** There is something that all can look at, a TV or the picture of somebody far away */
-  watched: boolean;
+  /** Everything that people can look at: TVs, laptops */
+  screens: ScreenView[];
+  /** Which of them this one is, null on a phone */
+  screen: string | null;
+  /** By person: controllers and keyboards. Nobody is in it who has neither. */
+  held: Record<PlayerId, Hold[]>;
+  /** Everybody who has a phone, and the screen whose code it has scanned */
+  phones: Record<PlayerId, string | null>;
+  /** By game: what the host has chosen, where both are possible */
+  modes: Record<string, Mode>;
   /** The game that the host is looking at, null as long as nobody has looked at any */
   focus: string | null;
   /** The game they have played last */
@@ -111,8 +150,12 @@ export interface LobbyView extends SessionView {
   wishes: Record<PlayerId, string>;
 }
 
+export type Unclaimed = Pick<Seat, 'id' | 'name' | 'color' | 'look'> & { named: boolean };
+
 export type ServerMessage =
   | { t: 'joined'; code: string; token: string | null }
+  /** named: they have said what they are called */
+  | { t: 'who'; people: Unclaimed[] }
   | { t: 'state'; session: LobbyView; view: unknown }
   /** For the TV to keep: questions this household has seen */
   | { t: 'seen'; ids: string[] }

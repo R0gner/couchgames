@@ -32,11 +32,11 @@ test('the host takes everybody into a game, and everybody only learns their own 
   say(b.member, { t: 'start', game: 'new' });
   expect(tv.state().visit).toBeNull();
   say(a.member, { t: 'start', game: 'new' });
-  expect(tv.visit()).toMatchObject({ game: 'new', host: 'p1', people: ['p1', 'p2'], shared: 'de', key: null });
+  expect(tv.visit()).toMatchObject({ game: 'new', host: 'p1', people: ['p1', 'p2'], shared: 'de', mode: 'couch', seats: [], shown: true });
   expect(tv.state().game).toBeNull();
-  expect(a.visit().key).toMatch(/^[0-9a-f]{32}$/);
-  expect(a.visit().key).not.toBe(b.visit().key);
-  expect(JSON.stringify([tv.got, b.got])).not.toContain(a.visit().key);
+  expect(a.visit().seats[0]?.key).toMatch(/^[0-9a-f]{32}$/);
+  expect(a.visit().seats[0]?.key).not.toBe(b.visit().seats[0]?.key);
+  expect(JSON.stringify([tv.got, b.got])).not.toContain(a.visit().seats[0]?.key);
   // Nobody opens a second one on top, and the language stays
   const { id } = tv.visit();
   say(a.member, { t: 'start', game: 'toy' });
@@ -53,7 +53,7 @@ test('a revision goes up with every change of the group, and never without one',
   expect(tv.visit().revision).toBe(first);
   const late = join('C');
   expect(tv.visit()).toMatchObject({ revision: first + 1, people: ['p1', 'p2', 'p3'] });
-  expect(late.visit().key).toBeTruthy();
+  expect(late.visit().seats[0]?.key).toBeTruthy();
   sleep(b.link);
   pass(7000);
   expect(tv.visit().revision).toBe(first + 2);
@@ -63,18 +63,18 @@ test('a revision goes up with every change of the group, and never without one',
 test('whoever leaves alone is in the lobby, can come in again with the same key, and the last one ends it', () => {
   const { join, watch, say } = evening(), tv = watch(), a = join('A'), b = join('B');
   say(a.member, { t: 'start', game: 'new' });
-  const { id } = tv.visit(), { key } = a.visit();
+  const { id } = tv.visit(), key = a.visit().seats[0]!.key;
   // The host of the evening leaves alone: the next one is it in the game
   say(a.member, { t: 'out', visit: id, everybody: false });
   expect(tv.visit()).toMatchObject({ host: 'p2', people: ['p2'] });
-  expect(a.visit().key).toBeNull();
+  expect(a.visit()).toMatchObject({ seats: [], shown: false });
   // From outside nobody ends it for the others
   say(a.member, { t: 'out', visit: id, everybody: true });
   expect(tv.visit().id).toBe(id);
   say(a.member, { t: 'in', visit: 'another' });
-  expect(a.visit().key).toBeNull();
+  expect(a.visit()).toMatchObject({ seats: [], shown: false });
   say(a.member, { t: 'in', visit: id });
-  expect(a.visit()).toMatchObject({ key, host: 'p1' });
+  expect(a.visit()).toMatchObject({ seats: [{ person: 'p1', key, input: 'phone' }], shown: true, host: 'p1' });
   // Only the host may for everybody, anybody else goes alone
   say(b.member, { t: 'out', visit: id, everybody: true });
   expect(tv.visit().people).toEqual(['p1']);
@@ -101,7 +101,7 @@ test('it goes on after a restart, with a revision that no device has seen yet', 
   const { session, join, watch, say } = evening(), tv = watch(), a = join('A');
   join('B');
   say(a.member, { t: 'start', game: 'new' });
-  const before = tv.visit(), { key } = a.visit(), saved = JSON.parse(JSON.stringify(session.save())) as ReturnType<Session['save']>;
+  const before = tv.visit(), key = a.visit().seats[0]!.key, saved = JSON.parse(JSON.stringify(session.save())) as ReturnType<Session['save']>;
   // Written down some seconds before the end: others were told more than is in the file
   for (let i = 0; i < 20; i++) say(a.member, { t: 'look', look: i % 2 ? 'owl' : 'frog' });
   const latest = tv.visit().revision;
@@ -109,7 +109,7 @@ test('it goes on after a restart, with a revision that no device has seen yet', 
   again.resume(phone.link, 'token-A', 90_000);
   expect(screen.visit()).toMatchObject({ id: before.id, people: before.people, host: 'p1' });
   expect(screen.visit().revision).toBeGreaterThan(latest);
-  expect(phone.visit().key).toBe(key);
+  expect(phone.visit().seats[0]?.key).toBe(key);
   // The game is not played in a frame any more, or the file is from before there were visits
   expect(Session.restore(saved, games, 0, Math.random, 0, true, []).save().visit).toBeNull();
   const { visit: _, won: __, old: ___, ...older } = saved;

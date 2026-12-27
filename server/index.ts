@@ -33,7 +33,7 @@ const house: House = {
   now: () => started + (Date.now() - started) * SPEED,
   random: () => randomInt(2 ** 32) / 2 ** 32,
 };
-const lobby = lobbyPart(games, frames, list.map((g) => g.description.id), house), engine = roundsPart(rounds, house), parts = [lobby, engine];
+const lobby = lobbyPart(games, frames, list.map((g) => g.description), house), engine = roundsPart(rounds, house), parts = [lobby, engine];
 let stopping = false;
 
 const http = createServer((req, res) => {

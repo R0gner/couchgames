@@ -5,7 +5,7 @@ import { pick } from '../../../sdk/contract';
 import { Figure } from '../../../frame/client/figures';
 import { language } from '../../../frame/texts/language';
 import type { LibraryGame, Member, State } from './data';
-import type { Fit, Reason } from './fits';
+import type { Fit, Reason } from '../../fits';
 import { Sign, type SignId } from './signs';
 import { reasonText, text } from './texts/index';
 

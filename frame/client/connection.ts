@@ -1,5 +1,5 @@
 /** The connection to the server of the lobby */
-import type { ClientMessage, ErrorCode, ServerMessage, LobbyView } from '../protocol';
+import type { ClientMessage, ErrorCode, ServerMessage, LobbyView, Unclaimed } from '../protocol';
 import { Line } from './line';
 
 type Plain<T> = T extends unknown ? Omit<T, 'build'> : never;
@@ -9,6 +9,8 @@ export type Hello = Plain<Extract<ClientMessage, { build: string }>>;
 export interface Handlers {
   joined(code: string, token: string | null): void;
   state(session: LobbyView, view: unknown): void;
+  /** The answer to `who`: everybody who sits there without a phone */
+  who(people: Unclaimed[]): void;
   seen(ids: string[]): void;
   online(yes: boolean): void;
   error(code: ErrorCode, build?: string): void;
@@ -25,10 +27,11 @@ export class Connection {
     switch (m.t) {
       case 'joined':
         // From now on we come back to the same place
-        this.hello = m.token ? { t: 'resume', token: m.token } : { t: 'watch', code: m.code, far: this.hello.t === 'watch' && !!this.hello.far };
+        this.hello = m.token ? { t: 'resume', token: m.token } : { t: 'watch', code: m.code, far: this.hello.t === 'watch' && !!this.hello.far, screen: 'screen' in this.hello ? this.hello.screen : undefined };
         this.on.online(true);
         this.on.joined(m.code, m.token);
         return;
+      case 'who': this.on.online(true); this.on.who(m.people); return;
       case 'state': this.on.state(m.session, m.view); return;
       case 'seen': this.on.seen(m.ids); return;
       case 'error': this.close(); this.on.error(m.code, m.build); return;

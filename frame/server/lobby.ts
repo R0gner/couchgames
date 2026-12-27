@@ -2,12 +2,13 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { Keeper } from '../../server/keep';
 import type { House, Line, Link, Part } from '../../server/part';
+import type { Description } from '../../sdk/contract';
 import type { Games } from '../../sdk/rounds/play';
-import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode } from '../protocol';
+import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode, type ServerMessage } from '../protocol';
 import { Session, sessionsOf, type Member } from './session';
 
 /** frames: the games that are played in a frame, by id. all: every game that stands in the library. */
-export function lobbyPart(games: Games, frames: readonly string[], all: readonly string[], house: House): Part {
+export function lobbyPart(games: Games, frames: readonly string[], all: readonly Description[], house: House): Part {
   const keeper = new Keeper(sessionsOf(games, frames, all), house.folder, house.rules), sessions = keeper.load(house.now(), house.random);
 
   function newCode(): string {
@@ -34,7 +35,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           sessions.set(code, session);
           session.remember(msg.seen);
           session.speak(msg.language);
-          session.watch(link, now);
+          session.watch(link, now, false, msg.screen);
           return;
         }
         case 'resume': {
@@ -45,8 +46,9 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
         default: {
           const target = sessions.get(normalizeCode(String(msg.code)));
           if (!target) { fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
-          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true); return; }
-          const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.language);
+          if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless.map(({ id, name, color, look, named }) => ({ id, name, color, look, named })) } satisfies ServerMessage)); return; }
+          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen); return; }
+          const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.language, msg.seat, msg.at);
           if (joined === 'full') { fail('full'); return; }
           session = target;
           member = joined;
@@ -59,7 +61,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
         const msg = message as ClientMessage;
         if (!session) { enter(msg, house.now()); return; }
         if (msg.t === 'result') { session.result(link, msg.visit, msg.result); return; }
-        if (!member) { session.onScreen(link, msg); return; }
+        if (!member) { session.onScreen(link, msg, house.now()); return; }
         if (member.link !== link) return; // late mail from before a reconnect
         session.message(member, msg, house.now());
         if (msg.t === 'leave') { session = null; member = null; }

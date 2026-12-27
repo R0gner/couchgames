@@ -1,0 +1,298 @@
+/** People and devices: who sits at which screen with what, whose phone it is, and what a game gets of it. */
+import { expect, test } from 'vitest';
+import type { Description, Input } from '../../sdk/contract';
+import type { Game } from '../game';
+import { FIGURES } from '../look';
+import { MAX_PLAYERS, type LobbyView, type ServerMessage } from '../protocol';
+import { Session, type Link, type Member } from './session';
+
+const toy: Game<object> = { id: 'phones', asksIn: () => 'de', players: { min: 1, max: 8 }, start: () => ({}), move: () => undefined, tick: () => undefined, screen: () => 'tv', phone: () => null, result: () => null };
+const game = (id: string, modes: Description['modes'], max = 8, min = 1): Description => ({ contract: 1, id, name: { en: id, de: id }, about: { en: id, de: id }, icon: 'i.svg', players: { min, max }, modes, minutes: 5 });
+const couch = (...inputs: Input[]) => ({ couch: { inputs } });
+const all = [
+  game('phones', couch('phone')), game('pads', couch('controller', 'keyboard'), 3), game('mixed', couch('controller', 'phone')), game('two', couch('phone'), 8, 2),
+  game('both', { ...couch('controller', 'phone'), own: { inputs: ['touch', 'controller', 'keyboard'], perDevice: 2 } }),
+];
+const games = { phones: toy as Game }, frames = all.map((d) => d.id), SECRET = 'a'.repeat(32), OTHER = 'b'.repeat(32);
+type Said = Parameters<Session['message']>[1];
+
+function evening(session = new Session('ABCD', games, 0, Math.random, frames, all), now = 0) {
+  const connect = () => {
+    const got: ServerMessage[] = [], link: Link = { send: (m) => { got.push(JSON.parse(m) as ServerMessage); } };
+    const state = (): LobbyView => (got.filter((m) => m.t === 'state').pop() as { session: LobbyView }).session;
+    return { got, link, state, visit: () => state().visit!, names: () => state().players.map((p) => p.name) };
+  };
+  return {
+    session, connect,
+    pass: (ms: number) => { for (let t = 0; t < ms; t += 250) session.tick((now += 250)); },
+    join: (name: string, seat?: string, at?: string) => { const c = connect(), member = session.join(c.link, name, `token-${name}`, now, undefined, 'de', seat, at) as Member; return { ...c, member, say: (m: Said) => session.message(member, m, now) }; },
+    watch: (secret?: string, far = false) => {
+      const c = connect(), say = (m: Said) => session.onScreen(c.link, m, now);
+      session.watch(c.link, now, far, secret);
+      return { ...c, say, sit: (pad: number) => say({ t: 'sit', with: 'controller', pad }), key: () => say({ t: 'sit', with: 'keyboard' }), pads: (...pads: number[]) => say({ t: 'pads', pads }) };
+    },
+    gone: (link: Link) => session.disconnect(link, now),
+  };
+}
+
+test('whoever presses something takes a seat, once for every controller and for the keyboard', () => {
+  const { watch } = evening(), tv = watch();
+  tv.pads(0, 1);
+  expect(tv.state().players).toEqual([]);
+  tv.sit(0); tv.sit(0); tv.sit(1); tv.key(); tv.key();
+  expect(tv.state().players.map((p) => p.here)).toEqual([true, true, true]);
+  expect(tv.state().held).toEqual({ p1: [{ with: 'controller', screen: 's1', pad: 0 }], p2: [{ with: 'controller', screen: 's1', pad: 1 }], p3: [{ with: 'keyboard', screen: 's1' }] });
+  expect(tv.state()).toMatchObject({ host: 'p1', phones: {} });
+  expect(new Set(tv.names()).size).toBe(3);
+  for (const pad of [-1, 1.5, 99, '0' as unknown as number]) tv.sit(pad);
+  expect(tv.state().players).toHaveLength(3);
+});
+
+test('the name is that of the figure until somebody says their own', () => {
+  const { watch } = evening(), tv = watch();
+  tv.sit(0); tv.sit(1);
+  const [first, second] = tv.state().players, before = first!.name;
+  tv.say({ t: 'for', person: 'p1', say: { t: 'look', look: second!.look } });
+  expect(tv.state().players[0]!.look).toBe(first!.look);
+  tv.say({ t: 'for', person: 'p1', say: { t: 'look', look: 'nonsense' } });
+  expect(tv.names()[0]).toBe(before);
+  const free = FIGURES.filter((f) => tv.state().players.every((p) => p.look !== f));
+  for (const look of free) tv.say({ t: 'for', person: 'p1', say: { t: 'look', look } });
+  const after = tv.state().players[0]!;
+  expect(after.look).not.toBe(first!.look);
+  expect(after.name).not.toBe(before);
+  tv.say({ t: 'for', person: 'p1', say: { t: 'name', name: '  Ada <b> ' } });
+  tv.say({ t: 'for', person: 'p1', say: { t: 'look', look: first!.look } });
+  expect(tv.state().players[0]).toMatchObject({ name: 'Ada b', look: first!.look });
+  tv.say({ t: 'for', person: 'p1', say: { t: 'name', name: '  ' } });
+  expect(tv.names()[0]).toBe('Ada b');
+});
+
+test('unplugged and plugged in again it is the same person, whatever number the controller has now', () => {
+  const { watch, pass } = evening(), tv = watch();
+  tv.pads(0, 1); tv.sit(0); tv.sit(1);
+  tv.pads(1);
+  pass(7000);
+  expect(tv.state().players.map((p) => p.here)).toEqual([false, true]);
+  tv.pads(1, 2);
+  tv.sit(2);
+  expect(tv.state().players.map((p) => p.here)).toEqual([true, true]);
+  expect(tv.state().held.p1).toEqual([{ with: 'controller', screen: 's1', pad: 2 }]);
+  // The same number: nobody has to press anything
+  tv.pads(1); pass(7000); tv.pads(1, 2);
+  expect(tv.state().players[0]!.here).toBe(true);
+});
+
+test('a screen is the same one after a reload, with everybody who sits there', () => {
+  const { watch, gone } = evening(), tv = watch(SECRET);
+  tv.pads(0); tv.sit(0); tv.key();
+  gone(tv.link);
+  const other = watch(OTHER);
+  expect(other.state().screen).toBe('s2');
+  const again = watch(SECRET);
+  expect(again.state().screen).toBe('s1');
+  again.pads(0);
+  expect(again.state().players.map((p) => p.here)).toEqual([true, true]);
+  // Back before the old connection is known to be gone
+  const quick = watch(SECRET);
+  expect(quick.state().screen).toBe('s1');
+  expect(again.got.pop()).toEqual({ t: 'error', code: 'elsewhere' });
+  gone(again.link);
+  quick.pads(0);
+  expect(quick.state().players.map((p) => p.here)).toEqual([true, true]);
+  expect(JSON.stringify([other.got, again.got])).not.toMatch(/a{32}|b{32}/);
+});
+
+test('the browser of the TV was closed: on a new one they get their seats back, those far away keep theirs', () => {
+  const { watch, gone, pass } = evening(), tv = watch(SECRET), far = watch(OTHER, true);
+  tv.pads(0); tv.sit(0); tv.key(); far.key();
+  gone(tv.link); gone(far.link);
+  pass(7000);
+  const next = watch('c'.repeat(32));
+  next.pads(0); next.sit(0); next.key();
+  expect(next.state().players.map((p) => p.here)).toEqual([true, true, false]);
+  next.sit(1);
+  expect(next.state().players).toHaveLength(4);
+  expect(next.state().held.p3).toEqual([{ with: 'keyboard', screen: 's2' }]);
+});
+
+test('nobody speaks for somebody at another screen', () => {
+  const { watch, join } = evening(), tv = watch(), far = watch(undefined, true), a = join('A');
+  tv.sit(0); far.sit(0);
+  const names = tv.names();
+  far.say({ t: 'for', person: 'p2', say: { t: 'name', name: 'Oops' } });
+  tv.say({ t: 'for', person: 'p1', say: { t: 'leave' } });
+  tv.say({ t: 'for', person: 'p3', say: { t: 'leave' } });
+  expect(a.names()).toEqual(names);
+});
+
+test('a phone is added to somebody who sits there already, and nobody loses a seat by it', () => {
+  const { watch, join, session, connect } = evening(), tv = watch();
+  tv.sit(0); tv.sit(1);
+  expect(session.phoneless.map((m) => m.id)).toEqual(['p1', 'p2']);
+  const phone = join('Ada', 'p1');
+  expect(phone.state()).toMatchObject({ you: 'p1', phones: { p1: null }, held: { p1: [{ with: 'controller' }] } });
+  expect(phone.names()[0]).toBe('Ada');
+  // Only once, whoever comes later is somebody new
+  expect(join('Bo', 'p1').state().you).toBe('p3');
+  // Without the phone they still sit there, without both the seat is free
+  phone.say({ t: 'leave' });
+  expect(tv.state().players[0]).toMatchObject({ id: 'p1', name: 'Ada', here: true });
+  expect(session.resume(connect().link, 'token-Ada', 0)).toBeNull();
+  tv.say({ t: 'for', person: 'p1', say: { t: 'leave' } });
+  expect(tv.state().players.map((p) => p.id)).toEqual(['p2', 'p3']);
+});
+
+test('whoever was there with a phone first takes the controller to the same seat', () => {
+  const { watch, join } = evening(), tv = watch(), ada = join('Ada'), bo = join('Bo');
+  tv.pads(4); tv.sit(4);
+  ada.say({ t: 'same', person: bo.member.id });
+  expect(tv.state().players).toHaveLength(3);
+  ada.say({ t: 'same', person: 'p3' });
+  expect(tv.state()).toMatchObject({ host: 'p1', players: [{ name: 'Ada' }, { name: 'Bo' }], held: { p1: [{ with: 'controller', screen: 's1', pad: 4 }] } });
+});
+
+test('whoever puts the controller away keeps the seat with their phone', () => {
+  const { watch, join } = evening(), tv = watch();
+  tv.sit(0);
+  join('Ada', 'p1');
+  tv.say({ t: 'for', person: 'p1', say: { t: 'leave' } });
+  expect(tv.state()).toMatchObject({ players: [{ name: 'Ada', here: true }], held: {} });
+});
+
+test('the host frees seats of those who are gone or have no phone, never of a phone that is there', () => {
+  const { watch, join, gone, pass } = evening(), tv = watch(), a = join('A'), b = join('B'), c = join('C');
+  tv.sit(0);
+  b.say({ t: 'free', person: 'p3' });
+  a.say({ t: 'free', person: 'p3' });
+  expect(tv.state().players).toHaveLength(4);
+  gone(c.link); pass(500);
+  a.say({ t: 'free', person: 'p3' });
+  tv.say({ t: 'free', person: 'p4' });
+  expect(tv.names()).toEqual(['A', 'B']);
+});
+
+test('if every seat is taken, only one of somebody who is gone is given away', () => {
+  const { watch, pass } = evening(), tv = watch(), pads = Array.from({ length: MAX_PLAYERS }, (_, i) => i);
+  tv.pads(...pads);
+  for (const pad of pads) tv.sit(pad);
+  tv.key();
+  expect(tv.state().players).toHaveLength(MAX_PLAYERS);
+  expect(tv.state().players.some((p) => tv.state().held[p.id]![0]!.with === 'keyboard')).toBe(false);
+  tv.pads(...pads.slice(1));
+  pass(7000);
+  tv.key();
+  expect(tv.state().players).toHaveLength(MAX_PLAYERS);
+  expect(tv.state().players.some((p) => p.id === 'p1')).toBe(false);
+});
+
+test('a game only starts if the number and what they have in their hands fit', () => {
+  const { watch, join } = evening(), tv = watch();
+  tv.say({ t: 'start', game: 'pads' });
+  expect(tv.state().visit).toBeNull();
+  tv.sit(0);
+  for (const id of ['phones', 'two']) { tv.say({ t: 'start', game: id }); expect(tv.state().visit).toBeNull(); }
+  const phone = join('Ada', 'p1');
+  phone.say({ t: 'start', game: 'two' });
+  expect(tv.state().visit).toBeNull();
+  phone.say({ t: 'start', game: 'phones' });
+  expect(tv.visit()).toMatchObject({ mode: 'couch', seats: [], shown: true });
+  expect(phone.visit().seats).toMatchObject([{ person: 'p1', input: 'phone' }]);
+});
+
+test('with controllers the game runs at one screen, and only that one gets their secrets', () => {
+  const { watch, join } = evening(), tv = watch(), second = watch();
+  tv.pads(3, 5); tv.sit(3); tv.sit(5);
+  const phone = join('Ada', 'p1');
+  tv.say({ t: 'start', game: 'pads' });
+  expect(tv.visit().seats).toMatchObject([{ person: 'p1', input: 'controller', pad: 3 }, { person: 'p2', input: 'controller', pad: 5 }]);
+  expect(tv.visit().shown).toBe(true);
+  for (const c of [second, phone]) expect(c.visit()).toMatchObject({ seats: [], shown: false, people: ['p1', 'p2'] });
+  const secrets = tv.visit().seats.map((s) => s.key);
+  for (const key of secrets) expect(JSON.stringify([second.got, phone.got])).not.toContain(key);
+});
+
+test('somebody who comes later is in it as long as there is room and they have what it needs', () => {
+  const { watch, join, pass } = evening(), tv = watch();
+  tv.sit(0);
+  tv.say({ t: 'start', game: 'pads' });
+  const a = join('A');
+  expect(a.visit()).toMatchObject({ people: ['p1'], seats: [], shown: false });
+  a.say({ t: 'in', visit: a.visit().id });
+  expect(a.visit().people).toEqual(['p1']);
+  const before = tv.visit().revision;
+  tv.sit(1); tv.key();
+  expect(tv.visit().people).toEqual(['p1', 'p3', 'p4']);
+  expect(tv.visit().revision).toBeGreaterThan(before);
+  // The fourth is one too many
+  tv.sit(2);
+  expect(tv.visit().people).toHaveLength(3);
+  // Their controller is gone: they are still in it, only not there
+  tv.pads(1, 2);
+  pass(7000);
+  expect(tv.visit().people).toContain('p1');
+  expect(tv.state().players[0]!.here).toBe(false);
+});
+
+test('everybody on their own device, as far as the host has chosen it', () => {
+  const { watch, join } = evening(), tv = watch(), a = join('A'), b = join('B');
+  b.say({ t: 'mode', game: 'both', mode: 'own' });
+  expect(tv.state().modes).toEqual({});
+  a.say({ t: 'mode', game: 'both', mode: 'own' });
+  expect(tv.state().modes).toEqual({ both: 'own' });
+  a.say({ t: 'start', game: 'both' });
+  expect(tv.visit()).toMatchObject({ mode: 'own', seats: [], shown: false });
+  for (const c of [a, b]) expect(c.visit()).toMatchObject({ seats: [{ person: c.member.id, input: 'touch' }], shown: true });
+});
+
+test('somebody far away leaves with their own screen alone, and comes in again there', () => {
+  const { watch, join } = evening(), tv = watch(), far = watch(undefined, true), a = join('A');
+  far.key();
+  a.say({ t: 'start', game: 'both' });
+  // In two rooms everybody has the game for themselves
+  expect(far.visit()).toMatchObject({ mode: 'own', people: ['p1', 'p2'], seats: [{ person: 'p2', input: 'keyboard' }], shown: true });
+  const { id } = far.visit();
+  far.say({ t: 'out', visit: id, everybody: true });
+  expect(far.visit()).toMatchObject({ people: ['p1'], seats: [], shown: false });
+  far.say({ t: 'in', visit: id });
+  expect(far.visit().seats).toHaveLength(1);
+  tv.say({ t: 'out', visit: id, everybody: true });
+  expect(tv.state().visit).toBeNull();
+});
+
+test('a phone that has scanned the code of a far screen is there', () => {
+  const { watch, join } = evening(), tv = watch(), far = watch(undefined, true);
+  expect(far.state().screen).toBe('s2');
+  join('A'); join('B', undefined, 's2'); join('C', undefined, 's9');
+  expect(tv.state().phones).toEqual({ p1: null, p2: 's2', p3: null });
+});
+
+test('all of it goes on after a restart, also in the middle of a game', () => {
+  const { watch, join, session } = evening(), tv = watch(SECRET);
+  tv.pads(0); tv.sit(0); tv.key();
+  join('Ada', 'p1');
+  tv.say({ t: 'start', game: 'pads' });
+  const before = tv.visit(), saved = JSON.stringify(session.save());
+  const next = Session.restore(JSON.parse(saved) as ReturnType<Session['save']>, games, 9000, Math.random, 0, true, frames, all), e = evening(next, 9000);
+  const screen = e.watch(SECRET);
+  screen.pads(0);
+  next.resume(e.connect().link, 'token-Ada', 9000);
+  expect(screen.state()).toMatchObject({ screen: 's1', held: tv.state().held, players: [{ here: true, name: 'Ada' }, { here: true }] });
+  expect(screen.visit()).toMatchObject({ id: before.id, seats: before.seats, shown: true });
+  // Still nobody has said a name
+  screen.say({ t: 'out', visit: before.id, everybody: true });
+  const was = screen.names()[1];
+  for (const look of FIGURES) screen.say({ t: 'for', person: 'p2', say: { t: 'look', look } });
+  expect(screen.names()[1]).not.toBe(was);
+});
+
+test('a file from before goes on, and nonsense in it is no person', () => {
+  const { watch, join, session } = evening();
+  watch(); join('A');
+  const { devices, ...saved } = JSON.parse(JSON.stringify(session.save())) as ReturnType<Session['save']>;
+  expect(devices).toHaveLength(1);
+  const old = { ...saved, members: saved.members.map(({ held, at, named, ...m }) => { expect([held, at, named]).toEqual([[], null, true]); return m; }) };
+  const next = Session.restore(old, games, 0, Math.random, 0, true, frames, all);
+  expect(next.members[0]).toMatchObject({ name: 'A', held: [], at: null, named: true });
+  expect(() => Session.restore({ ...old, members: [{ ...old.members[0]!, token: '' }] }, games, 0, Math.random, 0, true, frames, all)).toThrow('not a session');
+});

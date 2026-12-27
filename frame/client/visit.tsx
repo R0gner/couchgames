@@ -2,20 +2,24 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
-import type { Group, Leaving, Seat, Start } from '../../sdk/contract';
+import { watchPads } from '../../lobby/client/library/pads';
+import { list } from '../../lobby/list';
+import type { Group, Leaving, Role, Seat, Start } from '../../sdk/contract';
 import { COLORS } from '../colors';
 import type { ClientMessage, LobbyView } from '../protocol';
 import { text } from '../texts/index';
 import { language } from '../texts/language';
 import { useBack } from './back';
+import { useButtons } from './buttons';
 import { GameFrame } from './gameframe';
+import { sit } from './pads';
 import { Button, Message } from './parts';
 import { pictureOf } from './picture';
 import { allowSound, soundReady } from './sound';
 import { Backdrop, Late } from './tv';
 import './visit.css';
 
-/** tv: the picture for all. far: the same, but somebody has it for themselves. */
+/** tv: a screen for all. far: one that somebody has for themselves. */
 export type Kind = 'phone' | 'tv' | 'far';
 interface VisitProps { session: LobbyView; kind: Kind; send(m: ClientMessage): void; /** Only this screen goes */ onGone(): void }
 
@@ -25,7 +29,17 @@ const groupOf = ({ players, visit }: LobbyView): Group => ({
   revision: visit!.revision, host: visit!.host,
   people: players.filter((p) => visit!.people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color]!, figure: p.look, picture: pictureOf(p.look, p.color), here: p.here })),
 });
-const seatsOf = ({ you, visit }: LobbyView): Seat[] => (you && visit!.key ? [{ person: you, key: visit!.key, input: 'phone' }] : []);
+const seatsOf = ({ visit }: LobbyView): Seat[] => visit!.seats;
+/** A picture that everybody looks at, or the whole game for whoever is at this device */
+const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' ? 'own' : you ? 'phone' : 'screen');
+
+/** Somebody comes in the middle of the game, with a controller that belongs to nobody yet */
+function useNewcomers(session: LobbyView, send: (m: ClientMessage) => void): void {
+  const { screen, visit, held } = session, takes = !!screen && !!list.find((g) => g.description.id === visit!.game)?.description.modes[visit!.mode]?.inputs.includes('controller');
+  const taken = useRef<number[]>([]);
+  taken.current = Object.values(held).flat().flatMap((h) => (h.with === 'controller' && h.screen === screen ? h.pad : []));
+  useEffect(() => (takes ? watchPads(({ pad }) => { if (!taken.current.includes(pad)) sit(pad, send); }) : undefined), [takes]);
+}
 
 /** Until there is something to see of the game */
 export const Curtain = ({ tv, game, children }: { tv: boolean; game: string; children?: ComponentChildren }) => (
@@ -56,23 +70,26 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   const visit = session.visit!, now = useRef(session), frame = useRef<HTMLIFrameElement>(null), talk = useRef<GameFrame | null>(null);
   const [ready, setReady] = useState(false), [stuck, setStuck] = useState(false), [asking, setAsking] = useState(false), [turn, setTurn] = useState(0);
   now.current = session;
-  const phone = kind === 'phone', decides = phone && visit.host === session.you && visit.people.length > 1;
+  const phone = kind === 'phone', mine = visit.seats.map((s) => s.person);
+  // Whoever has a device for themselves leaves alone, the picture for all takes everybody along
+  const single = phone || (kind === 'far' && mine.length > 0), decides = single && mine.includes(visit.host) && visit.people.length > mine.length;
+  useNewcomers(session, send);
 
   const out = (everybody: boolean): void => {
-    if (kind === 'far') { onGone(); return; }
+    if (kind === 'far' && !single) { onGone(); return; }
     setAsking(false);
-    send({ t: 'out', visit: visit.id, everybody: everybody || kind === 'tv' });
+    send({ t: 'out', visit: visit.id, everybody: everybody || !single });
   };
   const leave = useRef<(who?: Leaving) => void>(() => undefined);
   // Nobody is asked twice: what a game has asked in the middle of a match it says with `who`
-  leave.current = (who) => { if (who || (phone && !decides)) out(who === 'everybody'); else setAsking(true); };
+  leave.current = (who) => { if (who || (single && !decides)) out(who === 'everybody'); else setAsking(true); };
   useBack(true, () => setAsking((on) => !on));
 
   // Before the browser does anything else: a game says hello only once, and may be there very quickly
   useLayoutEffect(() => {
     const start = (): Start => {
       const s = now.current, v = s.visit!;
-      return { t: 'start', visit: v.id, enter: 'menu', mode: 'couch', role: phone ? 'phone' : 'screen', group: groupOf(s), seats: seatsOf(s), language: phone ? language() : v.shared, shared: v.shared };
+      return { t: 'start', visit: v.id, enter: 'menu', mode: v.mode, role: roleOf(s), group: groupOf(s), seats: seatsOf(s), language: roleOf(s) === 'screen' ? v.shared : language(), shared: v.shared };
     };
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, location.origin, {
       start, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
@@ -81,9 +98,10 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     talk.current = t;
     return () => t.close();
   }, []);
-  useEffect(() => { talk.current?.group(groupOf(now.current), seatsOf(now.current)); }, [visit.revision, visit.key]);
+  useEffect(() => { talk.current?.group(groupOf(now.current), seatsOf(now.current)); }, [visit.revision, JSON.stringify(visit.seats)]);
 
   const over = asking || stuck;
+  useButtons(asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
   useEffect(() => {
     talk.current?.pause(asking);
     // Keys belong to the game, unless something lies over it
@@ -105,10 +123,10 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       )}
       {asking && (
         <div class={`asking ${phone ? 'phone centered' : 'screen'}`}>
-          <Message title={kind === 'far' ? text.pictureOff : decides ? text.whoStops : phone ? text.stop : text.stopForAll}>
-            <Button ref={(e: HTMLButtonElement | null) => { if (!phone) e?.focus(); }} onClick={() => setAsking(false)}>{text.goOn}</Button>
+          <Message title={kind === 'far' && !single ? text.pictureOff : decides ? text.whoStops : single ? text.stop : text.stopForAll}>
+            <Button onClick={() => setAsking(false)}>{text.goOn}</Button>
             {decides && <Button kind="second" onClick={() => out(true)}>{text.everybody}</Button>}
-            <Button kind="second" onClick={() => out(!phone)}>{decides ? text.onlyMe : phone ? text.otherGames : text.yesStop}</Button>
+            <Button kind="second" onClick={() => out(!single)}>{decides ? (mine.length > 1 ? text.onlyUs : text.onlyMe) : single ? text.otherGames : text.yesStop}</Button>
           </Message>
         </div>
       )}

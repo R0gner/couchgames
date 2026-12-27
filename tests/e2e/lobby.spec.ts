@@ -13,8 +13,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
   test(`choosing together on a TV and phones with ${width} x ${height}`, async ({ browser }) => {
     const { tv, code } = await newTv(browser);
     await heading(tv, 'Wer spielt mit?');
-    // Controllers cannot take a seat yet, so nobody is told that they can
-    await expect(tv.getByText('Mit Controller')).toHaveCount(0);
+    await expect(tv.getByText('Mit Controller')).toBeVisible();
     await fine(tv, 'nobody');
     const max = await join(browser, code, 'Maximiliane1', width, height), ute = await join(browser, code, 'Ute', width, height);
     await heading(max, 'Was spielen wir, Maximiliane1?');
@@ -93,12 +92,13 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await tv.getByRole('button', { name: 'English' }).click();
     await expect(tv.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
     await expect(max.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
-    // Another name is a new seat
+    // Another name, and the seat and the figure stay
     await ute.getByRole('button', { name: /^(Figure, name, language|About me)$/ }).tap();
     await ute.getByRole('button', { name: 'Change name' }).tap();
     await ute.locator('#name').fill('Uta');
-    await ute.getByRole('button', { name: 'Join' }).tap();
-    await ute.locator('.figures .mine').tap();
+    await fine(ute, `name-${width}`);
+    await ute.getByRole('button', { name: 'Save' }).tap();
+    await heading(ute, 'What would you like?');
     await expect(tv.locator('.lb-seat')).toHaveCount(2);
     await expect(tv.locator('.lb-seat').nth(1)).toContainText('Uta');
   });

@@ -4,7 +4,7 @@ import type { Link, Member } from '../frame/server/session';
 import { Session, type SavedSession } from '../frame/server/session';
 import { games } from './index';
 
-const NAMES = ['Max', 'Ute', 'Papa'];
+const NAMES = ['Max', 'Ute', 'Papa'], SCREEN = '5'.repeat(32);
 const OPTION = { length: 10, rounds: 3, limit: 90 };
 const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', { lat: 50, lon: 8 }];
 
@@ -20,7 +20,7 @@ function play(id: string, restarts: readonly number[], steps = 6000) {
     return l;
   };
   let members: Member[] = NAMES.map((n) => session.join(link(n), n, `token-${n}`, now) as Member);
-  session.watch(link('tv'), now);
+  session.watch(link('tv'), now, false, SCREEN);
   session.message(members[0]!, { t: 'start', game: id, option: OPTION }, now);
   const say = (i: number, move: unknown) => session.message(members[i]!, { t: 'move', move }, now);
   for (let step = 0; step < steps; step++) {
@@ -39,7 +39,7 @@ function play(id: string, restarts: readonly number[], steps = 6000) {
       now += 600_000;
       session = Session.restore(saved, games, now, random, 600_000, true);
       last.clear();
-      session.watch(link('tv'), now);
+      session.watch(link('tv'), now, false, SCREEN);
       members = NAMES.map((n) => session.resume(link(n), `token-${n}`, now)!);
       expect(last).toEqual(before);
     }

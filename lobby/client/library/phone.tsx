@@ -7,7 +7,7 @@ import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
 import { modeOf } from './big';
 import { placesOf, type LibraryGame, type Member, type Send, type State } from './data';
-import type { Fit } from './fits';
+import type { Fit } from '../../fits';
 import { Facts, Person, Picture, Reasons, Wishes, aboutOf, codeHelps, hostOf, nameOf, needsScreen, say, tagOf, wishesFor } from './parts';
 import { inOneRow, pages, shelves, type Page, type Shelf } from './shelves';
 import { Decor, Sign } from './signs';
@@ -140,7 +140,7 @@ function HostPhone({ state, you, send }: PhoneProps) {
       <div class="lb-qr"><QrCode address={state.link} /></div>
       <div class="lb-about">
         <h1>{text.inviteTitle}</h1><p>{text.showCode}</p><p>{text.farAway} {state.address} <b class="lb-code">{state.code}</b></p>
-        {state.company.people.some((p) => p !== me && p.here) && <Button kind="second" onClick={() => go({ at: 'whom' })}>{text.someoneElse}</Button>}
+        {state.company.people.length > 1 && <Button kind="second" onClick={() => go({ at: 'whom' })}>{state.company.people.some((p) => p !== me && p.here) ? text.someoneElse : text.free}</Button>}
         <div class="pair"><Button kind="quiet" onClick={toShelf}>{text.back}</Button><Button kind="quiet" onClick={() => send({ t: 'myself' })}>{text.myselfShort}</Button></div>
       </div>
     </div>
@@ -148,15 +148,22 @@ function HostPhone({ state, you, send }: PhoneProps) {
   if (at.at === 'whom') return (
     <div class="phone lb-whom">
       <h1>{text.whoChooses}</h1>
-      <div class="lb-people">{state.company.people.filter((p) => p !== me && p.here).map((p) => <button key={p.id} type="button" data-person={p.id} onClick={() => go({ at: 'sure', person: p.id })}><Person of={p} /><b>{p.name}</b></button>)}</div>
+      <div class="lb-people">{state.company.people.filter((p) => p !== me).map((p) => <button key={p.id} type="button" data-person={p.id} onClick={() => go({ at: 'sure', person: p.id })}><Person of={p} /><b>{p.name}</b></button>)}</div>
       <Button kind="quiet" onClick={toShelf}>{text.toTheShelf}</Button>
     </div>
   );
   const sure = at.at === 'sure' && state.company.people.find((p) => p.id === at.person);
+  // Whoever has their phone there leaves with it
+  const free = sure && !(sure.here && sure.inputs.some((h) => h.with === 'phone')) && <Button kind="second" onClick={() => { toShelf(); send({ t: 'free', person: sure.id }); }}>{text.free}</Button>;
+  if (sure && !sure.here) return (
+    <div class="phone centered">
+      <div class="message"><div class="message-picture"><Person of={sure} /></div><div class="message-words"><h1>{text.isAway(sure.name)}</h1>{free}<Button kind="quiet" onClick={toShelf}>{text.back}</Button></div></div>
+    </div>
+  );
   if (sure) return (
     <div class="phone centered">
       <div class="message"><div class="message-picture"><Person of={sure} /></div><div class="message-words"><h1>{text.handOver(sure.name)}</h1><p>{text.handOverMeans(sure.name)}</p>
-        <Button onClick={() => { toShelf(); send({ t: 'host', person: sure.id }); }}>{text.yes(sure.name)}</Button><Button kind="second" onClick={toShelf}>{text.no}</Button></div></div>
+        <Button onClick={() => { toShelf(); send({ t: 'host', person: sure.id }); }}>{text.yes(sure.name)}</Button>{free}<Button kind="second" onClick={toShelf}>{text.no}</Button></div></div>
     </div>
   );
 

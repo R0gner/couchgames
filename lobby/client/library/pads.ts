@@ -5,7 +5,8 @@
 import type { Press, Direction } from './steer';
 
 export interface RawPad { index: number; id: string; mapping: string; buttons: readonly { pressed: boolean }[]; axes: readonly number[] }
-export interface Pressed { pad: number; press: Press }
+/** other: a button that does nothing here, or one that was held already when the controller was seen for the first time. It only says that somebody is there. */
+export interface Pressed { pad: number; press: Press | 'other' }
 /** Where a button is on the controller. That is how it is drawn: what is printed on it differs. */
 export type Position = 'lower' | 'right' | 'left' | 'upper';
 
@@ -44,23 +45,29 @@ function directionOf(p: RawPad, was: Direction | null): Direction | null {
   return null;
 }
 
-interface Before { direction: Direction | null; again: number; held: Set<number> }
+interface Before { direction: Direction | null; again: number; held: Set<number>; others: boolean }
 
 export class PadReader {
   private readonly before = new Map<number, Before>();
 
-  /** Everything new since the last look. What was held already when a controller is seen for the first time does not count: they come back from a game with a finger on the button. */
+  /**
+   * Everything new since the last look. What was held already when a controller is seen for the first time does nothing: they come
+   * back from a game with a finger on the button. But a browser only shows a controller once a button is pressed.
+   */
   read(pads: readonly (RawPad | null)[], now: number): Pressed[] {
     const out: Pressed[] = [], there = new Set<number>();
     for (const p of pads) {
       if (!p) continue;
       there.add(p.index);
-      const map = buttonsOf(p), held = new Set((Object.values(map)).filter((b) => p.buttons[b]?.pressed));
+      const map = buttonsOf(p), held = new Set((Object.values(map)).filter((b) => p.buttons[b]?.pressed)), known = new Set([...Object.values(map), ...(p.mapping === 'standard' ? CROSS.map(([, b]) => b) : [])]);
+      const others = p.buttons.some((b, i) => b.pressed && !known.has(i));
       const was = this.before.get(p.index), direction = directionOf(p, was?.direction ?? null);
-      if (!was) { this.before.set(p.index, { direction, again: Infinity, held }); continue; }
+      if (!was) { this.before.set(p.index, { direction, again: Infinity, held, others }); if (p.buttons.some((b) => b.pressed)) out.push({ pad: p.index, press: 'other' }); continue; }
       if (direction !== was.direction) { was.again = now + FIRST; if (direction) out.push({ pad: p.index, press: direction }); }
       else if (direction && now >= was.again) { was.again = now + NEXT; out.push({ pad: p.index, press: direction }); }
       for (const press of ['choose', 'back', 'wish'] as const) if (held.has(map[press]) && !was.held.has(map[press])) out.push({ pad: p.index, press });
+      if (others && !was.others) out.push({ pad: p.index, press: 'other' });
+      was.others = others;
       was.direction = direction;
       was.held = held;
     }
@@ -69,7 +76,7 @@ export class PadReader {
   }
 }
 
-const connected = (): (RawPad | null)[] => {
+export const connected = (): (RawPad | null)[] => {
   // Forbidden in some frames, and then it throws
   try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; }
 };
