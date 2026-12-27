@@ -4,11 +4,13 @@ import { entries } from '../../games/views';
 import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
 import { text } from '../texts/index';
 import { useAwake } from './awake';
-import { BUILD, Connection, type Hello } from './connection';
+import { Connection, type Hello } from './connection';
 import { Button, Cushion, Message } from './parts';
 import { change, deviceLanguage, LanguageButton, show } from './language';
 import { Join } from './join';
+import { useMouse } from './mouse';
 import { Phone } from './phone';
+import { reloadFor } from './reload';
 import { forget, load, save, type SavedSeat } from './store';
 import { StartTv, Tv } from './tv';
 
@@ -24,26 +26,6 @@ const setAddress = (hash: string) => history.replaceState(null, '', `${location.
 
 /** A phone or a tablet that is held, no TV and no laptop */
 const isPhone = () => Math.min(screen.width, screen.height) < 700 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-
-/**
- * A page older than the server loads itself again, but only once for each version. The new server is there some seconds before
- * the new pages are, so it waits for them: otherwise it would get the old one again.
- */
-function reloadFor(build: string | undefined): boolean {
-  try {
-    const key = `${BUILD}-${build ?? ''}`;
-    if (sessionStorage.getItem('couch.reloaded') === key) return false;
-    sessionStorage.setItem('couch.reloaded', key);
-  } catch { return false; }
-  const until = Date.now() + 40_000;
-  const look = async (): Promise<void> => {
-    const there = await fetch('version.json', { cache: 'no-store' }).then((r) => r.json() as Promise<{ build: string }>).then((v) => v.build !== BUILD, () => false);
-    // index.html is replaced last, right after version.json
-    window.setTimeout(() => { if (there || Date.now() > until) location.reload(); else void look(); }, 1000);
-  };
-  void look();
-  return true;
-}
 
 /** Trying out what games are made of, without a session. Nothing links here. */
 function TrialPage() {
@@ -114,31 +96,7 @@ export function App() {
     document.documentElement.classList.toggle('tv', onTv);
   }, [onTv]);
 
-  // On the TV nothing keeps the focus after a click, and the mouse pointer disappears once it rests
-  useEffect(() => {
-    if (!onTv) return;
-    const root = document.documentElement;
-    let timer = 0;
-    const rest = (): void => {
-      root.classList.remove('still');
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => root.classList.add('still'), 3000);
-    };
-    // detail is 0 for a click that was made with a key, that one needs the focus
-    const drop = (e: MouseEvent): void => {
-      if (e.detail && document.activeElement instanceof HTMLElement) document.activeElement.blur();
-      window.getSelection()?.removeAllRanges();
-    };
-    rest();
-    document.addEventListener('mousemove', rest);
-    document.addEventListener('click', drop);
-    return () => {
-      window.clearTimeout(timer);
-      root.classList.remove('still');
-      document.removeEventListener('mousemove', rest);
-      document.removeEventListener('click', drop);
-    };
-  }, [onTv]);
+  useMouse(onTv);
 
   useEffect(() => {
     const go = (): void => {

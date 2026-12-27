@@ -1,0 +1,25 @@
+{
+  "contract": 1,
+  "id": "guess",
+  "name": {
+    "en": "Take a Guess",
+    "de": "Schätz mal"
+  },
+  "about": {
+    "en": "Questions nobody knows exactly. The closest guess wins.",
+    "de": "Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt."
+  },
+  "icon": "icon.svg",
+  "players": {
+    "min": 1,
+    "max": 8
+  },
+  "modes": {
+    "couch": {
+      "inputs": [
+        "phone"
+      ]
+    }
+  },
+  "minutes": 15
+}

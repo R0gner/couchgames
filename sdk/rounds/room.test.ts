@@ -1,0 +1,232 @@
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { COLORS } from '../../frame/colors';
+import type { Game } from '../../frame/game';
+import type { House, Line } from '../../server/part';
+import { problemsOfResult, type Group, type Person, type Role, type Seat, type Start } from '../contract';
+import type { FromPage, ToPage } from './protocol';
+import { roundsPart } from './server';
+
+type State = Extract<ToPage, { t: 'state' }>;
+/** Two rounds. Everybody can score, and "end" ends it. */
+const toy: Game<{ points: Record<string, number>; over: boolean; ticks: number; option: unknown }> = {
+  id: 'toy', asksIn: () => 'de', players: { min: 2, max: 4 },
+  start: (ctx, option) => { ctx.use('toy-1'); return { points: {}, over: false, ticks: 0, option }; },
+  move: (s, p, m) => { if (m === 'end') s.over = true; else s.points[p] = Number(m); },
+  tick: (s) => { s.ticks++; },
+  screen: (s) => ({ all: s.points, ticks: s.ticks, option: s.option }), phone: (s, p) => ({ mine: s.points[p] ?? null }),
+  result: (s) => (s.over ? s.points : null),
+};
+const all = { toy: { game: toy as Game, rounds: () => 2 } }, VISIT = 'visit-0123456789abcdef';
+
+let now = 0, folder = '', rules: Record<string, string> = { toy: 'a' };
+beforeEach(() => { now = 1_800_000_000_000; folder = mkdtempSync(join(tmpdir(), 'couch-')); rules = { toy: 'a' }; });
+afterEach(() => { rmSync(folder, { recursive: true }); });
+const house = (): House => ({ build: 'b', now: () => now, random: () => 0.5, folder, rules, most: 3 });
+
+const person = (id: string, name: string, n: number): Person => ({ id, name, color: COLORS[n]!, figure: ['owl', 'cat', 'frog', 'dog', 'bear'][n]!, picture: 'data:image/none', here: true });
+const ADA = person('p1', 'Ada', 0), BEN = person('p2', 'Ben', 1), CEM = person('p3', 'Cem', 2);
+const group = (revision: number, ...people: Person[]): Group => ({ revision, host: people[0]!.id, people });
+const seat = (id: string, key = `key-of-${id}-0123456789`): Seat => ({ person: id, key, input: 'phone' });
+const start = (role: Role, g: Group, seats: Seat[] = [], more: Partial<Start> = {}): Start => ({ t: 'start', visit: VISIT, enter: 'menu', mode: 'couch', role, group: g, seats, language: 'de', shared: 'en', ...more });
+
+function engine() {
+  const part = roundsPart(all, house());
+  const device = () => {
+    const got: ToPage[] = [];
+    let closed = false;
+    const line: Line = part.connect({ send: (m) => { got.push(JSON.parse(m) as ToPage); } }, () => { closed = true; });
+    const say = (m: Omit<FromPage, 'build'> & object) => line.message({ build: 'b', ...m });
+    return {
+      got, line, say, get closed() { return closed; }, get error() { return got.map((m) => (m.t === 'error' ? m.code : null)).pop() ?? null; },
+      get state() { return got.filter((m): m is State => m.t === 'state').pop()!; },
+      enter: (s: Start, seen?: string[]) => say({ t: 'enter', game: 'toy', start: s, ...(seen ? { seen } : {}) } as FromPage),
+      move: (id: string, move: unknown) => say({ t: 'move', person: id, move } as FromPage),
+    };
+  };
+  return { part, device, pass: (ms: number) => { for (let t = 0; t < ms; t += 250) { now += 250; part.tick(); } } };
+}
+/** A TV and two phones, in the menu */
+function visit() {
+  const e = engine(), tv = e.device(), ada = e.device(), ben = e.device(), g = group(1, ADA, BEN);
+  tv.enter(start('screen', g), ['old-1']);
+  ada.enter(start('phone', g, [seat('p1')]));
+  ben.enter(start('phone', g, [seat('p2')]));
+  return { ...e, tv, ada, ben };
+}
+
+test('a group lands in the menu, with the names, colours and figures of the lobby', () => {
+  const { tv, ada, part } = visit();
+  expect(tv.state).toMatchObject({ screen: null, phones: {}, result: null, session: { game: null, host: 'p1', language: 'en', played: 0, players: [{ name: 'Ada', color: 0, look: 'owl', here: true }, { name: 'Ben', color: 1, look: 'cat' }] } });
+  expect(ada.state.phones).toEqual({ p1: null });
+  expect([part.size, part.playing]).toEqual([1, 1]);
+});
+
+test('they play as often as they like, and every match has a result and counts for the standing', () => {
+  const { tv, ada, ben } = visit(), results: unknown[] = [];
+  ben.say({ t: 'start' });
+  expect(tv.state.session.game).toBeNull();
+  for (const n of [1, 2]) {
+    ada.say(n === 1 ? { t: 'start', option: { length: 5 } } as FromPage : { t: 'start' });
+    expect(tv.state).toMatchObject({ result: null, screen: { option: { length: 5 } }, session: { game: 'toy', over: false } });
+    ada.move('p1', 120);
+    ben.move('p2', n === 1 ? 999 : 60);
+    expect(ben.state.phones).toEqual({ p2: { mine: n === 1 ? 999 : 60 } });
+    ada.move('p1', 'end');
+    expect(problemsOfResult(tv.state.result)).toEqual([]);
+    expect(ben.state.result).toEqual(tv.state.result);
+    results.push(tv.state.result!.match);
+  }
+  // At most 100 for each of the two rounds
+  expect(tv.state).toMatchObject({ result: { rounds: 2, points: { p1: 120, p2: 60 }, winners: ['p1'] }, session: { over: true, played: 2, players: [{ points: 240 }, { points: 260 }] } });
+  expect(new Set(results).size).toBe(2);
+  expect(tv.got.filter((m) => m.t === 'seen').pop()).toEqual({ t: 'seen', ids: ['old-1', 'toy-1'] });
+  ada.say({ t: 'menu' });
+  expect(tv.state).toMatchObject({ result: null, screen: null, session: { game: null, played: 2, players: [{ points: 240 }, {}] } });
+});
+
+test('a tie has two winners, and nobody wins with nothing', () => {
+  const { tv, ada, ben } = visit();
+  ada.say({ t: 'start' }); ada.move('p1', 50); ben.move('p2', 50); ada.move('p1', 'end');
+  expect(tv.state.result!.winners).toEqual(['p1', 'p2']);
+  ada.say({ t: 'start' }); ada.move('p1', 'end');
+  expect(tv.state.result).toMatchObject({ winners: [], points: { p1: 0, p2: 0 } });
+});
+
+test('the host may stop in the middle, that has no result', () => {
+  const { tv, ada, ben } = visit();
+  ada.say({ t: 'start' });
+  ben.say({ t: 'menu' });
+  expect(tv.state.session.game).toBe('toy');
+  ada.say({ t: 'menu' });
+  expect(tv.state).toMatchObject({ result: null, session: { game: null, played: 0 } });
+});
+
+test('people come and go in the middle, and an old list changes nothing', () => {
+  const { device, tv, ada, ben } = visit(), cem = device();
+  ada.say({ t: 'start' });
+  cem.enter(start('phone', group(3, ADA, BEN, CEM), [seat('p3')]));
+  cem.move('p3', 70);
+  ben.say({ t: 'group', group: group(2, ADA, BEN), seats: [seat('p2')] } as FromPage);
+  expect(tv.state).toMatchObject({ screen: { all: { p3: 70 } }, session: { players: [{}, {}, { name: 'Cem' }] } });
+  // Ada goes, so Ben is the host
+  tv.say({ t: 'group', group: group(4, BEN, CEM), seats: [] } as FromPage);
+  expect(tv.state.session).toMatchObject({ host: 'p2', game: 'toy', players: [{ id: 'p2', color: 1 }, { id: 'p3', color: 2 }] });
+  ada.move('p1', 'end');
+  ada.say({ t: 'menu' });
+  expect(tv.state.session).toMatchObject({ game: 'toy', over: false });
+  expect(ada.state.phones).toEqual({});
+  // Alone it does not go on
+  tv.say({ t: 'group', group: group(5, CEM), seats: [] } as FromPage);
+  expect(tv.state.session.game).toBeNull();
+  cem.say({ t: 'start' });
+  expect(tv.state.session.game).toBeNull();
+});
+
+test('a seat belongs to whoever has brought its key first', () => {
+  const { device, ada, tv } = visit(), other = device(), tablet = device();
+  other.enter(start('phone', group(1, ADA, BEN), [seat('p1', 'another-key-0123456789')]));
+  expect([other.error, other.closed, other.state]).toEqual(['refused', true, undefined]);
+  // The same person on a second device
+  tablet.enter(start('phone', group(1, ADA, BEN), [seat('p1')]));
+  tablet.say({ t: 'start' });
+  tablet.move('p2', 9);
+  tablet.move('p1', 9);
+  expect(tv.state.screen).toMatchObject({ all: { p1: 9 } });
+  expect(ada.state.phones).toEqual({ p1: { mine: 9 } });
+});
+
+test('one device can show several people, and who sits there can change', () => {
+  const { tv, ada, ben } = visit();
+  ada.say({ t: 'group', group: group(2, ADA, BEN), seats: [seat('p1'), seat('p2')] } as FromPage);
+  ada.say({ t: 'start' });
+  ada.move('p2', 30);
+  expect(ada.state.phones).toEqual({ p1: { mine: null }, p2: { mine: 30 } });
+  ben.line.closed();
+  expect(tv.state.session.players[1]!.here).toBe(true);
+});
+
+test('several screens, and somebody far away who has the picture and their own view on one device', () => {
+  const { device, tv, ada } = visit(), laptop = device(), far = device();
+  laptop.enter(start('screen', group(2, ADA, BEN, CEM)));
+  far.enter(start('own', group(2, ADA, BEN, CEM), [{ ...seat('p3'), input: 'touch' }], { mode: 'own' }));
+  ada.say({ t: 'start' });
+  far.move('p3', 40);
+  expect(far.state).toMatchObject({ screen: { all: { p3: 40 } }, phones: { p3: { mine: 40 } } });
+  expect(laptop.state).toEqual(tv.state);
+  expect(ada.state).toMatchObject({ screen: null, phones: { p1: { mine: null } } });
+});
+
+test('only what fits comes in', () => {
+  const { device } = engine(), g = group(1, ADA, BEN);
+  const tries: [object, string][] = [
+    [{ t: 'enter', build: 'old', game: 'toy', start: start('screen', g) }, 'version'], [{ t: 'enter', game: 'constructor', start: start('screen', g) }, 'refused'],
+    [{ t: 'enter', game: 'toy', start: { ...start('screen', g), visit: 'short' } }, 'refused'], [{ t: 'enter', game: 'toy' }, 'refused'],
+  ];
+  for (const [m, code] of tries) { const d = device(); d.say(m as FromPage); expect([d.error, d.closed]).toEqual([code, true]); }
+  // Nothing before it has come in
+  const d = device();
+  for (const m of [{ t: 'start' }, { t: 'group', group: g, seats: [] }, { t: 'x' }]) d.say(m as FromPage);
+  expect(d.got).toEqual([]);
+  for (let i = 0; i < 4; i++) device().enter(start('screen', g, [], { visit: `${VISIT}-${i}` }));
+  const last = device();
+  last.enter(start('screen', g, [], { visit: `${VISIT}-9` }));
+  expect(last.error).toBe('busy');
+});
+
+test('a phone that is gone counts as here for a moment, and with nobody there the game stands still', () => {
+  const { tv, ada, ben, pass } = visit(), ticks = () => (tv.state.screen as { ticks: number }).ticks;
+  ada.say({ t: 'start' });
+  ben.line.closed();
+  pass(5000);
+  expect(tv.state.session.players[1]!.here).toBe(true);
+  pass(2000);
+  expect(tv.state.session.players[1]!.here).toBe(false);
+  ada.line.closed();
+  pass(8000);
+  const before = ticks();
+  pass(10_000);
+  expect(ticks()).toBe(before);
+});
+
+test('over a restart everything goes on, with the keys, the standing and the clock', () => {
+  const { part, ada, ben, tv } = visit();
+  ada.say({ t: 'start' }); ada.move('p1', 80); ada.move('p1', 'end'); ada.say({ t: 'start' }); ben.move('p2', 40);
+  const before = tv.state;
+  part.save(true);
+  expect(statSync(join(folder, 'rooms.json')).mode & 0o777).toBe(0o600);
+  now += 600_000;
+  const e = engine(), tv2 = e.device(), ada2 = e.device(), thief = e.device();
+  tv2.enter(start('screen', group(1, ADA, BEN)));
+  ada2.enter(start('phone', group(1, ADA, BEN), [seat('p1')]));
+  // It waits for Ben, but not for ever
+  e.pass(5000);
+  expect(tv2.state).toEqual(before);
+  e.pass(30_000);
+  expect((tv2.state.screen as { ticks: number }).ticks).toBeGreaterThan(0);
+  expect(tv2.state.session.players[1]!.here).toBe(false);
+  thief.enter(start('phone', group(1, ADA, BEN), [seat('p2', 'another-key-0123456789')]));
+  expect(thief.error).toBe('refused');
+});
+
+test('with new rules they are back in the menu, are told so, and keep the standing', () => {
+  const { part, ada } = visit();
+  ada.say({ t: 'start' }); ada.move('p1', 80); ada.move('p1', 'end'); ada.say({ t: 'start' });
+  part.save(true);
+  rules = { toy: 'b' };
+  const e = engine(), tv = e.device();
+  tv.enter(start('screen', group(1, ADA, BEN)));
+  expect(tv.state.session).toMatchObject({ game: null, renewed: true, played: 1, players: [{ points: 80 }, { points: 0 }] });
+});
+
+test('a visit that everybody has left is gone after a while, also from the disk', () => {
+  const { part, tv, ada, ben, pass } = visit();
+  for (const d of [tv, ada, ben]) d.line.closed();
+  expect(part.playing).toBe(0);
+  pass(46 * 60_000);
+  expect(part.size).toBe(0);
+  part.save(false);
+  expect(readFileSync(join(folder, 'rooms.json'), 'utf8')).not.toContain('Ada');
+});

@@ -48,7 +48,7 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
   );
 }
 
-export function Ready({ game, german, onStart, onBack }: { game: GameEntry; /** Asks in German although the group speaks something else */ german: boolean; onStart(picked: Picked): void; onBack(): void }) {
+export function Ready({ game, note, back = text.back, few = false, onStart, onBack }: { game: GameEntry; /** One sentence below the name */ note?: string | false; back?: string; /** Too few people to begin */ few?: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;
   const [picked, setPicked] = useState<Picked>(() => {
     const was = load<Picked>(key) ?? {};
@@ -77,12 +77,12 @@ export function Ready({ game, german, onStart, onBack }: { game: GameEntry; /** 
     <div class="phone centered">
       <div class="ready">
         <h1>{game.name}</h1>
-        {german && <p>{text.stillGerman}</p>}
-        <Button class="ready-go" onClick={() => onStart(picked)}>{text.start}</Button>
+        {note && <p>{note}</p>}
+        <Button class="ready-go" disabled={few} onClick={() => onStart(picked)}>{text.start}</Button>
         <div class="ready-choices">
           {choices.map((c) => <button type="button" key={c.key} onClick={() => setChanging(c.key)}><b>{words(c, picked[c.key]!)}</b><u>{text.change}</u></button>)}
         </div>
-        <Button kind="quiet" onClick={onBack}>{text.back}</Button>
+        <Button kind="quiet" onClick={onBack}>{back}</Button>
       </div>
     </div>
   );

@@ -8,8 +8,11 @@ This is how it is today. It is being changed into a lobby and games that only kn
 frame/            what all games share, knows none of them
   game.ts         what a game has to be
   protocol.ts     messages between browser and server
-  server/         sessions, connections, the clock
+  server/         the server of the lobby: sessions, codes, connections
   client/         connection, start page, joining, waiting, points, shared parts like the keypad
+server/           the one process: starts the lobby and the engine side by side, writes both down
+sdk/              the contract for games from anywhere (docs/platform.md)
+  rounds/         the engine for games in rounds, see below
 games/
   index.ts        list for the server: rules only
   views.ts        list for the browser: loads the views of a game when it is played
@@ -48,6 +51,17 @@ The server writes its sessions down when it stops and every five seconds while s
 - **Clocks:** the time of a session stands still while the server is gone, and after that until everybody is back who was there, 20 seconds at most. So rules may keep points in time in their state, but only those from `ctx.now`.
 - **Rules:** a running game only goes on if its rules are the same. The build works out a fingerprint for every game (`tools/rules.ts`) from `rules.ts` and every file it imports, so there is no number to raise. Questions do not count, a state carries its own: that is why everything a game needs of a question has to be in the state, and why the types of questions are in a file outside of `questions/`. If the rules are different, the group is back at the choice of games with its seats and points, and is told so.
 - **Too old:** what no session would live through anyway is dropped, and whatever cannot be read is as well. Nothing in the file keeps the server from starting.
+
+## The engine for games in rounds
+
+`sdk/rounds/`. With it our three games are pages of their own that only know the contract: `/games/guess/`, `/games/bluff/` and `/games/painter/`, each with a `couchgame.json`. **Nobody is led there yet**, the site still plays them in `frame/` (steps in #26). Both ways use the same rules, the same views and the same `Play` (`play.ts`, `clock.ts`), so a change of a game is a change in both.
+
+- **Server** at `/ws?rounds`, in the same process as the lobby and without knowing it. A `Room` is one visit: it is opened by the first page that brings its id. The pages bring the list of people, the highest `revision` is right, and the first key of a seat owns it.
+- **In a room:** the menu with the choices of the host, any number of matches, the standing over all of them, and a `result` for every match that was played to its end. If too few are left it goes back to the menu.
+- **A device can show the picture for all, the views of people who sit at it, or both.** Several devices can show the picture.
+- **The way out** is in the menu, after a match, and in a strip on the phone while they play. A phone of 360 x 560 has no room for the strip.
+- Rooms are written into `rooms.json` next to the sessions and go on in the same way after a restart. Visits and keys are as secret as the tokens of seats.
+- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it.
 
 ## Publishing
 

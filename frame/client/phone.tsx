@@ -47,7 +47,7 @@ export function Phone({ onLanguage, choose, session, view, send, onLeave }: Phon
   if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); }} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
-  if (starting && isHost) return <Ready game={starting} german={session.otherwise.includes(starting.id)} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
+  if (starting && isHost) return <Ready game={starting} note={session.otherwise.includes(starting.id) && text.stillGerman} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
   const playable = entries.filter((e) => e.load);
   return (
     <div class={`phone centered ${isHost ? 'choosing-game' : ''}`}>

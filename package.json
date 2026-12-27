@@ -11,7 +11,7 @@
     "types": "tsc --noEmit",
     "build": "tsc --noEmit && npm run build:client && npm run build:server",
     "build:client": "vite build",
-    "build:server": "vite build --ssr frame/server/index.ts --outDir dist-server",
+    "build:server": "vite build --ssr server/index.ts --outDir dist-server",
     "start": "node dist-server/server.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test"

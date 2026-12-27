@@ -23,7 +23,7 @@ const vite = (env, ...args) => new Promise((done, failed) => {
 async function build() {
   const env = { COUCH_BUILD: version };
   await vite(env, '--outDir', join(OUT, `web-${version}`));
-  await vite(env, '--ssr', 'frame/server/index.ts', '--outDir', join(OUT, `server-${version}`));
+  await vite(env, '--ssr', 'server/index.ts', '--outDir', join(OUT, `server-${version}`));
 }
 const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
 /** This name also switches some things on for the tests */
@@ -52,9 +52,11 @@ async function restart(how) {
   old.kill('SIGTERM');
   await gone;
   if (how.has('rules')) {
-    const file = join(SESSIONS, 'sessions.json'), saved = JSON.parse(await readFile(file, 'utf8'));
-    for (const id of Object.keys(saved.rules)) saved.rules[id] = 'different';
-    await writeFile(file, JSON.stringify(saved));
+    for (const name of ['sessions.json', 'rooms.json']) {
+      const file = join(SESSIONS, name), saved = JSON.parse(await readFile(file, 'utf8'));
+      for (const id of Object.keys(saved.rules)) saved.rules[id] = 'different';
+      await writeFile(file, JSON.stringify(saved));
+    }
   }
   await wait(1500);
   start();
@@ -68,11 +70,14 @@ start();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
 const pages = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://x'), path = normalize(url.pathname), file = path === '/' ? '/index.html' : path;
+  const url = new URL(req.url, 'http://x'), path = normalize(url.pathname), file = path.endsWith('/') ? `${path}index.html` : path;
   if (req.method === 'POST' && path === '/restart') { await restart(url.searchParams); res.end(); return; }
+  // Only this one may show the games in a frame. At the real address that comes with the first game that has moved (#26).
+  if (path === '/lobby') { res.writeHead(200, { 'content-type': TYPES['.html'] }).end(await readFile(join(import.meta.dirname, 'lobby.html'))); return; }
+  const csp = path.startsWith('/games/') ? CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : CSP;
   try {
     const data = await readFile(join(OUT, `web-${online}`, file));
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': CSP }).end(data);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': csp }).end(data);
   } catch { res.writeHead(404).end(); }
 });
 pages.on('upgrade', (req, socket, head) => {

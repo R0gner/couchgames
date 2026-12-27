@@ -1,0 +1,25 @@
+{
+  "contract": 1,
+  "id": "painter",
+  "name": {
+    "en": "Masterpiece",
+    "de": "Meisterwerk"
+  },
+  "about": {
+    "en": "Everybody paints the same thing, then come the grades. For three or more.",
+    "de": "Alle malen dasselbe, dann gibt es Noten. Ab drei Personen."
+  },
+  "icon": "icon.svg",
+  "players": {
+    "min": 3,
+    "max": 8
+  },
+  "modes": {
+    "couch": {
+      "inputs": [
+        "phone"
+      ]
+    }
+  },
+  "minutes": 15
+}

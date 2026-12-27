@@ -2,6 +2,7 @@
 import { Clock } from '../../sdk/rounds/clock';
 import { Play, type Games, type SavedPlay, type Situation } from '../../sdk/rounds/play';
 import type { Kind } from '../../server/keep';
+import type { Link } from '../../server/part';
 import type { Language } from '../content';
 import { ROUND_POINTS, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
@@ -9,7 +10,8 @@ import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage,
 import { textsIn } from '../texts/index';
 import { isLanguage } from '../texts/language';
 
-export interface Link { send(message: string): void }
+
+export type { Link };
 
 export interface Member {
   id: PlayerId;

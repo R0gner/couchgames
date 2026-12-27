@@ -1,0 +1,25 @@
+{
+  "contract": 1,
+  "id": "bluff",
+  "name": {
+    "en": "Who’s Fibbing?",
+    "de": "Wer flunkert?"
+  },
+  "about": {
+    "en": "Everybody makes something up. Who can find the truth?",
+    "de": "Alle erfinden etwas Falsches. Wer findet die Wahrheit?"
+  },
+  "icon": "icon.svg",
+  "players": {
+    "min": 1,
+    "max": 8
+  },
+  "modes": {
+    "couch": {
+      "inputs": [
+        "phone"
+      ]
+    }
+  },
+  "minutes": 15
+}

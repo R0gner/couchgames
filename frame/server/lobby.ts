@@ -1,0 +1,82 @@
+/** The server of the lobby, at /ws: sessions with a code of four letters. Until the games have moved (#26) it plays them as well. */
+import { randomBytes, randomInt } from 'node:crypto';
+import { Keeper } from '../../server/keep';
+import type { House, Line, Link, Part } from '../../server/part';
+import type { Games } from '../../sdk/rounds/play';
+import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode } from '../protocol';
+import { Session, sessionsOf, type Member } from './session';
+
+export function lobbyPart(games: Games, house: House): Part {
+  const keeper = new Keeper(sessionsOf(games), house.folder, house.rules), sessions = keeper.load(house.now(), house.random);
+
+  function newCode(): string {
+    for (;;) {
+      const code = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join('');
+      // /#test is the page to try things out
+      if (!sessions.has(code) && code !== 'TEST') return code;
+    }
+  }
+
+  function connect(link: Link, close: () => void): Line {
+    let session: Session | null = null, member: Member | null = null, misses = 0;
+    const fail = (code: ErrorCode) => link.send(JSON.stringify({ t: 'error', code, build: house.build }));
+
+    const enter = (msg: ClientMessage, now: number): void => {
+      if (!('build' in msg)) return;
+      if (msg.build !== house.build) { fail('version'); return; }
+      switch (msg.t) {
+        case 'create': {
+          if (sessions.size >= house.most) { fail('busy'); return; }
+          const code = newCode();
+          session = new Session(code, games, now, house.random);
+          sessions.set(code, session);
+          session.remember(msg.seen);
+          session.speak(msg.language);
+          session.watch(link, now);
+          return;
+        }
+        case 'resume': {
+          for (const s of sessions.values()) { member = s.resume(link, String(msg.token), now); if (member) { session = s; return; } }
+          fail('lost');
+          return;
+        }
+        default: {
+          const target = sessions.get(normalizeCode(String(msg.code)));
+          if (!target) { fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
+          if (msg.t === 'watch') { session = target; target.watch(link, now); return; }
+          const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.language);
+          if (joined === 'full') { fail('full'); return; }
+          session = target;
+          member = joined;
+        }
+      }
+    };
+
+    return {
+      message(message) {
+        const msg = message as ClientMessage;
+        if (!session) { enter(msg, house.now()); return; }
+        // A TV has nothing else to say
+        if (!member && msg.t === 'language') { session.speakOn(link, msg.language); return; }
+        if (!member || member.link !== link) return; // late mail from before a reconnect
+        session.message(member, msg, house.now());
+        if (msg.t === 'leave') { session = null; member = null; }
+      },
+      closed() { session?.disconnect(link, house.now()); },
+    };
+  }
+
+  return {
+    connect,
+    tick() {
+      const now = house.now();
+      for (const [code, session] of sessions) {
+        try { session.tick(now); } catch (e) { console.error('a session failed', e); }
+        if (session.dead) sessions.delete(code);
+      }
+    },
+    save: (stopping) => keeper.save(sessions, stopping),
+    get playing() { return Array.from(sessions.values()).filter((s) => s.playing).length; },
+    get size() { return sessions.size; },
+  };
+}

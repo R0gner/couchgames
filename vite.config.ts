@@ -1,4 +1,6 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { fingerprints } from './tools/rules';
 
@@ -13,11 +15,24 @@ const versionFile = (): Plugin => ({
   generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: `${JSON.stringify({ build, commit: commit(), version: build })}\n` }); },
 });
 
+/** Every game has a page of its own, and next to it what it says about itself (docs/platform.md) */
+const GAMES = ['guess', 'bluff', 'painter'];
+const descriptions = (): Plugin => ({
+  name: 'descriptions',
+  apply: (_, env) => env.command === 'build' && !env.isSsrBuild,
+  generateBundle() {
+    for (const id of GAMES) for (const name of ['couchgame.json', 'icon.svg']) {
+      const fileName = `games/${id}/${name}`;
+      this.emitFile({ type: 'asset', fileName, source: readFileSync(join(import.meta.dirname, fileName)) });
+    }
+  },
+});
+
 const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
 
 export default defineConfig(({ isSsrBuild }) => ({
   define: { __BUILD__: JSON.stringify(build), ...(isSsrBuild ? { __RULES__: JSON.stringify(fingerprints(import.meta.dirname)) } : {}) },
-  plugins: [versionFile()],
+  plugins: [versionFile(), descriptions()],
   server: { proxy },
   preview: { proxy },
   // The server becomes one single file without node_modules
@@ -26,5 +41,5 @@ export default defineConfig(({ isSsrBuild }) => ({
     ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs' } } }
     // Old phones and televisions. The names of pictures would give answers away, so files are only called by their hash.
     // The f: a hash may begin with a dash, which the home server refuses.
-    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html'], output: { assetFileNames: 'assets/f[hash][extname]' } } },
+    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
 }));

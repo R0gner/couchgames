@@ -1,13 +1,14 @@
 /** One text field, "Fertig" and "Mir fällt nichts ein". The keyboard of the phone covers half of the page without telling it, so all of it follows what is left. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { bar } from '../../../frame/client/bar';
 import { Button } from '../../../frame/client/parts';
 import { LONGEST } from '../shared';
 import { text } from '../texts/index';
 
 /** The part of the page that the keyboard has left */
 function useRoom(): { top: number; height: number } {
-  const measure = () => ({ top: window.visualViewport?.offsetTop ?? 0, height: window.visualViewport?.height ?? window.innerHeight });
+  const measure = () => ({ top: window.visualViewport?.offsetTop ?? 0, height: (window.visualViewport?.height ?? window.innerHeight) - bar.height });
   const [room, setRoom] = useState(measure);
   useEffect(() => {
     const on = () => setRoom(measure()), view: EventTarget = window.visualViewport ?? window;

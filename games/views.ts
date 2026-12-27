@@ -1,4 +1,4 @@
-import type { ComponentType } from 'preact';
+import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
 import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
 
@@ -10,6 +10,8 @@ export interface PhoneProps<V = unknown> extends ScreenProps<V> {
   /** Host, after the end: play the same again, or choose another game */
   again(): void;
   lobby(): void;
+  /** What comes after the end, instead of the buttons for these two: in the engine for rounds */
+  after?: ComponentChildren;
 }
 export interface GameViews { Screen: ComponentType<ScreenProps>; Phone: ComponentType<PhoneProps> }
 

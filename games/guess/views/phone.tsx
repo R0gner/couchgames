@@ -77,15 +77,15 @@ function Result({ session, view, you, move, onLook }: WithLook) {
   );
 }
 
-function End({ session, view, you, isHost, again, lobby }: Props) {
+function End({ session, view, you, isHost, again, lobby, after }: Props) {
   const me = session.players.find((p) => p.id === you)!, host = session.players.find((p) => p.id === session.host);
   return (
     <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" crown={view.rank === 1} />} title={text.rank(view.rank, session.players.length)}>
         <p class="big-value">{formatPoints(view.total)}</p>
-        {isHost
+        {after ?? (isHost
           ? <><Button onClick={again}>{text.again}</Button><Button kind="second" onClick={lobby}>{text.other}</Button></>
-          : <p>{text.hostDecides(host?.name ?? '')}</p>}
+          : <p>{text.hostDecides(host?.name ?? '')}</p>)}
       </Message>
     </div>
   );

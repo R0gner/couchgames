@@ -81,7 +81,7 @@ export function StartTv({ busy, onNew, onPhone, onLanguage }: { busy: boolean; o
 }
 
 /** The couch that everybody sits down on */
-function Couch({ session }: { session: SessionView }) {
+export function Couch({ session }: { session: SessionView }) {
   return (
     <div class="couch">
       <div class="couch-seats">
