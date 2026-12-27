@@ -286,7 +286,7 @@ export class Session {
 
   private context(): Context {
     return {
-      now: this.now, random: this.random, host: this.host ?? '', seen: this.seen,
+      now: this.now, random: this.random, host: this.host ?? '', language: 'de', seen: this.seen,
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m) })),
       use: (id) => { this.seen.delete(id); this.seen.add(id); },
     };

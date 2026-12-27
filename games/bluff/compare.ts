@@ -1,4 +1,5 @@
 /** Cleaning what people have written, and whether two answers mean the same. Only the server uses it. */
+import type { Language } from '../../frame/content';
 import { LONGEST } from './shared';
 import type { BluffQuestion } from './types';
 
@@ -21,18 +22,23 @@ export function checkLie(value: unknown): string | null {
 }
 
 /** Say nothing about what is meant */
-const SMALL = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines', 'einfach', 'nur', 'so', 'und', 'von', 'vom', 'im', 'in', 'am', 'an', 'zu', 'zum', 'mit', 'aus', 'sein', 'seine', 'seinen', 'ihr', 'ihre', 'ihren', 'es', 'dass', 'echte', 'echten', 'echter']);
+const SMALL: Readonly<Record<Language, ReadonlySet<string>>> = {
+  de: new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines', 'einfach', 'nur', 'so', 'und', 'von', 'vom', 'im', 'in', 'am', 'an', 'zu', 'zum', 'mit', 'aus', 'sein', 'seine', 'seinen', 'ihr', 'ihre', 'ihren', 'es', 'dass', 'echte', 'echten', 'echter']),
+  en: new Set(['the', 'a', 'an', 'just', 'only', 'so', 'and', 'of', 'in', 'on', 'at', 'to', 'by', 'with', 'from', 'for', 'his', 'her', 'its', 'their', 'it', 'that', 'some', 'real']),
+};
 
 /** Lower case, without accents and punctuation */
 const plain = (s: string): string => s.toLowerCase().normalize('NFC')
   .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
   .normalize('NFD').replace(/['’‘`´\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const wordsOf = (s: string): string[] => {
-  const all = plain(s).split(' ').filter(Boolean), telling = all.filter((w) => !SMALL.has(w));
+const wordsOf = (s: string, language: Language): string[] => {
+  const all = plain(s).split(' ').filter(Boolean), telling = all.filter((w) => !SMALL[language].has(w));
   return telling.length ? telling : all;
 };
+/** "dice" and "dices", "boxes" and "box", but not "glass" and "gla" */
+const englishStem = (word: string): string => word.replace(/(?<=.{3})(?:(?<=[sxz]|ch|sh)es|(?<!s)s)$/, '');
 /** Without umlauts and endings: "Würfeln", "Würfel" and "Wurfel" are the same */
-const stem = (word: string): string => {
+const germanStem = (word: string): string => {
   const s = word.replace(/([aou])e/g, '$1');
   return s.replace(/(?<=.{3})(en|er|em|es|e|n|s)$/, '');
 };
@@ -55,16 +61,17 @@ const allowed = (a: string, b: string): number => {
   if (length < 5 || a[0] !== b[0]) return 0;
   return length < 9 ? 1 : 2;
 };
-const same = (a: string, b: string): boolean => a === b || stem(a) === stem(b) || mistakes(a, b) <= allowed(a, b);
+const STEM: Readonly<Record<Language, (word: string) => string>> = { de: germanStem, en: englishStem };
+const same = (a: string, b: string, language: Language): boolean => a === b || STEM[language](a) === STEM[language](b) || mistakes(a, b) <= allowed(a, b);
 
 /** Two answers that mean the same are shown once and belong to both */
-export function sameAnswer(a: string, b: string): boolean {
-  const x = wordsOf(a), y = wordsOf(b);
-  return same(x.join(''), y.join('')) || (x.length === y.length && x.every((w, i) => same(w, y[i]!)));
+export function sameAnswer(a: string, b: string, language: Language = 'de'): boolean {
+  const x = wordsOf(a, language), y = wordsOf(b, language);
+  return same(x.join(''), y.join(''), language) || (x.length === y.length && x.every((w, i) => same(w, y[i]!, language)));
 }
 
 /** Everything telling about the truth is in it, whatever else there is: "viele kleine Würfel" */
-export const tooClose = (q: Pick<BluffQuestion, 'truth' | 'also'>, typed: string): boolean => {
-  const words = wordsOf(typed);
-  return [q.truth, ...(q.also ?? [])].some((t) => sameAnswer(t, typed) || wordsOf(t).every((w) => words.some((x) => same(w, x))));
+export const tooClose = (q: Pick<BluffQuestion, 'truth' | 'also' | 'language'>, typed: string): boolean => {
+  const language = q.language ?? 'de', words = wordsOf(typed, language);
+  return [q.truth, ...(q.also ?? [])].some((t) => sameAnswer(t, typed, language) || wordsOf(t, language).every((w) => words.some((x) => same(w, x, language))));
 };

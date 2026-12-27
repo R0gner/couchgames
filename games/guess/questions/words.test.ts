@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
-import { RIGHT, SHOWN, checkWord, wordPoints } from '../words/match';
+import type { WordQuestion } from '../types';
+import { ALMOST, RIGHT, SHOWN, checkWord, wordPoints } from '../words/match';
+import { content } from './index';
 import { moreWords } from './more-words';
 import { moreWords2 } from './more-words-2';
 import { words as first } from './words';
@@ -42,4 +44,19 @@ test('the whole proverb, typed from its first word to its last, is right', () =>
 
 test('every new one knows its era', () => {
   for (const q of moreWords2) expect(q.era, q.id).toBeGreaterThan(1500);
+});
+
+test('the same goes for proverbs in English, with English articles', () => {
+  const english = content.draft('en').filter((q): q is WordQuestion => q.kind === 'word');
+  expect(english.length).toBeGreaterThan(0);
+  for (const q of english) {
+    expect(q.id).toMatch(/^word-en-[a-z-]+$/);
+    for (const right of [q.answer].concat(q.also ?? [])) {
+      expect(right.split(' ').length).toBeLessThanOrEqual(7);
+      expect(wordPoints(q, checkWord(q.text.replace('...', right))!), `${q.text} ${right}`).toBe(RIGHT);
+    }
+    for (const other of english) if (other !== q) expect(wordPoints(q, other.answer), `${q.id}: ${other.answer}`).not.toBe(RIGHT);
+  }
+  const mice = english.find((q) => q.id === 'word-en-mice')!;
+  expect([wordPoints(mice, 'mice will play'), wordPoints(mice, 'The mise will play!'), wordPoints(mice, 'the dog will play'), wordPoints(mice, 'you will')]).toEqual([RIGHT, RIGHT, ALMOST, 0]);
 });

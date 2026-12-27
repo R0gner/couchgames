@@ -2,7 +2,7 @@
 import type { Context, Game, PlayerId } from '../../frame/game';
 import { checkLie, clean, sameAnswer, tooClose } from './compare';
 import { roundPoints } from './points';
-import { questions as all } from './questions/index';
+import { content } from './questions/index';
 import { LIMITS, LONGEST, TIME } from './shared';
 import type { BluffQuestion } from './types';
 
@@ -138,7 +138,7 @@ const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
 /** What this group has not seen, and then what it has seen the longest ago */
 function pick(ctx: Context, count: number): BluffQuestion[] {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const best = shuffled(all, ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1)).slice(0, count);
+  const best = shuffled(content.in(ctx.language), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1)).slice(0, count);
   return shuffled(best, ctx.random);
 }
 
@@ -177,7 +177,7 @@ function write(s: State, at: number, ctx: Context): void {
 function prepared(s: State, player: PlayerId, ctx: Context): string {
   const others = Object.keys(s.lies).filter((id) => id !== player).map((id) => s.lies[id]!.text);
   const lies = shuffled(current(s).lies, ctx.random).map(clean);
-  return lies.find((l) => !others.some((o) => sameAnswer(o, l))) ?? lies[0]!;
+  return lies.find((l) => !others.some((o) => sameAnswer(o, l, current(s).language))) ?? lies[0]!;
 }
 
 function choose(s: State, ctx: Context): void {
@@ -189,7 +189,7 @@ function choose(s: State, ctx: Context): void {
   s.absent = missing(s, ctx).filter((p) => !p.here).map((p) => p.id);
   const wrong: Option[] = [];
   const add = (text: string): Option => {
-    const there = wrong.find((o) => sameAnswer(o.text, text)) ?? { text, truth: false, by: [], given: [] };
+    const there = wrong.find((o) => sameAnswer(o.text, text, current(s).language)) ?? { text, truth: false, by: [], given: [] };
     if (!wrong.includes(there)) wrong.push(there);
     return there;
   };

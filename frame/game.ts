@@ -1,5 +1,6 @@
 /** What a game has to be, for the frame to be able to play it. The state is plain JSON, everything else comes in through the context. */
 
+import type { Language } from './content';
 import type { FigureId } from './look';
 
 export type PlayerId = string;
@@ -23,6 +24,8 @@ export interface Context {
   /** Everybody who takes part, in the order in which they have joined */
   players: readonly PlayerInfo[];
   host: PlayerId;
+  /** For whatever several people read or write for each other. Stays the same during a game. */
+  language: Language;
   /** Ids of content that this group has seen lately. The frame remembers what a game reports as used. */
   seen: ReadonlySet<string>;
   use(id: string): void;

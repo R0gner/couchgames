@@ -3,6 +3,7 @@ import type { Context, PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
 import { MOST_POINTS, MOST_STROKES, PAPER, SEND_POINTS, checkStrokes, patch, pathOf, pointsOf, strokeOf, type Picture } from './picture';
 import { average, award, type Ratings } from './points';
+import { content } from './questions/index';
 import { THINGS } from './questions/things';
 import { choose, painterGame as game, type State } from './rules';
 import { ROUNDS, TIME, USUAL } from './shared';
@@ -12,6 +13,7 @@ function table(names: string[], option?: unknown) {
   const seen = new Set<string>();
   const players: PlayerInfo[] = names.map((name, color) => ({ id: name, name, color, look: FIGURES[color]!, here: true }));
   const ctx: Context & { now: number } = {
+    language: 'de',
     now: 1e12, random: () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, players, host: names[0]!, seen, use: (id) => { seen.add(id); },
   };
   const s = game.start(ctx, option);
@@ -210,7 +212,7 @@ test('things to paint: enough, nothing twice, new ones first', () => {
   expect(THINGS).toHaveLength(150);
   expect(new Set(THINGS.map((t) => t.id)).size).toBe(150);
   expect(new Set(THINGS.map((t) => t.text)).size).toBe(150);
-  for (const t of THINGS) { expect(t.id.length).toBeLessThanOrEqual(60); expect(t.text.length, t.text).toBeLessThanOrEqual(42); }
+  for (const t of [...THINGS, ...content.draft('en')]) { expect(t.id.length).toBeLessThanOrEqual(60); expect(t.text.length, t.text).toBeLessThanOrEqual(42); }
   const { ctx } = table(['A', 'B', 'C']);
   const had: string[] = [];
   for (let i = 0; i < 16; i++) for (const t of choose(ctx, ROUNDS[0])) { ctx.use(t.id); had.push(t.id); }

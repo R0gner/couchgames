@@ -1,4 +1,5 @@
-/** The questions of "Schätz mal". Texts are German, everything has a source. */
+/** The questions of "Schätz mal". The files of questions/ are German, questions/<language>/ has the words for others. Everything has a source. */
+import type { Language } from '../../frame/content';
 
 interface Base {
   /** Never changes and is never used again: what a group has already seen is remembered by it */
@@ -14,6 +15,8 @@ interface Base {
    * Left out for what is timeless, and for questions about years: there it is the answer, see eraOf().
    */
   era?: number;
+  /** Which language the words are in, German if it is left out. Set while they are put together, never written down. */
+  language?: Language;
 }
 
 /** A photo in games/guess/pictures/, WebP, 1600 px wide at most, 250 KB at most. It must not give the answer away, look for signs and dates in it. */
@@ -135,3 +138,21 @@ export type Question =
   | CountryQuestion | AgeQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion;
 /** Those that are written down in questions/ */
 export type WrittenQuestion = Exclude<Question, AmountQuestion | SecondsQuestion | DrawQuestion>;
+
+/**
+ * The words of a question in another language, as questions/<language>/ has them. The answer never changes, so it is not in here.
+ * Proverbs and the like have none: they only exist in one language.
+ */
+export interface WordsOf {
+  number: [text: string, unit: string, fact: string];
+  /** name: "Niagara Falls, Canada" */
+  place: [text: string, name: string, fact: string];
+  year: [text: string, fact: string];
+  /** The text is always the same and the name comes from the map */
+  country: [fact: string];
+  /** name: "Pope Francis" */
+  age: [text: string, name: string, fact: string];
+  /** options: in the same order as the German ones, so the right one is where it was */
+  sound: [text: string, options: [string, string, string, string], fact: string];
+  word: never;
+}

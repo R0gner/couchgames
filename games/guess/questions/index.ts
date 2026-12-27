@@ -1,14 +1,34 @@
-import type { WrittenQuestion } from '../types';
+import { contentFrom, type Translated } from '../../../frame/content';
+import { countryName } from '../map/countries';
+import type { CountryQuestion, WordsOf, WrittenQuestion } from '../types';
 
 /** Every list that a file in this folder exports takes part in the game. */
-const files = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./index.ts', '!./examples.ts', '!./*.test.ts'], { eager: true });
+const german = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./index.ts', '!./examples.ts', '!./*.test.ts'], { eager: true });
+const others = import.meta.glob<Record<string, unknown>>(['./*/*.ts', '!./*/*.test.ts'], { eager: true });
 
-const from = (wanted: (file: string) => boolean): WrittenQuestion[] => Object.keys(files).filter(wanted).sort()
-  .flatMap((file) => Object.values(files[file]!))
-  .filter((list): list is WrittenQuestion[] => Array.isArray(list))
-  .reduce<WrittenQuestion[]>((all, list) => all.concat(list), [])
-  .filter((q) => !!q && typeof q === 'object' && 'kind' in q);
+const isQuestion = (q: unknown): q is WrittenQuestion => !!q && typeof q === 'object' && 'kind' in q;
 
-export const questions = from(() => true);
+const COUNTRY: Readonly<Record<Translated, Record<CountryQuestion['show'], string>>> = {
+  en: { flag: 'Which country has this flag?', outline: 'Which country has this shape?' },
+};
+
+/** The same question in other words. What has no language stays as it is, above all the answer. */
+function put(q: WrittenQuestion, words: WordsOf[WrittenQuestion['kind']], language: Translated): WrittenQuestion {
+  const same = <K extends WrittenQuestion['kind']>(_: K) => words as WordsOf[K];
+  switch (q.kind) {
+    case 'number': { const [text, unit, fact] = same(q.kind); return { ...q, language, text, unit, fact }; }
+    case 'place': case 'age': { const [text, name, fact] = same(q.kind); return { ...q, language, text, name, fact }; }
+    case 'year': { const [text, fact] = same(q.kind); return { ...q, language, text, fact }; }
+    case 'country': { const [fact] = same(q.kind); return { ...q, language, text: COUNTRY[language][q.show], name: countryName(q.country, language), fact }; }
+    case 'sound': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
+    // Written down in one language only, see WordsOf
+    case 'word': return q;
+  }
+}
+
+export const content = contentFrom(german, others, isQuestion, put);
+/** The German ones, which every id belongs to */
+export const questions = content.in('de');
 /** Those in files called more-*.ts are the newest ones, they come before all others */
-export const newest: ReadonlySet<string> = new Set(from((file) => file.includes('/more-')).map((q) => q.id));
+export const newest: ReadonlySet<string> = new Set(Object.keys(german).filter((file) => file.includes('/more-'))
+  .flatMap((file) => Object.values(german[file]!)).flatMap((list) => (Array.isArray(list) ? list as unknown[] : [])).filter(isQuestion).map((q) => q.id));

@@ -14,7 +14,7 @@ function average(count: number, finds: number): number {
   let seed = 1234 + count, sum = 0;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const ctx: Context & { now: number } = {
-    now: 1, random, host: 'P0', seen: new Set(), use: () => undefined,
+    now: 1, random, host: 'P0', language: 'de', seen: new Set(), use: () => undefined,
     players: Array.from({ length: count }, (_, i) => ({ id: `P${i}`, name: `P${i}`, color: i, look: FIGURES[i]!, here: true })),
   };
   const settle = () => { bluff.tick(s, ctx); ctx.now += TIME.settle; bluff.tick(s, ctx); };

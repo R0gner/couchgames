@@ -12,6 +12,7 @@ function context(): Context & { seen: Set<string> } {
   let seed = 11;
   const seen = new Set<string>();
   return {
+    language: 'de',
     now: Date.UTC(2026, 11, 26), random: () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, host: 'p0', seen,
     use: (id) => { seen.delete(id); seen.add(id); }, players: [],
   };

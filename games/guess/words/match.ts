@@ -1,4 +1,5 @@
 /** Is that how the proverb goes on? Kind to everybody who is no good at typing. Pure, the server uses it as well. */
+import type { Language } from '../../../frame/content';
 import type { WordQuestion } from '../types';
 
 /** Room for the whole proverb, from its first word on */
@@ -14,10 +15,14 @@ export function checkWord(value: unknown): string | null {
   return /[\p{L}\p{N}]/u.test(clean) ? clean : null;
 }
 
-const ARTICLES = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines']);
-/** Say nothing about whether somebody knows the proverb */
-const SMALL = new Set([...Array.from(ARTICLES), 'und', 'oder', 'im', 'in', 'am', 'an', 'auf', 'aus', 'mit', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'bei', 'ist', 'sind', 'hat', 'wird', 'man', 'er', 'es', 'sie', 'sich', 'nicht', 'auch', 'so', 'wie', 'als', 'aber', 'da', 'dann', 'doch', 'nur', 'was', 'wer', 'uns', 'dir', 'mir', 'ihm',
-  'sein', 'seine', 'seiner', 'seinen', 'seinem', 'dein', 'deine', 'deiner', 'deinen', 'deinem', 'mein', 'meine', 'meiner', 'meinen', 'meinem']);
+interface Small { articles: ReadonlySet<string>; small: ReadonlySet<string> }
+const GERMAN_ARTICLES = ['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines'], ENGLISH_ARTICLES = ['the', 'a', 'an'];
+/** small: say nothing about whether somebody knows the proverb */
+const SMALL: Readonly<Record<Language, Small>> = {
+  de: { articles: new Set(GERMAN_ARTICLES), small: new Set([...GERMAN_ARTICLES, 'und', 'oder', 'im', 'in', 'am', 'an', 'auf', 'aus', 'mit', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'bei', 'ist', 'sind', 'hat', 'wird', 'man', 'er', 'es', 'sie', 'sich', 'nicht', 'auch', 'so', 'wie', 'als', 'aber', 'da', 'dann', 'doch', 'nur', 'was', 'wer', 'uns', 'dir', 'mir', 'ihm',
+  'sein', 'seine', 'seiner', 'seinen', 'seinem', 'dein', 'deine', 'deiner', 'deinen', 'deinem', 'mein', 'meine', 'meiner', 'meinen', 'meinem']) },
+  en: { articles: new Set(ENGLISH_ARTICLES), small: new Set([...ENGLISH_ARTICLES, 'and', 'or', 'in', 'on', 'at', 'of', 'to', 'for', 'with', 'from', 'by', 'is', 'are', 'was', 'be', 'has', 'have', 'will', 'it', 'its', 'he', 'she', 'they', 'you', 'your', 'my', 'his', 'her', 'their', 'not', 'too', 'so', 'as', 'but', 'then', 'that', 'this', 'what', 'who', 'do', 'does', 'one']) },
+};
 
 /** Lower case, without accents and punctuation: "Übung macht's!" is "uebung machts" */
 const plain = (s: string): string => s.toLowerCase().normalize('NFC')
@@ -49,7 +54,7 @@ const allowed = (length: number): number => {
 const same = (wanted: string, typed: string): boolean =>
   wanted === typed || bare(wanted) === bare(typed) || mistakes(wanted, typed) <= allowed(wanted.length);
 
-const withoutArticle = (words: string[]): string[] => (words.length > 1 && ARTICLES.has(words[0]!) ? words.slice(1) : words);
+const withoutArticle = (words: string[], { articles }: Small): string[] => (words.length > 1 && articles.has(words[0]!) ? words.slice(1) : words);
 
 /** Without the beginning, if somebody has typed it again, or only the last words of it: "macht den Meister" */
 function ending(typed: string[], start: string[]): string[] {
@@ -57,20 +62,20 @@ function ending(typed: string[], start: string[]): string[] {
   return from < 0 ? typed : typed.slice(start.length - from);
 }
 
-function compare(wanted: string[], typed: string[]): number {
+function compare(wanted: string[], typed: string[], { small }: Small): number {
   if (!typed.length) return 0;
   // Every word may have its mistake, but "kein Gold im Mund" is not "Gold im Mund"
   if (wanted.length === typed.length && wanted.every((w, i) => same(w, typed[i]!))) return RIGHT;
   // Spaces do not matter: "Porzellan Kiste"
   if (same(wanted.join(''), typed.join(''))) return RIGHT;
-  const telling = wanted.filter((w) => !SMALL.has(w)), found = telling.filter((w) => typed.some((t) => same(w, t)));
+  const telling = wanted.filter((w) => !small.has(w)), found = telling.filter((w) => typed.some((t) => same(w, t)));
   return telling.length > 0 && found.length * 2 >= telling.length ? ALMOST : 0;
 }
 
 /** 100 for right, 70 if at least half of the telling words are there, otherwise 0 */
-export function wordPoints(q: Pick<WordQuestion, 'text' | 'answer' | 'also'>, guess: string): number {
-  const typed = wordsOf(guess), tries = [typed, ending(typed, wordsOf(q.text))].map(withoutArticle);
-  return Math.max(...[q.answer].concat(q.also ?? []).map((a) => Math.max(...tries.map((t) => compare(withoutArticle(wordsOf(a)), t)))));
+export function wordPoints(q: Pick<WordQuestion, 'text' | 'answer' | 'also' | 'language'>, guess: string): number {
+  const small = SMALL[q.language ?? 'de'], typed = wordsOf(guess), tries = [typed, ending(typed, wordsOf(q.text))].map((t) => withoutArticle(t, small));
+  return Math.max(...[q.answer].concat(q.also ?? []).map((a) => Math.max(...tries.map((t) => compare(withoutArticle(wordsOf(a), small), t, small)))));
 }
 
 /** What is shown of an answer: without the beginning, which is there anyway, if it is too long with it */

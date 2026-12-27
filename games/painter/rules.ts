@@ -2,7 +2,7 @@
 import type { Context, Game, PlayerId } from '../../frame/game';
 import { checkStrokes, patch, type Picture } from './picture';
 import { MOST_RATING, average, award, type Ratings } from './points';
-import { THINGS } from './questions/things';
+import { content } from './questions/index';
 import { RATE_SECONDS, ROUNDS, TIME, USUAL } from './shared';
 import type { Thing } from './types';
 
@@ -176,7 +176,7 @@ const wall = (s: State, ctx: Context): Hung[] => s.order.filter((id) => ctx.play
 /** An easy one first, then the kinds take turns. What the group has not seen comes first, then what it has seen the longest ago. */
 export function choose(ctx: Context, count: number): Thing[] {
   const ago = new Map(Array.from(ctx.seen, (id, i) => [id, i + 1]));
-  const shuffled = THINGS.map((thing) => ({ thing, luck: ctx.random() })).sort((a, b) => a.luck - b.luck).map((x) => x.thing)
+  const shuffled = content.in(ctx.language).map((thing) => ({ thing, luck: ctx.random() })).sort((a, b) => a.luck - b.luck).map((x) => x.thing)
     .sort((a, b) => (ago.get(a.id) ?? 0) - (ago.get(b.id) ?? 0));
   const turns = ['easy', 'tricky', 'funny'] as const, out: Thing[] = [];
   for (let i = 0; i < count; i++) out.push(shuffled.find((t) => t.kind === turns[i % 3] && !out.includes(t))!);

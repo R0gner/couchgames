@@ -26,7 +26,7 @@ export function Trial() {
   const [, draw] = useState(0);
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight });
   const context = (): Context => ({
-    now: Date.now(), random: Math.random, host: ME, seen: seen.current, use: (id) => { seen.current.delete(id); seen.current.add(id); save('seen', Array.from(seen.current)); },
+    now: Date.now(), random: Math.random, host: ME, language: 'de', seen: seen.current, use: (id) => { seen.current.delete(id); seen.current.add(id); save('seen', Array.from(seen.current)); },
     players: [{ id: ME, name: load<string>('name') ?? 'Test', color: 1, look: 'grandpa', here: true }],
   });
   useEffect(() => {

@@ -1,3 +1,5 @@
+import type { Language } from '../../frame/content';
+
 /** One question of "Wer flunkert?" */
 export interface BluffQuestion {
   /** Stays as it is for ever, the TV remembers what it has shown */
@@ -14,4 +16,9 @@ export interface BluffQuestion {
   fact: string;
   /** The page that proves it */
   source: string;
+  /** Which language the words are in, German if it is left out. Set while they are put together, never written down. */
+  language?: Language;
 }
+
+/** The words of a question in another language, as questions/<language>/ has them */
+export type BluffWords = [text: string, truth: string, also: string[], lies: [string, string, string], fact: string];

@@ -1,7 +1,6 @@
 import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
-import { number, share } from './questions/examples';
-import { newest, questions } from './questions/index';
+import { content, newest } from './questions/index';
 import { spreading } from './shares';
 import type { Question } from './types';
 
@@ -103,7 +102,7 @@ function arrange(chosen: readonly Question[], random: () => number, loose = fals
 
 /** All there is for each kind: the newest ones first, then the others that are new to this group, then what was seen the longest ago */
 export function pilesOf(
-  ctx: Context, count: number, makers: Makers, pool: readonly Question[] = questions, first: ReadonlySet<string> = newest,
+  ctx: Context, count: number, makers: Makers, pool: readonly Question[] = content.in(ctx.language), first: ReadonlySet<string> = newest,
   most = (sort: Sort): number => PLAN[sort].most ?? count,
 ): Map<Sort, Question[]> {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i])), piles = new Map<Sort, Question[]>();
@@ -128,7 +127,7 @@ function mostOf(count: number, on: (sort: Sort) => boolean): { few: boolean; mos
  * The questions of one game: about 60 % of MAIN, the rest as different as possible, what belongs to a time from all times evenly (shares.ts),
  * and nothing this group has seen as long as there is something new. sorts: only these, all if it is left out or empty.
  */
-export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = questions.length ? questions : [number, share], sorts?: ReadonlySet<Sort>): Question[] {
+export function pick(ctx: Context, count: number, makers: Makers = {}, pool: readonly Question[] = content.in(ctx.language), sorts?: ReadonlySet<Sort>): Question[] {
   const on = (sort: Sort): boolean => PLAN[sort].on && (!sorts?.size || sorts.has(sort)), { few, most } = mostOf(count, on);
   const chosen: Question[] = [], piles = pilesOf(ctx, count, makers, pool, newest, most), had = new Map<Sort, number>();
 

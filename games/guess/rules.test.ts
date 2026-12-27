@@ -15,6 +15,7 @@ function table(names: string[], questions?: Question[]) {
   const seen = new Set<string>();
   const players: PlayerInfo[] = names.map((name, color) => ({ id: name, name, color, look: FIGURES[color]!, here: true }));
   const ctx: Context & { now: number } = {
+    language: 'de',
     now: NOW, random: () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; },
     players, host: names[0]!, seen, use: (id) => { seen.add(id); },
   };

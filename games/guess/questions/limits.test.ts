@@ -1,17 +1,22 @@
-/** The limits of everything that is written down. A new file with questions needs no test of its own. */
+/** The limits of everything that is written down, in every language. A new file with questions needs no test of its own. */
 import { existsSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
+import type { Language } from '../../../frame/content';
 import { countryBox, countryName, isCountry } from '../map/countries';
 import { REGIONS, distance, onMap, project } from '../map/geo';
 import { sortOf, type Sort } from '../pick';
 import type { PlaceQuestion, WrittenQuestion } from '../types';
 import { RIGHT, SHOWN, wordPoints } from '../words/match';
-import { questions } from './index';
+import { content } from './index';
 
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 /** What a file of questions/ exports, tested for real although the types say so already: nothing may be undefined */
 const there = (folder: string, file: string): boolean => existsSync(new URL(`../${folder}/${file}`, import.meta.url));
-const numbersIn = (text: string): number[] => (text.replace(/(\d)\.(?=\d{3})/g, '$1').match(/\d+/g) ?? []).map(Number);
+const LANGUAGES: readonly Language[] = ['de', 'en'];
+const languageOf = (q: WrittenQuestion): Language => q.language ?? 'de';
+const PERCENT: Readonly<Record<Language, string>> = { de: 'Prozent', en: 'percent' };
+/** 160.000 in German, 160,000 in English */
+const numbersIn = (text: string): number[] => (text.replace(/(\d)[.,](?=\d{3})/g, '$1').match(/\d+/g) ?? []).map(Number);
 const thisYear = new Date().getFullYear();
 
 /** The longest text for each, 90 if it is not here */
@@ -36,7 +41,7 @@ function checkKind(q: WrittenQuestion): void {
       expect(Number.isInteger(q.answer) && q.answer >= 1 && q.answer <= 999_999, 'a whole number that can be typed in').toBe(true);
       expect(q.unit.trim()).not.toBe('');
       expect(numbersIn(q.text), 'the question says the answer').not.toContain(q.answer);
-      expect(typeof q.scale === 'object', 'percentages have a span, everything else is ratio').toBe(q.unit === 'Prozent');
+      expect(typeof q.scale === 'object', 'percentages have a span, everything else is ratio').toBe(q.unit === PERCENT[languageOf(q)]);
       if (typeof q.scale === 'object') expect(q.scale.span).toBeGreaterThan(0);
       return;
     case 'place': checkPlace(q); return;
@@ -46,7 +51,7 @@ function checkKind(q: WrittenQuestion): void {
       return;
     case 'country':
       expect(isCountry(q.country)).toBe(true);
-      expect(q.name).toBe(countryName(q.country));
+      expect(q.name).toBe(countryName(q.country, languageOf(q)));
       expect(q.id).toBe(`${q.show}-${q.country.toLowerCase()}`);
       if (q.show === 'flag') expect(there('flags', `${q.country.toLowerCase()}.svg`), 'the flag is missing').toBe(true);
       { const box = countryBox(q.country); expect(Math.max(box.right - box.left, box.bottom - box.top) * 360, 'too small to be hit').toBeGreaterThan(2); }
@@ -75,32 +80,37 @@ function checkKind(q: WrittenQuestion): void {
   }
 }
 
-test.each(questions.map((q) => [q.id, q] as const))('%s', (_id, q) => {
-  expect(q.id).toMatch(/^[a-z0-9-]{3,60}$/);
-  expect(q.text.trim()).toBe(q.text);
-  expect(q.text.length, `the text has ${q.text.length} characters`).toBeLessThanOrEqual(LONGEST[sortOf(q)] ?? 90);
-  expect(q.text).toMatch(q.kind === 'word' ? / \.\.\.$/ : /\?$/);
-  expect(q.fact.length, `the fact has ${q.fact.length} characters`).toBeLessThanOrEqual(140);
-  expect(q.fact).toMatch(/[.!?“]$/);
-  expect(new URL(q.source).protocol).toBe('https:');
-  if ('picture' in q && q.picture) {
-    expect(there('pictures', q.picture.file), 'the picture is missing').toBe(true);
-    expect(q.picture.author.trim()).not.toBe('');
-    expect(q.picture.license).toMatch(LICENSES);
-    expect(q.picture.origin).toMatch(/^https:\/\//);
-  }
-  checkKind(q);
-});
+describe.each(LANGUAGES)('%s', (language) => {
+  const questions = content.draft(language);
 
-test('nothing is asked twice', () => {
-  // With a picture or a sound the same words may ask for something else
-  const words = questions.filter((q) => ['number', 'town', 'riddle', 'word'].includes(sortOf(q)) || (q.kind === 'year' && !q.picture)).map((q) => q.text.toLowerCase());
-  expect(words.filter((t, i) => words.indexOf(t) !== i)).toEqual([]);
-  for (const sort of ['photo', 'town', 'riddle'] as const) {
-    const all = questions.filter((q) => sortOf(q) === sort) as PlaceQuestion[];
-    const same = all.flatMap((a, i) => all.slice(i + 1).filter((b) => distance(a, b) < 1).map((b) => `${a.id} ${b.id}`));
-    expect(same).toEqual([]);
-  }
-  const files = questions.flatMap((q) => { if ('picture' in q && q.picture) return [q.picture.file]; return q.kind === 'sound' ? [q.file] : []; });
-  expect(files.filter((f, i) => files.indexOf(f) !== i)).toEqual([]);
+  test.each(questions.map((q) => [q.id, q] as const))('%s', (_id, q) => {
+    expect(languageOf(q)).toBe(language);
+    expect(q.id).toMatch(/^[a-z0-9-]{3,60}$/);
+    expect(q.text.trim()).toBe(q.text);
+    expect(q.text.length, `the text has ${q.text.length} characters`).toBeLessThanOrEqual(LONGEST[sortOf(q)] ?? 90);
+    expect(q.text).toMatch(q.kind === 'word' ? / \.\.\.$/ : /\?$/);
+    expect(q.fact.length, `the fact has ${q.fact.length} characters`).toBeLessThanOrEqual(140);
+    expect(q.fact).toMatch(/[.!?“”]$/);
+    expect(new URL(q.source).protocol).toBe('https:');
+    if ('picture' in q && q.picture) {
+      expect(there('pictures', q.picture.file), 'the picture is missing').toBe(true);
+      expect(q.picture.author.trim()).not.toBe('');
+      expect(q.picture.license).toMatch(LICENSES);
+      expect(q.picture.origin).toMatch(/^https:\/\//);
+    }
+    checkKind(q);
+  });
+
+  test('nothing is asked twice', () => {
+    // With a picture or a sound the same words may ask for something else
+    const words = questions.filter((q) => ['number', 'town', 'riddle', 'word'].includes(sortOf(q)) || (q.kind === 'year' && !q.picture)).map((q) => q.text.toLowerCase());
+    expect(words.filter((t, i) => words.indexOf(t) !== i)).toEqual([]);
+    for (const sort of ['photo', 'town', 'riddle'] as const) {
+      const all = questions.filter((q) => sortOf(q) === sort) as PlaceQuestion[];
+      const same = all.flatMap((a, i) => all.slice(i + 1).filter((b) => distance(a, b) < 1).map((b) => `${a.id} ${b.id}`));
+      expect(same).toEqual([]);
+    }
+    const files = questions.flatMap((q) => { if ('picture' in q && q.picture) return [q.picture.file]; return q.kind === 'sound' ? [q.file] : []; });
+    expect(files.filter((f, i) => files.indexOf(f) !== i)).toEqual([]);
+  });
 });
