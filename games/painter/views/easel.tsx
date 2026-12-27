@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { BRUSHES, MOST_POINTS, MOST_STROKES, PAINTS, PAPER, SEND_POINTS, STROKE_POINTS, pathOf, pointsOf, strokeOf, type Picture, type Point, type Stroke } from '../picture';
 import type { Move, PhoneView } from '../rules';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 
 interface Props { view: PhoneView; move(move: Move): void }
 

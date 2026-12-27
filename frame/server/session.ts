@@ -1,7 +1,11 @@
 /** One evening: seats, screens and the game that is being played. No network and no clock in here, so that tests can play it. */
+import type { Language } from '../content';
 import { ROUND_POINTS, type Context, type Game, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
 import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
+
+import { isLanguage } from '../texts/language';
+import { textsIn } from '../texts/index';
 
 export interface Link { send(message: string): void }
 
@@ -34,6 +38,8 @@ export interface SavedSession {
   over: boolean;
   played: number;
   renewed: boolean;
+  /** Left out in files from before there were languages */
+  language?: Language;
 }
 
 /** A phone that sleeps for a moment is not gone yet */
@@ -64,6 +70,7 @@ export class Session {
   private over = false;
   private played = 0;
   private renewed = false;
+  private language: Language = 'de';
   private nextId = 1;
   /** Last time that somebody did something */
   private acted: number;
@@ -86,7 +93,7 @@ export class Session {
       code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
       members: this.members.map(({ link, ...m }) => ({ ...m, here: !!link, goneAt: link ? this.now : m.goneAt })),
       screens: this.screens.size, seen: Array.from(this.seen).slice(-SEEN_MOST),
-      game: this.game?.id ?? null, state: this.state, option: this.option, over: this.over, played: this.played, renewed: this.renewed,
+      game: this.game?.id ?? null, state: this.state, option: this.option, over: this.over, played: this.played, renewed: this.renewed, language: this.language,
     };
   }
 
@@ -106,6 +113,7 @@ export class Session {
     s.played = saved.played;
     s.renewed = saved.renewed === true;
     s.option = saved.option;
+    s.speak(saved.language);
     s.remember(saved.seen);
     for (const m of saved.members) {
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && m.token.length > 0);
@@ -159,9 +167,25 @@ export class Session {
     for (const id of ids.slice(-SEEN_MOST)) if (typeof id === 'string' && id.length <= 60) this.seen.add(id);
   }
 
-  join(link: Link, wanted: unknown, token: string, now: number, look?: unknown): Member | 'full' {
+  /** What everybody reads together. A game that is being played keeps its language, its questions are chosen already. */
+  speak(language: unknown): void {
+    if (this.game || !isLanguage(language) || language === this.language) return;
+    this.language = language;
+    this.changed = true;
+  }
+
+  /** From a TV */
+  speakOn(link: Link, language: unknown): void {
+    if (!this.screens.has(link)) return;
+    this.speak(language);
+    this.update();
+  }
+
+  join(link: Link, wanted: unknown, token: string, now: number, look?: unknown, language?: unknown): Member | 'full' {
     this.clock(now);
-    const name = cleanName(wanted) || 'Gast';
+    // The first one is the host, and their language that of the group
+    if (!this.members.length) this.speak(language);
+    const name = cleanName(wanted) || textsIn[this.language].text.guest;
     // Scanned again with another browser: the same name takes its own seat back
     const own = this.members.find((m) => !m.link && m.name.toLowerCase() === name.toLowerCase());
     if (own) return this.seat(own, link, now);
@@ -232,6 +256,10 @@ export class Session {
       case 'look':
         if (isFigure(msg.look) && !this.members.some((o) => o.look === msg.look)) m.look = msg.look;
         break;
+      case 'language':
+        if (!host) return;
+        this.speak(msg.language);
+        break;
       case 'start': {
         const game = Object.prototype.hasOwnProperty.call(this.games, msg.game) ? this.games[msg.game]! : null;
         const here = this.members.length;
@@ -286,7 +314,7 @@ export class Session {
 
   private context(): Context {
     return {
-      now: this.now, random: this.random, host: this.host ?? '', language: 'de', seen: this.seen,
+      now: this.now, random: this.random, host: this.host ?? '', language: this.language, seen: this.seen,
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m) })),
       use: (id) => { this.seen.delete(id); this.seen.add(id); },
     };
@@ -311,6 +339,7 @@ export class Session {
     }
     const session: SessionView = {
       code: this.code, host: this.host, game: game?.id ?? null, over: this.over, played: this.played, renewed: this.renewed, you: null,
+      language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, view: unknown) => {

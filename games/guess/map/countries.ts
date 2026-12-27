@@ -2,9 +2,9 @@
 import type { Language } from '../../../frame/content';
 import { fineWorld, roughWorld, SIZE, type Line } from './decode';
 import { distance, near, project, unproject, type Box, type Place, type Point } from './geo';
-import { SHORT } from './texts/de';
+import { language as spoken } from '../../../frame/texts/language';
+import { textsIn } from './texts/index';
 import { COUNTRIES } from './texts/countries.de';
-import { ENGLISH } from './texts/countries.en';
 
 /** Twice for a country in parts, the main one comes first */
 const entries = new Map(COUNTRIES.slice().reverse().map(entry => [entry[4], entry]));
@@ -12,8 +12,8 @@ const entries = new Map(COUNTRIES.slice().reverse().map(entry => [entry[4], entr
 /** Check of what comes from a browser */
 export const isCountry = (value: unknown): value is string => typeof value === 'string' && entries.has(value);
 /** What it is called on the map. german: its name in countries.de.ts */
-export const shownName = (german: string, language: Language = 'de'): string => (language === 'en' ? ENGLISH : SHORT)[german] ?? german;
-export const countryName = (code: string, language: Language = 'de'): string => shownName(entries.get(code)?.[0] ?? '', language);
+export const shownName = (german: string, language: Language = spoken()): string => textsIn[language].SHORT[german] ?? german;
+export const countryName = (code: string, language?: Language): string => shownName(entries.get(code)?.[0] ?? '', language);
 /** Where its name stands */
 export const countryPlace = (code: string): Place => { const [, lat, lon] = entries.get(code)!; return { lat, lon }; };
 

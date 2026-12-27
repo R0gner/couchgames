@@ -1,7 +1,7 @@
 import { AmountPicture } from '../amounts/picture';
 import type { QuestionView, ScreenView } from '../rules';
 import { hash } from '../shared';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 
 const files = import.meta.glob<string>('../pictures/*.webp', { eager: true, query: '?url', import: 'default' });
 const addresses = new Map(Object.keys(files).map((path) => [hash(path.split('/').pop()!), files[path]!]));

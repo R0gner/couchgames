@@ -9,7 +9,7 @@ import { Session, type Link, type Member } from './session';
 
 /** Counts what is tapped */
 const toy: Game<{ taps: number[]; over: boolean }> = {
-  id: 'toy', players: { min: 1, max: 8 },
+  id: 'toy', asksIn: () => 'de', players: { min: 1, max: 8 },
   start: (ctx) => { ctx.use('toy-1'); return { taps: [], over: false }; },
   move: (s, _, m) => { if (m === 'end') s.over = true; else s.taps.push(1); },
   tick: () => undefined,

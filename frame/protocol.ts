@@ -1,4 +1,5 @@
 /** Messages between browser and server. All of them are JSON. */
+import type { Language } from './content';
 import type { PlayerId } from './game';
 import type { FigureId } from './look';
 
@@ -20,14 +21,16 @@ export type ErrorCode =
 
 export type ClientMessage =
   /** A TV that begins a new evening */
-  | { t: 'create'; build: string; seen?: string[] }
+  | { t: 'create'; build: string; seen?: string[]; language?: Language }
   /** A TV that shows a session */
   | { t: 'watch'; code: string; build: string }
-  | { t: 'join'; code: string; name: string; look?: string; build: string }
+  | { t: 'join'; code: string; name: string; look?: string; language?: Language; build: string }
   | { t: 'resume'; token: string; build: string }
   | { t: 'leave' }
   /** Another figure, if nobody else has it */
   | { t: 'look'; look: string }
+  /** For what everybody reads together. From the host or from a TV, not during a game. */
+  | { t: 'language'; language: Language }
   /** Host only */
   | { t: 'start'; game: string; /** Left out: like the last time */ option?: unknown }
   | { t: 'lobby' }
@@ -56,6 +59,10 @@ export interface SessionView {
   played: number;
   /** The game that was being played could not go on after a new version of it */
   renewed: boolean;
+  /** For what everybody reads together: the TV and the questions */
+  language: Language;
+  /** Games that still ask in another language than that, by id */
+  otherwise: string[];
   /** The seat of this phone, null on a TV */
   you: PlayerId | null;
 }

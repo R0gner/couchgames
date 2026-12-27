@@ -1,7 +1,7 @@
 /** The last screen before a game, for the host: what will be played, and a large button. Whoever wants nothing special taps it once, everything else can be changed from here. */
 import { useState } from 'preact/hooks';
 import type { Choice, GameEntry } from '../../games/views';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { Button } from './parts';
 import { load, save } from './store';
 import './ready.css';
@@ -48,7 +48,7 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
   );
 }
 
-export function Ready({ game, onStart, onBack }: { game: GameEntry; onStart(picked: Picked): void; onBack(): void }) {
+export function Ready({ game, german, onStart, onBack }: { game: GameEntry; /** Asks in German although the group speaks something else */ german: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;
   const [picked, setPicked] = useState<Picked>(() => {
     const was = load<Picked>(key) ?? {};
@@ -77,6 +77,7 @@ export function Ready({ game, onStart, onBack }: { game: GameEntry; onStart(pick
     <div class="phone centered">
       <div class="ready">
         <h1>{game.name}</h1>
+        {german && <p>{text.stillGerman}</p>}
         <Button class="ready-go" onClick={() => onStart(picked)}>{text.start}</Button>
         <div class="ready-choices">
           {choices.map((c) => <button type="button" key={c.key} onClick={() => setChanging(c.key)}><b>{words(c, picked[c.key]!)}</b><u>{text.change}</u></button>)}

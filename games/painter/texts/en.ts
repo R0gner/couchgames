@@ -1,0 +1,53 @@
+import type { text as german } from './de';
+
+export const text: typeof german = {
+  name: 'Masterpiece',
+  intro: ['Everybody paints the same thing on their phone.', 'Then you see every picture, but not who painted it.', 'Everybody gives every picture a number from 1 to 10.'],
+  introPhone: 'What to paint will be here in a moment. It does not have to be pretty.',
+  introNext: 'Got it, go on',
+  round: (n: number, of: number) => `Round ${n} of ${of}`,
+  paintThis: 'Paint this on your phone',
+  waiting: (who: string) => `Still waiting for ${who}`,
+  ready: 'Everybody is done',
+  lookNow: 'Now look at the TV',
+
+  empty: 'Paint here with your finger',
+  paints: ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Pink'],
+  brushes: ['Thin brush', 'Thick brush'],
+  undo: 'Undo the last stroke',
+  done: 'Done',
+  sent: 'Your picture is finished',
+  edit: 'Keep painting',
+
+  rate: 'How good is this picture?',
+  rateTv: 'Give it a number from 1 to 10 on your phone',
+  worst: '1 is weak, 10 is great',
+  rated: (n: number) => `${n}! You can still change it.`,
+  own: 'This is yours, it does not count.',
+  picture: (n: number, of: number) => `Picture ${n} of ${of}`,
+
+  average: (n: number) => `Average ${Math.round(n * 10) / 10}`,
+  noRating: 'Not rated',
+  best: 'Masterpiece',
+  total: 'Points so far',
+  why: 'You get points for how much better a picture does than the others.',
+  place: (n: number) => (n === 1 ? 'Your picture is the masterpiece!' : `Your picture came in number ${n}`),
+  noPicture: 'Without you this time',
+  noPictureMore: 'You are back in with the next round.',
+  goesOn: 'It goes on in a moment.',
+  next: 'Next round',
+  toEnd: 'See the result',
+
+  skip: (who: string) => `Go on without ${who}`,
+  skipSure: (who: string) => `Really stop waiting for ${who}?`,
+  yes: 'Yes, go on',
+  no: 'No, wait',
+  skipOthers: 'Go on without the others',
+  skipOthersSure: 'Really stop waiting?',
+
+  result: 'This is how it ended',
+  rank: (n: number) => (n === 1 ? 'You won!' : `You came in number ${n}`),
+  again: 'Again',
+  other: 'Another game',
+  hostDecides: (name: string) => `${name} decides what comes next.`,
+};

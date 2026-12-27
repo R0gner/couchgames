@@ -5,7 +5,7 @@ import { LIMITS, TIME } from './shared';
 import { drawMaker } from './draw/make';
 import { secondsMaker } from './seconds/make';
 import { kindOf, type Answer, type Guess, type QuestionExtra } from './kinds';
-import { LENGTHS, PLAN, USUAL, pick, type Makers, type Sort } from './pick';
+import { LENGTHS, PLAN, USUAL, asksIn, pick, type Makers, type Sort } from './pick';
 import { award } from './points';
 import type { Question } from './types';
 
@@ -199,7 +199,7 @@ function questionView(s: State, ctx: Context, tv: boolean): QuestionView | null 
 }
 
 /** Kinds that are made up by chance */
-export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random), seconds: secondsMaker(ctx.random), draw: drawMaker(ctx.random) });
+export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random, ctx.language), seconds: secondsMaker(ctx.random, ctx.language), draw: drawMaker(ctx.random, ctx.language) });
 
 /** What the host has switched on. For them photo, town and riddle are one: places. Empty, which means all, if it makes no sense. */
 const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
@@ -218,6 +218,7 @@ export function only(questions: Question[], ctx: Context): State {
 
 export const guess: Game<State, ScreenView, PhoneView> = {
   id: 'guess',
+  asksIn,
   players: { min: 1, max: 8 },
 
   start(ctx, option) {

@@ -1,6 +1,6 @@
 import { borderDistance, countryName, countryPlace } from './countries';
 import { MapReveal, type RevealStep } from './reveal';
-import { kilometres, neighbour, right, tipped } from './texts/de';
+import { kilometres, neighbour, right, tipped } from './texts/index';
 
 interface Props {
   /** May be null in the step "guesses". Countries are codes of ISO 3166 alpha-2. */

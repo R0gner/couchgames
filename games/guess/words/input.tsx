@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { LONGEST, checkWord } from './match';
-import { goesOn, send, typeHere } from './texts/de';
+import { goesOn, send, typeHere } from './texts/index';
 import './words.css';
 
 /** The part of the page that the keyboard has left */

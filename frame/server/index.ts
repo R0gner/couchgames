@@ -90,6 +90,7 @@ wss.on('connection', (ws, req) => {
         session = new Session(code, games, now, random);
         sessions.set(code, session);
         session.remember(msg.seen);
+        session.speak(msg.language);
         session.watch(link, now);
         return;
       }
@@ -102,7 +103,7 @@ wss.on('connection', (ws, req) => {
         const target = sessions.get(normalizeCode(String(msg.code)));
         if (!target) { fail('notFound'); if (++misses > 15) ws.close(); return; } // makes guessing codes pointless
         if (msg.t === 'watch') { session = target; target.watch(link, now); return; }
-        const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look);
+        const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.language);
         if (joined === 'full') { fail('full'); return; }
         session = target;
         member = joined;
@@ -121,7 +122,9 @@ wss.on('connection', (ws, req) => {
     if (!msg || typeof msg !== 'object') return;
     try {
       if (!session) { enter(msg, time()); return; }
-      if (!member || member.link !== link) return; // a TV has nothing to say, and neither has late mail from before a reconnect
+      // A TV has nothing else to say
+      if (!member && msg.t === 'language') { session.speakOn(link, msg.language); return; }
+      if (!member || member.link !== link) return; // late mail from before a reconnect
       session.message(member, msg, time());
       if (msg.t === 'leave') { session = null; member = null; }
     } catch (e) { console.error('message failed', e); }

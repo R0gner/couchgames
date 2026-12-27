@@ -1,6 +1,8 @@
 /** What can be drawn: outlines in a square of 100, as paths with M, L, Q, C and Z. No DOM. */
 import type { DrawQuestion } from '../types';
-import { drawText, shapeNames } from './texts/de';
+import type { Language } from '../../../frame/content';
+import { textsIn } from './texts/index';
+import type { shapeNames } from './texts/de';
 
 const SHAPES = {
   circle: 'M50 5C75 5 95 25 95 50C95 75 75 95 50 95C25 95 5 75 5 50C5 25 25 5 50 5Z',
@@ -28,7 +30,12 @@ export const isShape = (name: string): name is ShapeName => Object.prototype.has
 /** The path to draw, in a square of 100 */
 export const shapePath = (name: string): string => (isShape(name) ? SHAPES[name] : '');
 
-export const drawings: DrawQuestion[] = shapeList.map((shape) => ({ kind: 'draw', id: `draw-${shape}`, text: drawText.question(shapeNames[shape]), shape }));
+/** All of them, with the question in this language */
+export const drawingsIn = (language: Language): DrawQuestion[] => {
+  const { drawText, shapeNames } = textsIn[language];
+  return shapeList.map((shape) => ({ kind: 'draw', id: `draw-${shape}`, text: drawText.question(shapeNames[shape]), shape }));
+};
+export const drawings = drawingsIn('de');
 
 export type Point = readonly [x: number, y: number];
 

@@ -2,7 +2,7 @@
 
 For whoever writes a game, in this repository or anywhere else. The types and checks are in `sdk/`, they are the exact version of what is said here.
 
-**State:** contract 1, a draft until the first game uses it (#26). The running site still builds its games in.
+**State:** contract 1, a draft until the first game from another repository uses it (#26). The running site still builds its games in.
 
 ## Three parts
 
@@ -132,7 +132,7 @@ A game never learns the code of the session or the token of a seat. Without eith
 
 - `points`: for each person at most 100 per round, somebody average gets about half. `rounds` says how many there were. With both, the lobby can add up an evening, or count a short and a long game the same in a tournament.
 - `together`: everybody against the game. Then all have the same points, and nobody gets ahead by it.
-- `finished`: `false` if it was stopped. The points so far are in it, the lobby decides what they are worth.
+- `finished`: `false` if it was stopped. The points so far are in it, and what was played counts for the evening. A tournament decides for itself later.
 - Without points: `rounds` 0 and `points` empty.
 - Whoever left during the game may be in the result.
 

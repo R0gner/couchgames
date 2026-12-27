@@ -4,7 +4,7 @@ import { countryBox } from './countries';
 import { between, fit, project, REGIONS, toScreen, ways, world, type MapName, type Point, type Size, type View } from './geo';
 import { boxAt, overlap, placeLabels, type Box } from './labels';
 import { paint, readColors, type Lit } from './paint';
-import { kilometres, noGuess, SHORT } from './texts/de';
+import { kilometres, noGuess, SHORT } from './texts/index';
 import { COUNTRIES } from './texts/countries.de';
 import { STATES } from './texts/states.de';
 import './map.css';

@@ -6,7 +6,7 @@ import { DrawnPicture } from '../amounts/picture';
 import { DrawPicture } from '../draw/show';
 import { CountryPicture } from '../flags/picture';
 import type { QuestionView } from '../rules';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { addressOf } from './pictures';
 
 /** Is there something to look at, right now? */

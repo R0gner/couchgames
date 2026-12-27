@@ -2,10 +2,10 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { COLORS } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
-import { formatNumber } from '../../../frame/texts/de';
+import { formatNumber } from '../../../frame/texts/index';
 import type { GuessView } from '../rules';
 import { TIME } from '../shared';
-import { secondsText } from '../seconds/texts/de';
+import { secondsText } from '../seconds/texts/index';
 import { viewsOf, type RevealProps } from './kinds';
 import { Photo, Scene } from './pictures';
 

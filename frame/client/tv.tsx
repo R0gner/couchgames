@@ -3,7 +3,7 @@ import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
 import type { SessionView } from '../protocol';
-import { formatNumber, text } from '../texts/de';
+import { formatNumber, text } from '../texts/index';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
@@ -15,7 +15,7 @@ const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
 export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
 
 /** Whatever needs a mouse is an extra, and gone when there is nothing to click with */
-function Extras({ code }: { code?: string }) {
+function Extras({ code, onLanguage }: { code?: string; onLanguage(): void }) {
   const [full, setFull] = useState(() => !!document.fullscreenElement);
   const [cast, setCast] = useState<(() => void) | null>(null);
   useEffect(() => {
@@ -41,6 +41,7 @@ function Extras({ code }: { code?: string }) {
   const root = document.documentElement;
   return (
     <div class="extras">
+      <Button kind="quiet" onClick={onLanguage}>{text.otherLanguage}</Button>
       {cast && <Button kind="quiet" onClick={cast}>{text.cast}</Button>}
       {!full && !!root.requestFullscreen && <Button kind="quiet" onClick={() => { allowSound(); root.requestFullscreen().catch(() => { /* not allowed */ }); }}>{text.fullscreen}</Button>}
     </div>
@@ -55,11 +56,11 @@ const ART: Readonly<Record<string, ComponentChildren>> = {
 };
 const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
-export function StartTv({ busy, onNew, onPhone }: { busy: boolean; onNew(): void; onPhone(): void }) {
+export function StartTv({ busy, onNew, onPhone, onLanguage }: { busy: boolean; onNew(): void; onPhone(): void; onLanguage(): void }) {
   return (
     <div class="screen start">
       <Backdrop />
-      <Extras />
+      <Extras onLanguage={onLanguage} />
       <div class="start-main">
         <h1>{text.title}</h1>
         <p>{text.claim}</p>
@@ -97,7 +98,7 @@ function Couch({ session }: { session: SessionView }) {
   );
 }
 
-function Lobby({ session, sleepy }: { session: SessionView; sleepy: boolean }) {
+function Lobby({ session, sleepy, onLanguage }: { session: SessionView; sleepy: boolean; onLanguage(): void }) {
   const count = useRef(session.players.length);
   useEffect(() => {
     if (session.players.length > count.current) play('join');
@@ -107,7 +108,7 @@ function Lobby({ session, sleepy }: { session: SessionView; sleepy: boolean }) {
   return (
     <div class="screen lobby">
       <Backdrop />
-      <Extras code={session.code} />
+      <Extras code={session.code} onLanguage={onLanguage} />
       <div class="invite">
         <QrCode address={`${location.origin}${location.pathname}#${session.code}`} />
         <div>
@@ -124,9 +125,9 @@ function Lobby({ session, sleepy }: { session: SessionView; sleepy: boolean }) {
   );
 }
 
-export function Tv({ session, view, sleepy }: { session: SessionView; view: unknown; sleepy: boolean }) {
+export function Tv({ session, view, sleepy, onLanguage }: { session: SessionView; view: unknown; sleepy: boolean; onLanguage(): void }) {
   const game = useGame(session.game);
-  if (!session.game) return <Lobby session={session} sleepy={sleepy} />;
+  if (!session.game) return <Lobby session={session} sleepy={sleepy} onLanguage={onLanguage} />;
   if (!game || !view) return <div class="screen"><Backdrop /></div>;
   return (
     <>

@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { entries } from '../../games/views';
 import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { BUILD, Connection, type Hello } from './connection';
 import { Button, Cushion, Message } from './parts';
+import { change, deviceLanguage, LanguageButton, show } from './language';
 import { Join } from './join';
 import { Phone } from './phone';
 import { forget, load, save, type SavedSeat } from './store';
@@ -48,7 +49,9 @@ function reloadFor(build: string | undefined): boolean {
 function TrialPage() {
   const [trial, setTrial] = useState<{ Page: ComponentType } | null>(null);
   useEffect(() => { void entries.find((e) => e.trial)?.trial!().then((Page) => setTrial({ Page })); }, []);
-  return trial && <trial.Page />;
+  // The words of the page change, and what is being tried begins anew
+  const [language, setLanguage] = useState(deviceLanguage);
+  return trial && <><trial.Page key={language} /><LanguageButton onChange={() => { const next = change(); show(next); setLanguage(next); }} /></>;
 }
 
 export function App() {
@@ -61,8 +64,18 @@ export function App() {
   const [busy, setBusy] = useState(false);
   /** Has just sat down, so they choose who they want to be */
   const [fresh, setFresh] = useState(false);
+  const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
+
+  // Everybody reads the TV, so it speaks like the group and not like the laptop below it
+  show(place.at === 'tv' && session ? session.language : device);
+  const changeLanguage = (): void => {
+    const next = change();
+    setDevice(next);
+    // The server only listens to the host and to a TV
+    connection.current?.send({ t: 'language', language: next });
+  };
 
   // From the first screen on until the page is closed, otherwise the laptop goes to sleep in the middle of a game
   const sleepy = useAwake(onTv);
@@ -173,14 +186,14 @@ export function App() {
 
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   if (onTv) {
-    if (place.at === 'start') return <StartTv busy={busy} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [] })} onPhone={() => setPhone(true)} />;
-    return <>{session && <Tv sleepy={sleepy} session={session} view={view} />}{lost}</>;
+    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [], language: device })} onPhone={() => setPhone(true)} />;
+    return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   const c = connection.current;
   if (session?.you && c) {
     return (
       <>
-        <Phone choose={fresh} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
+        <Phone onLanguage={changeLanguage} choose={fresh} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
         {lost}
       </>
     );
@@ -188,9 +201,10 @@ export function App() {
   return (
     <>
       <Join
+        onLanguage={changeLanguage}
         code={place.at === 'phone' && error !== 'notFound' ? place.code : ''} wrong={error === 'notFound'} busy={busy}
         onCode={(code) => { setError(null); setAddress(`#${code}`); setPlace(placeOf(`#${code}`)); }}
-        onJoin={(code, name) => { save('name', name); setFresh(true); connect({ t: 'join', code, name, look: load<string>('look') ?? undefined }); }}
+        onJoin={(code, name) => { save('name', name); setFresh(true); connect({ t: 'join', code, name, look: load<string>('look') ?? undefined, language: device }); }}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
       />
       {lost}

@@ -37,6 +37,8 @@ export const ROUND_POINTS = 100;
 export interface Game<State = unknown, ScreenView = unknown, PhoneView = unknown> {
   id: string;
   players: { min: number; max: number };
+  /** Which language the questions really are in for a group that speaks this one: German as long as there are no others */
+  asksIn(language: Language): Language;
   /** option: what the host has chosen before, for example how long. It comes straight from a browser as well. */
   start(ctx: Context, option?: unknown): State;
   /** Something was tapped. It comes straight from a browser: check it, and ignore what makes no sense. */

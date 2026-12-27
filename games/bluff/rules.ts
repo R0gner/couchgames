@@ -294,6 +294,7 @@ export function only(questions: BluffQuestion[], ctx: Context): State {
 
 export const bluff: Game<State, ScreenView, PhoneView> = {
   id: 'bluff',
+  asksIn: content.asksIn,
   // Alone it is a quiz with prepared answers. Better than a button that does nothing.
   players: { min: 1, max: 8 },
 

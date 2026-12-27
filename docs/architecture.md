@@ -18,7 +18,7 @@ games/
     screen.tsx    the TV
     phone.tsx     the phone
     questions/    content with sources and pictures
-    texts/de.ts
+    texts/        de.ts, en.ts, and index.ts with the one that is spoken
 ```
 
 TypeScript, Vite, Preact for the views (a game may draw with whatever it likes instead: Pixi, Three.js), `ws` on the server, Vitest, Playwright.
@@ -31,6 +31,14 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 - The first person is the host: chooses the game, starts, may go on without waiting. If they are gone for a while, the next one is.
 - The session adds up the points of the evening over all games.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.
+
+## Languages
+
+- **A device speaks its own language:** that of the browser, English if there are no texts in it. One tap changes it, and the device remembers it (`frame/client/language.tsx`).
+- **What several people read together is in the language of the group:** the TV and the questions. The first person who joins brings it, the host or a TV changes it, and never during a game.
+- **Texts** are in `texts/<language>.ts`, always imported from `texts/index.ts`. That one changes with the language, so read a text while drawing and never keep it in a constant of a module. The type of `en.ts` is that of `de.ts`, a text that is missing does not compile.
+- **On the server** there are groups with different languages at the same time: rules take `ctx.language` and `textsIn[language]`.
+- **Questions** are in `questions/`, their translations in `questions/<language>/` (`frame/content.ts`, `docs/translating.md`). `Game.asksIn()` says what a game really asks in: German until nothing is missing. As long as that is not the language of the group, the lobby says so.
 
 ## Over a restart
 

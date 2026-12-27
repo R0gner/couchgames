@@ -202,6 +202,7 @@ function both(s: State): Both {
 
 export const painterGame: Game<State, ScreenView, PhoneView> = {
   id: 'painter',
+  asksIn: content.asksIn,
   players: { min: 3, max: 8 },
 
   start(ctx, option) {

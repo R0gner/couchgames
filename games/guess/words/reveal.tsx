@@ -1,6 +1,6 @@
 /** What everybody has written, one after the other, and then how it really goes on. Silly answers are half of the fun, so all of them stay. */
 import { ALMOST, shorten } from './match';
-import { beginning, quoted } from './texts/de';
+import { beginning, quoted } from './texts/index';
 import './words.css';
 
 export interface WordGuess {

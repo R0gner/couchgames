@@ -1,14 +1,15 @@
 /** "Press stop after 12 seconds". Everybody measures on their own phone. Free of the DOM. */
+import type { Language } from '../../../frame/content';
 import type { SecondsQuestion } from '../types';
-import { secondsText } from './texts/de';
+import { secondsText, textsIn } from './texts/index';
 
 export const SHORTEST = 4, LONGEST = 25;
 /** Longer than that nobody waits, the phone sends this and the server takes no more */
 export const MOST = 99;
 
-export function makeSeconds(random: () => number): SecondsQuestion {
+export function makeSeconds(random: () => number, language: Language = 'de'): SecondsQuestion {
   const answer = SHORTEST + Math.floor(random() * (LONGEST - SHORTEST + 1));
-  return { kind: 'seconds', id: `seconds-${answer}`, text: secondsText.question(answer), answer };
+  return { kind: 'seconds', id: `seconds-${answer}`, text: textsIn[language].secondsText.question(answer), answer };
 }
 
 /** Seconds with one digit after the point, null for nonsense */

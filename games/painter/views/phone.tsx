@@ -4,9 +4,9 @@ import { Figure } from '../../../frame/client/figures';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
-import { formatPoints, names } from '../../../frame/texts/de';
+import { formatPoints, names } from '../../../frame/texts/index';
 import type { PhoneView } from '../rules';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { Easel } from './easel';
 import { Paper } from './show';
 

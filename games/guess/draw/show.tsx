@@ -1,5 +1,5 @@
 /** What the TV shows of a drawing: the shape to remember, and later what everybody has made of it. */
-import { drawText as text } from './texts/de';
+import { drawText as text } from './texts/index';
 import { smooth, strokes, type Drawing } from './drawing';
 import { score } from './score';
 import { lines, shapePath, type Point } from './shapes';

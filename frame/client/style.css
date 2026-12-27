@@ -65,6 +65,14 @@ svg { display: block; }
 .playable { display: grid; grid-gap: 10px; }
 .playable small { display: block; font-size: 20px; font-weight: 700; }
 .playable .button:disabled { opacity: 1; background: rgba(255, 255, 255, .5); color: var(--ink); box-shadow: none; }
+/* The other language */
+.phone .language, .trial-list + .language { min-height: 64px; min-width: 64px; padding: 4px 12px; border-radius: 32px; font-size: 21px; font-weight: 700; text-align: center; background: rgba(255, 255, 255, .45); }
+.language i { font-style: normal; }
+.form .language { width: auto; padding: 4px 28px; }
+.form .language b, .trial-list + .language b { display: none; }
+.with-language { grid-template-columns: 1fr 1fr 64px !important; }
+.with-language .language i { display: none; }
+.trial-list + .language { position: fixed; right: 12px; top: 8px; background: #fff; }
 /* Three games and a small phone */
 @media (orientation: portrait) and (max-height: 640px) { .choosing-game .message-picture { display: none; } .playable .button { min-height: 64px; padding: 4px 16px; } .playable .button:nth-last-child(n + 3), .playable .button:nth-last-child(n + 3) ~ .button { font-size: 22px; } }
 @media (orientation: landscape) and (max-height: 480px) { .playable { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); } .playable .button { font-size: 21px; padding: 4px 8px; } }
@@ -80,6 +88,9 @@ svg { display: block; }
   .form { padding-top: 10px; grid-gap: 8px; }
   .form label { font-size: 24px; }
   .form input { height: 64px; }
+  .form .language { position: absolute; top: 8px; right: 12px; padding: 4px; }
+  .form .language i { display: none; }
+  .form .language b { display: inline; }
 }
 
 /* ---- the TV: 1rem is a hundredth of a picture 16:9, so it is 56.25 high ---- */

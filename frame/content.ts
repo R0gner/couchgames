@@ -21,6 +21,8 @@ const folderOf = (path: string): string => path.split('/').slice(-2)[0]!;
 export interface Content<Q> {
   /** What is played in this language: all of it, or everything in German as long as there is something left to translate */
   in(language: Language): readonly Q[];
+  /** Which language that really is */
+  asksIn(language: Language): Language;
   /** Is there nothing left to translate? */
   ready(language: Language): boolean;
   /** What there is already, to be tested while it is being written */
@@ -62,5 +64,5 @@ export function contentFrom<Q extends { id: string }, W>(originals: Files, other
 
   const ready = (language: Language): boolean => language === 'de' || !Object.keys(made[language].missing).length;
   const draft = (language: Language): readonly Q[] => (language === 'de' ? all : made[language].draft);
-  return { ready, draft, in: (language) => (ready(language) ? draft(language) : all), missing: (language) => made[language].missing, strays: (language) => made[language].strays };
+  return { ready, draft, asksIn: (language) => (ready(language) ? language : 'de'), in: (language) => (ready(language) ? draft(language) : all), missing: (language) => made[language].missing, strays: (language) => made[language].strays };
 }

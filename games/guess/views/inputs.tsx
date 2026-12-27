@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import { Button, Keypad } from '../../../frame/client/parts';
-import { formatNumber } from '../../../frame/texts/de';
+import { formatNumber } from '../../../frame/texts/index';
 import type { LatLon } from '../kinds';
 import { countryName } from '../map/countries';
 import { CountryInput, MapInput } from '../map/input';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import type { InputProps } from './kinds';
 import { LookButton } from './look';
 

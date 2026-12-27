@@ -3,7 +3,7 @@ import { ease, fillCanvas, watchSize } from './canvas';
 import { between, clampView, fromScreen, onMap, project, REGIONS, toScreen, unproject, world, zoomAt, type MapName, type Place, type Point, type Size, type View } from './geo';
 import { countryAt, countryBox, countryPoint } from './countries';
 import { paint, prepare, readColors, type Colors } from './paint';
-import { zoomIn, zoomOut } from './texts/de';
+import { zoomIn, zoomOut } from './texts/index';
 import './map.css';
 
 interface Props {

@@ -5,7 +5,7 @@ import { Figure } from '../../../frame/client/figures';
 import { playFile, soundReady } from '../../../frame/client/sound';
 import type { QuestionView } from '../rules';
 import { hash } from '../shared';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import type { RevealProps } from './kinds';
 
 const files = import.meta.glob<string>('../sounds/*.mp3', { eager: true, query: '?url', import: 'default' });

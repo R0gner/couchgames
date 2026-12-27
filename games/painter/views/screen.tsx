@@ -6,10 +6,10 @@ import { play } from '../../../frame/client/sound';
 import { TimeLeft } from '../../../frame/client/time';
 import { Backdrop } from '../../../frame/client/tv';
 import type { Seat } from '../../../frame/protocol';
-import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/de';
+import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
 import type { ScreenView } from '../rules';
 import { TIME } from '../shared';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { Paper } from './show';
 
 type Props = ScreenProps<ScreenView>;

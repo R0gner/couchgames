@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { LONGEST } from '../shared';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 
 /** The part of the page that the keyboard has left */
 function useRoom(): { top: number; height: number } {

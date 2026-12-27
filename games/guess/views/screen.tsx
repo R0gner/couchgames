@@ -6,9 +6,9 @@ import { COLORS, type Mood } from '../../../frame/client/parts';
 import { TimeLeft } from '../../../frame/client/time';
 import { play } from '../../../frame/client/sound';
 import type { Seat } from '../../../frame/protocol';
-import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/de';
+import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
 import type { ScreenView } from '../rules';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { viewsOf } from './kinds';
 import { Fact } from './pictures';
 

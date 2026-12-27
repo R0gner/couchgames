@@ -1,7 +1,7 @@
 /** One huge button: "Los", and then the same one says "Stopp" */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { MOST } from './rules';
-import { secondsText as text } from './texts/de';
+import { secondsText as text } from './texts/index';
 import './seconds.css';
 
 /** Whoever taps twice by mistake has not stopped yet */

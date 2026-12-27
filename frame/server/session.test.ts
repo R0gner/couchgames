@@ -5,7 +5,7 @@ import { Session, type Link, type Member } from './session';
 
 /** Ends as soon as somebody says so */
 const toy: Game<{ over: boolean; ticks: number; option: unknown }> = {
-  id: 'toy', players: { min: 1, max: 8 },
+  id: 'toy', asksIn: () => 'de', players: { min: 1, max: 8 },
   start: (_, option) => ({ over: false, ticks: 0, option }),
   move: (s) => { s.over = true; },
   tick: (s) => { s.ticks++; },
@@ -150,4 +150,49 @@ test('it counts as playing only while somebody does something, and ends when all
   expect(session.dead).toBe(false);
   pass(2 * 60_000);
   expect(session.dead).toBe(true);
+});
+
+test('the first person brings the language of the group, the host or a TV changes it', () => {
+  const { session, join, say, connect, now } = evening();
+  const tv = connect(), a = connect(), nobody = connect();
+  session.watch(tv.link, now());
+  const language = () => tv.state().session.language;
+  const host = session.join(a.link, '', 'a', now(), undefined, 'en') as Member;
+  expect(language()).toBe('en');
+  expect(host.name).toBe('Guest');
+  // Whoever comes later only reads it, and only the lobby knows which games still ask in German
+  const b = join('B');
+  session.join(connect().link, 'C', 'c', now(), undefined, 'de');
+  say(b.member, { t: 'language', language: 'de' });
+  session.speakOn(nobody.link, 'de');
+  session.speakOn(tv.link, 'xx');
+  expect(language()).toBe('en');
+  expect(tv.state().session.otherwise).toEqual(['toy']);
+  session.speakOn(tv.link, 'de');
+  expect(language()).toBe('de');
+  expect(tv.state().session.otherwise).toEqual([]);
+  say(host, { t: 'language', language: 'en' });
+  expect(language()).toBe('en');
+});
+
+test('a game keeps the language that it was started in, until everybody is in the lobby again', () => {
+  const { join, say } = evening();
+  const a = join('A'), language = () => a.state().session.language;
+  say(a.member, { t: 'start', game: 'toy' });
+  say(a.member, { t: 'language', language: 'en' });
+  say(a.member, { t: 'move', move: 1 });
+  expect(language()).toBe('de');
+  say(a.member, { t: 'lobby' });
+  say(a.member, { t: 'language', language: 'en' });
+  expect(language()).toBe('en');
+});
+
+test('the language goes on after a restart, and a file from before there were languages is German', () => {
+  const { session, join, say, now } = evening();
+  say(join('A').member, { t: 'language', language: 'en' });
+  const saved = JSON.parse(JSON.stringify(session.save()));
+  const again = (file: typeof saved) => Session.restore(file, { toy: toy as Game }, now(), () => 0.5, 0, true).save().language;
+  expect(again(saved)).toBe('en');
+  delete saved.language;
+  expect(again(saved)).toBe('de');
 });

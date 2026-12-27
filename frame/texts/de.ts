@@ -19,15 +19,21 @@ export const text = {
   codeHint: 'Vier Buchstaben',
   next: 'Weiter',
   timeLeft: 'Noch',
-  secondsLeft: (n: number) => (n === 1 ? 'Sekunde' : 'Sekunden'),
+  secondsLeft: (n: number): string => (n === 1 ? 'Sekunde' : 'Sekunden'),
   askName: 'Wie heißt du?',
   nameHint: 'Dein Name',
   join: 'Mitspielen',
   iAmTv: 'Dieses Gerät soll das Bild zeigen',
+  guest: 'Gast',
+  /** The language that can be changed to, in its own words */
+  otherLanguage: 'English',
+  otherShort: 'EN',
   iAmPhone: 'Ich möchte mit diesem Gerät mitspielen',
 
   hello: (name: string) => `Schön, dass du da bist, ${name}!`,
   renewed: 'Das Spiel ist gerade neu geworden, sucht euch bitte noch einmal eins aus.',
+  /** Only shown in other languages, as long as a game has no questions in them */
+  stillGerman: 'Die Fragen sind noch auf Deutsch.',
   allHere: 'Sind alle da? Dann kann es losgehen.',
   start: 'Los geht’s',
   change: 'ändern',

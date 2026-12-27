@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import { entries, type GameEntry } from '../../games/views';
 import type { ClientMessage, Seat, SessionView } from '../protocol';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import { useGame } from './game';
 import { useAwake } from './awake';
 import { FIGURES, Figure, type FigureId } from './figures';
+import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
 import { Ready } from './ready';
 import { save } from './store';
 
-interface PhoneProps { choose: boolean; session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
+interface PhoneProps { onLanguage(): void; choose: boolean; session: SessionView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
 
 /** Twelve large figures, one tap and it goes on. What somebody else has leaves a gap, so that nothing moves under a finger. */
 function Choose({ session, me, onChoose }: { session: SessionView; me: Seat; onChoose(look: FigureId): void }) {
@@ -25,7 +26,7 @@ function Choose({ session, me, onChoose }: { session: SessionView; me: Seat; onC
   );
 }
 
-export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
+export function Phone({ onLanguage, choose, session, view, send, onLeave }: PhoneProps) {
   useAwake(true);
   const game = useGame(session.game);
   const [choosing, setChoosing] = useState(choose);
@@ -46,7 +47,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
   if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); }} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
-  if (starting && isHost) return <Ready game={starting} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
+  if (starting && isHost) return <Ready game={starting} german={session.otherwise.includes(starting.id)} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
   const playable = entries.filter((e) => e.load);
   return (
     <div class={`phone centered ${isHost ? 'choosing-game' : ''}`}>
@@ -56,7 +57,7 @@ export function Phone({ choose, session, view, send, onLeave }: PhoneProps) {
         {isHost && <div class="playable">{playable.map((e) => (
           <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => setStarting(e)}>{e.name}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
         ))}</div>}
-        <div class="pair"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button></div>
+        <div class="pair with-language"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button><LanguageButton onChange={onLanguage} /></div>
       </Message>
     </div>
   );

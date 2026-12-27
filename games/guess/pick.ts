@@ -1,8 +1,12 @@
+import type { Language } from '../../frame/content';
 import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
 import { content, newest } from './questions/index';
 import { spreading } from './shares';
 import type { Question } from './types';
+
+/** Which language the questions are in for a group that speaks this one */
+export const asksIn = content.asksIn;
 
 export type KindName = Question['kind'];
 /** Like the kinds, but places are told apart by what they are asked with: a photo, the name of a town, a riddle */
@@ -98,6 +102,12 @@ function arrange(chosen: readonly Question[], random: () => number, loose = fals
     out.push(chosenOne[1].shift()!);
   }
   return out;
+}
+
+/** For trying out: what is translated already, and kinds that have nothing yet in German */
+export function drafted(language: Language): readonly Question[] {
+  const there: readonly Question[] = content.draft(language), sorts = new Set(there.map(sortOf));
+  return there.concat(content.in('de').filter((q) => !sorts.has(sortOf(q))));
 }
 
 /** All there is for each kind: the newest ones first, then the others that are new to this group, then what was seen the longest ago */

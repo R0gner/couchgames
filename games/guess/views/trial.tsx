@@ -4,10 +4,11 @@ import type { Context } from '../../../frame/game';
 import { Button } from '../../../frame/client/parts';
 import { allowSound } from '../../../frame/client/sound';
 import type { SessionView } from '../../../frame/protocol';
+import { language } from '../../../frame/texts/language';
 import { load, save } from '../../../frame/client/store';
-import { PLAN, pilesOf, type Sort } from '../pick';
+import { PLAN, drafted, pilesOf, type Sort } from '../pick';
 import { guess, makersFor, only, type State } from '../rules';
-import { text } from '../texts/de';
+import { text } from '../texts/index';
 import type { Question } from '../types';
 import { views } from './index';
 import { viewsOf } from './kinds';
@@ -26,7 +27,7 @@ export function Trial() {
   const [, draw] = useState(0);
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight });
   const context = (): Context => ({
-    now: Date.now(), random: Math.random, host: ME, language: 'de', seen: seen.current, use: (id) => { seen.current.delete(id); seen.current.add(id); save('seen', Array.from(seen.current)); },
+    now: Date.now(), random: Math.random, host: ME, language: language(), seen: seen.current, use: (id) => { seen.current.delete(id); seen.current.add(id); save('seen', Array.from(seen.current)); },
     players: [{ id: ME, name: load<string>('name') ?? 'Test', color: 1, look: 'grandpa', here: true }],
   });
   useEffect(() => {
@@ -43,14 +44,14 @@ export function Trial() {
 
   const play = (which: Sort): void => {
     allowSound();
-    const ctx = context(), question: Question | undefined = pilesOf(ctx, 1, makersFor(ctx)).get(which)?.[0];
+    const ctx = context(), question: Question | undefined = pilesOf(ctx, 1, makersFor(ctx), drafted(ctx.language)).get(which)?.[0];
     if (!question) return;
     setSort(which);
     setState(only([question], ctx));
   };
 
   if (!state || !sort) {
-    const ctx = context(), piles = pilesOf(ctx, 1, makersFor(ctx));
+    const ctx = context(), piles = pilesOf(ctx, 1, makersFor(ctx), drafted(ctx.language));
     const all = (Object.keys(PLAN) as Sort[]).filter((s) => { const q = piles.get(s)?.[0]; return !!q && !!viewsOf(q.kind); });
     return (
       <div class="trial-list">
@@ -67,7 +68,7 @@ export function Trial() {
   const tvWidth = wide ? size.width * 0.58 : Math.min(size.width, showing || over ? size.width : Math.min(size.width - 104, Math.max(190, ((size.height - PHONE_HEIGHT) * 16) / 9)));
   const tvHeight = (tvWidth * 9) / 16, bar = wide || size.width - tvWidth >= 100 ? 0 : 68;
   const session: SessionView = {
-    code: 'TEST', host: ME, game: 'guess', over: false, renewed: false, played: 0, you: ME,
+    code: 'TEST', host: ME, game: 'guess', over: false, renewed: false, language: ctx.language, otherwise: [], played: 0, you: ME,
     players: ctx.players.map((p) => ({ ...p, points: 0 })),
   };
   const buttons = (

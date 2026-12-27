@@ -1,6 +1,6 @@
 import type { ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
-import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/de';
+import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -31,7 +31,7 @@ export interface GameEntry {
   /** So many have to be there, as in the rules */
   min?: number;
   /** Can be changed before the start. The game gets one object with what was chosen under each key. */
-  choices?: readonly Choice[];
+  choices?: readonly Choice[] | undefined;
   /** To try the parts of the game alone on one device, at /#test */
   trial?: () => Promise<ComponentType>;
   /** Loaded when it is played */
@@ -40,19 +40,19 @@ export interface GameEntry {
   link?: string;
 }
 
-export const entries: GameEntry[] = [
-  {
-    id: 'guess', ...gameTexts.guess, choices: [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds }],
+/** Read whenever something is drawn, because the texts change with the language */
+const named = (id: keyof typeof gameTexts, rest: Omit<GameEntry, 'id' | 'name' | 'about' | 'choices'>, choices?: () => Choice[]): GameEntry => ({
+  ...rest, id, get name() { return gameTexts[id].name; }, get about() { return gameTexts[id].about; }, get choices() { return choices?.(); },
+});
+
+export const entries: readonly GameEntry[] = [
+  named('guess', {
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
-  },
-  {
-    id: 'bluff', ...gameTexts.bluff, choices: [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }],
-    load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews),
-  },
-  {
-    id: 'painter', ...gameTexts.painter, min: 3, choices: [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }],
-    load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews),
-  },
-  { id: 'rotbox', ...gameTexts.rotbox, link: 'https://rotbox.maxkroner.de' },
+  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds }]),
+  named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
+    () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }]),
+  named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
+    () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
+  named('rotbox', { link: 'https://rotbox.maxkroner.de' }),
 ];

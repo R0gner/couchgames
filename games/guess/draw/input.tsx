@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { PAPER, pack, smooth, strokes, type Drawing } from './drawing';
 import type { Point } from './shapes';
-import { drawText as text } from './texts/de';
+import { drawText as text } from './texts/index';
 import './draw.css';
 
 export interface DrawInputProps { question: { text: string }; start: Drawing | null; onSend(value: Drawing): void; onDraft?(value: Drawing | null): void }
