@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.6/couchgames-sdk-1.0.0-beta.6.tgz
+npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.7/couchgames-sdk-1.0.0-beta.7.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/R0gner/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
