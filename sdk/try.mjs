@@ -49,6 +49,17 @@ async function command() {
   await until('the game still runs after its lobby has ended', async () => !(await answers('http://localhost:5187/')));
 }
 
+/** What gets a game into the list of the lobby. The server of Vite forbids nothing, so the template may be in it. */
+async function check() {
+  const child = spawn('npm', ['run', 'dev'], { cwd: game, stdio: 'ignore', detached: true });
+  try {
+    for (let i = 0; i < 100 && !(await fetch('http://localhost:5187/').then(() => true, () => false)); i++) await new Promise((r) => { setTimeout(r, 100); });
+    run(game, 'npx', 'couchgames-lobby', '--check', 'http://localhost:5187/', '--into', 'list');
+    const { address, description } = JSON.parse(readFileSync(join(game, 'list/mygame.json'), 'utf8'));
+    if (address !== 'http://localhost:5187/' || description.players.max !== 8 || !readFileSync(join(game, 'list/mygame.svg'), 'utf8').startsWith('<svg')) throw new Error('--check has written something else');
+  } finally { process.kill(-child.pid, 'SIGINT'); }
+}
+
 try {
   emptyProject();
   cpSync(join(sdk, '../template'), game, { recursive: true, filter: (f) => !/node_modules|dist|test-results/.test(f.slice(sdk.length)) });
@@ -59,6 +70,7 @@ try {
   run(game, 'npm', 'run', 'build');
   run(game, 'npm', 'test');
   await command();
+  await check();
   if (!process.argv.includes('--quick')) {
     run(game, 'npm', 'run', 'test:lobby', '--', '--reporter=list');
     // The template is only for one screen, the test lobby can do more

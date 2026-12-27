@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.2/couchgames-sdk-1.0.0-beta.2.tgz
+npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.3/couchgames-sdk-1.0.0-beta.3.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/R0gner/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
@@ -120,3 +120,21 @@ test('Cem comes late', async ({ browser }) => {
 - HTTPS, at an address that is not the one of the lobby.
 - The lobby may show it: `Content-Security-Policy: frame-ancestors 'self' https://couchgames.maxkroner.de`, and no `X-Frame-Options`.
 - English and German, and the rest of [game-standard.md](game-standard.md).
+
+## 6. Into the list of the lobby
+
+```
+npx couchgames-lobby --check https://mygame.example/
+```
+
+says whether your published game can be shown and what is wrong otherwise. Then open an issue with its address. In this repository one command makes the entry, a checked copy of the description and the icon, so that the lobby asks no other server:
+
+```
+couchgames-lobby --check https://mygame.example/ --into lobby/others
+```
+
+After a change of `couchgame.json` it has to be made again. A new version of the game itself needs nothing.
+
+**The way back:** somebody who opens the address of your game directly has no group. Your page needs no rooms, codes and phones as controllers for that: `lobbyLink('mygame')` leads into the lobby with your game in front.
+
+**State:** the lobby does not have either yet, neither games from other addresses in its list nor `#play=` ([#29](https://github.com/R0gner/couchgames/issues/29)). Until then the link leads to its start page.

@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /** couchgames-lobby: the test lobby from the command line */
 import { spawn, type ChildProcess } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { INPUTS, type Input, type Mode } from '../contract';
 import type { Someone } from './evening';
-import { startLobby } from './server';
+import { look, startLobby } from './server';
 
 const HELP = `The test lobby of Couchgames: shows your game like the real lobby, with pretended people.
 
@@ -13,6 +15,9 @@ const HELP = `The test lobby of Couchgames: shows your game like the real lobby,
   couchgames-lobby http://localhost:5173
   couchgames-lobby http://localhost:5173 -- npm run dev
   couchgames-lobby http://localhost:5173 --mode own --people keyboard,controller,touch --language de
+
+  couchgames-lobby --check https://mygame.example/ [--into <folder>]
+      says whether a published game can be in the list of the lobby. --into writes what the list needs: <id>.json and the icon.
 
   --mode couch|own      everybody at one screen, or everybody on their own device
   --people <list>       a number, or what everybody plays with: ${INPUTS.join(', ')}
@@ -37,15 +42,30 @@ function peopleOf(list: string): Someone[] {
   });
 }
 
+/** For the list of the lobby: a checked copy, so that its start page asks no other server */
+async function check(address: string, into?: string): Promise<void> {
+  const { description, problems, icon } = await look(address), { protocol, hostname } = new URL(address);
+  if (protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(hostname)) problems.push('the address has to begin with https://, otherwise the lobby cannot show the game');
+  if (problems.length || !description || !icon) throw new Error([`${address} cannot be in the list yet:`, ...problems].join('\n  '));
+  console.log(`${description.name.en} (${description.id}) can be in the list`);
+  if (!into) return;
+  const file = join(into, description.id), picture = Buffer.from(await (await fetch(icon)).arrayBuffer());
+  mkdirSync(into, { recursive: true });
+  writeFileSync(`${file}.json`, `${JSON.stringify({ address, description }, null, 2)}\n`);
+  writeFileSync(`${file}${extname(description.icon)}`, picture);
+  console.log(`written: ${file}.json, ${file}${extname(description.icon)}`);
+}
+
 try {
   const { values, positionals } = parseArgs({
     args: cut < 0 ? all : all.slice(0, cut), allowPositionals: true,
-    options: { mode: { type: 'string' }, people: { type: 'string' }, language: { type: 'string' }, shared: { type: 'string' }, port: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+    options: { mode: { type: 'string' }, people: { type: 'string' }, language: { type: 'string' }, shared: { type: 'string' }, port: { type: 'string' }, check: { type: 'boolean' }, into: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
   });
   if (values.help) { console.log(HELP); process.exit(0); }
   if (values.mode && !['couch', 'own'].includes(values.mode)) throw new Error('--mode has to be couch or own');
   for (const l of [values.language, values.shared]) if (l !== undefined && !/^[a-z]{2}$/.test(l)) throw new Error('a language has two small letters, like en or de');
   const game = new URL(positionals[0] ?? 'http://localhost:5173').href;
+  if (values.check) { await check(game, values.into); process.exit(0); }
   if (command.length) {
     child = spawn(command.join(' '), { stdio: ['ignore', 'inherit', 'inherit'], shell: true, detached: process.platform !== 'win32' });
     child.on('exit', (code) => { console.error(`"${command.join(' ')}" has ended`); process.exit(code || 1); });

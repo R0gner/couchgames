@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { connect, type ConnectOptions, type Lobby, type Page } from './connect';
+import { connect, lobbyLink, type ConnectOptions, type Lobby, type Page } from './connect';
 import { fromGame, type GameMessage } from './contract';
 import { person, result, SECRET, start } from './examples';
 
@@ -134,3 +134,5 @@ test('a wrong result is noticed by whoever writes the game', async () => {
   expect(() => lobby.result({ ...result(), points: { p1: 500 } })).toThrow(/between 0 and 100/);
   expect(l.said).toEqual(['hello']);
 });
+
+test('a game can lead into the lobby', () => { expect(lobbyLink('morituri')).toBe('https://couchgames.maxkroner.de/#play=morituri'); });

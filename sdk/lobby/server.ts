@@ -45,19 +45,21 @@ export function framing(headers: Pick<Headers, 'get'>): string[] {
 }
 
 /** couchgame.json, and everything about the page that can be seen without opening it */
-export async function look(game: string, patience = 0): Promise<{ description: Description | null; problems: string[] }> {
+export async function look(game: string, patience = 0): Promise<{ description: Description | null; problems: string[]; icon: string | null }> {
   const page = await fetched(game, patience), problems = page.ok ? framing(page.headers) : [`the page of the game answers with ${page.status}`];
   const at = new URL('couchgame.json', page.url || game), answer = await fetched(at.href, 0);
   let json: unknown;
-  try { if (!answer.ok) throw new Error(`the answer is ${answer.status}`); json = await answer.json(); } catch (e) { return { description: null, problems: [...problems, `no couchgame.json at ${at.href}: ${(e as Error).message}`] }; }
+  try { if (!answer.ok) throw new Error(`the answer is ${answer.status}`); json = await answer.json(); } catch (e) { return { description: null, icon: null, problems: [...problems, `no couchgame.json at ${at.href}: ${(e as Error).message}`] }; }
   const { description, problems: wrong } = checkDescription(json);
   problems.push(...wrong.map((w) => `couchgame.json: ${w}`));
+  let icon: string | null = null;
   if (description) {
-    const icon = await fetched(new URL(description.icon, at).href, 0), type = icon.headers.get('content-type') ?? '';
+    icon = new URL(description.icon, at).href;
+    const there = await fetched(icon, 0), type = there.headers.get('content-type') ?? '';
     // Servers for development answer every address with the page
-    if (!icon.ok || !/^image\/(svg|png)/.test(type)) problems.push(`couchgame.json: the icon ${description.icon} is not there as an SVG or PNG`);
+    if (!there.ok || !/^image\/(svg|png)/.test(type)) problems.push(`couchgame.json: the icon ${description.icon} is not there as an SVG or PNG`);
   }
-  return { description, problems };
+  return { description, problems, icon };
 }
 
 export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {

@@ -4,6 +4,9 @@ import { CONTRACT, fromLobby, problemsOfResult, type GameMessage, type Group, ty
 /** Where the real lobby is. No other page is listened to, except on the computer of whoever writes a game. */
 export const LOBBIES: readonly string[] = ['https://couchgames.maxkroner.de'];
 
+/** For the page of a game that was opened directly: into the real lobby, with this game in front. So it needs no rooms, codes and phones of its own. */
+export const lobbyLink = (game: string): string => `${LOBBIES[0]}/#play=${encodeURIComponent(game)}`;
+
 type News = Exclude<LobbyMessage, { t: 'start' | 'ping' }>;
 type Handler<T extends News['t']> = (message: Extract<News, { t: T }>) => void;
 

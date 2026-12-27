@@ -1,10 +1,11 @@
-import { connect, type Lobby } from 'couchgames-sdk';
+import { connect, lobbyLink, type Lobby } from 'couchgames-sdk';
 import { draw } from './draw';
 import { inputsOf } from './input';
 import { begin, join, leave, points, step, type Match } from './rules';
 import { texts } from './texts';
 
-const LOBBY = 'https://couchgames.maxkroner.de/';
+/** As in public/couchgame.json */
+const ID = 'mygame';
 const menu = document.getElementById('menu')!;
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...children: (Node | string)[]): HTMLElementTagNameMap[K] => {
   const e = Object.assign(document.createElement(tag), props);
@@ -16,7 +17,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTML
 function alone(): void {
   const t = texts(navigator.language.slice(0, 2));
   draw(null, []);
-  menu.replaceChildren(make('h1', { textContent: t('title') }), make('p', { textContent: t('alone') }), make('a', { className: 'button', href: LOBBY, textContent: t('lobby') }));
+  menu.replaceChildren(make('h1', { textContent: t('title') }), make('p', { textContent: t('alone') }), make('a', { className: 'button', href: lobbyLink(ID), textContent: t('lobby') }));
 }
 
 function play(lobby: Lobby): void {
