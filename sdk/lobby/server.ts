@@ -94,7 +94,7 @@ export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {
     const { description: d, mode, language, shared, host, visit, members, problems, notes, results } = evening;
     return {
       game, name: d.name.en, mode, modes: (['couch', 'own'] as Mode[]).filter((m) => d.modes[m]), inputs: d.modes[mode]?.inputs ?? [], language, shared, host, playing: visit !== null, players: d.players,
-      members: members.map(({ person, input, pad, device, inside, why }) => ({ person, input, pad, device, inside, why })),
+      members: members.map(({ person, input, pad, device, inside, why, choosing }) => ({ person, input, pad, device, inside, why, choosing })),
       devices: evening.devices.map((x) => ({ ...x, away: evening.members.every((m) => m.device !== x.id || !m.person.here) && x.id !== SCREEN })), problems, notes, results,
     };
   };
@@ -109,6 +109,7 @@ export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {
       case 'remove': evening.remove(a.person); break;
       case 'host': evening.makeHost(a.person); break;
       case 'here': evening.here(a.person, a.here); break;
+      case 'choosing': evening.choosing(a.person, a.on); break;
       case 'change': evening.change(a.person, { input: a.input as Input, pad: a.pad, with: a.with }); break;
       case 'press': evening.press(a.person, a.held); break;
       case 'mode': evening.setMode(a.mode); break;

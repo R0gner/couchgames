@@ -33,6 +33,8 @@ export interface Member {
   at: string | null;
   /** Their phone shall not be a controller */
   watches: boolean;
+  /** Their phone shows the figures to choose from */
+  choosing: boolean;
   /** They have said what they are called. Otherwise it is the name of their figure. */
   named: boolean;
   /** Their phone, their controller or their keyboard is there */
@@ -50,7 +52,7 @@ export interface SavedSession {
   emptyAt: number;
   nextId: number;
   /** here: was connected */
-  members: (Omit<Member, 'link' | 'on' | 'held' | 'at' | 'named'> & Partial<Pick<Member, 'held' | 'at' | 'named'>> & { here: boolean })[];
+  members: (Omit<Member, 'link' | 'on' | 'held' | 'at' | 'named' | 'choosing'> & Partial<Pick<Member, 'held' | 'at' | 'named' | 'choosing'>> & { here: boolean })[];
   screens: number;
   play: SavedPlay;
   played: number;
@@ -157,7 +159,7 @@ export class Session {
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && (m.token.length > 0 || held.length > 0));
       check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
       check(!s.members.some((o) => o.id === m.id || (m.token && o.token === m.token) || o.color === m.color));
-      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, on: false, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
+      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, choosing: m.choosing === true, on: false, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
     }
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
@@ -296,6 +298,7 @@ export class Session {
       case 'look':
         if (!isFigure(msg.look) || this.members.some((o) => o.look === msg.look)) return false;
         m.look = msg.look;
+        if (!here) m.choosing = false;
         if (!m.named) { m.name = ''; m.name = this.unique(textsIn[this.language].text.figures[m.look]); }
         return true;
       case 'name': {
@@ -313,6 +316,10 @@ export class Session {
         return true;
       }
       case 'controller': m.watches = msg.on === false; return true;
+      case 'choosing':
+        if (here) return false;
+        m.choosing = msg.on === true;
+        return true;
       case 'away':
         if (here || this.visit) return false;
         m.at = msg.on === true ? AWAY : null;
@@ -328,6 +335,7 @@ export class Session {
     if (m.link) this.last.delete(m.link);
     m.link = null;
     m.token = '';
+    m.choosing = false;
   }
   private free(m: Member): void {
     this.unplug(m);
@@ -391,6 +399,8 @@ export class Session {
     if (!member) return 'full';
     member.name = this.unique(name);
     member.named = true;
+    // The first page they see
+    member.choosing = true;
     member.at = at === AWAY || (typeof at === 'string' && this.screens.get(at)) ? at as string : null;
     this.visit?.enter(member.id);
     return this.seat(member, link, now);
@@ -406,7 +416,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, on: false, goneAt: 0, points: 0 };
+    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, choosing: false, on: false, goneAt: 0, points: 0 };
     this.members.push(member);
     return member;
   }
@@ -464,6 +474,10 @@ export class Session {
         if (!this.play.id) return;
         this.play.move(m.id, msg.move, this.situation());
         break;
+      case 'choosing':
+        // The page says that by itself, so nobody has done anything
+        if (this.personal(m, msg, false)) { this.changed = true; this.update(); }
+        return;
       case 'look': case 'name': case 'wish': case 'controller': case 'away': case 'leave':
         if (!this.personal(m, msg, false)) return;
         break;
@@ -512,6 +526,8 @@ export class Session {
     if ('id' in from) {
       const to = this.padOf(from);
       if (!to) return;
+      // The phone is a controller now, whatever has got lost before
+      if (from.choosing) { from.choosing = false; this.update(); }
       if (msg.t === 'wire') { if (isWire(msg.wire)) this.send(to, { t: 'wire', person: from.id, wire: msg.wire }); return; }
       if (!isPacket(msg.pad)) return;
       if (!rests(msg.pad)) this.acted = this.now;
@@ -623,12 +639,12 @@ export class Session {
       this.played++;
       for (const m of this.members) m.points += Math.max(0, Math.min(ROUND_POINTS * 100, Math.round(points[m.id] ?? 0)));
     }
-    const told = who.players.map(({ id, name, color, look, here }) => ({ id, name, color, look, here }));
+    const told = who.players.map(({ id, name, color, look, here }) => ({ id, name, color, look, here, choosing: this.members.some((m) => m.id === id && m.choosing) }));
     const visit = this.visit?.view(told, (inside) => this.hostOf(this.members.filter((m) => inside.some((p) => p.id === m.id)))!, this.company(true), this.all.find((d) => d.id === this.visit!.game)) ?? null;
     if (!visit && this.visit) this.end();
     const { focus, last, back, wishes, modes = {} } = this.shelf;
     const session: LobbyView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), focus, last, back, wishes, modes,
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), focus, last, back, wishes, modes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };

@@ -301,6 +301,7 @@ test('a file from before goes on, and nonsense in it is no person', () => {
 
 test('a phone is a controller for the screen, and what it does arrives there and nowhere else', () => {
   const { watch, join, session, gone } = evening(), tv = watch(), second = watch(), a = join('A'), b = join('B');
+  for (const c of [a, b]) c.say({ t: 'choosing', on: false });
   a.say({ t: 'start', game: 'pads' });
   expect(tv.visit().seats).toMatchObject([{ person: 'p1', input: 'controller', pad: null }, { person: 'p2', input: 'controller', pad: null }]);
   expect(a.visit()).toMatchObject({ seats: [], shown: false, pad: true });

@@ -91,6 +91,11 @@ export interface Person {
   picture: string;
   /** false: their device sleeps or their controller is gone. Do not wait for them for long. */
   here: boolean;
+  /**
+   * true: they are still choosing their figure on the phone that will be their controller, so nothing can come from them yet, and
+   * `figure` and `picture` may change. Left out otherwise, also as soon as they are done: that is a new `group`.
+   */
+  choosing?: true;
 }
 
 /** Everybody who is in the game, never more than `players.max`. Whoever is not in the list any more has left. */
@@ -205,10 +210,10 @@ function all<T>(list: unknown, most: number, check: (v: unknown) => T | null): T
 
 function person(v: unknown): Person | null {
   if (!isObject(v)) return null;
-  const { id, name, color, figure, picture, here } = v;
+  const { id, name, color, figure, picture, here, choosing } = v;
   // Only data: addresses, so that no picture can ever be a request to somebody else
   if (!isLike(id, ID) || !isShort(name, 40) || !isLike(color, COLOR) || !isLike(figure, ID) || !isLike(picture, /^data:image\//) || typeof here !== 'boolean') return null;
-  return { id, name, color, figure, picture, here };
+  return { id, name, color, figure, picture, here, ...(choosing === true ? { choosing } : {}) };
 }
 
 function group(v: unknown): Group | null {

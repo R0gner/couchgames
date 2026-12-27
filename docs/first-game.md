@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.5/couchgames-sdk-1.0.0-beta.5.tgz
+npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.6/couchgames-sdk-1.0.0-beta.6.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/R0gner/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
@@ -60,7 +60,7 @@ for (const seat of lobby.seats) {
 }
 ```
 
-- **People come, leave and fall asleep in the middle of a match.** `group` is always who is there now. Compare the ids with yours, `here: false` is somebody not to wait for.
+- **People come, leave and fall asleep in the middle of a match.** `group` is always who is there now. Compare the ids with yours, `here: false` is somebody not to wait for. `choosing: true` is somebody who is still choosing their figure on their phone and cannot press anything yet.
 - **A match is over:** `lobby.result({ ... })` if you like, and the game goes on with its menu. `match` is another id for every match, for example `crypto.randomUUID()`.
 - **The way back** can be seen at any time: `lobby.leave()`. The lobby asks what has to be asked.
 - **Everybody on their own device** (`modes.own`): your server opens a room for `lobby.start.visit`, and gives everybody their place back with the `key` of their seat. Nobody types a code.
@@ -112,6 +112,7 @@ test('Cem comes late', async ({ browser }) => {
 | `join`, `leave`, `enter`, `change`, `makeHost` | People |
 | `sleep`, `wake` | The line of their device is gone, or their controller is unplugged |
 | `reload`, `pause`, `resume` | A device, the screen if nobody is named |
+| `choosing` | They are still choosing their figure on the phone that is their controller, or with `false` are done. `join({ name: 'Cem', choosing: true })` comes in like that. |
 | `press`, `hold` | Controllers |
 | `begin`, `end` | A visit. Into the next one after `end()`. |
 | `problems`, `check()`, `results`, `playing`, `host` | What has happened. Problems are also errors in the page and requests to other servers. |

@@ -43,11 +43,14 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
     const timer = window.setTimeout(() => setOpening(''), 8000);
     return () => window.clearTimeout(timer);
   }, [opening]);
-  const me = session.players.find((p) => p.id === session.you);
+  const me = session.players.find((p) => p.id === session.you), taken = !!wanted && wanted !== me?.look && session.players.some((p) => p.look === wanted);
+  // The game is told who cannot do anything yet. The server believes it of everybody who is new.
+  const chooses = at === 'figures' || taken, believed = session.choosing.includes(session.you!);
+  useEffect(() => { if (chooses !== believed) send({ t: 'choosing', on: chooses }); }, [chooses, believed]);
   if (!me) return null;
   if (at === 'figures') return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); go('library'); onChosen(); }} />;
   // Somebody else was quicker
-  if (wanted && wanted !== me.look && session.players.some((p) => p.look === wanted)) return (
+  if (taken) return (
     <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.lookTaken}><Button onClick={() => setWanted(null)}>{text.next}</Button></Message></div>
   );
   if (session.visit?.pad) return <PadPage key={session.visit.id} session={session} me={me} send={send} listen={Connection.listen} />;

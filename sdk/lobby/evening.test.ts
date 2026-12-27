@@ -185,3 +185,23 @@ test('the other mode and other languages begin a new evening with the same peopl
   hello('p2');
   expect(last('p2', 'start')).toMatchObject({ mode: 'own', role: 'own', language: 'de', shared: 'en', seats: [{ input: 'controller', pad: null }] });
 });
+
+test('somebody who is still choosing their figure on the phone that is their controller', () => {
+  const { e, told, hello, last } = evening(ROTBOX, { people: [{ name: 'Ada', input: 'controller', pad: 0 }] });
+  e.begin();
+  hello('screen');
+  e.join({ name: 'Ben', input: 'controller', choosing: true });
+  expect(last('screen', 'group')!.group.people.map((p) => p.choosing)).toEqual([undefined, true]);
+  expect(e.press('Ben', { buttons: [1] })).toBe(true);
+  expect(last('screen', 'pad')).toBeUndefined();
+  const { revision } = last('screen', 'group')!.group;
+  e.choosing('Ben', false);
+  expect(last('screen', 'group')!.group.revision).toBe(revision + 1);
+  expect(last('screen', 'group')!.group.people.some((p) => 'choosing' in p)).toBe(false);
+  e.press('Ben', { buttons: [1] });
+  expect(last('screen', 'pad')).toMatchObject({ person: 'p2' });
+  // A real controller is in the hands of its owner, whatever the phone shows
+  const before = told.screen!.length;
+  e.choosing('Ada', true);
+  expect(told.screen!).toHaveLength(before);
+});

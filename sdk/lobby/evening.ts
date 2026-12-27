@@ -16,6 +16,8 @@ export interface Someone {
   with?: string;
   /** Of their own device, two letters */
   language?: string;
+  /** They are still choosing their figure, see `choosing` in Person. For a phone that is a controller. */
+  choosing?: boolean;
 }
 export interface PadState { buttons: number[]; axes: number[] }
 
@@ -30,7 +32,10 @@ export interface Member {
   inside: boolean;
   why: string;
   held: PadState;
+  /** Their phone shows the figures to choose from. The game is only told if it is their controller. */
+  choosing: boolean;
 }
+const chooses = (m: Member): boolean => m.choosing && m.input === 'controller' && m.pad === null;
 
 /** What the lobby shows over the game, with the question that has to be answered */
 export type Asking = 'everybody' | 'who' | null;
@@ -112,7 +117,7 @@ export class Evening {
     const name = who.name.trim() || taken([...NAMES, `Guest ${this.count}`], (m) => m.person.name);
     if (this.members.some((m) => m.person.name === name)) throw new Error(`there is already somebody called ${name}`);
     const color = taken(COLORS, (m) => m.person.color), figure = taken(FIGURES, (m) => m.person.figure);
-    const m: Member = { person: { id, name, color, figure, picture: pictureOf(figure, color), here: true }, key: secret(), input: 'controller', pad: null, device: id, inside: false, why: '', held: rest() };
+    const m: Member = { person: { id, name, color, figure, picture: pictureOf(figure, color), here: true }, key: secret(), input: 'controller', pad: null, device: id, inside: false, why: '', held: rest(), choosing: who.choosing === true };
     this.sit(m, who);
     this.members.push(m);
     if (!this.host) this.host = id;
@@ -177,6 +182,14 @@ export class Evening {
     this.update();
   }
 
+  /** They choose their figure on their phone, or are done with it */
+  choosing(name: string, on: boolean): void {
+    const m = this.member(name);
+    m.choosing = on;
+    if (on) m.held = rest();
+    this.update();
+  }
+
   change(name: string, to: Partial<Someone>): void {
     const m = this.member(name);
     this.sit(m, { input: m.input, pad: m.pad, ...to });
@@ -190,6 +203,8 @@ export class Evening {
   press(name: string, held: Partial<PadState>): boolean {
     const m = this.member(name);
     if (m.input !== 'controller') throw new Error(`${m.person.name} has no controller, but ${m.input}`);
+    // There is nothing to press while the figures are shown
+    if (chooses(m)) return true;
     m.held = { buttons: rest().buttons.map((_, i) => held.buttons?.[i] ?? 0), axes: rest().axes.map((_, i) => held.axes?.[i] ?? 0) };
     if (m.pad !== null) { this.changed(); return false; }
     const at = this.devices.find((d) => d.id === m.device);
@@ -271,7 +286,7 @@ export class Evening {
   }
 
   group(): Group {
-    const people = this.members.filter((m) => m.inside).map((m) => ({ ...m.person }));
+    const people = this.members.filter((m) => m.inside).map((m) => ({ ...m.person, ...(chooses(m) ? { choosing: true as const } : {}) }));
     return { revision: this.revision, host: this.host, people };
   }
   seats(device: string): Seat[] {
@@ -295,7 +310,7 @@ export class Evening {
       return d;
     });
 
-    const now = JSON.stringify([this.visit, this.host, inside.map(({ person, input, pad, device }) => [person, input, pad, device])]);
+    const now = JSON.stringify([this.visit, this.host, inside.map(({ person, input, pad, device }) => [person, input, pad, device]), inside.map(chooses)]);
     if (this.visit && now !== this.last) {
       this.last = now;
       this.revision++;

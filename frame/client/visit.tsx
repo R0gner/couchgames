@@ -30,7 +30,7 @@ export const nameOf = (game: string): string => { const found = list.find((g) =>
 
 const groupOf = ({ players, visit }: LobbyView): Group => ({
   revision: visit!.revision, host: visit!.host,
-  people: players.filter((p) => visit!.people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color]!, figure: p.look, picture: pictureOf(p.look, p.color), here: p.here })),
+  people: players.filter((p) => visit!.people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color]!, figure: p.look, picture: pictureOf(p.look, p.color), here: p.here, ...(visit!.choosing.includes(p.id) ? { choosing: true as const } : {}) })),
 });
 const seatsOf = ({ visit }: LobbyView): Seat[] => visit!.seats;
 /** A picture that everybody looks at, or the whole game for whoever is at this device */

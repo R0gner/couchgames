@@ -39,6 +39,7 @@ export type Action =
   | { do: 'join'; name: string; input?: string }
   | { do: 'enter' | 'leave' | 'remove' | 'host'; person: string }
   | { do: 'here'; person: string; here: boolean }
+  | { do: 'choosing'; person: string; on: boolean }
   | { do: 'change'; person: string; input: string; pad: number | null; with?: string }
   | { do: 'press'; person: string; held: PadState }
   | { do: 'mode'; mode: Mode }

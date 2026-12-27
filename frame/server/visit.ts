@@ -62,7 +62,7 @@ export class Visit {
    * people: everybody of the session, with all of them that the game is told. company: what they have in their hands, whether it is
    * there at the moment or not. A change of anything is a new revision. Null: the last one has left.
    */
-  view<P extends { id: PlayerId }>(people: readonly P[], hostOf: (inside: P[]) => PlayerId, company: Company, description?: Description): Omit<VisitView, 'seats' | 'shown' | 'pad' | 'own'> | null {
+  view<P extends { id: PlayerId; choosing: boolean }>(people: readonly P[], hostOf: (inside: P[]) => PlayerId, company: Company, description?: Description): Omit<VisitView, 'seats' | 'shown' | 'pad' | 'own'> | null {
     const { id, game, shared, mode = 'couch' } = this.saved;
     this.saved.uses = assign({ ...PHONES, ...description } as Description, mode, { ...company, people: company.people.filter((p) => this.has(p.id)) }, this.saved.uses ?? {}, RULES);
     // Whoever has nothing left to play with, or for whom there is no place, is in the lobby
@@ -71,7 +71,7 @@ export class Visit {
     if (!inside.length) return null;
     const host = hostOf(inside), now = JSON.stringify([host, inside, this.saved.uses]);
     if (now !== this.last) { this.last = now; this.saved.revision++; }
-    return { id, game, shared, mode, revision: this.saved.revision, host, people: inside.map((p) => p.id) };
+    return { id, game, shared, mode, revision: this.saved.revision, host, people: inside.map((p) => p.id), choosing: inside.filter((p) => p.choosing && this.saved.uses![p.id]?.phone).map((p) => p.id) };
   }
   useOf(person: PlayerId): Use | null { return (this.has(person) && this.saved.uses?.[person]) || null; }
   /** The one screen the game runs on, as soon as somebody plays with a controller or the keyboard. null: every screen shows it. */

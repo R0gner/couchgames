@@ -52,6 +52,7 @@ function row(v: DeskView, m: Someone): HTMLElement {
     el('div', { class: 'line' },
       v.playing && (m.inside ? button('Leaves', () => act({ do: 'leave', person: id })) : button('Into the game', () => act({ do: 'enter', person: id }))),
       button(here ? 'Falls asleep' : 'Wakes up', () => act({ do: 'here', person: id, here: !here })),
+      use === 'controller' && button(m.choosing ? 'Has a figure' : 'Chooses a figure', () => act({ do: 'choosing', person: id, on: !m.choosing })),
       button('Goes home', () => act({ do: 'remove', person: id }))),
     m.why !== '' && el('p', { class: 'why' }, `Not in the game: ${m.why}`),
     pads.get(id) ?? null);

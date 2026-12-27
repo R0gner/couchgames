@@ -196,3 +196,39 @@ test('whoever does not want a controller only wishes, and can come in later', as
   await expect(cem!.locator('.pad-page')).toBeVisible();
   await expect(inside(tv).locator('.people img')).toHaveCount(3);
 });
+
+test('a game knows who is still choosing their figure', async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  await tv.context().addInitScript(() => {
+    const w = window as unknown as { groups: string[] };
+    w.groups = [];
+    if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { group?: { people: { name: string; choosing?: true }[] } }; if (m.group) w.groups.push(m.group.people.map((p) => p.name + (p.choosing ? '?' : '')).join()); });
+  });
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!, ada = await join(browser, code, 'Ada');
+  await join(browser, code, 'Ben');
+  await ada.locator('[data-game=mygame]').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  const groups = () => inside(tv).evaluate(() => (window as unknown as { groups: string[] }).groups);
+  await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben');
+  const cem = await join(browser, code, 'Cem', 360, 560, async (p) => {
+    await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben,Cem?');
+    await p.waitForTimeout(300);
+    expect((await groups()).pop()).toBe('Ada,Ben,Cem?');
+  });
+  await expect(cem.locator('.pad-page')).toBeVisible();
+  await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben,Cem');
+  // Never there without the sign before they were done
+  const all = await groups();
+  expect(all.indexOf('Ada,Ben,Cem')).toBeGreaterThan(all.lastIndexOf('Ada,Ben,Cem?'));
+  // Loaded again they have the figure they were given, and play with it
+  const dora = await (await phoneContext(browser, 360, 560)).newPage();
+  await dora.goto(`/#${code}`);
+  await dora.locator('#name').fill('Dora');
+  await dora.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben,Cem,Dora?');
+  await dora.reload();
+  await expect(dora.locator('.pad-page')).toBeVisible();
+  await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben,Cem,Dora');
+});

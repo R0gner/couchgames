@@ -31,7 +31,9 @@ export type Personal =
   /** Whether their phone may be a controller. If not they only wish and watch. */
   | { t: 'controller'; on: boolean }
   /** Whether their phone is far from the screen for all */
-  | { t: 'away'; on: boolean };
+  | { t: 'away'; on: boolean }
+  /** Whether their phone shows the figures to choose from, and nothing else can be done with it */
+  | { t: 'choosing'; on: boolean };
 
 export type ClientMessage =
   /** A TV that begins a new evening */
@@ -100,6 +102,8 @@ export interface VisitView {
   host: PlayerId;
   /** Who is in it. Whoever has left is still in the session. */
   people: PlayerId[];
+  /** Those of them whose phone will be their controller once they have chosen a figure */
+  choosing: PlayerId[];
   /** Together at one screen, or everybody on their own device */
   mode: Mode;
   /** Who plays at this device. On a TV usually nobody. */
@@ -152,6 +156,8 @@ export interface LobbyView extends SessionView {
   phones: Record<PlayerId, string | null>;
   /** Whose phones shall not be controllers */
   watching: PlayerId[];
+  /** Whose phone shows the figures to choose from */
+  choosing: PlayerId[];
   /** By game: what the host has chosen, where both are possible */
   modes: Record<string, Mode>;
   /** The game that the host is looking at, null as long as nobody has looked at any */

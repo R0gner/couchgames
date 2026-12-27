@@ -99,6 +99,9 @@ export class TestLobby {
   }
   async wake(name: string): Promise<void> { await this.pages.get(this.at(name))?.context.setOffline(false); this.running.evening.here(name, true); await this.settled(); }
 
+  /** They choose their figure on the phone that is their controller, or are done with it. join() takes `choosing: true` as well. */
+  choosing(name: string, on = true): void { this.running.evening.choosing(name, on); }
+
   /** The page of the device is loaded again, with everything it has stored */
   async reload(who: string = SCREEN): Promise<void> {
     const page = this.page(who), url = page.url();
