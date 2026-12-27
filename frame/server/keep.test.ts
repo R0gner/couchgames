@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import type { Game } from '../game';
 import type { ServerMessage, SessionView } from '../protocol';
-import { Keeper } from './keep';
-import { Session, type Link, type Member } from './session';
+import { Keeper } from '../../server/keep';
+import { Session, sessionsOf, type Link, type Member } from './session';
 
 /** Counts what is tapped */
 const toy: Game<{ taps: number[]; over: boolean }> = {
@@ -22,7 +22,7 @@ let folder = '', logs: string[] = [], wall = START;
 beforeEach(() => { folder = mkdtempSync(join(tmpdir(), 'couch-')); logs = []; wall = START; });
 afterEach(() => { chmodSync(folder, 0o700); rmSync(folder, { recursive: true }); });
 const file = () => join(folder, 'sessions.json');
-const keeper = (rules: Record<string, string> = RULES, where = folder) => new Keeper(where, games, rules, (s) => logs.push(s), () => wall);
+const keeper = (rules: Record<string, string> = RULES, where = folder) => new Keeper(sessionsOf(games), where, rules, (s) => logs.push(s), () => wall);
 const load = (rules?: Record<string, string>) => keeper(rules).load(wall, () => 0.5);
 function connect() {
   const got: ServerMessage[] = [], link: Link = { send: (m) => { got.push(JSON.parse(m) as ServerMessage); } };
@@ -71,6 +71,16 @@ test('with other rules the group chooses again, is told so, and keeps everything
   }
 });
 
+test('a file from before what is played was kept apart goes on as well', () => {
+  const { sessions, session } = evening(), { play, ...rest } = session.save();
+  keeper().save(sessions, true);
+  writeFileSync(file(), JSON.stringify({ at: wall, rules: RULES, sessions: [{ ...rest, ...play }] }));
+  const max = connect(), again = load().get('ABCD')!;
+  again.resume(max.link, 'secret-max-ABCD', wall);
+  expect(max.state()).toMatchObject({ view: 2, session: { game: 'toy', over: false, played: 1, players: [{ points: 70 }, { points: 30 }] } });
+  expect(again.save().play).toEqual(play);
+});
+
 test('a game that was over is not missed', () => {
   const { sessions, guest, say } = evening();
   say(guest, 'end');
@@ -101,13 +111,13 @@ test('a broken or foreign file does not keep the server from starting', () => {
   const member = (good.members as object[])[0]!;
   const contents = ['', '{', 'null', '[]', '7', '{"sessions":{}}', '{"at":1,"rules":{},"sessions":7}', '\0\0\0'];
   for (const text of contents) { writeFileSync(file(), text); expect(load().size, text).toBe(0); }
-  const wrong: unknown[] = [null, 7, {}, ...Object.keys(good).filter((k) => !['option', 'renewed', 'over', 'seen', 'game', 'state'].includes(k)).map((k) => ({ ...good, [k]: null })),
+  const wrong: unknown[] = [null, 7, {}, ...Object.keys(good).filter((k) => !['language'].includes(k)).map((k) => ({ ...good, [k]: null })),
     { ...good, code: '../x' }, { ...good, members: [member, member] }, { ...good, members: [{ ...member, color: 99 }] }, { ...good, members: [null] }, { ...good, members: [{ ...member, token: '' }] }, { ...good, nextId: 1 }];
   writeFileSync(file(), JSON.stringify({ at: wall, rules: RULES, sessions: [...wrong, good] }));
   expect(Array.from(load().keys())).toEqual(['ABCD']);
   // A state that the game cannot show
   for (const state of [null, 7, {}, { taps: 3 }]) {
-    writeFileSync(file(), JSON.stringify({ at: wall, rules: RULES, sessions: [{ ...good, state }] }));
+    writeFileSync(file(), JSON.stringify({ at: wall, rules: RULES, sessions: [{ ...good, play: { ...(good.play as object), state } }] }));
     const s = load().get('ABCD')!, max = connect();
     expect(s.resume(max.link, 'secret-max-ABCD', wall)).not.toBeNull();
     expect(() => s.tick(wall + 250)).not.toThrow();

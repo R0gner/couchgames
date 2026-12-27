@@ -6,5 +6,5 @@
     "strict": true, "noUnusedLocals": true, "noUnusedParameters": true, "skipLibCheck": true, "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["frame", "games", "sdk", "tests", "*.ts"]
+  "include": ["frame", "games", "sdk", "server", "tests", "*.ts"]
 }

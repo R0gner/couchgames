@@ -5,8 +5,8 @@ import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { games } from '../../games/index';
 import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode } from '../protocol';
-import { Keeper } from './keep';
-import { Session, type Link, type Member } from './session';
+import { Keeper } from '../../server/keep';
+import { Session, sessionsOf, type Link, type Member } from './session';
 
 declare const __BUILD__: string;
 /** The rules of every game as a fingerprint, see tools/rules.ts */
@@ -32,7 +32,7 @@ const started = Date.now();
 const SPEED = Number(process.env.SPEED) || 1;
 const time = () => started + (Date.now() - started) * SPEED;
 const random = () => randomInt(2 ** 32) / 2 ** 32;
-const keeper = new Keeper(SESSIONS, games, __RULES__);
+const keeper = new Keeper(sessionsOf(games), SESSIONS, __RULES__);
 const sessions = keeper.load(time(), random);
 let stopping = false;
 

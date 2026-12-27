@@ -16,7 +16,7 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
   const link = (): Link => ({
     send: (m) => {
       sent++;
-      const s = (session as unknown as { state: Asking | null }).state;
+      const s = (session as unknown as { play: { state: Asking | null } }).play.state;
       s?.questions?.forEach(({ fact }, n) => {
         if (!fact || !m.includes(JSON.stringify(fact))) return;
         if (n < s.at || (n === s.at && REVEALED.includes(s.phase))) revealed++; else early.push(fact);
@@ -36,5 +36,5 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
   expect(sent).toBeGreaterThan(20);
   expect(early).toEqual([]);
   // Only worth something if the answers came at all
-  if ((session as unknown as { state: Asking }).state.questions) expect(revealed).toBeGreaterThan(5);
+  if ((session as unknown as { play: { state: Asking } }).play.state.questions) expect(revealed).toBeGreaterThan(5);
 });

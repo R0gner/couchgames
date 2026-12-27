@@ -114,7 +114,7 @@ test('the points of the evening add up', () => {
 
 test('what the host has chosen is kept for playing again', () => {
   const { session, join, say } = evening();
-  const a = join('A'), option = () => (session as unknown as { state: { option: unknown } }).state.option;
+  const a = join('A'), option = () => (session as unknown as { play: { state: { option: unknown } } }).play.state.option;
   say(a.member, { t: 'start', game: 'toy', option: 20 });
   expect(option()).toBe(20);
   say(a.member, { t: 'move', move: 1 });
@@ -131,9 +131,9 @@ test('the game stands still while all phones are gone, and nothing is sent twice
   expect(a.got.length).toBe(before);
   leave(a.link);
   pass(10_000);
-  const ticks = (session as unknown as { state: { ticks: number } }).state.ticks;
+  const ticks = (session as unknown as { play: { state: { ticks: number } } }).play.state.ticks;
   pass(60_000);
-  expect((session as unknown as { state: { ticks: number } }).state.ticks).toBe(ticks);
+  expect((session as unknown as { play: { state: { ticks: number } } }).play.state.ticks).toBe(ticks);
 });
 
 test('it counts as playing only while somebody does something, and ends when all have left', () => {

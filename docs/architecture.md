@@ -42,7 +42,7 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 
 ## Over a restart
 
-The server writes its sessions down when it stops and every five seconds while something changes, and goes on with them when it starts (`frame/server/keep.ts`, `Session.save()` and `Session.restore()`). `SESSIONS` names the folder for it. Without one it works as well, but a restart ends every session. First names and the secret tokens of the seats are in that file: only the server may see the folder, nothing of it belongs into a log, `/healthz` or a backup.
+The server writes its sessions down when it stops and every five seconds while something changes, and goes on with them when it starts (`server/keep.ts`, `save()` and `restore()` of a session). `SESSIONS` names the folder for it. Without one it works as well, but a restart ends every session. First names and the secret tokens of the seats are in that file: only the server may see the folder, nothing of it belongs into a log, `/healthz` or a backup.
 
 - **Seats:** phones and the TV come back by themselves with the token or the code they have. A page of an older version first waits until the new pages are online, loads itself again and is then in its seat.
 - **Clocks:** the time of a session stands still while the server is gone, and after that until everybody is back who was there, 20 seconds at most. So rules may keep points in time in their state, but only those from `ctx.now`.
