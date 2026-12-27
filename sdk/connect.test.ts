@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { connect, type ConnectOptions, type Lobby, type Page } from './connect';
 import { fromGame, type GameMessage } from './contract';
-import { person, SECRET, start } from './examples';
+import { person, result, SECRET, start } from './examples';
 
 const REAL = 'https://couchgames.maxkroner.de';
 
@@ -49,11 +49,11 @@ test('says hello, is started, and then only talks to this lobby', async () => {
   const l = new PretendedLobby(), lobby = await l.started();
   expect(lobby.start).toEqual(start());
   lobby.ready();
-  lobby.over({ finished: true, together: false, rounds: 2, points: { p1: 120, p2: 200 } });
+  lobby.result(result());
   lobby.leave();
   expect(l.got).toEqual([
     { message: { t: 'hello', contract: 1 }, to: '*' }, { message: { t: 'ready' }, to: REAL },
-    { message: { t: 'over', finished: true, together: false, rounds: 2, points: { p1: 120, p2: 200 } }, to: REAL }, { message: { t: 'leave' }, to: REAL },
+    { message: { t: 'result', ...result() }, to: REAL }, { message: { t: 'leave' }, to: REAL },
   ]);
 });
 
@@ -62,8 +62,8 @@ test('nobody else can start it: not another page, not another window, not someth
   l.say(start(), { origin: 'https://evil.example' });
   l.say(start(), { origin: 'http://localhost:5173' });
   l.say(start(), { source: {} });
-  l.say({ ...start(), match: 'x' });
-  l.say({ t: 'stop' });
+  l.say({ ...start(), visit: 'x' });
+  l.say({ t: 'pause', on: true });
   vi.advanceTimersByTime(500);
   expect(await coming).toBeNull();
   expect(l.said).toEqual(['hello']);
@@ -71,10 +71,10 @@ test('nobody else can start it: not another page, not another window, not someth
 
 test('nobody else is heard later either', async () => {
   const l = new PretendedLobby(), lobby = await l.started({ lobbies: [REAL, 'https://other.example'] });
-  l.say({ t: 'stop' }, { origin: 'https://other.example' });
-  l.say({ t: 'stop' }, { source: {} });
+  l.say({ t: 'pause', on: true }, { origin: 'https://other.example' });
+  l.say({ t: 'pause', on: true }, { source: {} });
   l.say({ t: 'ping' }, { origin: 'https://other.example' });
-  expect(lobby.stopping).toBe(false);
+  expect(lobby.paused).toBe(false);
   expect(l.said).toEqual(['hello']);
 });
 
@@ -101,19 +101,14 @@ test('knows who is there, and an old list does not replace a newer one', async (
   expect(lobby.group.revision).toBe(6);
 });
 
-test('pause and stop can be asked for, and are told once', async () => {
+test('pause can be asked for, and is told once', async () => {
   const l = new PretendedLobby(), lobby = await l.started(), told: string[] = [];
   l.say({ t: 'pause', on: true });
   expect(lobby.paused).toBe(true);
   lobby.on('pause', (m) => told.push(`pause ${m.on}`));
-  lobby.on('stop', () => { told.push('stop'); lobby.over({ finished: false, together: false, rounds: 0, points: {} }); });
   l.say({ t: 'pause', on: true });
   l.say({ t: 'pause', on: false });
-  l.say({ t: 'stop' });
-  l.say({ t: 'stop' });
-  expect(told).toEqual(['pause false', 'stop']);
-  expect(lobby.stopping).toBe(true);
-  expect(l.said).toEqual(['hello', 'over']);
+  expect(told).toEqual(['pause false']);
 });
 
 test('answers a ping by itself, and gives controllers on', async () => {
@@ -125,17 +120,16 @@ test('answers a ping by itself, and gives controllers on', async () => {
   expect(pads).toEqual([[0, -1]]);
 });
 
-test('a second start changes nothing, and neither does a second result', async () => {
+test('a second start changes nothing, and a visit has as many results as they play matches', async () => {
   const l = new PretendedLobby(), lobby = await l.started();
-  l.say({ ...start(), match: `other-${SECRET}` });
-  expect(lobby.start.match).toBe(start().match);
-  lobby.over({ finished: true, together: false, rounds: 1, points: { p1: 50 } });
-  lobby.over({ finished: false, together: false, rounds: 1, points: {} });
-  expect(l.said).toEqual(['hello', 'over']);
+  l.say({ ...start(), visit: `other-${SECRET}` });
+  expect(lobby.start.visit).toBe(start().visit);
+  for (const match of ['m-1', 'm-2']) lobby.result({ ...result(), match });
+  expect(l.said).toEqual(['hello', 'result', 'result']);
 });
 
 test('a wrong result is noticed by whoever writes the game', async () => {
   const l = new PretendedLobby(), lobby = await l.started();
-  expect(() => lobby.over({ finished: true, together: false, rounds: 1, points: { p1: 500 } })).toThrow(/between 0 and 100/);
+  expect(() => lobby.result({ ...result(), points: { p1: 500 } })).toThrow(/between 0 and 100/);
   expect(l.said).toEqual(['hello']);
 });

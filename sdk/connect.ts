@@ -8,19 +8,18 @@ type News = Exclude<LobbyMessage, { t: 'start' | 'ping' }>;
 type Handler<T extends News['t']> = (message: Extract<News, { t: T }>) => void;
 
 export interface Lobby {
-  /** What the match began with. After a reload it is the same one, with the group as it is now. */
+  /** What the visit began with. After a reload it is the same one, with the group as it is now. */
   readonly start: Start;
-  /** These four are always as they are now */
+  /** These three are always as they are now */
   readonly group: Group;
   readonly seats: readonly Seat[];
   readonly paused: boolean;
-  readonly stopping: boolean;
   /** Is called with every change from now on. Returns how to stop it. */
   on<T extends News['t']>(t: T, handler: Handler<T>): () => void;
   /** There is something to see */
   ready(): void;
-  /** Throws if the result breaks the rules, so that it is noticed while the game is written. Only the first one is sent. */
-  over(result: Result): void;
+  /** A match is over, the game goes on. Throws if the result breaks the rules, so that it is noticed while the game is written. */
+  result(result: Result): void;
   /** Whoever is at this device wants back to the lobby */
   leave(): void;
 }
@@ -55,7 +54,7 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
   const parent = page.parent as Target;
 
   return new Promise((resolve) => {
-    let origin = '', first: Start | null = null, group: Group, seats: Seat[], paused = false, stopping = false, told = false;
+    let origin = '', first: Start | null = null, group: Group, seats: Seat[], paused = false;
     const handlers = new Set<{ t: string; handler: (m: News) => void }>();
     const send = (message: GameMessage, to = origin): void => parent.postMessage({ couchgames: CONTRACT, ...message } satisfies Sent<GameMessage>, to);
 
@@ -64,20 +63,17 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
       get group() { return group; },
       get seats() { return seats; },
       get paused() { return paused; },
-      get stopping() { return stopping; },
       on(t, handler) {
         const entry = { t, handler: handler as (m: News) => void };
         handlers.add(entry);
         return () => { handlers.delete(entry); };
       },
       ready: () => send({ t: 'ready' }),
-      over: (result) => {
+      result: (result) => {
         const problems = problemsOfResult(result);
         if (problems.length) throw new Error(`Couchgames: ${problems.join('; ')}`);
-        if (told) return;
-        told = true;
-        const { finished, together, rounds, points } = result;
-        send({ t: 'over', finished, together, rounds, points });
+        const { match, together, rounds, points, winners } = result;
+        send({ t: 'result', match, together, rounds, points, winners });
       },
       leave: () => send({ t: 'leave' }),
     });
@@ -94,11 +90,6 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
           paused = message.on;
           return changed;
         }
-        case 'stop': {
-          const changed = !stopping;
-          stopping = true;
-          return changed;
-        }
         case 'pad': return true;
       }
     };
@@ -108,7 +99,7 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
       const message = fromLobby(e.data);
       if (!message) return;
       if (message.t === 'start') {
-        if (first) return; // one page, one match
+        if (first) return; // one page, one visit
         clearTimeout(timer);
         origin = e.origin;
         first = message;

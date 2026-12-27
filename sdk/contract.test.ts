@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkDescription, fromGame, fromLobby, pick, problemsOfResult } from './contract';
-import { ROTBOX, SECRET, start } from './examples';
+import { result, ROTBOX, SECRET, start } from './examples';
 
 const without = (o: object, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
 
@@ -47,12 +47,12 @@ test('start and group come through, without what nobody knows', () => {
 });
 
 test.each<[string, object]>([
-  ['a short match', { match: 'abc' }], ['a role of the other mode', { role: 'own' }], ['somebody at the device who is not in the group', { seats: [{ person: 'p9', key: SECRET, input: 'phone' }] }],
+  ['a short id of the visit', { visit: 'abc' }], ['a way in that this version does not know', { enter: 'play' }], ['a role of the other mode', { role: 'own' }], ['somebody at the device who is not in the group', { seats: [{ person: 'p9', key: SECRET, input: 'phone' }] }],
   ['a short key', { seats: [{ person: 'p1', key: 'x', input: 'phone' }] }], ['a controller that nobody can find', { seats: [{ person: 'p1', key: SECRET, input: 'controller' }] }],
   ['a host who is not there', { group: { ...start().group, host: 'p9' } }], ['nobody', { group: { revision: 1, host: 'p1', people: [] } }],
   ['the same person twice', { group: { ...start().group, people: [start().group.people[0], start().group.people[0]] } }],
   ['a picture from elsewhere', { group: { ...start().group, people: [{ ...start().group.people[0], picture: 'https://example.com/a.svg' }] } }],
-  ['a language that is none', { language: 'constructor' }], ['no shared language', { shared: undefined }], ['no word about asking', { ask: undefined }],
+  ['a language that is none', { language: 'constructor' }], ['no shared language', { shared: undefined }],
 ])('refuses a start with %s', (_, change) => { expect(lobby({ ...start(), ...change })).toBeNull(); });
 
 test('controllers', () => {
@@ -64,25 +64,34 @@ test('controllers', () => {
 });
 
 test('what is not for us, or not known yet, is nothing', () => {
-  for (const data of [null, 'x', [], {}, { t: 'stop' }, { couchgames: 'x', t: 'stop' }, { couchgames: 1, t: 'later' }, { couchgames: 1, t: 'constructor' }]) {
+  for (const data of [null, 'x', [], {}, { t: 'ping' }, { couchgames: 'x', t: 'ping' }, { couchgames: 1, t: 'later' }, { couchgames: 1, t: 'constructor' }]) {
     expect(fromLobby(data)).toBeNull();
     expect(fromGame(data)).toBeNull();
   }
   // Each direction only understands its own
   expect(lobby({ t: 'leave' })).toBeNull();
-  expect(game({ t: 'stop' })).toBeNull();
+  expect(game({ t: 'ping' })).toBeNull();
 });
 
 test('results', () => {
-  const over = { finished: true, together: false, rounds: 3, points: { p1: 300, p2: 0 } };
-  expect(game({ t: 'over', ...over, later: 1 })).toEqual({ t: 'over', ...over });
-  expect(problemsOfResult({ finished: false, together: false, rounds: 0, points: {} })).toEqual([]);
-  expect(problemsOfResult({ ...over, together: true, points: { p1: 150, p2: 150 } })).toEqual([]);
-  const wrong: object[] = [{ points: { p1: 301 } }, { points: { p1: -1 } }, { points: { p1: NaN } }, { points: { p1: '5' } }, { points: { 'a b': 1 } }, { together: true }, { rounds: 1.5, points: {} }, { finished: 1 }];
-  for (const w of wrong) {
-    expect(problemsOfResult({ ...over, ...w })).toHaveLength(1);
-    expect(game({ t: 'over', ...over, ...w })).toBeNull();
-  }
+  const r = result();
+  expect(game({ t: 'result', ...r, later: 1 })).toEqual({ t: 'result', ...r });
+  const right: object[] = [
+    // A tie, nobody, a game without points, and one that is only won or lost
+    { points: { p1: 200, p2: 200 }, winners: ['p1', 'p2'] }, { winners: [] }, { rounds: 0, points: {}, winners: [] }, { rounds: 0, points: {}, winners: ['p2'] },
+    { together: true, points: { p1: 150, p2: 150 }, winners: ['p1', 'p2'] }, { together: true, points: { p1: 150, p2: 150 }, winners: [] },
+  ];
+  for (const change of right) expect(problemsOfResult({ ...r, ...change })).toEqual([]);
+});
+
+test.each<[string, object]>([
+  ['more than 100 for a round', { points: { p1: 301 } }], ['less than nothing', { points: { p1: 300, p2: -1 } }], ['no number', { points: { p1: 300, p2: NaN } }], ['a number as a text', { points: { p1: 300, p2: '5' } }],
+  ['an id that is none', { points: { p1: 300, 'a b': 1 } }], ['different points though they played together', { together: true, winners: [] }], ['half a round', { rounds: 1.5, points: { p1: 0 } }],
+  ['no id of the match', { match: undefined }], ['no winners', { winners: undefined }], ['a winner twice', { winners: ['p1', 'p1'] }], ['a winner without points', { winners: ['p3'] }],
+  ['a winner who is behind', { winners: ['p2'] }], ['one winner though they played together', { together: true, points: { p1: 150, p2: 150 } }],
+])('refuses a result with %s', (_, change) => {
+  expect(problemsOfResult({ ...result(), ...change })).toHaveLength(1);
+  expect(game({ t: 'result', ...result(), ...change })).toBeNull();
 });
 
 test('English if there is nothing else', () => {

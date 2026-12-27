@@ -45,16 +45,12 @@ export interface Description {
     /** perDevice: so many people can share one device, 1 if it is left out */
     own?: { inputs: Input[]; perDevice: number };
   };
-  /** Somebody can still get in while it is being played */
-  joinLate: boolean;
-  /** It ends with points for everybody */
-  points: boolean;
-  /** How long it usually takes */
+  /** How long one match usually takes */
   minutes: number;
 }
 
 export interface Person {
-  /** Only within this match */
+  /** Only within this visit */
   id: string;
   name: string;
   /** Like #2463d6, different for everybody */
@@ -67,11 +63,11 @@ export interface Person {
   here: boolean;
 }
 
-/** Everybody who takes part. Whoever is not in the list any more has left. */
+/** Everybody who is in the game, never more than `players.max`. Whoever is not in the list any more has left. */
 export interface Group {
   /** Goes up with every change. If two devices tell a server different things, the higher one is right. */
   revision: number;
-  /** Decides for all, for example to go on without waiting. Can change during the match. */
+  /** Decides for all, for example to go on without waiting. Can change during the visit. */
   host: string;
   people: Person[];
 }
@@ -79,27 +75,27 @@ export interface Group {
 /** Somebody who sits at this device */
 export interface Seat {
   person: string;
-  /** Secret, the same on every device of this person for the whole match: with it they get back what is theirs */
+  /** Secret, the same on every device of this person for the whole visit: with it they get back what is theirs */
   key: string;
   input: Input;
   /** For a controller: its index in navigator.getGamepads(), null if it is a phone and comes as `pad` messages */
   pad?: number | null;
 }
 
-export type Length = 'short' | 'usual' | 'long';
+/** How the group comes in. menu: into the main menu of the game. Others follow, only for games that say they can do them. */
+export const ENTER = ['menu'] as const;
+export type Enter = (typeof ENTER)[number];
 
 export interface Start {
   t: 'start';
   /** Long and random. Whoever has it belongs to the group: the server of a game opens a room for it. */
-  match: string;
+  visit: string;
+  enter: Enter;
   mode: Mode;
   role: Role;
   group: Group;
   /** Empty on a screen that everybody only looks at */
   seats: Seat[];
-  /** false: begin at once with what was chosen the last time, or with what is usual. true: the game may ask the host first. */
-  ask: boolean;
-  length: Length;
   /** Of this device. On a `screen` it is the same as `shared`. */
   language: string;
   /** For whatever several people read or write for each other, like questions */
@@ -113,21 +109,22 @@ export type LobbyMessage =
   | { t: 'group'; group: Group; seats: Seat[] }
   /** Something of the lobby lies over the game on this device */
   | { t: 'pause'; on: boolean }
-  /** The match ends now. The game answers with `over`, its page is gone two seconds later. */
-  | { t: 'stop' }
   /** All of a controller that is a phone, in the order of the standard Gamepad */
   | { t: 'pad'; person: string; buttons: number[]; axes: number[] }
   | { t: 'ping' };
 
+/** Of one match that was played to its end */
 export interface Result {
-  /** false: stopped before the end. Points and rounds are those so far. */
-  finished: boolean;
-  /** Everybody together against the game: then all have the same points */
+  /** An id of this match, the same from every device, another one for every match. The same one again does not count. */
+  match: string;
+  /** Everybody together against the game: then all have the same points, and all have won or nobody */
   together: boolean;
   /** Rounds that were counted. A person has at most ROUND_POINTS for each of them. */
   rounds: number;
-  /** By the id of the person. Whoever has left may be in it. Empty if the game has no points. */
+  /** By the id of the person, more is better. Whoever has left may be in it. Empty if the game has no points. */
   points: Record<string, number>;
+  /** Ids. Several if they are equal, empty if nobody has won. */
+  winners: string[];
 }
 
 /** What a game says to the lobby */
@@ -136,8 +133,8 @@ export type GameMessage =
   | { t: 'hello'; contract: number }
   /** There is something to see, the lobby takes its curtain away */
   | { t: 'ready' }
-  /** Every device may say it, the first one counts. The game stays on the screen until somebody leaves. */
-  | ({ t: 'over' } & Result)
+  /** After every match, as often as they like. Every device may say it, the first one counts. The game goes on. */
+  | ({ t: 'result' } & Result)
   /** Whoever is at this device wants back to the lobby */
   | { t: 'leave' }
   /** Answer to ping. connect() sends it. */
@@ -157,7 +154,7 @@ const isOne = <T extends string>(v: unknown, of: readonly T[]): v is T => of.inc
 const isLike = (v: unknown, form: RegExp): v is string => typeof v === 'string' && form.test(v);
 const isShort = (v: unknown, most: number): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= most;
 
-const ID = /^[a-zA-Z0-9-]{1,40}$/, SECRET = /^[\w-]{16,100}$/, LANGUAGE = /^[a-z]{2}$/, COLOR = /^#[0-9a-f]{6}$/i;
+const ID = /^[a-zA-Z0-9-]{1,40}$/, SECRET = /^[\w-]{16,100}$/, LANGUAGE = /^[a-z]{2}$/, COLOR = /^#[0-9a-f]{6}$/i, MATCH = /^[\w-]{1,100}$/;
 const MOST_PEOPLE = 100;
 
 /** All of a list, or null if one of them is wrong */
@@ -203,17 +200,16 @@ function situation(v: Fields): { group: Group; seats: Seat[] } | null {
 }
 
 function start(v: Fields): Start | null {
-  const now = situation(v), { match, mode, role, ask, length, language, shared } = v;
-  if (!now || !isLike(match, SECRET) || !isOne(mode, ['couch', 'own']) || !isOne(role, mode === 'own' ? ['own'] : ['screen', 'phone'])) return null;
-  if (typeof ask !== 'boolean' || !isOne(length, ['short', 'usual', 'long']) || !isLike(language, LANGUAGE) || !isLike(shared, LANGUAGE)) return null;
-  return { t: 'start', match, mode, role, ...now, ask, length, language, shared };
+  const now = situation(v), { visit, enter, mode, role, language, shared } = v;
+  if (!now || !isLike(visit, SECRET) || !isOne(enter, ENTER) || !isOne(mode, ['couch', 'own']) || !isOne(role, mode === 'own' ? ['own'] : ['screen', 'phone'])) return null;
+  if (!isLike(language, LANGUAGE) || !isLike(shared, LANGUAGE)) return null;
+  return { t: 'start', visit, enter, mode, role, ...now, language, shared };
 }
 
 const FROM_LOBBY: { [T in LobbyMessage['t']]: (v: Fields) => Extract<LobbyMessage, { t: T }> | null } = {
   start,
   group: (v) => { const now = situation(v); return now && { t: 'group', ...now }; },
   pause: (v) => (typeof v.on === 'boolean' ? { t: 'pause', on: v.on } : null),
-  stop: () => ({ t: 'stop' }),
   pad: (v) => {
     const buttons = all(v.buttons, 32, (b) => (isBetween(b, 0, 1) ? b : null)), axes = all(v.axes, 8, (a) => (isBetween(a, -1, 1) ? a : null));
     return isLike(v.person, ID) && buttons && axes ? { t: 'pad', person: v.person, buttons, axes } : null;
@@ -225,24 +221,32 @@ const FROM_LOBBY: { [T in LobbyMessage['t']]: (v: Fields) => Extract<LobbyMessag
 export function problemsOfResult(v: unknown): string[] {
   if (!isObject(v)) return ['the result has to be an object'];
   const problems: string[] = [];
-  if (typeof v.finished !== 'boolean') problems.push('finished has to be true or false');
+  if (!isLike(v.match, MATCH)) problems.push('match has to be an id of up to 100 letters, digits, dashes and underscores');
   if (typeof v.together !== 'boolean') problems.push('together has to be true or false');
   if (!isWhole(v.rounds, 0, 1000)) problems.push('rounds has to be a whole number from 0 to 1000');
   if (!isObject(v.points)) return [...problems, 'points has to be an object with a number for every person'];
-  const most = ROUND_POINTS * Number(v.rounds), values = Object.values(v.points);
-  if (!Object.keys(v.points).every((id) => ID.test(id)) || values.length > MOST_PEOPLE) problems.push('points has to use the ids of the people');
+  const winners = all(v.winners, MOST_PEOPLE, (id) => (isLike(id, ID) ? id : null));
+  if (!winners || new Set(winners).size !== winners.length) return [...problems, 'winners has to be a list with the ids of the people, each of them once'];
+  const { points } = v, most = ROUND_POINTS * Number(v.rounds), values = Object.values(points), ids = Object.keys(points);
+  if (!ids.every((id) => ID.test(id)) || values.length > MOST_PEOPLE) problems.push('points has to use the ids of the people');
   if (!values.every((p) => isBetween(p, 0, most))) problems.push(`points have to be between 0 and ${ROUND_POINTS} for each round, here ${most}`);
   if (v.together === true && new Set(values).size > 1) problems.push('points have to be the same for all if they played together');
+  if (problems.length || !winners.length || !ids.length) return problems;
+  if (!winners.every((id) => ids.includes(id))) return ['winners have to be in points as well'];
+  if (v.together === true && winners.length < ids.length) problems.push('winners have to be all or nobody if they played together');
+  // Places are made of the points, so both have to say the same
+  const least = Math.min(...winners.map((id) => Number(points[id])));
+  if (!values.every((p) => Number(p) <= least)) problems.push('nobody can have more points than a winner');
   return problems;
 }
 
 const FROM_GAME: { [T in GameMessage['t']]: (v: Fields) => Extract<GameMessage, { t: T }> | null } = {
   hello: (v) => (isWhole(v.contract, 1, 1000) ? { t: 'hello', contract: v.contract } : null),
   ready: () => ({ t: 'ready' }),
-  over: (v) => {
+  result: (v) => {
     if (problemsOfResult(v).length) return null;
-    const { finished, together, rounds, points } = v as unknown as Result;
-    return { t: 'over', finished, together, rounds, points: { ...points } };
+    const { match, together, rounds, points, winners } = v as unknown as Result;
+    return { t: 'result', match, together, rounds, points: { ...points }, winners: winners.slice() };
   },
   leave: () => ({ t: 'leave' }),
   pong: () => ({ t: 'pong' }),
@@ -301,9 +305,8 @@ export function checkDescription(json: unknown): { description: Description | nu
     need(!modes.own.inputs.includes('phone'), 'modes.own cannot have phone: it is a view next to the screen for all. Use touch.');
   }
 
-  for (const key of ['joinLate', 'points']) need(typeof json[key] === 'boolean', `${key} has to be true or false`);
   need(isWhole(json.minutes, 1, 600), 'minutes has to be a whole number from 1 on');
   if (problems.length) return { description: null, problems };
-  const { contract, id, icon, joinLate, points, minutes } = json as unknown as Description;
-  return { description: { contract, id, name, about, icon, players: { min: players.min as number, max: players.max as number }, modes, joinLate, points, minutes }, problems };
+  const { contract, id, icon, minutes } = json as unknown as Description;
+  return { description: { contract, id, name, about, icon, players: { min: players.min as number, max: players.max as number }, modes, minutes }, problems };
 }

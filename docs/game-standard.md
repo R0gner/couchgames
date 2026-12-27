@@ -9,22 +9,21 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | | Noticed by |
 |---|---|
 | `couchgame.json` is complete and right | SDK |
-| It can be played with the fewest and with the most people it names | Test lobby starts it, person |
+| It can be played with the fewest and with the most people it names, and its menu says what a kind of play needs beyond that | Test lobby starts it, person |
 | It can be played completely with each input it names alone, menus and the end included | Person |
 | Phones as controllers work wherever `controller` does | Test lobby |
-| Started by a lobby it asks for no name, no figure and no code | Person |
+| Started by a lobby it shows its own main menu, with everybody there, and asks for no name, no figure and no code | Person |
 | Names, colours and figures are those of the lobby | Person |
 
-## Beginning, end and way back
+## In and out
 
 | | Noticed by |
 |---|---|
 | Without a lobby it runs on its own | Test lobby |
 | `ready` once there is something to see, within 30 seconds on a slow line | Test lobby |
-| With `ask: false` it begins without a question | Person |
 | A way back to the lobby can be seen at any time, it says `leave` | Person |
-| `stop` is answered with `over` within two seconds | Test lobby |
-| The end has one button, "Continue", which says `leave` | Person |
+| After a match there is "Again", and next to it the way back | Person |
+| It can be left at any time without a word, and nothing is broken the next time | Test lobby |
 
 ## Nobody gets lost
 
@@ -32,16 +31,20 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 |---|---|
 | A device that was reloaded or asleep is back in its seat | Test lobby |
 | Nobody waits forever for somebody who is gone | Test lobby |
+| Somebody can come, leave or change their input in the middle of a match. Newcomers are told when they join in. | Test lobby, person |
 | A person can come back on another device with the same `key` | Test lobby |
 | No device gets to know what the person at it may not know yet | Person, better a test of the game |
 
-## Points
+## Results
+
+Voluntary. A game that says `result` keeps to this.
 
 | | Noticed by |
 |---|---|
-| 0 to 100 for each round, the same for all if they played together | SDK |
+| 0 to 100 points for each round, the same for all if they played together | SDK |
+| Nobody has more points than a winner. Together all have won, or nobody. | SDK |
 | Somebody average gets about half | Person, better a simulation |
-| All devices say the same `over` | Test lobby |
+| All devices say the same, with the same `match`, and every match has another one | Test lobby |
 
 ## Languages
 
@@ -66,7 +69,7 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | | Noticed by |
 |---|---|
 | No requests to other servers than its own, no tracking | Test lobby |
-| Names, `match` and keys are in no log | Person |
+| Names, `visit` and keys are in no log | Person |
 | Pictures and sounds have a free licence, and it is named | Person |
 | It does not lie on the origin of the lobby, unless it is in this repository | Person who adds it to the list |
 
