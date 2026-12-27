@@ -35,6 +35,8 @@ test('two with controllers begin it from its link, play, load the page again, an
   expect(new URL(tv.frames()[1]!.url()).origin).not.toBe(new URL(tv.url()).origin);
   await expect(game.getByRole('heading', { name: 'Münzen' })).toBeVisible();
   await expect(game.locator('.people img')).toHaveCount(2);
+  // It has chosen that itself. It may only do so while its frame has the focus, otherwise the browser complains and `problems` has it.
+  await expect(game.locator('button').first()).toBeFocused();
   await expect.poll(() => game.locator('.people img').first().evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
   await shot(tv, 'others-menu');
   await press('choose');

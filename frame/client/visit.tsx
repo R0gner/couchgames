@@ -85,6 +85,13 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   leave.current = (who) => { if (who || (single && !decides)) out(who === 'everybody'); else setAsking(true); };
   useBack(true, () => setAsking((on) => !on));
 
+  /**
+   * Keys belong to the game, unless something lies over it. A page from another address may only choose what has the focus in it
+   * while the frame has it, so the frame gets it before the game is told anything, and not after the next picture.
+   */
+  const covered = useRef(false);
+  const hold = (): void => { if (!covered.current) frame.current?.focus({ preventScroll: true }); };
+
   // Before the browser does anything else: a game says hello only once, and may be there very quickly
   useLayoutEffect(() => {
     const start = (): Start => {
@@ -92,7 +99,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       return { t: 'start', visit: v.id, enter: 'menu', mode: v.mode, role: roleOf(s), group: groupOf(s), seats: seatsOf(s), language: roleOf(s) === 'screen' ? v.shared : language(), shared: v.shared };
     };
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, new URL(pageOf(visit.game), location.href).origin, {
-      start, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
+      start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
     });
     talk.current = t;
@@ -104,9 +111,8 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   useButtons(asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
   useEffect(() => {
     talk.current?.pause(asking);
-    // Keys belong to the game, unless something lies over it. Already before it is ready: a page from another address may only
-    // choose what has the focus in it while the frame has it.
-    if (!over) frame.current?.focus({ preventScroll: true });
+    covered.current = over;
+    if (ready) hold();
   }, [asking, ready, over]);
 
   return (
