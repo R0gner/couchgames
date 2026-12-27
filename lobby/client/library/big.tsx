@@ -2,7 +2,7 @@
 /** The library on a big screen: the TV or laptop of a room, for controllers, keyboard, mouse and fingers */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { QrCode } from '../../../frame/client/qr';
-import { placesOf, type Held, type Member, type Send, type State } from './data';
+import { placeOf, placesOf, type Held, type Member, type Send, type State } from './data';
 import { modeFor, type Choice, type Fit } from '../../fits';
 import { around } from '../../company';
 import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
@@ -10,7 +10,7 @@ import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
 import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
-import { Facts, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
+import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
 import { grid, shelves } from './shelves';
@@ -66,6 +66,8 @@ const sizeOfName = (name: string): string => (name.length > 20 ? 'longest' : nam
 
 export function BigLibrary({ state, device, send, notice, extras = [], onBack }: BigProps) {
   const { company } = state, here = company.devices.find((d) => d.id === device)?.place ?? '', host = hostOf(state);
+  /** Whoever chooses is at this screen or in the same room. Otherwise this is a guest screen: wishes only, never a start button. */
+  const canChoose = !!host && placeOf(company, host) === here;
   const arranged = useMemo(() => arrange(shelves(state), notice ? NOTICE : 0), [state.games, state.company, state.last, state.phonePads, !!notice]);
   const entries = arranged.pages.flatMap((page) => page.flatMap((part) => part.rows.flat()));
 
@@ -81,7 +83,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const pages = grid(arranged.pages), order = seatOrder(state, here);
   const planFor = (id: string | null): Plan => {
     const fits = entries.find((e) => e.id === id)?.fit.fits.length ?? 0;
-    return { pages, side: [...(extras.length ? ['more' as const] : []), ...(fits > 1 ? ['mode' as const] : []), ...(fits ? ['go' as const] : [])], people: order };
+    return { pages, side: [...(extras.length ? ['more' as const] : []), ...(canChoose && fits > 1 ? ['mode' as const] : []), ...(canChoose && fits ? ['go' as const] : [])], people: order };
   };
   let wanted: string | null = null;
   if (seen.current !== state.focus) {
@@ -260,7 +262,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const hostPad = padAt(host, device), others = company.people.filter((p) => p !== host), otherPad = others.map((p) => padAt(p, device)).find((n) => n !== null) ?? null;
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
-  const { game, fit } = open, helps = codeHelps(fit);
+  const local = company.people.filter(sits), mouseActor = whoPressed(company, device, { from: 'mouse' });
+  const guest = !canChoose ? (mouseActor ?? (local.length === 1 ? local[0]! : null)) : null, guestPad = guest ? padAt(guest, device) : null;
+  const { game, fit } = open, helps = codeHelps(fit), wished = !!guest && state.wishes[guest.id] === open.id;
+  const showWishHint = (otherPad !== null || otherKeys) && (canChoose || helps || !guest || (otherPad !== null && otherPad !== guestPad));
   const withKeys = !keyboardOf && <p class="lb-keys"><Sign id="keyboard" /><KeyCap>{text.joinKey}</KeyCap></p>;
 
   return (
@@ -268,7 +273,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       <Backdrop />
       <div class={`lb-stage ${notice ? 'noticed' : ''}`}>
         {line}
-        <Shelves arranged={arranged} page={page} state={state} game={now.game} here={now.spot.at === 'game'} onPick={(g) => byHand(() => go({ game: g, spot: { at: 'game' } }), (p) => wish(p, g))()} />
+        <Shelves arranged={arranged} page={page} state={state} game={now.game} here={now.spot.at === 'game'} wished={guest ? state.wishes[guest.id] : undefined} looking={!canChoose ? host?.name : undefined} onPick={(g) => byHand(() => go({ game: g, spot: { at: 'game' } }), (p) => wish(p, g))()} />
         {pages.length > 1 && (
           <div class="lb-pager">
             <button type="button" tabIndex={-1} disabled={!page} aria-label={text.previousPage} onClick={byHand(() => turn(page - 1))}><Sign id="left" /></button>
@@ -280,18 +285,30 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
           <div class="lb-cover">
             <Picture game={game} />
             {more}
-            {(otherPad !== null || otherKeys) && <span class="lb-hint">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'wish')} /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
+            {showWishHint && <span class="lb-hint">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'wish')} /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
             {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'back')} /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}
           </div>
           <div class="lb-in">
-            <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{/* The words about who is far away need the room */}{!helps && !fit.apart.length && <p>{aboutOf(game)}</p>}</div>
+            <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{/* The words about who is far away need the room */}{!helps && !fit.apart.length && (canChoose || !guest) && <p>{aboutOf(game)}</p>}</div>
             {!helps && <Facts game={game} fit={fit} state={state} />}
             {!mode && <Reasons state={state} fit={fit} />}
             {game.link && mode && <p>{text.ownPage(game.link)}</p>}
-            {mode && !game.link && (fit.fits.length > 1
+            {mode && !game.link && (canChoose && fit.fits.length > 1
               ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
               : <div class="lb-mode"><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}</span></div>)}
-            {mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
+            {canChoose && mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
+            {!canChoose && !helps && guest && (
+              <button type="button" tabIndex={-1} class={`lb-wish ${wished ? 'mine' : ''}`} onClick={() => wish(guest, open.id)}>
+                {guestPad !== null ? <PadButton at={signOf(nameOfPad(guestPad), 'wish')} /> : has(guest, 'keyboard') && <KeyCap>W</KeyCap>}
+                {wished ? text.yourWish : text.wishToo}
+              </button>
+            )}
+            {!canChoose && !helps && host && (
+              <p key={nudge} class={`lb-who ${nudge ? 'nudge' : ''}`}>
+                <Person of={host} />
+                <span>{guest && state.wishes[guest.id] ? text.hostSees(host.name) : `${host.name} ${text.chooses}`}</span>
+              </p>
+            )}
             {helps && (
               <div class={`lb-code-large ${fit.reasons.length > 1 ? 'less' : ''}`}>
                 <QrCode address={state.link} />

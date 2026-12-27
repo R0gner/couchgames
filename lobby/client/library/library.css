@@ -38,6 +38,9 @@
 .lb-box.open { box-shadow: 0 0 0 .45rem #fff; }
 .lb-box.on { transform: scale(1.035); z-index: 3; background: #fff; box-shadow: 0 0 0 .45rem #fff, 0 0 0 1.05rem var(--ink); }
 .lb-box.on img { opacity: 1; }
+.lb-box.mine { z-index: 2; box-shadow: 0 0 0 .45rem #fff, 0 0 0 1.05rem #cf2f86; }
+.lb-box.on.mine { z-index: 3; }
+.lb-box.mine .lb-tag { background: #cf2f86; }
 .lb-box .lb-wishes { right: .5rem; top: -.95rem; }
 .lb-box .lb-wishes .figure { width: 4.6rem; margin-left: -1.3rem; filter: drop-shadow(0 0 .12rem #fff) drop-shadow(0 0 .12rem #fff); }
 .many .lb-box .lb-wishes .figure { width: 3.9rem; }
@@ -85,6 +88,12 @@
 .lb-mode u, .lb-pmode u { margin-left: auto; padding-left: .5em; text-underline-offset: .2em; }
 .lb-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 5.2rem; border-radius: 2.6rem; background: var(--ink); color: #fff; font-size: 2.7rem; font-weight: 800; }
 .lb-go .lb-sign { font-size: 3rem; margin-right: 1.1rem; }
+.lb-wish { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 5.1rem; border-radius: 2.6rem; border: .28rem solid #cf2f86; background: #fff; color: var(--ink); font-size: 2.2rem; font-weight: 800; }
+.lb-wish.mine { background: #cf2f86; color: #fff; }
+.lb-wish .lb-sign { font-size: 2.6rem; margin-right: .8rem; }
+.lb-wish .lb-key { margin-right: .8rem; font-size: 1.75rem; }
+.lb-panel .lb-who { display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+.lb-who .figure { width: 3.1rem; margin-right: .6rem; flex: none; }
 .lb-mode.on, .lb-go.on { box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; position: relative; z-index: 1; }
 .lb-panel .lb-reason { display: flex; align-items: center; }
 .lb-panel .lb-reason + .lb-reason { margin-top: .6rem; }
@@ -145,7 +154,7 @@
 .lb-seat.choosing .lb-name { background: #fff !important; color: var(--ink); }
 .lb-seat.choosing .lb-name .lb-sign { flex: none; margin: 0 .5rem 0 0; }
 .lb-seat.choosing .lb-name span + .lb-sign { margin: 0 0 0 .5rem; }
-.lb-says.nudge, .lb-where .nudge { animation: lb-nudge .5s; }
+.lb-says.nudge, .lb-where .nudge, .lb-who.nudge { animation: lb-nudge .5s; }
 @keyframes lb-nudge { 30%, 70% { transform: scale(1.25); } 50% { transform: scale(1.05); } }
 /* From five people on, or if the chooser is not the first one, the bubble is above, what somebody has is below the name */
 .lb-sofa.many .lb-says, .lb-sofa.above .lb-says { right: auto; left: 50%; top: -2.75rem; margin: 0 0 0 -4.8rem; width: 9.6rem; padding: .25rem 0; }

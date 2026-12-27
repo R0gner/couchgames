@@ -108,10 +108,17 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
 }
 
 test('it fits in English as well', async ({ browser }) => {
-  const big = listen(await (await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 720 } })).newPage());
-  await open(big, 'tv', 'nobody');
-  await fine(big, 'english nobody');
-  for (const group of GROUPS) { await open(big, 'tv', group, 12); await fine(big, `english ${group}`); }
+  for (const [width, height] of [[1280, 720], [1920, 1080]] as const) {
+    const big = listen(await (await browser.newContext({ locale: 'en-GB', viewport: { width, height } })).newPage());
+    await open(big, 'tv', 'nobody');
+    await fine(big, `english ${width} nobody`);
+    for (const group of GROUPS) for (const [games, last] of [[4, 'rotbox'], [12, 'stars']] as const) {
+      await open(big, 'tv', group, games, last);
+      await fine(big, `english ${width} ${group} ${games}`);
+    }
+    await open(big, 'laptop', 'mixed', 12, 'rotbox');
+    await fine(big, `english ${width} laptop`);
+  }
   for (const [width, height] of [[360, 560], [740, 360]] as const) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height }, isMobile: true, hasTouch: true }), page = listen(await context.newPage());
     for (const group of GROUPS) for (const view of ['host', 'guest']) { await open(page, view, group, 12, 'rotbox'); await fine(page, `english ${width} ${view} ${group}`); }
@@ -214,21 +221,39 @@ test('with controllers: wish, hand over the choosing, start, and everybody is ba
   await expect(page.locator('.lb-go')).toHaveText('Noch einmal');
   await expect(rotbox).toHaveClass(/\bon\b/);
   await expect(rotbox.locator('.lb-tag')).toHaveText('Gerade gespielt');
+  await fine(page, 'tv back');
   await shot(page, 'library-tv-back');
 });
 
 test('by keyboard and mouse on a laptop far away: only wishes, the choosing stays with the host', async ({ browser }) => {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await open(page, 'laptop', 'mixed');
+  await expect(page.locator('.lb-go')).toHaveCount(0);
+  await expect(page.locator('button.lb-mode')).toHaveCount(0);
+  await expect(page.locator('.lb-who')).toContainText('Ada sucht aus');
+  await expect(page.locator('.lb-wish')).toContainText('Will ich auch');
+  await expect(page.locator('[data-game=rotbox] .lb-tag')).toHaveText('Ada schaut');
+  await fine(page, 'laptop guest');
   const cem = page.locator('.lb-box .lb-wishes .figure'), before = await cem.count();
-  await fine(page, 'tv back');
   await page.keyboard.press('KeyW');
   await expect(cem).toHaveCount(before + 1);
+  await expect(page.locator('.lb-wish')).toHaveClass(/\bmine\b/);
+  await expect(page.locator('.lb-wish')).toContainText('Dein Wunsch');
+  await expect(page.locator('.lb-who')).toContainText('Ada sieht deinen Wunsch');
+  await expect(page.locator('[data-game=rotbox]')).toHaveClass(/\bmine\b/);
+  await expect(page.locator('[data-game=rotbox] .lb-tag')).toHaveText('Dein Wunsch');
+  await fine(page, 'laptop wished');
+  await page.locator('.lb-wish').click();
+  await expect(cem).toHaveCount(before);
+  await expect(page.locator('.lb-who')).toContainText('Ada sucht aus');
   await page.locator('[data-game=painter]').click();
   await expect(page.locator('[data-game=painter] .lb-wishes .figure')).toHaveCount(1);
+  await expect(page.locator('[data-game=painter]')).toHaveClass(/\bmine\b/);
   await expect(page.locator('[data-game=rotbox]')).toHaveClass(/\bon\b/);
-  await page.locator('.lb-go').click();
+  await expect(page.locator('[data-game=rotbox] .lb-tag')).toHaveText('Ada schaut');
+  await page.keyboard.press('Enter');
   await expect(page.locator('.lb-where .nudge')).toHaveCount(1);
+  await expect(page.locator('.lb-who.nudge')).toHaveCount(1);
   await expect(page.locator('.lb')).toBeVisible();
 });
 
