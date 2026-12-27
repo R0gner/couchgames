@@ -40,9 +40,7 @@ export interface GameEntry {
   /** To try the parts of the game alone on one device, at /#test */
   trial?: () => Promise<ComponentType>;
   /** Loaded when it is played */
-  load?: () => Promise<GameViews>;
-  /** Lives somewhere else */
-  link?: string;
+  load: () => Promise<GameViews>;
 }
 
 /** Read whenever something is drawn, because the texts change with the language */
@@ -50,6 +48,7 @@ const named = (id: keyof typeof gameTexts, rest: Omit<GameEntry, 'id' | 'name' |
   ...rest, id, get name() { return gameTexts[id].name; }, get about() { return gameTexts[id].about; }, get choices() { return choices?.(); },
 });
 
+/** Our own games. What the lobby shows is in lobby/list.ts. */
 export const entries: readonly GameEntry[] = [
   named('guess', {
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
@@ -59,5 +58,4 @@ export const entries: readonly GameEntry[] = [
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
-  named('rotbox', { link: 'https://rotbox.maxkroner.de' }),
 ];

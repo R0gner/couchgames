@@ -1,7 +1,7 @@
-import type { ComponentChildren } from 'preact';
 import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { entries } from '../../games/views';
+import { Picture, nameOf } from '../../lobby/client/library/parts';
+import { library } from '../../lobby/client/state';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type LobbyView, type SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
 import { useCast, useFull } from './cast';
@@ -27,14 +27,6 @@ function Extras({ code, onLanguage }: { code?: string; onLanguage(): void }) {
     </div>
   );
 }
-
-const ART: Readonly<Record<string, ComponentChildren>> = {
-  rotbox: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#2b2f3a" /><rect x="22" y="22" width="36" height="36" rx="8" fill="#e23d3d" /><circle cx="86" cy="26" r="9" fill="#7fb069" /><circle cx="96" cy="50" r="9" fill="#7fb069" /><circle cx="74" cy="60" r="9" fill="#7fb069" /><path d="M58 38h16" stroke="#ffc63f" stroke-width="5" stroke-linecap="round" /></svg>,
-  bluff: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#9fd8c0" /><path d="M20 14h40a9 9 0 0 1 9 9v12a9 9 0 0 1-9 9H36L24 55V44h-4a9 9 0 0 1-9-9V23a9 9 0 0 1 9-9Z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /><path d="M24 29h32" stroke="#d8372f" stroke-width="6" stroke-linecap="round" /><path d="M62 32h38a9 9 0 0 1 9 9v10a9 9 0 0 1-9 9h-4v11L84 60H62a9 9 0 0 1-9-9V41a9 9 0 0 1 9-9Z" fill="#16834a" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /><path d="M71 46l8 7 13-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg>,
-  painter: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#f4b6c8" /><rect x="30" y="10" width="60" height="60" rx="4" fill="#fff" stroke="#7a4a25" stroke-width="7" /><path d="M60 40V60" stroke="#1f9a43" stroke-width="6" stroke-linecap="round" /><circle cx="60" cy="25" r="7" fill="#df2a22" /><circle cx="50" cy="33" r="7" fill="#df2a22" /><circle cx="70" cy="33" r="7" fill="#df2a22" /><circle cx="54" cy="43" r="7" fill="#df2a22" /><circle cx="66" cy="43" r="7" fill="#df2a22" /><circle cx="60" cy="35" r="6" fill="#f5c400" /></svg>,
-  guess: <svg viewBox="0 0 120 80" aria-hidden="true"><rect width="120" height="80" rx="16" fill="#ff9d84" /><path d="M12 58h96" stroke="#37123f" stroke-width="5" stroke-linecap="round" /><circle cx="28" cy="42" r="10" fill="#2463d6" /><circle cx="52" cy="42" r="10" fill="#16834a" /><circle cx="96" cy="42" r="10" fill="#8a3fd1" /><path d="M70 56l-11-22a13 13 0 1 1 22 0z" fill="#fff" stroke="#37123f" stroke-width="4" stroke-linejoin="round" /></svg>,
-};
-const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
 /** For whoever is far away: the picture of the others next to their own phone, or everything on this computer */
 function Far({ code = '', onFar }: { /** From a link that somebody has sent */ code?: string; onFar(code: string, name?: string): void }) {
@@ -68,7 +60,7 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
 /** Where to go for whoever comes in the middle of a game */
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
-export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; onNew(): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
+export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   return (
     <div class="screen start">
       <Backdrop />
@@ -79,13 +71,12 @@ export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { 
         <Button disabled={busy} onClick={() => { allowSound(); onNew(); }}>{text.newRound}</Button>
         <Far key={invited} code={invited} onFar={onFar} />
       </div>
-      <div class="start-games">
-        {entries.map((e) => {
-          const inside = <><GameArt id={e.id} /><span><b>{e.name}</b><span>{e.about}</span></span></>;
-          return e.link
-            ? <a key={e.id} class="game-card" href={e.link}>{inside}</a>
-            : <button key={e.id} type="button" class="game-card" disabled={busy} onClick={() => { allowSound(); onNew(); }}>{inside}</button>;
-        })}
+      <div class={`start-games ${library.length > 4 ? 'rows' : ''} ${library.length > 6 ? 'many' : ''}`}>
+        {library.map((g) => (
+          <button key={g.description.id} type="button" class="game-card" disabled={busy} onClick={() => { allowSound(); onNew(g.description.id); }}>
+            <span class="game-picture"><Picture game={g} /></span><b>{nameOf(g)}</b>
+          </button>
+        ))}
       </div>
       <button type="button" class="corner-link" onClick={onPhone}>{text.iAmPhone}</button>
       <small class="photo-note">{text.photos}</small>

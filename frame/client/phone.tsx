@@ -49,13 +49,12 @@ export function Phone({ onLanguage, choose, onChosen, session, view, send, onLea
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
   if (starting && isHost) return <Ready game={starting} note={session.otherwise.includes(starting.id) && text.stillGerman} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
-  const playable = entries.filter((e) => e.load);
   return (
     <div class={`phone centered ${isHost ? 'choosing-game' : ''}`}>
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.hello(me.name)}>
         {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{session.renewed ? text.renewed : text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{session.renewed ? text.renewed : text.nothingToDo}</p></>}
-        {isHost && <div class="playable">{playable.map((e) => (
+        {isHost && <div class="playable">{entries.map((e) => (
           <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => setStarting(e)}>{e.name}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
         ))}</div>}
         <div class="pair with-language"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button><LanguageButton onChange={onLanguage} /></div>

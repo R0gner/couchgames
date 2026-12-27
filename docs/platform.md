@@ -115,6 +115,8 @@ It lies next to the page of the game.
 
 The lobby keeps a checked copy of the description and the icon in its list. So the start page asks no other server for anything, and a change in a description counts once the list is updated. For a game with an address of its own that is `lobby/others/<id>.json` and `<id>.svg` or `.png`, written by `couchgames-lobby --check <address> --into lobby/others`, and nothing else has to be changed. The address has to be below `https://*.maxkroner.de` until the lobby may show others. A wide picture for the shelf is optional: `lobby/client/library/pictures/<id>.svg`.
 
+The start page of a TV or a laptop shows the same list with the same pictures. A press on a game begins a round with this game open on the shelf, also on one that is only a link.
+
 `/#play=<id>` is for the page of a game that somebody has opened directly. A TV or a laptop begins a new round with this game open, a phone goes back to its round, and if its owner chooses, the game is open there and on the TV. Any other phone, and an id that is not in the list, sees the start page.
 
 ## Roles

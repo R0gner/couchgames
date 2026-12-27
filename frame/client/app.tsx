@@ -147,7 +147,8 @@ export function App() {
   const ask = useCallback((code: string): void => { setUnclaimed(null); setMine(null); connect({ t: 'who', code }); }, [connect]);
   usePads(onTv && !!session, entered, connection);
 
-  const begin = (): void => connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) });
+  /** game: open on the shelf from the start */
+  const begin = (game?: string): void => { wanted.current = game; connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) }); };
   useEffect(() => {
     const go = (): void => {
       const to = placeOf(location.hash);
@@ -159,7 +160,7 @@ export function App() {
         case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); else ask(to.code); return;
         // Opened the page again without the code: back to the seat of this evening
         case 'start':
-          if (to.play && !isPhone()) { begin(); return; }
+          if (to.play && !isPhone()) { begin(to.play); return; }
           if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
       }
     };
