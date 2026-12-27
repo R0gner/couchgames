@@ -1,0 +1,78 @@
+# Publishes the SDK for games in other repositories: a tag like sdk-v1.0.0-beta.1 becomes a release with the package attached,
+# which is installed with its address. The number is the one in sdk/package.json, a tag that says something else fails.
+#   git tag sdk-v1.0.0-beta.1 && git push origin sdk-v1.0.0-beta.1
+# A release never changes afterwards, games have its fingerprint in their lock file: a mistake gets the next number.
+name: SDK
+
+on:
+  push:
+    tags: ['sdk-v*']
+    # Changes of the package are tried out as well, without a release
+    branches: ['**']
+    paths: ['sdk/**', '!sdk/rounds/**', '.github/workflows/sdk.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sdk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build and try out the package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: The tag and sdk/package.json say the same
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "sdk-v$(node -p 'require("./sdk/package.json").version')"
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run sdk tests/parts.test.ts
+      - run: node sdk/build.mjs --pack
+      # In a folder of its own, as somebody else would use it
+      - run: node sdk/try.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: sdk/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Release
+    needs: package
+    if: github.ref_type == 'tag' && contains(fromJSON('["R0gner", "BelixRogner"]'), github.triggering_actor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      # The way back of upload-artifact, without another action
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name package --dir package
+          file=$(basename package/*.tgz)
+          case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest=false ;; esac
+          {
+            echo "The SDK for games that are played with the lobby of Couchgames."
+            echo
+            echo '```'
+            echo "npm install https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$file"
+            echo '```'
+            echo
+            echo "Your first game: https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/first-game.md"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "package/$file" --verify-tag --title "SDK ${GITHUB_REF_NAME#sdk-v}" --notes-file notes.md "$kind"
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"

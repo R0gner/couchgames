@@ -1,0 +1,30 @@
+# Couchgames SDK
+
+For games that are played with the lobby of [couchgames.maxkroner.de](https://couchgames.maxkroner.de): a group with names, figures, seats and controllers comes into your game together, and goes back when it has had enough. Your game is a page of its own, in a repository of its own, made with whatever you like.
+
+**Beta:** the contract is a draft until the first game from another repository uses it.
+
+```ts
+import { connect, pads } from 'couchgames-sdk';
+
+const lobby = await connect();       // null: opened directly, without a lobby
+if (!lobby) return ownMenu();
+
+const { role, language, seats, group } = lobby.start;
+const controllers = pads(lobby);     // real ones and phones, in the form of the Gamepad API
+lobby.on('group', () => update(lobby.group, lobby.seats));
+lobby.on('pause', () => setPaused(lobby.paused));
+lobby.ready();                       // there is something to see, the curtain goes up
+
+// in every frame, for everybody at this device
+for (const seat of lobby.seats) if (seat.input === 'controller') move(seat.person, controllers.of(seat.person));
+
+lobby.result({ match: crypto.randomUUID(), together: false, rounds: 5, points: { p1: 310, p2: 240 }, winners: ['p1'] });
+lobby.leave();                       // back to the lobby, which asks whatever has to be asked
+```
+
+No dependencies, types included, works with Vite and every other bundler, and in Node for a server that wants the types or the checks.
+
+- [Your first game](https://github.com/R0gner/couchgames/blob/main/docs/first-game.md)
+- [The contract](https://github.com/R0gner/couchgames/blob/main/docs/platform.md)
+- [What every game keeps to](https://github.com/R0gner/couchgames/blob/main/docs/game-standard.md)

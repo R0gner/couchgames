@@ -1,0 +1,16 @@
+{
+  "name": "couchgames-sdk",
+  "version": "1.0.0-beta.1",
+  "description": "For games that are played with the lobby of couchgames.maxkroner.de: the contract, the connection and controllers",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/R0gner/couchgames.git", "directory": "sdk" },
+  "homepage": "https://github.com/R0gner/couchgames/blob/main/docs/first-game.md",
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=22" },
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./package.json": "./package.json"
+  }
+}
