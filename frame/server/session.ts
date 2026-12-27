@@ -44,7 +44,11 @@ export interface SavedSession {
   visit?: SavedVisit | null;
   won?: Won[];
   old?: boolean;
+  /** And these in files from before the lobby was a library */
+  shelf?: Shelf;
 }
+/** What people have pointed at in the lobby */
+export interface Shelf { focus: string | null; last: string | null; back: boolean; wishes: Record<PlayerId, string>; /** Whom somebody has handed the choosing to */ chooser: PlayerId | null }
 /** Who has won what. Nobody is shown it yet, evenings and tournaments will be made of it (#31). */
 export interface Won { game: string; match: string; winners: PlayerId[] }
 const MOST_WON = 200;
@@ -80,6 +84,9 @@ export class Session {
   private visit: Visit | null = null;
   private won: Won[] = [];
   private old = false;
+  private shelf: Shelf = { focus: null, last: null, back: false, wishes: {}, chooser: null };
+  /** When the last screen has gone */
+  private darkAt = -Infinity;
   private played = 0;
   private language: Language = 'de';
   private nextId = 1;
@@ -91,8 +98,8 @@ export class Session {
   /** Something is different from what was written down the last time */
   changed = true;
 
-  /** framed: the games that are played in a frame */
-  constructor(readonly code: string, private readonly games: Games, now: number, private readonly random: () => number, private readonly frames: readonly string[] = []) {
+  /** frames: the games that are played in a frame. all: every game that people can look at and wish for. */
+  constructor(readonly code: string, private readonly games: Games, now: number, private readonly random: () => number, private readonly frames: readonly string[] = [], private readonly all: readonly string[] = frames) {
     this.clock = new Clock(now);
     this.play = new Play(games, random);
     this.acted = this.emptyAt = now;
@@ -109,7 +116,7 @@ export class Session {
       code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
       members: this.members.map(({ link, ...m }) => ({ ...m, here: !!link, goneAt: link ? this.now : m.goneAt })),
       screens: this.screens.size, play: this.play.save(), played: this.played, language: this.language,
-      visit: this.visit?.save() ?? null, won: this.won, old: this.old,
+      visit: this.visit?.save() ?? null, won: this.won, old: this.old, shelf: this.shelf,
     };
   }
 
@@ -117,12 +124,12 @@ export class Session {
    * Goes on with what save() has given. It was read from a file, so it may be anything: throws if it is no session.
    * gone: for how long there was no server. sameRules: whether the game still has the rules that its state was made with.
    */
-  static restore(file: SavedSession | OldSession, games: Games, now: number, random: () => number, gone: number, sameRules: boolean, frames: readonly string[] = []): Session {
+  static restore(file: SavedSession | OldSession, games: Games, now: number, random: () => number, gone: number, sameRules: boolean, frames: readonly string[] = [], all: readonly string[] = frames): Session {
     const saved = renew(file);
     check(!!saved && typeof saved === 'object' && !!saved.play && typeof saved.play === 'object' && typeof saved.code === 'string' && saved.code.length === CODE_LENGTH && normalizeCode(saved.code) === saved.code);
     check([saved.now, saved.acted, saved.emptyAt].every(Number.isFinite) && whole(saved.nextId, 1) && whole(saved.played, 0) && whole(saved.screens, 0));
     check(Array.isArray(saved.members) && saved.members.length <= MAX_PLAYERS);
-    const s = new Session(saved.code, games, saved.now, random, frames);
+    const s = new Session(saved.code, games, saved.now, random, frames, all);
     s.clock = Clock.stopped(saved.now, now);
     s.acted = saved.acted - gone;
     s.emptyAt = saved.emptyAt - gone;
@@ -138,11 +145,25 @@ export class Session {
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
     s.old = saved.old === true;
+    s.arrange(saved.shelf);
+    // The TV comes back at the same time as the phones
+    if (saved.screens) s.darkAt = saved.now;
     if (Array.isArray(saved.won)) s.won = saved.won.slice(-MOST_WON);
     // A game that is not played in a frame any more: they choose again
     if (saved.visit && s.framed.includes(saved.visit.game)) s.visit = Visit.restore(saved.visit, s.framed, random);
     return s;
   }
+
+  /** As far as the games and the people still exist */
+  private arrange(saved: unknown): void {
+    if (!saved || typeof saved !== 'object') return;
+    const { focus, last, back, wishes, chooser } = saved as Partial<Shelf>, game = (id: unknown) => (this.knows(id) ? id : null), known = (id: unknown) => this.members.some((m) => m.id === id);
+    this.shelf = {
+      focus: game(focus), last: game(last), back: back === true && this.knows(last), chooser: known(chooser) ? chooser! : null,
+      wishes: Object.fromEntries(Object.entries(wishes ?? {}).filter(([who, what]) => known(who) && this.knows(what))),
+    };
+  }
+  private knows(game: unknown): game is string { return typeof game === 'string' && this.all.includes(game); }
 
   private pass(now: number): void {
     const { seats, screens } = this.awaited;
@@ -168,18 +189,38 @@ export class Session {
     this.changed = true;
   }
 
-  /** From a TV */
-  speakOn(link: Link, language: unknown): void {
-    if (!this.screens.has(link)) return;
-    this.speak(language);
-    this.update();
+  /**
+   * From a TV. Whoever is at its keyboard or mouse sits next to the host, so it can do what the host can. A picture that somebody
+   * far away has for themselves only decides about the language.
+   */
+  onScreen(link: Link, msg: ClientMessage): void {
+    const screen = this.screens.get(link);
+    if (!screen) return;
+    if (msg.t === 'language') { this.speak(msg.language); this.update(); return; }
+    if (screen.far) return;
+    // It takes everybody along
+    if (msg.t === 'out') { if (!this.visit || msg.visit !== this.visit.id) return; this.end(); this.touch(); return; }
+    if (this.choose(msg)) this.touch();
   }
 
-  /** From a TV: it takes everybody along. One that somebody has for themselves just goes. */
-  outOn(link: Link, visit: unknown): void {
-    if (this.screens.get(link)?.far !== false || !this.visit || visit !== this.visit.id) return;
-    this.visit = null;
-    this.touch();
+  /** What the host does in the lobby. False if nothing has happened. */
+  private choose(msg: ClientMessage): boolean {
+    if (this.visit || this.play.id) return false;
+    switch (msg.t) {
+      case 'start': return this.framed.includes(msg.game) && this.begin(msg.game);
+      case 'focus':
+        if (!this.knows(msg.game)) return false;
+        this.shelf = { ...this.shelf, focus: msg.game, back: false };
+        return true;
+      case 'host': {
+        const to = this.members.find((m) => m.id === msg.person);
+        // Whoever is gone would only choose once they are back
+        if (!to || !this.around(to)) return false;
+        this.shelf = { ...this.shelf, chooser: to.id };
+        return true;
+      }
+      default: return false;
+    }
   }
 
   join(link: Link, wanted: unknown, token: string, now: number, look?: unknown, language?: unknown): Member | 'full' {
@@ -194,6 +235,7 @@ export class Session {
       const gone = this.members.filter((m) => !m.link).sort((a, b) => a.goneAt - b.goneAt)[0];
       if (!gone) return 'full';
       this.members.splice(this.members.indexOf(gone), 1);
+      this.forget(gone);
     }
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
@@ -237,7 +279,7 @@ export class Session {
   disconnect(link: Link, now: number): void {
     this.pass(now);
     this.last.delete(link);
-    this.screens.delete(link);
+    if (this.screens.delete(link) && !this.screens.size) this.darkAt = this.now;
     const m = this.members.find((x) => x.link === link);
     if (m) { m.link = null; m.goneAt = this.now; }
     if (!this.connected) this.emptyAt = this.now;
@@ -262,6 +304,15 @@ export class Session {
         if (!host) return;
         this.speak(msg.language);
         break;
+      case 'focus': case 'host':
+        if (!host || !this.choose(msg)) return;
+        break;
+      case 'wish': {
+        if (msg.game !== null && !this.knows(msg.game)) return;
+        const { [m.id]: _, ...wishes } = this.shelf.wishes;
+        this.shelf = { ...this.shelf, wishes: msg.game === null ? wishes : { ...wishes, [m.id]: msg.game } };
+        break;
+      }
       case 'start':
         if (host && this.framed.includes(msg.game)) { if (!this.begin(msg.game)) return; break; }
         if (!host || this.visit || !this.play.start(msg.game, msg.option, this.situation())) return;
@@ -273,7 +324,7 @@ export class Session {
         break;
       case 'out':
         if (!this.visit?.has(m.id) || msg.visit !== this.visit.id) return;
-        if (msg.everybody && this.hostOf(this.members.filter((x) => this.visit!.has(x.id))) === m.id) this.visit = null; else this.visit.leave(m.id);
+        if (msg.everybody && this.hostOf(this.members.filter((x) => this.visit!.has(x.id))) === m.id) this.end(); else this.visit.leave(m.id);
         break;
       case 'in':
         if (!this.visit || msg.visit !== this.visit.id) return;
@@ -282,6 +333,7 @@ export class Session {
       case 'leave': {
         const link = m.link;
         this.members.splice(this.members.indexOf(m), 1);
+        this.forget(m);
         if (link) this.last.delete(link);
         m.link = null;
         if (!this.connected) this.emptyAt = this.now;
@@ -305,7 +357,19 @@ export class Session {
     this.play.renewed = false;
     this.visit = Visit.begin(game, this.language, this.random);
     for (const m of this.members) this.visit.enter(m.id);
+    // Whoever has wished for this one has got it, all other wishes stay
+    this.shelf = { ...this.shelf, focus: game, last: game, back: false, wishes: Object.fromEntries(Object.entries(this.shelf.wishes).filter(([, what]) => what !== game)) };
     return true;
+  }
+
+  private end(): void {
+    this.visit = null;
+    this.shelf = { ...this.shelf, back: true };
+  }
+
+  private forget(m: Member): void {
+    const { [m.id]: _, ...wishes } = this.shelf.wishes, { chooser } = this.shelf;
+    this.shelf = { ...this.shelf, wishes, chooser: chooser === m.id ? null : chooser };
   }
 
   /** From any device of the group */
@@ -334,8 +398,10 @@ export class Session {
     return this.hostOf(this.members);
   }
   private hostOf(members: readonly Member[]): PlayerId | null {
-    return (members.find((m) => m.link || this.now - m.goneAt < HOST_MS) ?? members[0])?.id ?? null;
+    const around = members.filter((m) => this.around(m));
+    return (around.find((m) => m.id === this.shelf.chooser) ?? around[0] ?? members[0])?.id ?? null;
   }
+  private around(m: Member): boolean { return !!m.link || this.now - m.goneAt < HOST_MS; }
   get playing(): boolean { return this.connected && this.members.length > 0 && this.now - this.acted < PLAYING_MS; }
   get dead(): boolean {
     if (this.now - this.acted > IDLE_MS) return true;
@@ -359,9 +425,11 @@ export class Session {
     }
     const told = who.players.map(({ id, name, color, look, here }) => ({ id, name, color, look, here }));
     const visit = this.visit?.view(told, (inside) => this.hostOf(this.members.filter((m) => inside.some((p) => p.id === m.id)))!) ?? null;
-    if (!visit) this.visit = null;
+    if (!visit && this.visit) this.end();
+    const { focus, last, back, wishes } = this.shelf;
     const session: LobbyView = {
       code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: visit && { ...visit, key: null },
+      watched: this.screens.size > 0 || this.now - this.darkAt < HOST_MS, focus, last, back, wishes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
@@ -381,7 +449,7 @@ export class Session {
 }
 
 /** How the server writes them down */
-export const sessionsOf = (games: Games, frames: readonly string[] = []): Kind<Session, SavedSession | OldSession> => ({
+export const sessionsOf = (games: Games, frames: readonly string[] = [], all: readonly string[] = frames): Kind<Session, SavedSession | OldSession> => ({
   name: 'sessions', idOf: (s) => s.code, gameOf: (saved) => renew(saved).play.game,
-  restore: (saved, now, random, gone, sameRules) => Session.restore(saved, games, now, random, gone, sameRules, frames),
+  restore: (saved, now, random, gone, sameRules) => Session.restore(saved, games, now, random, gone, sameRules, frames, all),
 });

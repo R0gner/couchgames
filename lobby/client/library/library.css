@@ -94,13 +94,27 @@
 .lb-join p { font-size: 1.75rem; font-weight: 700; line-height: 1.18; }
 .lb-join .lb-code { margin-top: .5rem; font-size: 2.7rem; }
 
+/* The settings, on the picture of the open game, and before there is one next to the sofa */
+.lb-more { position: absolute; z-index: 2; right: .5rem; top: .5rem; width: 5.2rem; height: 5.2rem; border-radius: 50%; background: #fff; }
+.lb-more .lb-sign { margin: 0 auto; font-size: 2.8rem; }
+.lb-more.on { box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; }
+.lb-first .lb-more { right: 2rem; top: auto; bottom: 2rem; width: 6rem; height: 6rem; }
+.lb-list .lb-go + .lb-go { margin-top: 1.4rem; }
+.lb-list { margin-top: 1.8rem; }
+.lb-list .no { background: #fff; color: var(--ink); }
+
+/* Something about this device, above everything */
+.lb-stage .lb-notice { position: absolute; left: 4rem; top: .5rem; width: 60rem; font-size: 1.75rem; line-height: 2.6rem; font-weight: 800; white-space: nowrap; }
+.noticed .lb-shelves { top: 3.9rem; }
+.noticed .lb-pager { top: 2.6rem; }
+
 /* The sofa and whoever sits on it */
 .lb-sofa { position: absolute; left: 4rem; top: 42rem; width: 60rem; height: 14.25rem; }
 .lb-sofa::before { content: ""; position: absolute; left: 2.4rem; right: 2.4rem; top: 3.4rem; bottom: 0; background: #4f1f5b; border-radius: 3.4rem 3.4rem 0 0; }
 .lb-sofa::after { content: ""; position: absolute; left: 0; right: 0; top: 9.3rem; bottom: -30rem; background: #74357f; border-radius: 2.6rem; }
 .lb-seats { position: relative; z-index: 1; display: flex; justify-content: center; }
 .lb-sofa .lb-seats { padding: 0 .8rem 0 7.6rem; }
-.lb-seat { position: relative; flex: 0 1 auto; width: 12.9rem; min-width: 0; text-align: center; }
+.lb-seat { position: relative; flex: 0 1 auto; width: 18rem; min-width: 0; text-align: center; }
 .lb-seat .figure { width: 8.2rem; margin: 0 auto; }
 .lb-name { display: inline-flex; align-items: center; max-width: 100%; margin-top: -.35rem; position: relative; padding: .15rem 1rem; border-radius: 1.8rem; border: .25rem solid #fff; color: #fff; font-size: 1.9rem; font-weight: 800; line-height: 1.35; }
 .lb-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -110,12 +124,12 @@
 .lb-has .lb-sign { margin: 0 .2rem; }
 .lb-seat.on .lb-name { box-shadow: 0 0 0 .5rem var(--ink), 0 0 0 .9rem #fff; z-index: 2; }
 .lb-seat.on .figure { transform: scale(1.12); transform-origin: 50% 100%; }
-.lb-says { position: absolute; z-index: 2; right: 11.7rem; top: .3rem; background: #fff; border-radius: 1.3rem; padding: .35rem .9rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.lb-says { position: absolute; z-index: 2; right: 50%; margin-right: 5.2rem; top: .3rem; background: #fff; border-radius: 1.3rem; padding: .35rem .9rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .lb-says::after { content: ""; position: absolute; right: -.55rem; top: .8rem; border: .6rem solid transparent; border-left-color: #fff; border-right: 0; }
 .lb-says.nudge, .lb-where .nudge { animation: lb-nudge .5s; }
 @keyframes lb-nudge { 30%, 70% { transform: scale(1.25); } 50% { transform: scale(1.05); } }
 /* From five people on, or if the chooser is not the first one, the bubble is above, what somebody has is below the name */
-.lb-sofa.many .lb-says, .lb-sofa.above .lb-says { right: auto; left: 50%; top: -2.75rem; margin-left: -4.8rem; width: 9.6rem; padding: .25rem 0; }
+.lb-sofa.many .lb-says, .lb-sofa.above .lb-says { right: auto; left: 50%; top: -2.75rem; margin: 0 0 0 -4.8rem; width: 9.6rem; padding: .25rem 0; }
 .lb-sofa.many .lb-says::after, .lb-sofa.above .lb-says::after { right: auto; left: 4.2rem; top: 2.5rem; border: .6rem solid transparent; border-top-color: #fff; border-bottom: 0; }
 .lb-sofa.above .lb-seats { padding: 1.9rem .8rem 0; }
 .lb-sofa.above .lb-seat .figure { width: 7rem; }

@@ -44,8 +44,21 @@ export async function join(browser: Browser, code: string, name: string, width =
   if (choosing) await choosing(page);
   // The first free one is marked already
   await page.locator('.figures .mine').tap();
-  await expect(page.getByRole('heading')).toContainText(name);
+  await expect(page.locator('.figures')).toHaveCount(0);
   return page;
+}
+
+/** In the new way: the library, and games in frames */
+export async function newTv(browser: Browser): Promise<{ tv: Page; code: string }> {
+  const tv = listen(await (await browser.newContext()).newPage());
+  await tv.goto('/');
+  await tv.getByRole('button', { name: 'Neue Runde' }).click();
+  return { tv, code: (await tv.locator('.lb-code').textContent())! };
+}
+/** On the phone of the host: the box on the shelf, and the large button */
+export async function choose(host: Page, game: string): Promise<void> {
+  await host.locator('.lb-tile', { hasText: game }).tap();
+  await host.getByRole('button', { name: /^(Los geht|Noch einmal)/ }).tap();
 }
 
 /** What was chosen before the start is changed from the screen that says what will be played. what: a part of what stands there now. */
@@ -126,3 +139,56 @@ export async function measure(page: Page, what: string): Promise<void> {
   });
   expect(wrong, what).toEqual([]);
 }
+
+/**
+ * What is wrong with what can be seen: cut off, covered, too small. tv: letters from 3 % of the height, otherwise from 20 pixels.
+ * Whatever can be tapped is at least 64 pixels in both directions; on the TV only what fingers and the mouse need as well.
+ */
+export const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
+  const out: string[] = [], w = innerWidth, h = innerHeight, tv = document.documentElement.classList.contains('tv'), root = document.scrollingElement!;
+  const smallest = tv ? Math.min(h, w * 9 / 16) * 0.03 : 20, target = tv ? Math.min(h, w * 9 / 16) * 64 / 720 : 64;
+  const name = (e: Element) => `${e.tagName}.${e.getAttribute('class') ?? ''} "${(e.textContent ?? '').slice(0, 30)}"`;
+  if (root.scrollWidth > w || root.scrollHeight > h) out.push(`scrolls: ${root.scrollWidth}x${root.scrollHeight}`);
+  const seen = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const texts = Array.from(document.querySelectorAll<HTMLElement>('#app *')).filter((e) => !(e instanceof SVGElement) && seen(e) && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent!.trim()));
+  for (const e of texts) {
+    if (parseFloat(getComputedStyle(e).fontSize) < smallest - 0.1) out.push(`small text: ${name(e)} ${getComputedStyle(e).fontSize}`);
+    const range = document.createRange();
+    range.selectNodeContents(e);
+    const r = range.getBoundingClientRect(), box = e.getBoundingClientRect(), hidden = getComputedStyle(e).textOverflow === 'ellipsis';
+    if (hidden ? false : r.left < box.left - 1 || r.right > box.right + 1) out.push(`too wide: ${name(e)}`);
+    // Only names of people may be shortened
+    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name')) out.push(`shortened: ${name(e)}`);
+    if (!hidden && (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5)) out.push(`cut off: ${name(e)}`);
+  }
+  const buttons = Array.from(document.querySelectorAll('#app button, #app .qr')).filter(seen);
+  for (const e of buttons) {
+    const r = e.getBoundingClientRect();
+    if (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5) out.push(`cut off: ${name(e)}`);
+    if (r.height < target - 0.5 || r.width < target - 0.5) out.push(`small target: ${name(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+  }
+  // Beside each other: buttons, texts of the open game, headings, pages, code
+  const parts = Array.from(document.querySelectorAll('#app button, .lb-shelf h2, .lb-panel, .lb-join, .lb-pager, .lb-in > *, .lb-says, .lb-where, .lb-ways, .lb-few, .lb-first > .qr, .phone h1, .phone h2, .phone p, .lb-qr, .phone .lb-facts, .phone .lb-cover')).filter((e) => seen(e) && !e.closest('.lb-dialog') && !e.matches('.lb-dialog *'))
+    .map((e) => ({ e, r: e.getBoundingClientRect() }));
+  if (!document.querySelector('.lb-dialog')) parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
+    if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+    // The chosen box is a little larger than its place
+    if (a.e.matches('.on') || b.e.matches('.on')) return;
+    if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(`overlap: ${name(a.e)} and ${name(b.e)}`);
+  }));
+  // The name of a game stands in its box completely
+  document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => { if (e.getBoundingClientRect().bottom > e.parentElement!.getBoundingClientRect().bottom + 6) out.push(`falls out of its box: ${name(e)}`); });
+  document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => {
+    let from = 0;
+    for (const word of e.textContent!.split(' ')) {
+      const range = document.createRange();
+      range.setStart(e.firstChild!, from);
+      range.setEnd(e.firstChild!, from += word.length);
+      from++;
+      if (range.getClientRects().length > 1) out.push(`breaks in a word: ${name(e)}`);
+    }
+  });
+  document.querySelectorAll('.lb-tag, .lb-flag').forEach((e) => { if (e.getBoundingClientRect().right > e.parentElement!.getBoundingClientRect().right) out.push(`wider than its box: ${name(e)}`); });
+  document.querySelectorAll('.lb-window, .lb-pic').forEach((e) => { if (e.getBoundingClientRect().height < (tv ? Math.min(h, w * 9 / 16) * 0.05 : 40)) out.push(`no picture left: ${name(e.parentElement!)} ${e.getBoundingClientRect().height}`); });
+  return out;
+});

@@ -65,6 +65,6 @@ export const GROUPS = {
 export type GroupId = keyof typeof GROUPS;
 
 export const stateOf = (group: GroupId, count: number): State => ({
-  games: gamesOf(count), company: GROUPS[group](), focus: null, last: null, back: false, wishes: group === 'nobody' ? {} : { dora: 'guess' }, modes: {}, phonePads: true,
+  games: gamesOf(count), company: GROUPS[group](), focus: null, last: null, back: false, wishes: group === 'nobody' ? {} : { dora: 'guess' }, modes: {}, phonePads: true, takesPads: true,
   code: 'KOFA', address: 'couchgames.maxkroner.de', link: 'https://couchgames.maxkroner.de/#KOFA',
 });

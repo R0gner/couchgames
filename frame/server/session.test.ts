@@ -164,11 +164,11 @@ test('the first person brings the language of the group, the host or a TV change
   const b = join('B');
   session.join(connect().link, 'C', 'c', now(), undefined, 'de');
   say(b.member, { t: 'language', language: 'de' });
-  session.speakOn(nobody.link, 'de');
-  session.speakOn(tv.link, 'xx');
+  session.onScreen(nobody.link, { t: 'language', language: 'de' as 'de' });
+  session.onScreen(tv.link, { t: 'language', language: 'xx' as 'de' });
   expect(language()).toBe('en');
   expect(tv.state().session.otherwise).toEqual(['toy']);
-  session.speakOn(tv.link, 'de');
+  session.onScreen(tv.link, { t: 'language', language: 'de' as 'de' });
   expect(language()).toBe('de');
   expect(tv.state().session.otherwise).toEqual([]);
   say(host, { t: 'language', language: 'en' });

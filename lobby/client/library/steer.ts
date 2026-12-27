@@ -5,8 +5,8 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type Press = Direction | 'choose' | 'back' | 'wish';
 
-/** Next to the shelves: what can be changed about the open game. Below them: the people. */
-export type Side = 'mode' | 'go';
+/** Next to the shelves: the settings, and what can be changed about the open game. Below them: the people. */
+export type Side = 'more' | 'mode' | 'go';
 export type Spot = { at: 'game' } | { at: 'side'; what: Side } | { at: 'person'; id: string };
 
 export interface Where { game: string; spot: Spot }
@@ -39,7 +39,7 @@ function fromGame(map: Plan, now: Where, to: Direction): Where {
     case 'left': return c.column > 0 ? game(row[c.column - 1]!) : now;
     case 'right':
       if (c.column < row.length - 1) return game(row[c.column + 1]!);
-      return map.side.length ? { ...now, spot: { at: 'side', what: map.side.includes('mode') ? 'mode' : map.side[0]! } } : now;
+      return map.side.length ? { ...now, spot: { at: 'side', what: (['mode', 'go'] as const).find((s) => map.side.includes(s)) ?? map.side[0]! } } : now;
     case 'up': case 'down': {
       const step = to === 'up' ? -1 : 1, next = rows[c.row + step] ?? (step < 0 ? map.pages[c.page - 1]?.slice(-1)[0] : map.pages[c.page + 1]?.[0]);
       if (next) return game(next[clamp(c.column, next.length)]!);

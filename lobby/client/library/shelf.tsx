@@ -18,8 +18,9 @@ const SIZES: readonly Size[] = [{ columns: 3, height: 12.3, letters: 2.3 }, { co
 const USUAL = SIZES[3]!;
 
 export interface Arranged { pages: Page[]; size: Size }
-export function arrange(shelves: readonly Shelf[]): Arranged {
-  const costs = (s: Size) => ({ columns: s.columns, row: s.height + PLANK, heading: HEADING, between: BETWEEN, room: ROOM });
+/** less: so much of the height is needed for something else, in rem */
+export function arrange(shelves: readonly Shelf[], less = 0): Arranged {
+  const costs = (s: Size) => ({ columns: s.columns, row: s.height + PLANK, heading: HEADING, between: BETWEEN, room: ROOM - less });
   const size = SIZES.find((s) => fitsOnOne(shelves, costs(s))) ?? USUAL;
   return { size, pages: pages(shelves, costs(size)) };
 }

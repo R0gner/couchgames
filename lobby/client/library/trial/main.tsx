@@ -1,5 +1,5 @@
 /** @jsxImportSource preact */
-/** Trial page for the library (#32): every screen with pretended groups, for TV, phone and controllers. Goes once the real lobby has it. */
+/** Trial page for the library (#32): every screen with pretended groups, for TV, phone and controllers. Groups that the real lobby cannot have yet are only here (#27). */
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LanguageButton, change, deviceLanguage, show } from '../../../../frame/client/language';
@@ -80,7 +80,7 @@ function Scene({ view, group, games }: Required<Chosen>) {
   const you = view === 'guest' ? 'dora' : 'ada', big = (view === 'tv' || view === 'laptop') && !playing;
   document.documentElement.classList.toggle('tv', big);
   if (playing) return <Playing state={state} game={playing} onBack={() => { play(null); set((s) => comeBack(s, playing)); }} />;
-  return big ? <BigLibrary state={state} device={device} send={send} onBack={() => to({})} /> : <PhoneLibrary state={state} you={you} send={send} />;
+  return big ? <BigLibrary state={state} device={device} send={send} extras={[{ name: words().other, does: () => { show(change()); set((s) => ({ ...s })); } }, { name: words().back, does: () => to({}) }]} onBack={() => to({})} /> : <PhoneLibrary state={state} you={you} send={send} />;
 }
 
 function Trial() {

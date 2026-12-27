@@ -9,12 +9,11 @@ import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
 import { Ready } from './ready';
 import { save } from './store';
-import { Curtain, nameOf } from './visit';
 
 interface PhoneProps { onLanguage(): void; choose: boolean; onChosen(): void; session: LobbyView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
 
 /** Twelve large figures, one tap and it goes on. What somebody else has leaves a gap, so that nothing moves under a finger. */
-function Choose({ session, me, onChoose }: { session: LobbyView; me: Seat; onChoose(look: FigureId): void }) {
+export function Choose({ session, me, onChoose }: { session: LobbyView; me: Seat; onChoose(look: FigureId): void }) {
   return (
     <div class="phone choose">
       <h1>{text.whoAreYou}</h1>
@@ -27,22 +26,16 @@ function Choose({ session, me, onChoose }: { session: LobbyView; me: Seat; onCho
   );
 }
 
+/** A phone in the old way, where games are inside of this page. Goes with it (#26). */
 export function Phone({ onLanguage, choose, onChosen, session, view, send, onLeave }: PhoneProps) {
   useAwake(true);
   const game = useGame(session.game);
   const [choosing, setChoosing] = useState(choose);
   const [starting, setStarting] = useState<GameEntry | null>(null);
-  /** Tapped, and the server has not answered yet */
-  const [opening, setOpening] = useState('');
   const [wanted, setWanted] = useState<FigureId | null>(null);
   const me = session.players.find((p) => p.id === session.you), host = session.players.find((p) => p.id === session.host);
   // What will be played is shown again before the next start
   useEffect(() => setStarting(null), [session.game]);
-  useEffect(() => {
-    if (!opening) return;
-    const timer = window.setTimeout(() => setOpening(''), 8000);
-    return () => window.clearTimeout(timer);
-  }, [opening]);
   if (!me) return null;
   const isHost = host?.id === me.id;
   if (session.game) {
@@ -53,17 +46,6 @@ export function Phone({ onLanguage, choose, onChosen, session, view, send, onLea
     );
   }
   if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); onChosen(); }} />;
-  if (session.visit) {
-    const { id, game: playing } = session.visit;
-    return (
-      <div class="phone centered">
-        <Message picture={<Figure look={me.look} color={me.color} mood="wait" />} title={text.othersPlay(nameOf(playing))}>
-          <Button onClick={() => send({ t: 'in', visit: id })}>{text.playToo}</Button>
-        </Message>
-      </div>
-    );
-  }
-  if (opening) return <Curtain tv={false} game={opening} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
   if (starting && isHost) return <Ready game={starting} note={session.otherwise.includes(starting.id) && text.stillGerman} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;
@@ -74,7 +56,7 @@ export function Phone({ onLanguage, choose, onChosen, session, view, send, onLea
         {taken && <p><b>{text.lookTaken}</b></p>}
         {isHost ? <p>{session.renewed ? text.renewed : text.allHere}</p> : <><p>{text.waitFor(host?.name ?? '')}</p><p>{session.renewed ? text.renewed : text.nothingToDo}</p></>}
         {isHost && <div class="playable">{playable.map((e) => (
-          <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => { if (session.framed.includes(e.id)) { setOpening(e.id); send({ t: 'start', game: e.id }); } else setStarting(e); }}>{e.name}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
+          <Button key={e.id} disabled={session.players.length < (e.min ?? 1)} onClick={() => setStarting(e)}>{e.name}{session.players.length < (e.min ?? 1) && <small>{text.needs(e.min!)}</small>}</Button>
         ))}</div>}
         <div class="pair with-language"><Button kind="quiet" onClick={() => setChoosing(true)}>{text.changeLook}</Button><Button kind="quiet" onClick={onLeave}>{text.changeName}</Button><LanguageButton onChange={onLanguage} /></div>
       </Message>

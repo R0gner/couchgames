@@ -47,6 +47,8 @@ export interface LibraryGame {
   /** Address of a wide picture (16:9, what matters in the middle). Without one the icon is shown on this colour. */
   picture?: string;
   color: string;
+  /** A page of its own that knows nothing about the lobby yet (#7): it is only opened, whatever anybody has in their hands */
+  link?: string;
 }
 
 export interface State {
@@ -64,6 +66,8 @@ export interface State {
   modes: Readonly<Record<string, Mode>>;
   /** Phones can be controllers (#30) */
   phonePads: boolean;
+  /** Whoever presses something on a controller or a keyboard takes a seat (#27) */
+  takesPads: boolean;
   /** Of the session, to join */
   code: string;
   /** What is typed in, without https:// */
@@ -84,7 +88,7 @@ export type Want =
   /** Somebody at this device has pressed something that belongs to nobody yet */
   | { t: 'join'; with: 'controller'; pad: number }
   | { t: 'join'; with: 'keyboard' }
-  /** Another figure or name for whoever holds this phone */
+  /** Another figure, name or language for whoever holds this phone */
   | { t: 'myself' };
 
 export type Send = (want: Want) => void;

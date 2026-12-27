@@ -46,21 +46,18 @@ test('the TV keeps the screen on, asks again whenever the lock is gone, and says
   await tv.goto('/');
   await expect.poll(held).toBe(true);
   await tv.getByRole('button', { name: 'Neue Runde' }).click();
-  await expect(tv.locator('.couch')).toBeVisible();
+  await expect(tv.locator('.lb')).toBeVisible();
   await tv.waitForTimeout(1100);
   await lose(false);
   await expect.poll(held).toBe(true);
-  await expect(tv.locator('.plug')).toHaveCount(0);
+  const told = tv.getByText('Bitte das Ladekabel anschließen');
+  await expect(told).toHaveCount(0);
   await tv.waitForTimeout(1100);
   await lose(true);
-  await expect(tv.getByText('Bitte das Ladekabel anschließen')).toBeVisible();
-  await shot(tv, 'tv-plug');
-  const [line, couch, invite] = await Promise.all(['.plug', '.couch', '.invite'].map((s) => tv.locator(s).boundingBox()));
-  expect(line!.y).toBeGreaterThanOrEqual(invite!.y + invite!.height);
-  expect(line!.y + line!.height).toBeLessThanOrEqual(couch!.y + 12);
+  await expect(told).toBeVisible();
   // No endless loop of asking
   expect(await tv.evaluate(() => (window as unknown as { asked: number }).asked)).toBeLessThan(6);
   await tv.evaluate(() => { (window as unknown as { refuse: boolean }).refuse = false; document.dispatchEvent(new Event('fullscreenchange')); });
-  await expect(tv.locator('.plug')).toHaveCount(0);
+  await expect(told).toHaveCount(0);
   expect(await held()).toBe(true);
 });

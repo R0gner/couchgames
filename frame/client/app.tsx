@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { entries } from '../../games/views';
-import { normalizeCode, type ErrorCode, type LobbyView } from '../protocol';
+import { LobbyPhone } from '../../lobby/client/phone';
+import { LobbyTv } from '../../lobby/client/tv';
+import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView } from '../protocol';
 import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { Connection, type Hello } from './connection';
@@ -156,16 +158,16 @@ export function App() {
     if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) })}
       onFar={(code) => connect({ t: 'watch', code, far: true })} onPhone={() => setPhone(true)} />;
     if (session?.visit && c) return <Visit key={session.visit.id} session={session} kind={place.at === 'tv' && place.far ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} />;
+    if (session?.framed.length && c) return <><LobbyTv session={session} far={place.at === 'tv' && place.far} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
     return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   if (session?.you && c) {
     if (session.visit?.key) return <Visit key={session.visit.id} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
-    return (
-      <>
-        <Phone onLanguage={changeLanguage} choose={fresh} onChosen={() => setFresh(false)} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
-        {lost}
-      </>
-    );
+    const all = {
+      session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
+      onLeave: () => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); },
+    };
+    return <>{session.framed.length ? <LobbyPhone {...all} /> : <Phone {...all} view={view} />}{lost}</>;
   }
   return (
     <>

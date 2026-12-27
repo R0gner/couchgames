@@ -48,6 +48,11 @@ export const text = {
   go: 'Los geht’s',
   again: 'Noch einmal',
   justPlayed: 'Gerade gespielt',
+  /** For a game that only has a page of its own */
+  open: 'Öffnen',
+  ownPage: (link: string) => `Hat noch eine eigene Seite: ${link.replace('https://', '')}`,
+  settings: 'Einstellungen',
+  close: 'Zurück',
   chooses: 'sucht aus',
   wishToo: 'Will ich auch',
   here: 'Hier',
@@ -86,6 +91,7 @@ export const text = {
   showCode: 'Zeig das Muster. Wer mitspielen will, hält die Kamera vom Handy darauf.',
   farAway: 'Von weit weg:',
   toTheShelf: 'Zurück zum Regal',
+  back: 'Zurück',
   everybodyBack: 'Alle sind wieder da',
   anotherGame: 'Ein anderes Spiel',
 
@@ -93,8 +99,9 @@ export const text = {
   tapOne: (host: string) => `Tippe ein Spiel an. ${host} sucht am Ende eins aus.`,
   hostSees: (host: string) => `${host} sieht deinen Wunsch`,
   hostLooks: (host: string, game: string) => `${host} schaut gerade „${game}“ an.`,
-  looks: (host: string) => `${host} schaut`,
+  /** On the box, next to the figure of the host: a long name has no room there */
+  looks: (host: string) => (host.length > 6 ? 'schaut' : `${host} schaut`),
   yourWish: 'Dein Wunsch',
-  myself: 'Meine Figur ändern',
-  myselfShort: 'Figur',
+  myself: 'Figur, Name, Sprache',
+  myselfShort: 'Über mich',
 };

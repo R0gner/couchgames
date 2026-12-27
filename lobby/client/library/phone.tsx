@@ -2,6 +2,7 @@
 /** The library on a phone, for fingers. The host chooses here, everybody else sees what is chosen and points at what they would like. One thing at a time, pages instead of scrolling. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useBack } from '../../../frame/client/back';
 import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
 import { modeOf } from './big';
@@ -107,10 +108,11 @@ function OpenGame({ state, game, fit, send, onBack }: { state: State; game: Libr
         {!helps && <Facts game={game} fit={fit} state={state} long />}
         {!mode && <Reasons state={state} fit={fit} />}
         {helps && <p class="lb-how">{needsScreen(fit) ? text.openWithCode(state.address, state.code) : text.scan}</p>}
-        {mode && (fit.fits.length > 1
+        {game.link && mode && <p class="lb-how">{text.ownPage(game.link)}</p>}
+        {mode && !game.link && (fit.fits.length > 1
           ? <button type="button" class="lb-pmode" onClick={() => send({ t: 'mode', game: id, mode: fit.fits.find((m) => m !== mode)! })}><Sign id={mode} /><span>{words}</span><u>{text.change}</u></button>
           : <div class="lb-pmode"><Sign id={mode} /><span>{words}</span></div>)}
-        {mode && <Button onClick={() => send({ t: 'start', game: id, mode })}>{id === state.last ? text.again : text.go}</Button>}
+        {mode && <Button onClick={() => send({ t: 'start', game: id, mode })}>{game.link ? text.open : id === state.last ? text.again : text.go}</Button>}
       </div>
       {helps && <div class="lb-qr"><QrCode address={state.link} /></div>}
       <div class="lb-leave">{toShelf}</div>
@@ -127,6 +129,7 @@ function HostPhone({ state, you, send }: PhoneProps) {
   const entries = list.flatMap((s) => s.entries), me = state.company.people.find((p) => p.id === you)!;
   const open = (id: string): void => { go({ at: 'game', id }); if (id !== state.focus) send({ t: 'focus', game: id }); };
   const toShelf = () => go({ at: 'shelf' });
+  useBack(at.at !== 'shelf', toShelf);
 
   if (at.at === 'game') {
     const e = entries.find((x) => x.id === at.id);
@@ -137,15 +140,15 @@ function HostPhone({ state, you, send }: PhoneProps) {
       <div class="lb-qr"><QrCode address={state.link} /></div>
       <div class="lb-about">
         <h1>{text.inviteTitle}</h1><p>{text.showCode}</p><p>{text.farAway} {state.address} <b class="lb-code">{state.code}</b></p>
-        {state.company.people.length > 1 && <Button kind="second" onClick={() => go({ at: 'whom' })}>{text.someoneElse}</Button>}
-        <Button kind="quiet" onClick={toShelf}>{text.toTheShelf}</Button>
+        {state.company.people.some((p) => p !== me && p.here) && <Button kind="second" onClick={() => go({ at: 'whom' })}>{text.someoneElse}</Button>}
+        <div class="pair"><Button kind="quiet" onClick={toShelf}>{text.back}</Button><Button kind="quiet" onClick={() => send({ t: 'myself' })}>{text.myselfShort}</Button></div>
       </div>
     </div>
   );
   if (at.at === 'whom') return (
     <div class="phone lb-whom">
       <h1>{text.whoChooses}</h1>
-      <div class="lb-people">{state.company.people.filter((p) => p !== me).map((p) => <button key={p.id} type="button" data-person={p.id} onClick={() => go({ at: 'sure', person: p.id })}><Person of={p} /><b>{p.name}</b></button>)}</div>
+      <div class="lb-people">{state.company.people.filter((p) => p !== me && p.here).map((p) => <button key={p.id} type="button" data-person={p.id} onClick={() => go({ at: 'sure', person: p.id })}><Person of={p} /><b>{p.name}</b></button>)}</div>
       <Button kind="quiet" onClick={toShelf}>{text.toTheShelf}</Button>
     </div>
   );

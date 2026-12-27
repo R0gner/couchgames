@@ -31,9 +31,16 @@ export type ClientMessage =
   | { t: 'look'; look: string }
   /** For what everybody reads together. From the host or from a TV, not during a game. */
   | { t: 'language'; language: Language }
-  /** Host only */
-  | { t: 'start'; game: string; /** Left out: like the last time */ option?: unknown }
+  /** From the host or from a TV, not during a game */
+  | { t: 'start'; game: string; /** Only in the old way. Left out: like the last time */ option?: unknown }
+  /** The game that is looked at, before one is chosen */
+  | { t: 'focus'; game: string }
+  /** Somebody else chooses from now on */
+  | { t: 'host'; person: PlayerId }
+  /** Host only, in the old way */
   | { t: 'lobby' }
+  /** What somebody would like to play. null: nothing any more. */
+  | { t: 'wish'; game: string | null }
   /** Out of a game in a frame, and in again. everybody: only from the host of the visit or from a TV, it ends for all. */
   | { t: 'out'; visit: string; everybody: boolean }
   | { t: 'in'; visit: string }
@@ -92,6 +99,16 @@ export interface LobbyView extends SessionView {
   /** The games that are played in a frame, by id */
   framed: string[];
   visit: VisitView | null;
+  /** There is something that all can look at, a TV or the picture of somebody far away */
+  watched: boolean;
+  /** The game that the host is looking at, null as long as nobody has looked at any */
+  focus: string | null;
+  /** The game they have played last */
+  last: string | null;
+  /** They have just come back from it, and nobody has chosen anything since then */
+  back: boolean;
+  /** By person: the game they would like to play */
+  wishes: Record<PlayerId, string>;
 }
 
 export type ServerMessage =

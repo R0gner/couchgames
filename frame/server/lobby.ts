@@ -6,9 +6,9 @@ import type { Games } from '../../sdk/rounds/play';
 import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode } from '../protocol';
 import { Session, sessionsOf, type Member } from './session';
 
-/** frames: the games that are played in a frame, by id */
-export function lobbyPart(games: Games, frames: readonly string[], house: House): Part {
-  const keeper = new Keeper(sessionsOf(games, frames), house.folder, house.rules), sessions = keeper.load(house.now(), house.random);
+/** frames: the games that are played in a frame, by id. all: every game that stands in the library. */
+export function lobbyPart(games: Games, frames: readonly string[], all: readonly string[], house: House): Part {
+  const keeper = new Keeper(sessionsOf(games, frames, all), house.folder, house.rules), sessions = keeper.load(house.now(), house.random);
 
   function newCode(): string {
     for (;;) {
@@ -29,7 +29,7 @@ export function lobbyPart(games: Games, frames: readonly string[], house: House)
         case 'create': {
           if (sessions.size >= house.most) { fail('busy'); return; }
           const code = newCode();
-          session = new Session(code, games, now, house.random, frames);
+          session = new Session(code, games, now, house.random, frames, all);
           if (msg.old === true) session.inTheOldWay();
           sessions.set(code, session);
           session.remember(msg.seen);
@@ -59,10 +59,8 @@ export function lobbyPart(games: Games, frames: readonly string[], house: House)
         const msg = message as ClientMessage;
         if (!session) { enter(msg, house.now()); return; }
         if (msg.t === 'result') { session.result(link, msg.visit, msg.result); return; }
-        // A TV has nothing else to say
-        if (!member && msg.t === 'language') { session.speakOn(link, msg.language); return; }
-        if (!member && msg.t === 'out') { session.outOn(link, msg.visit); return; }
-        if (!member || member.link !== link) return; // late mail from before a reconnect
+        if (!member) { session.onScreen(link, msg); return; }
+        if (member.link !== link) return; // late mail from before a reconnect
         session.message(member, msg, house.now());
         if (msg.t === 'leave') { session = null; member = null; }
       },

@@ -24,6 +24,19 @@ lobby.ready();
 lobby.result({ match: 'k3f9', together: true, rounds: 12, points: { p1: 640, p2: 640 }, winners: [] });
 ```
 
+## The lobby
+
+A library: the games are boxes on shelves, what fits the group stands in front, everything else stands below what is missing.
+
+- **Only the host chooses.** That is the first person of the evening, until they hand it on or are gone for 20 seconds. If somebody it was handed to comes back they choose again. It can only be handed to somebody who is there.
+- **Everybody else wishes.** Their figure sits on the box, on all devices. A wish stays until the game is played or it is taken back.
+- **What the host looks at is open on every screen**, whether they do it on their phone or at the TV. Whoever is at the keyboard or the mouse of the TV sits next to the host, so that counts as the host. A picture that somebody far away has for themselves only shows it.
+- **After a game** the last one is in front, and "Once more" is one tap for the host.
+- **Without a screen** (the TV is off for 20 seconds) the games that need one stand below "needs a screen".
+- **A game that only has a page of its own** (Rotbox until #7) is opened there. The lobby does not know what anybody has in their hands, so it only looks at how many they are.
+- **Language, full screen and casting** are behind one button on the open game, for the mouse, the keyboard and a controller. On a phone figure, name and language are together.
+- **The back gesture** on a phone leads to the shelf.
+
 ## A visit
 
 The group goes into a game together and lands in **its own main menu**, as if they had opened it by themselves, only with everybody there already. They play as many matches as they like, with any settings, and go back to the lobby when they have had enough. That is one visit: **one page, one visit**, with one id and any number of matches.

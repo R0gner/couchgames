@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { listen, phoneContext, problems, shot } from './helpers';
+import { listen, phoneContext, problems, shot, wrong } from './helpers';
 
 /** The library of games on its trial page (#32): with pretended groups, without a session */
 const address = (view: string, group: string, games: number) => `/library.html#view=${view}&group=${group}&games=${games}`;
@@ -11,57 +11,6 @@ const open = async (page: Page, view: string, group: string, games = 4): Promise
   await page.evaluate(() => Promise.all(Array.from(document.images, (i) => i.decode().catch(() => undefined))));
 };
 
-/**
- * What is wrong with what can be seen: cut off, covered, too small. tv: letters from 3 % of the height, otherwise from 20 pixels.
- * Whatever can be tapped is at least 64 pixels in both directions; on the TV only what fingers and the mouse need as well.
- */
-const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
-  const out: string[] = [], w = innerWidth, h = innerHeight, tv = document.documentElement.classList.contains('tv'), root = document.scrollingElement!;
-  const smallest = tv ? Math.min(h, w * 9 / 16) * 0.03 : 20, target = tv ? Math.min(h, w * 9 / 16) * 64 / 720 : 64;
-  const name = (e: Element) => `${e.tagName}.${e.getAttribute('class') ?? ''} "${(e.textContent ?? '').slice(0, 30)}"`;
-  if (root.scrollWidth > w || root.scrollHeight > h) out.push(`scrolls: ${root.scrollWidth}x${root.scrollHeight}`);
-  const seen = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  const texts = Array.from(document.querySelectorAll<HTMLElement>('#app *')).filter((e) => !(e instanceof SVGElement) && seen(e) && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent!.trim()));
-  for (const e of texts) {
-    if (parseFloat(getComputedStyle(e).fontSize) < smallest - 0.1) out.push(`small text: ${name(e)} ${getComputedStyle(e).fontSize}`);
-    const range = document.createRange();
-    range.selectNodeContents(e);
-    const r = range.getBoundingClientRect(), box = e.getBoundingClientRect(), hidden = getComputedStyle(e).textOverflow === 'ellipsis';
-    if (hidden ? false : r.left < box.left - 1 || r.right > box.right + 1) out.push(`too wide: ${name(e)}`);
-    // Only names of people may be shortened
-    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name')) out.push(`shortened: ${name(e)}`);
-    if (!hidden && (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5)) out.push(`cut off: ${name(e)}`);
-  }
-  const buttons = Array.from(document.querySelectorAll('#app button, #app .qr')).filter(seen);
-  for (const e of buttons) {
-    const r = e.getBoundingClientRect();
-    if (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5) out.push(`cut off: ${name(e)}`);
-    if (r.height < target - 0.5 || r.width < target - 0.5) out.push(`small target: ${name(e)} ${Math.round(r.width)}x${Math.round(r.height)}`);
-  }
-  // Beside each other: buttons, texts of the open game, headings, pages, code
-  const parts = Array.from(document.querySelectorAll('#app button, .lb-shelf h2, .lb-panel, .lb-join, .lb-pager, .lb-in > *, .lb-says, .lb-where, .lb-ways, .lb-few, .lb-first > .qr, .phone h1, .phone h2, .phone p, .lb-qr, .phone .lb-facts, .phone .lb-cover')).filter((e) => seen(e) && !e.closest('.lb-dialog') && !e.matches('.lb-dialog *'))
-    .map((e) => ({ e, r: e.getBoundingClientRect() }));
-  if (!document.querySelector('.lb-dialog')) parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
-    if (a.e.contains(b.e) || b.e.contains(a.e)) return;
-    // The chosen box is a little larger than its place
-    if (a.e.matches('.on') || b.e.matches('.on')) return;
-    if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(`overlap: ${name(a.e)} and ${name(b.e)}`);
-  }));
-  // The name of a game stands in its box completely
-  document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => { if (e.getBoundingClientRect().bottom > e.parentElement!.getBoundingClientRect().bottom + 6) out.push(`falls out of its box: ${name(e)}`); });
-  document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => {
-    let from = 0;
-    for (const word of e.textContent!.split(' ')) {
-      const range = document.createRange();
-      range.setStart(e.firstChild!, from);
-      range.setEnd(e.firstChild!, from += word.length);
-      from++;
-      if (range.getClientRects().length > 1) out.push(`breaks in a word: ${name(e)}`);
-    }
-  });
-  document.querySelectorAll('.lb-window, .lb-pic').forEach((e) => { if (e.getBoundingClientRect().height < (tv ? Math.min(h, w * 9 / 16) * 0.05 : 40)) out.push(`no picture left: ${name(e.parentElement!)} ${e.getBoundingClientRect().height}`); });
-  return out;
-});
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `library-${what}`.replace(/\W+/g, '-')); expect.soft(await wrong(page), what).toEqual([]); };
 
 const GROUPS = ['couch', 'phones', 'mixed', 'eight'], COUNTS = [4, 12, 30];
@@ -82,7 +31,7 @@ async function withPads(browser: Browser, count: number): Promise<{ page: Page; 
 /** What the focus is on: a game, a person or a button of the open game */
 const focus = (page: Page): Promise<string> => page.evaluate(() => {
   const all = Array.from(document.querySelectorAll<HTMLElement>('.lb .on'));
-  return all.map((e) => (e.dataset.game ? `game ${e.dataset.game}` : e.dataset.person ? `person ${e.dataset.person}` : e.matches('.lb-mode') ? 'mode' : 'go')).join(' + ');
+  return all.map((e) => (e.dataset.game ? `game ${e.dataset.game}` : e.dataset.person ? `person ${e.dataset.person}` : e.matches('.lb-mode') ? 'mode' : e.matches('.lb-more') ? 'more' : 'go')).join(' + ');
 });
 
 test.beforeEach(() => { problems.length = 0; });
@@ -107,6 +56,9 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
     await page.locator('[data-person=ben]').click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await fine(page, `tv ${width} hand over`);
+    await page.getByRole('button', { name: 'Nein' }).click();
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    await fine(page, `tv ${width} settings`);
     await open(page, 'laptop', 'mixed');
     await fine(page, `laptop ${width}`);
   });
@@ -171,7 +123,7 @@ test('it fits in English as well', async ({ browser }) => {
 /** The one place that has the focus, with a ring around it */
 async function at(page: Page): Promise<string> {
   const on = await focus(page);
-  expect(on, 'exactly one place has the focus').toMatch(/^(game|person) \S+$|^(go|mode)$/);
+  expect(on, 'exactly one place has the focus').toMatch(/^(game|person) \S+$|^(go|mode|more)$/);
   expect(await page.evaluate(() => { const e = document.querySelector('.lb .on')!; return getComputedStyle(e.matches('.lb-seat') ? e.querySelector('.lb-name')! : e).boxShadow; }), `ring around ${on}`).not.toBe('none');
   return on;
 }
@@ -199,6 +151,16 @@ for (const games of COUNTS) {
     expect(all.filter((x) => x.startsWith('game')).length).toBe(games);
     expect(all.filter((x) => x.startsWith('person')).length).toBe(2);
     expect(all).toContain('go');
+    // The settings are above the buttons
+    const until = async (to: 'up' | 'right', there: RegExp) => { for (let i = 0; i < 60 && !there.test(await at(page)); i++) await press(to); expect(await at(page)).toMatch(there); };
+    await until('up', /^game/);
+    await until('right', /^(go|mode|more)$/);
+    await until('up', /^more$/);
+    await press('choose');
+    await expect(page.getByRole('dialog')).toContainText('Einstellungen');
+    await press('back');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await press('left');
     // Going there from the middle of a row would open another game, so changing the mode has a button as well
     for (const to of ['up', 'left'] as const) for (let was = ''; was !== await at(page);) { was = await at(page); await press(to); }
     expect(await at(page)).toBe('game rotbox');

@@ -14,6 +14,7 @@ const SIGNS = {
   own: <g><rect x="3" y="6" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="6" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11.5" cy="35" r="7" fill="currentColor"/><circle cx="36.5" cy="35" r="7" fill="currentColor"/></g>,
   left: <g><path d="M31 8L15 24L31 40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>,
   right: <g><path d="M17 8L33 24L17 40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>,
+  more: <g><path d="M6 13H42M6 24H42M6 35H42" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="31" cy="13" r="6" fill="currentColor"/><circle cx="16" cy="24" r="6" fill="currentColor"/><circle cx="33" cy="35" r="6" fill="currentColor"/></g>,
   plus: <g><path d="M24 8V40M8 24H40" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></g>,
 };
 export type SignId = keyof typeof SIGNS;

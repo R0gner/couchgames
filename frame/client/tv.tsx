@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
 import { CODE_LENGTH, normalizeCode, type LobbyView, type SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
+import { useCast, useFull } from './cast';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
@@ -16,34 +17,12 @@ export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /
 
 /** Whatever needs a mouse is an extra, and gone when there is nothing to click with */
 function Extras({ code, onLanguage }: { code?: string; onLanguage(): void }) {
-  const [full, setFull] = useState(() => !!document.fullscreenElement);
-  const [cast, setCast] = useState<(() => void) | null>(null);
-  useEffect(() => {
-    const changed = (): void => setFull(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', changed);
-    return () => document.removeEventListener('fullscreenchange', changed);
-  }, []);
-  useEffect(() => {
-    interface Request { start(): Promise<unknown>; getAvailability(): Promise<{ value: boolean; onchange: (() => void) | null }> }
-    const Presentation = (window as unknown as { PresentationRequest?: new (urls: string[]) => Request }).PresentationRequest;
-    if (!Presentation || !code || !window.isSecureContext) return;
-    let over = false;
-    try {
-      const request = new Presentation([`${location.origin}${location.pathname}#tv-${code}`]);
-      request.getAvailability().then((a) => {
-        const show = (): void => { if (!over) setCast(a.value ? () => () => { request.start().catch(() => { /* changed their mind */ }); } : null); };
-        a.onchange = show;
-        show();
-      }, () => { /* there is none */ });
-    } catch { /* not possible here */ }
-    return () => { over = true; };
-  }, [code]);
-  const root = document.documentElement;
+  const full = useFull(), cast = useCast(code);
   return (
     <div class="extras">
       <Button kind="quiet" onClick={onLanguage}>{text.otherLanguage}</Button>
       {cast && <Button kind="quiet" onClick={cast}>{text.cast}</Button>}
-      {!full && !!root.requestFullscreen && <Button kind="quiet" onClick={() => { allowSound(); root.requestFullscreen().catch(() => { /* not allowed */ }); }}>{text.fullscreen}</Button>}
+      {full && <Button kind="quiet" onClick={full}>{text.fullscreen}</Button>}
     </div>
   );
 }
@@ -116,6 +95,7 @@ export function Couch({ session, points = true }: { session: SessionView; points
   );
 }
 
+/** What the lobby looked like before it was a library. Only in the old way, goes with it (#26). */
 function Lobby({ session, sleepy, onLanguage }: { session: SessionView; sleepy: boolean; onLanguage(): void }) {
   const count = useRef(session.players.length);
   useEffect(() => {

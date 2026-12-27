@@ -89,11 +89,11 @@ test('the TV takes everybody along, a picture that somebody has for themselves d
   say(a.member, { t: 'start', game: 'new' });
   const { id } = tv.visit();
   expect(far.visit()).toEqual(tv.visit());
-  session.outOn(far.link, id);
-  session.outOn(a.link, id);
-  session.outOn(tv.link, 'an older one');
+  session.onScreen(far.link, { t: 'out', visit: id, everybody: true });
+  session.onScreen(a.link, { t: 'out', visit: id, everybody: true });
+  session.onScreen(tv.link, { t: 'out', visit: 'an older one', everybody: true });
   expect(tv.visit().id).toBe(id);
-  session.outOn(tv.link, id);
+  session.onScreen(tv.link, { t: 'out', visit: id, everybody: true });
   expect(tv.state().visit).toBeNull();
 });
 

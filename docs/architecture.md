@@ -13,6 +13,10 @@ frame/            what all games share, knows none of them
 server/           the one process: starts the lobby and the engine side by side, writes both down
 sdk/              the contract for games from anywhere (docs/platform.md)
   rounds/         the engine for games in rounds, see below
+lobby/            the lobby as a library of games
+  list.ts         every game in it, with its description
+  client/         what the session knows in the words of the library, the TV and the phones
+    library/      only draws: a State goes in, a Want comes out. trial/ and library.html show it with pretended groups.
 games/
   index.ts        list for the server: rules only
   views.ts        list for the browser: loads the views of a game when it is played
@@ -32,6 +36,7 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 - `/` is the start page: on a big screen it leads to a new session with a QR code, on a phone to joining. `/#ABCD` joins with the phone, that is what the QR code says. `/#tv-ABCD` shows the session on another screen.
 - Everybody has a secret token in their browser, with which they get their seat back.
 - The first person is the host: chooses the game, starts, may go on without waiting. If they are gone for a while, the next one is.
+- What people point at (the open game, the last one, wishes, whoever was asked to choose) is the `Shelf` of a session and goes on after a restart. What the lobby does with it: "The lobby" in `docs/platform.md`.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.
 
 ## Languages
@@ -60,7 +65,7 @@ The server writes its sessions down when it stops and every five seconds while s
 - **A device can show the picture for all, the views of people who sit at it, or both.** Several devices can show the picture.
 - **The way out** is in the menu, after a match, and in a strip on the phone while they play. A phone of 360 x 560 has no room for the strip.
 - Rooms are written into `rooms.json` next to the sessions and go on in the same way after a restart. Visits and keys are as secret as the tokens of seats.
-- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it. `frames.spec.ts` plays with the real one. All other browser tests are about the views and still use the old way.
+- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it. `lobby.spec.ts` and `frames.spec.ts` play with the real one, `library.spec.ts` looks at the library with pretended groups. All other browser tests are about the views and still use the old way, with the lobby of before (`Lobby` in `frame/client/tv.tsx`, `Phone` in `frame/client/phone.tsx`).
 
 ## A game in a frame
 
