@@ -121,4 +121,31 @@ test('with a controller alone: why, the other way, and off', async ({ browser })
   await press('choose');
   await inGame(tv, far!);
   await expect(ben!.locator('.pad-page')).toBeVisible();
+  await expect(tv.locator('.late.plate')).toBeVisible();
+});
+
+test('a laptop used alone and far away shows no code plate over the game, while the TV keeps it', async ({ browser }) => {
+  const { tv, code } = await newTv(browser), ada = await join(browser, code, 'Ada'), ben = await join(browser, code, 'Ben');
+  const cem = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
+  await cem.goto('/');
+  await cem.getByRole('button', { name: 'Ich bin woanders' }).click();
+  await cem.locator('#far').fill(code);
+  await cem.keyboard.press('Enter');
+  await cem.getByRole('button', { name: 'Nur mit diesem Computer' }).click();
+  await cem.locator('#name').fill('Cem');
+  await cem.keyboard.press('Enter');
+  await expect(cem.locator('.lb-seat', { hasText: 'Cem' })).toBeVisible();
+  // Guest laptop has no start button
+  await expect(cem.locator('.lb-go')).toHaveCount(0);
+  await expect(cem.locator('.lb-who')).toContainText('Ada sucht aus');
+  await open(ada);
+  // Switch to TV + Cem on their own device so both the TV and Cem's laptop show the game
+  await ada.locator('.lb-pmode').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv, cem);
+  await expect(ada.locator('.pad-page')).toBeVisible();
+  await expect(ben.locator('.pad-page')).toBeVisible();
+  // TV keeps the plate, solo far laptop does not
+  await expect(tv.locator('.late.plate')).toBeVisible();
+  await expect(cem.locator('.late')).toHaveCount(0);
 });

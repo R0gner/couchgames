@@ -78,6 +78,13 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   const phone = kind === 'phone', mine = visit.seats.map((s) => s.person);
   // Whoever has a device for themselves leaves alone, the picture for all takes everybody along
   const single = phone || visit.own || (kind === 'far' && mine.length > 0), decides = single && mine.includes(visit.host) && visit.people.length > mine.length;
+  // A laptop far away that one person uses alone has nobody else looking at it
+  const atHere = new Set([
+    ...mine,
+    ...Object.entries(session.held).filter(([, h]) => h.some((x) => x.screen === session.screen)).map(([id]) => id),
+    ...Object.entries(session.phones).filter(([, s]) => s === session.screen).map(([id]) => id),
+  ]);
+  const alone = kind === 'far' && mine.length === 1 && atHere.size === 1;
   useNewcomers(session, send);
 
   const out = (everybody: boolean): void => {
@@ -143,7 +150,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     <>
       <iframe key={turn} ref={frame} class="visit" title={nameOf(visit.game)} src={pageOf(visit.game)} allow={ALLOW} sandbox={SANDBOX} />
       {!ready && !over && <Curtain tv={!phone} game={visit.game} />}
-      {!phone && !visit.own && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
+      {!phone && !visit.own && !alone && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
       {!phone && ready && <SoundOffer />}
       {stuck && !asking && (
         <Curtain tv={!phone} game={visit.game}>

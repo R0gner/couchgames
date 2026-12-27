@@ -257,10 +257,22 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   await far.keyboard.press('Enter');
   await fine(tv, 'far-tv');
   await fine(far, 'far');
-  // Nobody there chooses for the others
+  // Nobody there chooses for the others, and no start button is shown
+  await expect(far.locator('.lb-go')).toHaveCount(0);
+  await expect(far.locator('.lb-who')).toContainText('Max sucht aus');
   const open = await tv.locator('.lb-panel').getAttribute('data-open');
   await far.keyboard.press('ArrowRight');
   await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', open!);
+  // Somebody who types the code and says they see the TV is NOT offered the person on the far laptop
+  const near = listen(await (await phoneContext(browser)).newPage());
+  await near.goto('/');
+  await near.locator('#code').fill(code);
+  await near.getByRole('button', { name: 'Weiter' }).tap();
+  await expect(near.getByRole('heading', { name: 'Siehst du den Bildschirm der anderen?' })).toBeVisible();
+  await near.getByRole('button', { name: 'Ja, ich sehe ihn' }).tap();
+  await expect(near.getByRole('heading', { name: 'Bist du schon dabei?' })).toHaveCount(0);
+  await expect(near.locator('#name')).toBeVisible();
+  await near.close();
   // With a computer of their own they need no phone, everything is on one page there
   await expect(max.getByRole('heading', { name: /fehlt noch/ })).toHaveCount(0);
   const phone = listen(await (await phoneContext(browser)).newPage());
@@ -270,6 +282,20 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   await phone.getByRole('button', { name: 'Mitspielen' }).tap();
   await expect(tv.locator('.lb-room.away .lb-seat')).toHaveCount(1);
   await expect(max.getByRole('heading', { name: /fehlt noch/ })).toHaveCount(0);
+  // Handing over to the person on the far laptop brings the start button there, and takes it off the TV
+  await tv.locator('.lb-seat', { hasText: 'Cem' }).click();
+  await tv.getByRole('button', { name: 'Ja, Cem' }).click();
+  await expect(far.locator('.lb-go')).toBeVisible();
+  await expect(tv.locator('.lb-go')).toHaveCount(0);
+  // Back to Max from Cem's phone, and start
+  await phone.locator('.lb-crew').tap();
+  await phone.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
+  await phone.locator('[data-person=p1]').tap();
+  await phone.getByRole('button', { name: 'Ja, Max' }).tap();
+  await expect(far.locator('.lb-go')).toHaveCount(0);
   await choose(max, 'Schätz mal');
   for (const page of [tv, max, far, phone]) await expect(page.locator('iframe.visit')).toBeVisible();
+  // Both screens show the picture for people looking at them, so both keep the code
+  await expect(tv.locator('.late')).toBeVisible();
+  await expect(far.locator('.late')).toBeVisible();
 });
