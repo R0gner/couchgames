@@ -115,7 +115,7 @@ It lies next to the page of the game.
 
 **A game fits** if it can take that many people and each of them has one of its inputs, with no more than `perDevice` at one device in `own`. Otherwise the lobby says what is missing.
 
-The lobby keeps a checked copy of the description and the icon in its list. So the start page asks no other server for anything, and a change in a description counts once the list is updated. For a game with an address of its own that is `lobby/others/<id>.json` and `<id>.svg` or `.png`, written by `couchgames-lobby --check <address> --into lobby/others`, and nothing else has to be changed. The address has to be below `https://*.maxkroner.de` until the lobby may show others. A wide picture for the shelf is optional: `lobby/client/library/pictures/<id>.svg`.
+The lobby keeps a checked copy of the description and the icon in its list. So the start page asks no other server for anything, and a change in a description counts once the list is updated. A job on GitHub notices the change within the hour and prepares the update, a person merges it (`.github/workflows/entries.yml`, #40). The server of the lobby has no network and asks nobody. For a game with an address of its own that is `lobby/others/<id>.json` and `<id>.svg` or `.png`, written by `couchgames-lobby --check <address> --into lobby/others`, and nothing else has to be changed. The address has to be below `https://*.maxkroner.de` until the lobby may show others. A wide picture for the shelf is optional: `lobby/client/library/pictures/<id>.svg`.
 
 The start page of a TV or a laptop shows the same list with the same pictures. A press on a game begins a round with this game open on the shelf, also on one that is only a link.
 

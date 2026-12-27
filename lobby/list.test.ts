@@ -1,7 +1,10 @@
 /** The list of games, and what the library makes out of a session with them */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname } from 'node:path';
 import { expect, test } from 'vitest';
 import { frames } from '../games/index';
 import { checkDescription } from '../sdk/contract';
+import { MOST_ICON } from '../sdk/lobby/fetched';
 import { companyOf } from './company';
 import { library, messageOf } from './client/state';
 import { shelves } from './client/library/shelves';
@@ -24,6 +27,20 @@ test('every description is right, and every game is either played in a frame or 
     if (address) expect(address).toMatch(/^https:\/\/[a-z0-9-]+\.maxkroner\.de\//);
   }
   for (const g of library) expect(g.icon, g.description.id).toBeTruthy();
+});
+
+test('what others have written is only what the contract knows, and small', () => {
+  const folder = new URL('./others/', import.meta.url), files = readdirSync(folder);
+  for (const file of files.filter((f) => f.endsWith('.json'))) {
+    const { description, ...rest } = JSON.parse(readFileSync(new URL(file, folder), 'utf8')), icons = files.filter((f) => f.startsWith(`${description.id}.`) && f !== file);
+    expect(Object.keys(rest), file).toEqual(['address']);
+    expect(checkDescription(description)).toEqual({ description, problems: [] });
+    expect([file, ...icons]).toEqual([`${description.id}.json`, `${description.id}${extname(description.icon)}`]);
+    expect(statSync(new URL(icons[0]!, folder)).size).toBeLessThanOrEqual(MOST_ICON);
+    // No address of its own at which it could be opened as a page
+    const { icon, picture } = library.find((g) => g.description.id === description.id)!;
+    if (!picture) expect(icon).toMatch(/^data:image\/(svg|png)/);
+  }
 });
 
 test('what fits with a TV and phones', () => {

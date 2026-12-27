@@ -7,8 +7,11 @@ import { list } from '../list';
 import type { LibraryGame, State, Want } from './library/data';
 
 const pictures = import.meta.glob<string>('./library/pictures/*.svg', { query: '?url', import: 'default', eager: true });
-/** A game from another address brings its icon, a square one */
-const icons = import.meta.glob<string>('../others/*.{svg,png}', { query: '?url', import: 'default', eager: true });
+/**
+ * A game from another address brings its icon, a square one. It is somebody else's file, so it gets no address here where it could be
+ * opened as a page: it is a part of the script, and as a picture nothing in it runs.
+ */
+const icons = import.meta.glob<string>('../others/*.{svg,png}', { query: '?inline', import: 'default', eager: true });
 const iconOf = (id: string): string => Object.entries(icons).find(([file]) => file.replace(/^.*\/|\.\w+$/g, '') === id)?.[1] ?? '';
 const COLORS: Readonly<Record<string, string>> = { guess: '#ff9d84', bluff: '#9fd8c0', painter: '#f4b6c8', rotbox: '#2f3441', morituri: '#2a1a13' };
 export const library: readonly LibraryGame[] = list.map(({ description, link }) => {

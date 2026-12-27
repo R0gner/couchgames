@@ -136,7 +136,7 @@ says whether your published game can be shown and what is wrong otherwise. Then 
 couchgames-lobby --check https://mygame.example/ --into lobby/others
 ```
 
-After a change of `couchgame.json` it has to be made again. The browser tests of the lobby leave these games out, so nothing else has to be changed for a new one. A new version of the game itself needs nothing.
+**After a change of `couchgame.json` you need not do anything.** Once an hour a job on GitHub looks at every game in the list. If yours says something new that passes the check, there is an issue with a link that opens the pull request, and somebody who may merge here presses. Whoever does not want to wait for the hour starts "Entries" under Actions. What the job accepts is what `--check` accepts: 64 KB for `couchgame.json`, 100 KB for the icon, 10 seconds for an answer, and no redirect to another address. The `id` and the address stay as they are in the list. The browser tests of the lobby leave these games out, so nothing else has to be changed for a new one. A new version of the game itself needs nothing.
 
 **The way back:** somebody who opens the address of your game directly has no group. Your page needs no rooms, codes and phones as controllers for that: `lobbyLink('mygame')` leads into the lobby with your game in front.
 

@@ -17,5 +17,6 @@ Read `docs/architecture.md` first.
 - No `else if` chains: tables, `switch` or early returns.
 - Photos only with a free licence (public domain, CC0, CC BY, CC BY-SA), with author, licence and origin next to the question. Facts need a source.
 - No requests to other servers from the pages: no fonts, maps, scripts or pictures from elsewhere. The Content Security Policy forbids it.
+- **Work on a short branch from the newest `origin/main`**, one for each topic, in a worktree of its own if somebody else works in the same checkout. It gets to `main` with a pull request. There is no long branch for the platform any more.
 - Before every commit: types and unit tests. Browser tests run on GitHub, on this machine only the one that is being worked on, with one worker.
 - A push to `main` is published by itself, once its tests are green and nobody is playing. Commits that were green on a branch are not tested again, so test there first.
