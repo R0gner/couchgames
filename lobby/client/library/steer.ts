@@ -5,6 +5,12 @@
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type Press = Direction | 'choose' | 'back' | 'wish';
 
+/** One further in a list. A new press goes around at the ends, a direction that is held stops there. Of two answers the first press has reached the other one already. */
+export const step = (at: number, by: 1 | -1, length: number, held = false): number => {
+  if (!held) return (at + by + length) % length;
+  return length > 2 ? Math.max(0, Math.min(length - 1, at + by)) : at;
+};
+
 /** Next to the shelves: the settings, and what can be changed about the open game. Below them: the people. */
 export type Side = 'more' | 'mode' | 'go';
 export type Spot = { at: 'game' } | { at: 'side'; what: Side } | { at: 'person'; id: string };

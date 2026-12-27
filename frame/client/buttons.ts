@@ -1,7 +1,7 @@
 /** Buttons one after the other, for controllers and the keyboard. For whatever has only a few of them: questions, messages, the trial pages. */
 import { useEffect, useRef } from 'preact/hooks';
 import { pressOfKey, watchPads } from '../../lobby/client/library/pads';
-import type { Direction, Press } from '../../lobby/client/library/steer';
+import { step, type Direction, type Press } from '../../lobby/client/library/steer';
 
 /** within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does. */
 export function useButtons(within: string | null, onBack: () => void): void {
@@ -12,19 +12,19 @@ export function useButtons(within: string | null, onBack: () => void): void {
   useEffect(() => { if (document.documentElement.classList.contains('tv') && !all().some((b) => b === document.activeElement)) all()[0]?.focus({ preventScroll: true }); });
   useEffect(() => {
     if (!within) return;
-    const step = (n: number): void => { const list = all(), at = list.indexOf(document.activeElement as HTMLButtonElement); list[at < 0 ? 0 : (at + n + list.length) % list.length]?.focus(); };
-    const does = (press: string | null): boolean => {
+    const go = (by: 1 | -1, held: boolean): void => { const list = all(), at = list.indexOf(document.activeElement as HTMLButtonElement); list[at < 0 ? 0 : step(at, by, list.length, held)]?.focus(); };
+    const does = (press: string | null, held = false): boolean => {
       switch (press) {
-        case 'up': case 'left': step(-1); return true;
-        case 'down': case 'right': step(1); return true;
+        case 'up': case 'left': go(-1, held); return true;
+        case 'down': case 'right': go(1, held); return true;
         case 'choose': (all().find((b) => b === document.activeElement) ?? all()[0])?.click(); return true;
         case 'back': latest.current(); return true;
         default: return false;
       }
     };
-    const key = (e: KeyboardEvent): void => { if (does(pressOfKey(e.code))) e.preventDefault(); };
+    const key = (e: KeyboardEvent): void => { if (does(pressOfKey(e.code), e.repeat)) e.preventDefault(); };
     window.addEventListener('keydown', key);
-    const stop = watchPads(({ press }) => { does(press); }, true);
+    const stop = watchPads(({ press, held }) => { does(press, held); }, true);
     return () => { window.removeEventListener('keydown', key); stop(); };
   }, [within]);
 }

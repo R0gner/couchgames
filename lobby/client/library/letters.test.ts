@@ -28,3 +28,8 @@ test('every letter and every button can be reached, and no direction leads out',
     expect(new Set(Array.from(text.letters.join(''))).size).toBe(text.letters.join('').length);
   }
 });
+test('held, a direction stops at the last letter, and a new press goes around', () => {
+  const rows = [10, 10, 3];
+  expect([moveIn(rows, { row: 0, column: 9 }, 'right', true), moveIn(rows, { row: 0, column: 9 }, 'right')]).toEqual([{ row: 0, column: 9 }, { row: 0, column: 0 }]);
+  expect([moveIn(rows, { row: 2, column: 2 }, 'down', true), moveIn(rows, { row: 2, column: 2 }, 'down').row]).toEqual([{ row: 2, column: 2 }, 0]);
+});

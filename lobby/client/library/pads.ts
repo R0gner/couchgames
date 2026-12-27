@@ -8,7 +8,7 @@ import type { Press, Direction } from './steer';
 
 export interface RawPad { index: number; id: string; mapping: string; buttons: readonly { pressed: boolean }[]; axes: readonly number[] }
 /** other: a button that does nothing here, or one that was held already when the controller was seen for the first time. It only says that somebody is there. */
-export interface Pressed { pad: number; press: Press | 'other' }
+export interface Pressed { pad: number; press: Press | 'other'; /** A direction that comes again because it is still held */ held?: true }
 /** Where a button is on the controller. That is how it is drawn: what is printed on it differs. */
 export type Position = 'lower' | 'right' | 'left' | 'upper';
 
@@ -63,7 +63,7 @@ export class PadReader {
       const was = this.before.get(p.index), direction = directionOf(p, was?.direction ?? null);
       if (!was) { this.before.set(p.index, { direction, again: Infinity, held, others }); if (p.buttons.some((b) => b.pressed)) out.push({ pad: p.index, press: 'other' }); continue; }
       if (direction !== was.direction) { was.again = now + FIRST; if (direction) out.push({ pad: p.index, press: direction }); }
-      else if (direction && now >= was.again) { was.again = now + NEXT; out.push({ pad: p.index, press: direction }); }
+      else if (direction && now >= was.again) { was.again = now + NEXT; out.push({ pad: p.index, press: direction, held: true }); }
       for (const press of ['choose', 'back', 'wish'] as const) if (held.has(map[press]) && !was.held.has(map[press])) out.push({ pad: p.index, press });
       if (others && !was.others) out.push({ pad: p.index, press: 'other' });
       was.others = others;

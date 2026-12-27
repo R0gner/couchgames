@@ -27,7 +27,7 @@ export const Ask = ({ of, on, onPick }: { of: Question; /** Which answer has the
 );
 
 export interface Typing {
-  press(press: Press): void;
+  press(press: Press, held: boolean): void;
   /** Of a real keyboard, KeyboardEvent.key. false: nothing for a name. */
   key(key: string): boolean;
 }
@@ -44,12 +44,12 @@ export function NameDialog({ of, typing, onName, onClose }: NameProps) {
   const rows = [...letters.map((row) => row.length), last.length], isOn = (row: number, column: number): string => (at.row === row && at.column === column ? 'on' : '');
   const add = (letter: string): void => setName(typed(name, letter));
   typing.current = {
-    press: (press) => {
+    press: (press, held) => {
       switch (press) {
         case 'choose': { const letter = letters[at.row]?.[at.column]; if (letter) add(letter); else last[at.column]?.does(); return; }
         case 'back': if (name) less(); else onClose(); return;
         case 'wish': done(); return;
-        default: setAt(moveIn(rows, at, press));
+        default: setAt(moveIn(rows, at, press, held));
       }
     },
     key: (key) => {

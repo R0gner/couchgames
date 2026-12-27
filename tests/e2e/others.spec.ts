@@ -59,6 +59,41 @@ test('two with controllers begin it from its link, play, load the page again, an
   await expect(tv.locator('.lb-seat')).toHaveCount(2);
 });
 
+for (const slow of [false, true]) test(`whoever holds a direction for a second does not jump back to the first answer${slow ? ', with pictures that take 0.35 s' : ''}`, async ({ browser }) => {
+  const { page: tv, press } = await withPads(browser, 2);
+  await tv.goto('/#play=mygame');
+  await expect(tv.locator('.lb-code')).toBeVisible();
+  for (const pad of [0, 1]) {
+    await press('choose', pad);
+    await expect(tv.locator('.lb-seat')).toHaveCount(pad + 1);
+    await press('choose', pad);
+    await expect(tv.locator('.lb-seat.choosing')).toHaveCount(0);
+  }
+  await open(tv);
+  await press('choose');
+  await inGame(tv);
+  await expect(inside(tv).locator('button').first()).toBeFocused();
+  await press('back');
+  const goOn = tv.getByRole('button', { name: 'Weiterspielen' }), stop = tv.getByRole('button', { name: 'Ja, aufhören' });
+  await expect(goOn).toBeFocused();
+  if (slow) await tv.evaluate(() => { window.requestAnimationFrame = (does) => window.setTimeout(() => does(performance.now()), 350); });
+  // The cross, the stick and the key: away from the first answer and back again, a second each. Between them it is let go.
+  const hold = async (does: (on: boolean) => Promise<void>): Promise<void> => { await does(true); await tv.waitForTimeout(1000); await does(false); await tv.waitForTimeout(slow ? 800 : 100); };
+  const set = (button: number, y: number) => (on: boolean) => tv.evaluate(([b, to, is]) => { const p = (window as unknown as { pads: { buttons: { pressed: boolean }[]; axes: number[] }[] }).pads[0]!; if (b) p.buttons[b]!.pressed = is; else p.axes[1] = is ? to : 0; }, [button, y, on] as const);
+  const key = (name: string) => async (on: boolean) => { if (!on) { await tv.keyboard.up(name); return; } for (let i = 0; i < 4; i++) await tv.keyboard.down(name); };
+  for (const [down, up] of [[set(13, 0), set(12, 0)], [set(0, 1), set(0, -1)], [key('ArrowDown'), key('ArrowUp')]] as const) {
+    await hold(down);
+    await expect(stop).toBeFocused();
+    await hold(up);
+    await expect(goOn).toBeFocused();
+  }
+  // A new press at the end goes around
+  await press('up');
+  await expect(stop).toBeFocused();
+  await press('choose');
+  await expect(tv.locator('iframe')).toHaveCount(0);
+});
+
 test('on phones: it stands on the shelf with its icon, and its link leads back into the round', async ({ browser }) => {
   const { page: tv } = await withPads(browser, 0);
   await tv.goto('/#play=nothing');

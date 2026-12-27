@@ -15,7 +15,7 @@ import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
 import { grid, shelves } from './shelves';
 import { KeyCap, PadButton, Sign } from './signs';
-import { find, firstOf, keep, move, type Plan, type Press, type Side, type Spot, type Where } from './steer';
+import { find, firstOf, keep, move, step, type Plan, type Press, type Side, type Spot, type Where } from './steer';
 import { text } from './texts/index';
 import { whoPressed, type Source } from './who';
 import './library.css';
@@ -158,12 +158,12 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const question = dialog && questionOf(dialog), on = question ? Math.min(dialog.on, question.answers.length - 1) : 0;
   const answer = (i: number): void => { const a = question?.answers[i]; if (!a) return; if (!a.stays) close(); else setDialog((d) => d && { ...d, on: i }); a.does(); };
   useEffect(() => { if (dialog && !question) close(); });
-  const inDialog = (press: Press): void => {
-    if (dialog!.what === 'name') { typing.current?.press(press); return; }
+  const inDialog = (press: Press, held: boolean): void => {
+    if (dialog!.what === 'name') { typing.current?.press(press, held); return; }
     const n = question!.answers.length;
     switch (press) {
-      case 'up': case 'left': setDialog({ ...dialog!, on: (on + n - 1) % n }); return;
-      case 'down': case 'right': setDialog({ ...dialog!, on: (on + 1) % n }); return;
+      case 'up': case 'left': setDialog({ ...dialog!, on: step(on, -1, n, held) }); return;
+      case 'down': case 'right': setDialog({ ...dialog!, on: step(on, 1, n, held) }); return;
       case 'choose': answer(on); return;
       case 'back': close();
     }
@@ -187,10 +187,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   };
   const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else onBack?.(); };
   /** joins: the key that stands next to the code. The others help the host as long as the keyboard belongs to nobody. */
-  const pressed = (press: Press | 'other', source: Source, joins = false): void => {
+  const pressed = (press: Press | 'other', source: Source, held = false, joins = false): void => {
     if (joins && !question && !keyboardOf) { sitDown(source); return; }
     const p = whoPressed(company, device, source);
-    if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press); return; }
+    if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press, held); return; }
     if (!p) { if (source.from === 'keyboard' && press === 'back') onBack?.(); else sitDown(source); return; }
     if (press === 'other') return;
     if (choosing.includes(p.id)) {
@@ -222,7 +222,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   latest.current = pressed;
   const empty = useRef(true);
   empty.current = !company.people.length;
-  useEffect(() => watchPads(({ pad, press }) => latest.current(press, { from: 'pad', pad })), []);
+  useEffect(() => watchPads(({ pad, press, held }) => latest.current(press, { from: 'pad', pad }, held)), []);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const to = e.target;
@@ -233,7 +233,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       if (!press || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
       // Otherwise the button that was clicked last is pressed as well
       e.preventDefault();
-      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, e.code === JOIN_KEY);
+      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, e.repeat, e.code === JOIN_KEY);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);

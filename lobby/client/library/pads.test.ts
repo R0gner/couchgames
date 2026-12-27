@@ -31,6 +31,17 @@ test('directions repeat, from the cross and from the stick', () => {
   expect(play(pad(), pad([13]), 100, pad([13]), 400, pad([13]), 50, pad([13]), 140, pad([13]))).toEqual(['down', 'down', 'down']);
   expect(play(pad(), pad([], [0.9, 0.2]), pad([], [0.45, 0]), pad([], [0.1, 0]), pad([], [0.45, 0]), pad([], [0, -1]))).toEqual(['right', 'up']);
 });
+test('what comes again because it is held says so, also with pictures that take 0.35 s', () => {
+  for (const [picture, count] of [[16, 5], [350, 1]] as const) for (const down of [pad([13]), pad([], [0, 1])]) {
+    const reader = new PadReader(), out: (true | undefined)[] = [];
+    let now = 0;
+    const see = (p: RawPad): void => { out.push(...reader.read([p], now += picture).filter((x) => x.press === 'down').map((x) => x.held)); };
+    see(pad());
+    for (const end = now + 1000; now < end;) see(down);
+    see(pad()); see(down);
+    expect(out, `${picture} ms`).toEqual([undefined, ...Array<true>(count).fill(true), undefined]);
+  }
+});
 test('on a Nintendo controller A is the right one, and the sign shows it there', () => {
   expect(play(pad([], [], SWITCH), pad([1], [], SWITCH), pad([], [], SWITCH), pad([0], [], SWITCH))).toEqual(['choose', 'back']);
   expect([signOf(SWITCH, 'choose'), signOf(XBOX, 'choose'), signOf('', 'choose')]).toEqual(['right', 'lower', 'lower']);

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { Company } from './data';
-import { find, keep, move, type Direction, type Plan, type Where } from './steer';
+import { find, keep, move, step, type Direction, type Plan, type Where } from './steer';
 import { stateOf } from './trial/groups';
 import { whoPressed } from './who';
 
@@ -62,4 +62,21 @@ describe('whose hand it was', () => {
     expect(id(mixed, 'laptop', { from: 'mouse' })).toBe('cem');
     expect(id({ ...mixed, host: 'dora' }, 'tv', { from: 'mouse' })).toBeUndefined();
   });
+});
+
+test('a new press goes around at the ends of a list, a direction that is held stops there', () => {
+  /** The first press is a new one */
+  const walk = (from: number, by: 1 | -1, length: number, held: boolean): number[] => { const out = [from]; for (let i = 0; i < 4; i++) out.push(step(out[i]!, by, length, held && i > 0)); return out; };
+  expect([walk(0, 1, 4, true), walk(2, -1, 4, true)]).toEqual([[0, 1, 2, 3, 3], [2, 1, 0, 0, 0]]);
+  // Two answers: once, in whatever direction
+  expect([walk(0, 1, 2, true), walk(1, -1, 2, true), walk(0, -1, 2, true), walk(1, 1, 2, true)]).toEqual([[0, 1, 1, 1, 1], [1, 0, 0, 0, 0], [0, 1, 1, 1, 1], [1, 0, 0, 0, 0]]);
+  expect([walk(0, 1, 2, false), walk(0, -1, 3, false)]).toEqual([[0, 1, 0, 1, 0], [0, 2, 1, 0, 2]]);
+  expect(step(0, 1, 1, true)).toBe(0);
+});
+test('held in the shelf nothing goes in circles', () => {
+  for (const to of ['up', 'down', 'left', 'right'] as const) {
+    let now = at('b');
+    for (let i = 0; i < 20; i++) now = move(PLAN, now, to);
+    expect(move(PLAN, now, to), to).toEqual(now);
+  }
 });
