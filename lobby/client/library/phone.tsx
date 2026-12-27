@@ -27,11 +27,11 @@ function useWindow(): Size {
 }
 
 /** Pixels: a row with a picture that can still be recognised, one that needs room for frames around the games, a heading, and what is above and below. As in library.css. */
-const ROW = 128, TALL_ROW = 144, GUEST_ROW = 138, TALL_GUEST_ROW = 148, HEADING = 44, NARROW_HEADING = 48, PAGER = 76;
+const ROW = 112, TALL_ROW = 144, GUEST_ROW = 126, TALL_GUEST_ROW = 148, HEADING = 36, TALL_HEADING = 44, NARROW_HEADING = 46, PAGER = 76;
 function divide(list: Shelf[], size: Size, around: number, headings: boolean): Page[] {
   if (size.lying) return inOneRow(list, 4);
   const tall = size.height > 640;
-  const costs = (more: number) => ({ columns: size.width >= 700 ? 3 : 2, row: headings ? (tall ? TALL_ROW : ROW) : (tall ? TALL_GUEST_ROW : GUEST_ROW), heading: headings ? (size.width < 375 ? NARROW_HEADING : HEADING) : 0, between: 0, room: size.height - around - more });
+  const costs = (more: number) => ({ columns: size.width >= 700 ? 3 : 2, row: headings ? (tall ? TALL_ROW : ROW) : (tall ? TALL_GUEST_ROW : GUEST_ROW), heading: headings ? (size.width < 375 ? NARROW_HEADING : tall ? TALL_HEADING : HEADING) : 0, between: 0, room: size.height - around - more });
   const one = pages(list, costs(0));
   return one.length > 1 ? pages(list, costs(PAGER)) : one;
 }
