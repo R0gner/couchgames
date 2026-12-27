@@ -64,7 +64,7 @@ const rows: Row[] = [
   ['uranus', 'In welchem Jahr entdeckte Wilhelm Herschel den Planeten Uranus?', 1781,
     'Später fand er noch zwei Monde. Sie heißen nach Figuren von Shakespeare: Titania und Oberon.', wiki('Uranus_(Planet)')],
   ['balloon-animals', 'In welchem Jahr flogen ein Hammel, ein Hahn und eine Ente im Heißluftballon?', 1783,
-    'Der französische König sah zu. Die Fahrt dauerte zwölf Minuten, und alle drei überlebten.', wiki('Montgolfière')],
+    'Der Hammel hieß Montauciel, „Steig in den Himmel“. Alle drei überlebten.', 'https://en.wikipedia.org/wiki/Montgolfier_brothers'],
   ['mont-blanc', 'In welchem Jahr standen zum ersten Mal Menschen auf dem Mont Blanc?', 1786,
     'Es waren Jacques Balmat und Michel-Gabriel Paccard aus Chamonix.', wiki('Mont_Blanc')],
   ['magic-flute', 'In welchem Jahr wurde in Wien zum ersten Mal „Die Zauberflöte“ von Mozart gespielt?', 1791,

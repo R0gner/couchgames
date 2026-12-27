@@ -60,7 +60,7 @@ export const words: WordsById<WordsOf['year']> = {
   'year-uranus': ['What year did William Herschel discover the planet Uranus?',
     'Later he also found two of its moons. They are named after Shakespeare characters, Titania and Oberon.'],
   'year-balloon-animals': ['What year did a sheep, a rooster and a duck fly in a hot-air balloon?',
-    'The king of France was watching. The flight took twelve minutes, and all three survived.'],
+    'The sheep was called Montauciel, which means “climb to the sky”. All three survived.'],
   'year-mont-blanc': ['What year did people stand on top of Mont Blanc for the first time?',
     'They were Jacques Balmat and Michel-Gabriel Paccard from Chamonix.'],
   'year-magic-flute': ['What year was Mozart’s opera “The Magic Flute” first performed in Vienna?',
