@@ -138,7 +138,7 @@ export const words: WordsById<WordsOf['year']> = {
   'year-carmen': ['What year was the opera “Carmen” first performed in Paris?',
     'The audience was not very impressed. Georges Bizet did not live to see its great success.'],
   'year-ketchup': ['What year did Heinz ketchup come out in America?',
-    'The slogan with the 57 varieties was only added ten years later.'],
+    'The slogan with the 57 varieties was only added twenty years later.'],
   'year-phonograph': ['What year could Edison first record sounds and play them back?',
     'He did not use a record for it yet, but a cylinder.'],
   'year-wimbledon': ['What year did they first play for the title at Wimbledon?',

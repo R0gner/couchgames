@@ -141,8 +141,9 @@ const rows: Row[] = [
     'Er kam aus Buttenheim in Oberfranken. Die ersten Nieten stammten von einem Pferdegeschirr.', wiki('Levi_Strauss')],
   ['carmen', 'In welchem Jahr wurde in Paris zum ersten Mal die Oper „Carmen“ gespielt?', 1875,
     'Das Publikum war wenig begeistert. Den großen Erfolg hat Georges Bizet nicht mehr erlebt.', wiki('Carmen')],
+  // The page proves the slogan of 1896, https://en.wikipedia.org/wiki/Heinz_Tomato_Ketchup the ketchup of 1876
   ['ketchup', 'In welchem Jahr kam in Amerika der Ketchup von Heinz heraus?', 1876,
-    'Der Spruch mit den 57 Sorten kam erst zehn Jahre später dazu.', wiki('H._J._Heinz_Company')],
+    'Der Spruch mit den 57 Sorten kam erst zwanzig Jahre später dazu.', 'https://en.wikipedia.org/wiki/Heinz'],
   ['phonograph', 'In welchem Jahr konnte Edison zum ersten Mal Töne aufnehmen und wieder abspielen?', 1877,
     'Er nahm dafür noch keine Platte, sondern eine Walze.', wiki('Phonograph')],
   ['wimbledon', 'In welchem Jahr wurde zum ersten Mal in Wimbledon um den Titel gespielt?', 1877,
