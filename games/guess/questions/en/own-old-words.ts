@@ -37,7 +37,7 @@ const longAgo: Row[] = [
   ['jekyll', 1886, 'Book: Strange Case of Dr Jekyll ...', 'and Mr Hyde', 'Two people, one body, and only one of them has manners.', 'Strange Case of Dr Jekyll and Mr Hyde', ['and Mister Hyde']],
   ['stronger', 1888, 'Nietzsche: What does not kill me ...', 'makes me stronger', 'It is not known whether he ever tried a second helping of plum pudding.', 'What does not kill me makes me stronger', ['makes you stronger', 'only makes me stronger']],
   ['temptation', 1892, 'Oscar Wilde: I can resist everything except ...', 'temptation', 'The line is from a play. In real life, a box of chocolates proves it.', 'https://en.wikiquote.org/wiki/Oscar_Wilde'],
-  ['daisy', 1892, 'Song: Daisy, Daisy, give me your answer, ...', 'do', 'At the start of the 1960s, this was the first song that a computer ever sang.', 'Daisy Bell', ['do, I’m half crazy']],
+  ['daisy', 1892, 'Song: Daisy, Daisy, give me ...', 'your answer, do', 'At the start of the 1960s, this was the first song that a computer ever sang.', 'Daisy Bell', ['your answer', 'your answer do']],
 ];
 
 const early: Row[] = [
