@@ -33,7 +33,7 @@ A library: the games are boxes on shelves, what fits the group stands in front, 
 - **What the host looks at is open on every screen**, whether they do it on their phone or at the TV. Whoever is at the keyboard or the mouse of the TV sits next to the host, so that counts as the host. A picture that somebody far away has for themselves only shows it.
 - **After a game** the last one is in front, and "Once more" is one tap for the host.
 - **Without a screen** (the TV is off for 20 seconds) the games that need one stand below "needs a screen".
-- **A game that only has a page of its own** (Rotbox until #7) is opened there. That page does not know the lobby, so only how many they are has to fit.
+- **A game that only has a page of its own** (`link` in `lobby/list.ts`, none at the moment) is opened there. That page does not know the lobby, so only how many they are has to fit.
 - **Language, full screen and casting** are behind one button on the open game, for the mouse, the keyboard and a controller. On a phone figure, name and language are together.
 - **The back gesture** on a phone leads to the shelf.
 

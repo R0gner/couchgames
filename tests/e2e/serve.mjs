@@ -1,6 +1,6 @@
 // Builds everything for the browser tests and serves it with the same Content Security Policy as the real address.
 import { spawn } from 'node:child_process';
-import { copyFile, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -31,7 +31,7 @@ async function build() {
  * a version whose name has "others" in it. Gives the folder with what `couchgames-lobby --check --into` writes.
  */
 async function foreign() {
-  const list = await mkdtemp(join(tmpdir(), 'couch-others-')), dir = join(OUT, 'foreign');
+  const list = await others(), dir = join(OUT, 'foreign');
   await vite({}, join(ROOT, 'template'), '--config', join(ROOT, 'tests/e2e/foreign.config.ts'), '--outDir', dir);
   const server = createServer(async (req, res) => {
     const path = normalize(new URL(req.url, 'http://x').pathname), file = path.endsWith('/') ? `${path}index.html` : path;
@@ -57,8 +57,16 @@ async function foreign() {
 const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
 /** Where the game from somewhere else is, once there is one */
 let elsewhere = '';
-/** Real games from other addresses are not in the tests, so that a new one changes none of them */
-const NONE = await mkdtemp(join(tmpdir(), 'couch-none-'));
+/**
+ * Of the real games from other addresses only Rotbox is in the tests, so that a new one changes none of them. It is the one for controllers
+ * and nothing else. It is chosen there, but never begun: nobody asks its address.
+ */
+async function others() {
+  const list = await mkdtemp(join(tmpdir(), 'couch-others-'));
+  for (const file of ['rotbox.json', 'rotbox.svg']) await cp(join(ROOT, 'lobby/others', file), join(list, file));
+  return list;
+}
+const NONE = await others();
 /** This name also switches some things on for the tests */
 let version = 'e2e', online = version, server = null;
 const start = () => {

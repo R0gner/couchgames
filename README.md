@@ -11,7 +11,7 @@ A collection of games for people who sit in one room: the picture is on the TV, 
 | **Schätz mal** (`games/guess`) | Guess numbers, places, years and amounts. The closer, the more points. |
 | **Wer flunkert?** (`games/bluff`) | Invent an answer that the others believe, and find the true one. |
 | **Meisterwerk** (`games/painter`) | Paint on the phone, and the group gives points for every picture. |
-| [Rotbox](https://github.com/R0gner/rotbox) | Zombie roguelike for 1 to 4 players, has a repository and sessions of its own so far. |
+| [Rotbox](https://github.com/R0gner/rotbox) | Zombie roguelike for 1 to 4 players, has a repository of its own and is played in the frame of the lobby. |
 
 How it is built is in `docs/architecture.md`, the rules for working on it in `AGENTS.md`.
 

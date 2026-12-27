@@ -3,7 +3,6 @@ import type { Description } from '../sdk/contract';
 import bluff from '../games/bluff/couchgame.json';
 import guess from '../games/guess/couchgame.json';
 import painter from '../games/painter/couchgame.json';
-import rotbox from './rotbox.json';
 
 export interface Listed {
   description: Description;
@@ -21,7 +20,6 @@ export const list: readonly Listed[] = [
   { description: bluff as Description },
   { description: painter as Description },
   ...Object.keys(others).sort().map((file) => others[file]!),
-  { description: rotbox as Description, link: 'https://rotbox.maxkroner.de' },
 ];
 
 /** Games from other addresses. They are always played in a frame. */

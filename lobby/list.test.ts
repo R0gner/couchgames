@@ -27,10 +27,10 @@ test('every description is right, and every game is either played in a frame or 
 });
 
 test('what fits with a TV and phones', () => {
-  expect(shelf(2)).toEqual(['fits guess bluff rotbox', 'few painter']);
-  expect(shelf(5)).toEqual(['fits guess bluff painter', 'many rotbox']);
+  expect(shelf(2)).toEqual(['fits guess bluff', 'few painter']);
+  expect(shelf(5)).toEqual(['fits guess bluff painter']);
   // The TV is off: they are told to open one, or play what has everything on every phone
-  expect(shelf(3, false)).toEqual(['fits guess bluff painter rotbox']);
+  expect(shelf(3, false)).toEqual(['fits guess bluff painter']);
 });
 
 test('only what the server understands is sent', () => {

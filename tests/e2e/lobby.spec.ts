@@ -41,14 +41,6 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await max.goBack();
     await heading(max, 'Was spielen wir, Maximiliane1?');
 
-    // The game with a page of its own can be opened, and says so
-    await max.locator('[data-game=rotbox]').tap();
-    await expect(max.getByText('Hat noch eine eigene Seite: rotbox.maxkroner.de')).toBeVisible();
-    await fine(max, `link-${width}`);
-    await fine(tv, 'tv-link');
-    await expect(tv.locator('.lb-go')).toHaveText('Öffnen');
-    await max.getByRole('button', { name: 'Zurück zum Regal' }).tap();
-
     // Somebody else chooses from now on
     await max.locator('.lb-crew').tap();
     await fine(max, `invite-${width}`);
