@@ -5,8 +5,8 @@ import type { Kind } from '../../server/keep';
 import type { Link } from '../../server/part';
 import type { Language } from '../content';
 import { AWAY, companyOf, phoneOf, type Company } from '../../lobby/company';
-import { fit } from '../../lobby/fits';
-import { problemsOfResult, type Description, type Mode, type Result } from '../../sdk/contract';
+import { CHOICES, fit, modeFor, type Choice } from '../../lobby/fits';
+import { problemsOfResult, type Description, type Result } from '../../sdk/contract';
 import { ROUND_POINTS, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
 import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type Hold, type LobbyView, type Personal, type ServerMessage, type VisitSeat } from '../protocol';
@@ -69,7 +69,7 @@ export interface SavedSession {
   devices?: SavedScreen[];
 }
 /** What people have pointed at in the lobby */
-export interface Shelf { focus: string | null; last: string | null; back: boolean; wishes: Record<PlayerId, string>; /** Whom somebody has handed the choosing to */ chooser: PlayerId | null; modes?: Record<string, Mode> }
+export interface Shelf { focus: string | null; last: string | null; back: boolean; wishes: Record<PlayerId, string>; /** Whom somebody has handed the choosing to */ chooser: PlayerId | null; modes?: Record<string, Choice> }
 /** Who has won what. Nobody is shown it yet, evenings and tournaments will be made of it (#31). */
 export interface Won { game: string; match: string; winners: PlayerId[] }
 const MOST_WON = 200;
@@ -85,7 +85,7 @@ const renew = (saved: SavedSession | OldSession): SavedSession => {
 const HERE_MS = 6000;
 /** Nobody presses anything on a controller that is not seen. So long, because a message on top or a wrong touch is over at once. Together with a tick it is less than two seconds. */
 const HIDDEN_MS = 1500;
-/** After that the next one is the host, until they are back */
+/** After that the next one is the host, until they are back, and nobody waits for them with a game */
 const HOST_MS = 20_000;
 /** A session that nobody is connected to stays this long, one that nobody ever joined only shortly */
 const EMPTY_MS = 45 * 60_000, UNUSED_MS = 60_000;
@@ -94,7 +94,7 @@ const PLAYING_MS = 20 * 60_000;
 /** A forgotten TV does not keep its session for ever */
 const IDLE_MS = 12 * 3600_000;
 
-const isMode = (v: unknown): v is Mode => v === 'couch' || v === 'own';
+const isChoice = (v: unknown): v is Choice => CHOICES.includes(v as Choice);
 const whole = (v: unknown, least: number, most = Number.MAX_SAFE_INTEGER): v is number => Number.isSafeInteger(v) && (v as number) >= least && (v as number) <= most;
 const check = (right: boolean): void => { if (!right) throw new Error('not a session'); };
 
@@ -182,7 +182,7 @@ export class Session {
     this.shelf = {
       focus: game(focus), last: game(last), back: back === true && this.knows(last), chooser: known(chooser) ? chooser! : null,
       wishes: Object.fromEntries(Object.entries(wishes ?? {}).filter(([who, what]) => known(who) && this.knows(what))),
-      modes: Object.fromEntries(Object.entries(modes ?? {}).filter(([game_, mode]) => this.knows(game_) && isMode(mode))),
+      modes: Object.fromEntries(Object.entries(modes ?? {}).filter(([game_, mode]) => this.knows(game_) && isChoice(mode))),
     };
   }
   private knows(game: unknown): game is string { return typeof game === 'string' && (this.frames.includes(game) || this.all.some((d) => d.id === game)); }
@@ -264,6 +264,9 @@ export class Session {
   /** Whoever has pressed something takes a seat, or gets back the one that they had before their controller was gone */
   private sit(screen: Screen, msg: Extract<ClientMessage, { t: 'sit' }>): boolean {
     if (this.play.id) return false;
+    const mine = this.members.find((m) => m.held.some((h) => h.screen === screen.id && h.with === msg.with && (h.with === 'keyboard' || (msg.with === 'controller' && h.pad === msg.pad))));
+    // They were gone when the game began
+    if (mine && this.visit && !this.visit.has(mine.id)) { this.visit.enter(mine.id); return true; }
     if (msg.with === 'keyboard') {
       if (this.members.some((m) => m.held.some((h) => h.with === 'keyboard' && h.screen === screen.id))) return false;
       return this.takeOver((h) => (h.with === 'keyboard' && this.isGone(h.screen, screen) ? { ...h, screen: screen.id } : null)) || this.sitDown({ with: 'keyboard', screen: screen.id });
@@ -282,6 +285,7 @@ export class Session {
     const lost = this.members.filter((m) => !m.held.some((h) => this.screens.has(h)) && m.held.some(to)).sort((a, b) => b.goneAt - a.goneAt)[0];
     if (!lost) return false;
     lost.held = lost.held.map((h) => to(h) ?? h);
+    this.visit?.enter(lost.id);
     this.changed = true;
     this.notice();
     return true;
@@ -362,7 +366,7 @@ export class Session {
     switch (msg.t) {
       case 'start': return this.framed.includes(msg.game) && this.begin(msg.game);
       case 'mode':
-        if (!this.knows(msg.game) || !isMode(msg.mode)) return false;
+        if (!this.knows(msg.game) || !isChoice(msg.mode)) return false;
         this.shelf = { ...this.shelf, modes: { ...this.shelf.modes, [msg.game]: msg.mode } };
         return true;
       case 'free': {
@@ -564,11 +568,12 @@ export class Session {
     if (this.visit || (this.play.id && !this.play.over)) return false;
     const about = this.all.find((d) => d.id === game), fits = about && fit(about, this.company());
     if (fits && !fits.fits.length) return false;
-    const mode = fits?.fits.find((m) => m === this.shelf.modes?.[game]) ?? fits?.fits[0] ?? 'couch';
+    const mode = fits?.fits.find((m) => m === this.shelf.modes?.[game]) ?? fits?.fits[0] ?? 'couch', uses = { ...fits?.[mode]?.uses };
     this.play.end();
     this.play.renewed = false;
-    this.visit = Visit.begin(game, this.language, mode, { ...fits?.[mode]?.uses }, this.random);
-    for (const m of this.members) this.visit.enter(m.id);
+    this.visit = Visit.begin(game, this.language, modeFor(mode), uses, this.random);
+    // Whoever is gone, or left out, can come in later
+    for (const m of this.members) if (fits ? uses[m.id] : this.isAround(m)) this.visit.enter(m.id);
     // Whoever has wished for this one has got it, all other wishes stay
     this.shelf = { ...this.shelf, focus: game, last: game, back: false, wishes: Object.fromEntries(Object.entries(this.shelf.wishes).filter(([, what]) => what !== game)) };
     return true;
@@ -621,12 +626,13 @@ export class Session {
   private around(...screens: readonly Screen[]): Screen[] { return screens.filter((s) => s.link || this.now - s.goneAt < HOST_MS); }
 
   /** What everybody has in their hands. all: also at screens that are gone, for a game that is running. */
-  private hands(all = false): Pick<LobbyView, 'screens' | 'held' | 'phones' | 'watching'> {
+  private hands(all = false): Pick<LobbyView, 'screens' | 'held' | 'phones' | 'watching' | 'gone'> {
     return {
       screens: (all ? this.screens.all : this.around(...this.screens.all)).map(({ id, far }) => ({ id, far })),
       held: Object.fromEntries(this.members.filter((m) => m.held.length).map((m) => [m.id, m.held])),
       phones: Object.fromEntries(this.members.filter((m) => m.token).map((m) => [m.id, m.at])),
       watching: this.members.filter((m) => m.watches).map((m) => m.id),
+      gone: this.members.filter((m) => !this.isAround(m)).map((m) => m.id),
     };
   }
   private company(all = false): Company {

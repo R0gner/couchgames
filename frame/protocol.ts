@@ -1,5 +1,6 @@
 /** Messages between browser and server. All of them are JSON. */
 import type { Mode, Seat as ContractSeat } from '../sdk/contract';
+import type { Choice } from '../lobby/fits';
 import type { Language } from './content';
 import type { PlayerId } from './game';
 import type { FigureId } from './look';
@@ -57,7 +58,7 @@ export type ClientMessage =
   /** Host only, in the old way */
   | { t: 'lobby' }
   /** From the host or from a TV: how a game is played, where both are possible */
-  | { t: 'mode'; game: string; mode: Mode }
+  | { t: 'mode'; game: string; mode: Choice }
   /** From the host or from a TV: the seat of somebody who is gone, or who has no phone, is free again */
   | { t: 'free'; person: PlayerId }
   /** From a screen: the controllers that are connected to it, by their index */
@@ -158,10 +159,12 @@ export interface LobbyView extends SessionView {
   phones: Record<PlayerId, string | null>;
   /** Whose phones shall not be controllers */
   watching: PlayerId[];
+  /** Who has been away for so long that nobody waits for them */
+  gone: PlayerId[];
   /** Whose phone shows the figures to choose from */
   choosing: PlayerId[];
   /** By game: what the host has chosen, where both are possible */
-  modes: Record<string, Mode>;
+  modes: Record<string, Choice>;
   /** The game that the host is looking at, null as long as nobody has looked at any */
   focus: string | null;
   /** The game they have played last */

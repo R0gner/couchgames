@@ -43,6 +43,8 @@ async function foreign() {
   await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
   elsewhere = `http://127.0.0.1:${server.address().port}`;
   const description = JSON.parse(await readFile(join(dir, 'couchgame.json'), 'utf8'));
+  // Like Morituri: at one screen, or everybody on their own device
+  if (/own/.test(version)) description.modes.own = { inputs: ['controller', 'keyboard', 'touch'], perDevice: 4 };
   await writeFile(join(list, `${description.id}.json`), JSON.stringify({ address: `${elsewhere}/`, description }));
   await copyFile(join(dir, description.icon), join(list, `${description.id}${extname(description.icon)}`));
   return list;

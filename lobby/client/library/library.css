@@ -78,6 +78,10 @@
 .lb-mode > .lb-sign + span { flex: 1 1 0; min-width: 0; }
 .lb-mode u + .lb-sign, .lb-mode u + .lb-key { font-size: 2.4rem; margin: 0 0 0 .6rem; }
 .lb-mode u + .lb-key { font-size: 1.75rem; }
+/* Why it is so, and what else there is, below each other */
+.lb-mode.apart u, .lb-pmode.apart u { display: block; margin-left: 0; padding-left: 0; font-weight: 800; }
+.lb-mode.apart > .lb-key, .lb-mode.apart > .lb-sign:last-child { font-size: 2.4rem; margin: 0 0 0 .6rem; }
+.lb-mode.apart > .lb-key { font-size: 1.75rem; }
 .lb-mode u, .lb-pmode u { margin-left: auto; padding-left: .5em; text-underline-offset: .2em; }
 .lb-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 5.2rem; border-radius: 2.6rem; background: var(--ink); color: #fff; font-size: 2.7rem; font-weight: 800; }
 .lb-go .lb-sign { font-size: 3rem; margin-right: 1.1rem; }
@@ -348,6 +352,9 @@
   .phone .lb-reasons { margin: 5px 0; }
   .phone .lb-reason .figure { width: 38px; }
   .phone .lb-reason p { font-size: 20px; line-height: 1.12; }
+  /* Who is far away needs the lines */
+  .lb-far .lb-facts { display: none; }
+  .lb-far .lb-pmode { margin-top: 8px; }
   .lb-helps .lb-cover { display: none; }
   .lb-helps .lb-qr { grid-column: 1; align-self: center; }
   .lb-qr .qr { width: 250px; height: 250px; }

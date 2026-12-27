@@ -43,7 +43,14 @@ export const text = {
   inputs: { controller: 'Controller', keyboard: 'Tastatur', phone: 'Handy' },
   onlyPhone: 'Jeder mit seinem Handy',
   /** For a game that everybody has on their own device, or that all look at together */
-  modes: { couch: 'An diesem Bildschirm', couchFromPhone: 'Alle am großen Bildschirm', couchApart: 'Alle sehen das gleiche Bild', own: 'Jeder am eigenen Gerät' },
+  modes: { couch: 'An diesem Bildschirm', couchFromPhone: 'Alle am großen Bildschirm', couchApart: 'Alle sehen das gleiche Bild', own: 'Jeder am eigenen Gerät',
+    /** Somebody is far away. Names of those. */
+    because: (far: string[]) => `${who(far)} ${far.length === 1 ? 'ist' : 'sind'} weit weg, deshalb spielt jeder am eigenen Gerät`,
+    tv: (far: string[]) => `Am großen Bildschirm, ${who(far)} am eigenen Gerät`,
+    near: (far: string[]) => `Am großen Bildschirm, ohne ${who(far)}`,
+  },
+  ratherScreen: 'Lieber am Bildschirm',
+  onlyThere: 'Das geht nur im selben Zimmer wie die anderen.',
   change: 'ändern',
   go: 'Los geht’s',
   again: 'Noch einmal',

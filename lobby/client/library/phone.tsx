@@ -5,10 +5,10 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useBack } from '../../../frame/client/back';
 import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
-import { modeOf, modeWords } from './big';
+import { changeWords, modeOf, modeWords } from './big';
 import { useInvite } from './invite';
 import { type LibraryGame, type Member, type Send, type State } from './data';
-import type { Fit } from '../../fits';
+import { modeFor, type Fit } from '../../fits';
 import { Facts, Person, Picture, Reasons, Wishes, aboutOf, codeHelps, hostOf, nameOf, needsScreen, say, tagOf, wishesFor } from './parts';
 import { inOneRow, pages, shelves, type Page, type Shelf } from './shelves';
 import { Decor, Sign } from './signs';
@@ -101,7 +101,7 @@ function OpenGame({ state, game, fit, send, onBack }: { state: State; game: Libr
   const toShelf = <Button kind="quiet" onClick={onBack}>{text.toTheShelf}</Button>;
   const words = mode && modeWords(state, mode, fit, true);
   return (
-    <div class={`phone lb-open ${helps ? 'lb-helps' : ''}`}>
+    <div class={`phone lb-open ${helps ? 'lb-helps' : ''} ${fit.apart.length ? 'lb-far' : ''}`}>
       <div class={`lb-cover ${helps ? 'small' : ''}`}><Picture game={game} /></div>
       <div class="lb-about">
         <h1>{nameOf(game)}</h1>
@@ -111,8 +111,8 @@ function OpenGame({ state, game, fit, send, onBack }: { state: State; game: Libr
         {helps && <p class="lb-how">{needsScreen(fit) ? text.openWithCode(state.address, state.code) : text.scan}</p>}
         {game.link && mode && <p class="lb-how">{text.ownPage(game.link)}</p>}
         {mode && !game.link && (fit.fits.length > 1
-          ? <button type="button" class="lb-pmode" onClick={() => send({ t: 'mode', game: id, mode: fit.fits.find((m) => m !== mode)! })}><Sign id={mode} /><span>{words}</span><u>{text.change}</u></button>
-          : <div class="lb-pmode"><Sign id={mode} /><span>{words}</span></div>)}
+          ? <button type="button" class={`lb-pmode ${fit.apart.length ? 'apart' : ''}`} onClick={() => send({ t: 'mode', game: id, mode: fit.fits.find((m) => m !== mode)! })}><Sign id={modeFor(mode)} /><span>{words}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}</button>
+          : <div class="lb-pmode"><Sign id={modeFor(mode)} /><span>{words}</span></div>)}
         {mode && <Button onClick={() => send({ t: 'start', game: id, mode })}>{game.link ? text.open : id === state.last ? text.again : text.go}</Button>}
       </div>
       {helps && <div class="lb-qr"><QrCode address={state.link} /></div>}

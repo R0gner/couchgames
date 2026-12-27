@@ -11,7 +11,7 @@ function fitOf(game: LibraryGame, company: Company, rules: Pick<State, 'phonePad
   const all = fit(game.description, company, rules);
   if (!game.link) return all;
   const reasons = (all.own ?? all.couch)!.reasons.filter((r) => r.why === 'few' || r.why === 'many');
-  return { fits: reasons.length ? [] : ['own'], reasons };
+  return { fits: reasons.length ? [] : ['own'], apart: [], reasons };
 }
 const same = (r: Reason): string => JSON.stringify(r);
 

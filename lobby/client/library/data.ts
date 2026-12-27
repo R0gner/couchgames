@@ -3,7 +3,8 @@
  * answers a Want with a new one. The words are those of the contract (docs/platform.md, sdk/contract.ts).
  */
 import type { FigureId } from '../../../frame/look';
-import type { Description, Mode } from '../../../sdk/contract';
+import type { Description } from '../../../sdk/contract';
+import type { Choice } from '../../fits';
 import type { Company } from '../../company';
 
 export { placeOf, placesOf, type Company, type Device, type Held, type Member } from '../../company';
@@ -31,7 +32,7 @@ export interface State {
   /** By person: the game they would like to play */
   wishes: Readonly<Record<string, string>>;
   /** By game: what the host has chosen, where both are possible */
-  modes: Readonly<Record<string, Mode>>;
+  modes: Readonly<Record<string, Choice>>;
   /** Phones can be controllers */
   phonePads: boolean;
   /** Of the session, to join */
@@ -47,8 +48,8 @@ export interface State {
 export type Want =
   | { t: 'focus'; game: string }
   /** Into the game, everybody */
-  | { t: 'start'; game: string; mode: Mode }
-  | { t: 'mode'; game: string; mode: Mode }
+  | { t: 'start'; game: string; mode: Choice }
+  | { t: 'mode'; game: string; mode: Choice }
   /** null: no wish any more */
   | { t: 'wish'; person: string; game: string | null }
   /** Somebody else chooses from now on */

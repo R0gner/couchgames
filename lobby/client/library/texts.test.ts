@@ -23,3 +23,11 @@ test('one and several, short and long names', () => {
   expect(de.reasonText.full.apart(REASONS.apart, LONG)).toContain('Maximiliane, Gustav-Adolf und Konstantin');
   expect(de.reasonText.shelf.input(REASONS.input, ['Ada'])).toBe('Ada fehlt noch ein Controller, eine Tastatur oder ein Handy');
 });
+test('why everybody plays on their own device, and what else there is', () => {
+  const { de, en } = textsIn;
+  expect(de.text.modes.because(['Anna'])).toBe('Anna ist weit weg, deshalb spielt jeder am eigenen Gerät');
+  expect(de.text.modes.because(['Anna', 'Ben'])).toBe('Anna und Ben sind weit weg, deshalb spielt jeder am eigenen Gerät');
+  expect(de.text.modes.near(LONG)).toBe('Am großen Bildschirm, ohne 3 Leute');
+  expect(en.text.modes.because(['Anna'])).toBe('Anna is far away, so everybody plays on their own device');
+  expect(en.text.modes.tv(['Anna', 'Ben'])).toBe('At the big screen, Anna and Ben on their own devices');
+});

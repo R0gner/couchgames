@@ -5,7 +5,7 @@ import { pick } from '../../../sdk/contract';
 import { Figure } from '../../../frame/client/figures';
 import { language } from '../../../frame/texts/language';
 import type { LibraryGame, Member, State } from './data';
-import type { Fit, Reason } from '../../fits';
+import { modeFor, type Fit, type Reason } from '../../fits';
 import { Sign, type SignId } from './signs';
 import { reasonText, text } from './texts/index';
 
@@ -33,7 +33,7 @@ const WORD_OF: Record<Input, keyof typeof text.inputs> = { controller: 'controll
 export function inputsOf({ description: { modes } }: LibraryGame, fit: Fit, phonePads: boolean): { sign: SignId; words: string } {
   // Everything on one page is only for those who need it, usually it is a game for phones
   const both = !!modes.own?.mixed && !Object.values(fit.couch?.uses ?? {}).some((u) => u.input === 'keyboard');
-  const all = both ? modes.couch!.inputs : Array.from(new Set((Object.keys(modes) as (keyof typeof modes)[]).filter((m) => !fit.fits.length || modes.own?.mixed || fit.fits.includes(m)).flatMap((m) => modes[m]!.inputs)));
+  const all = both ? modes.couch!.inputs : Array.from(new Set((Object.keys(modes) as (keyof typeof modes)[]).filter((m) => !fit.fits.length || modes.own?.mixed || fit.fits.some((c) => modeFor(c) === m)).flatMap((m) => modes[m]!.inputs)));
   if (all.length === 1 && all[0] === 'phone') return { sign: 'phone', words: text.onlyPhone };
   const words = new Set(all.map((i) => text.inputs[WORD_OF[i]]));
   if (phonePads && all.includes('controller')) words.add(text.inputs.phone);

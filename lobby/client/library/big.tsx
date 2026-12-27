@@ -2,15 +2,15 @@
 /** The library on a big screen: the TV or laptop of a room, for controllers, keyboard, mouse and fingers */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { QrCode } from '../../../frame/client/qr';
-import type { Mode } from '../../../sdk/contract';
 import { placesOf, type Held, type Member, type Send, type State } from './data';
-import type { Fit } from '../../fits';
+import { modeFor, type Choice, type Fit } from '../../fits';
+import { around } from '../../company';
 import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
 import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
 import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
-import { Facts, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen } from './parts';
+import { Facts, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
 import { grid, shelves } from './shelves';
@@ -42,14 +42,20 @@ const padAt = (person: Member | undefined, device: string): number | null => { c
 
 const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
 
-export const modeWords = (state: State, mode: Mode, fit: Fit, onPhone = false): string => {
-  const uses = Object.values(fit[mode]?.uses ?? {});
+export const modeWords = (state: State, mode: Choice, fit: Fit, onPhone = false): string => {
+  const uses = Object.values(fit[mode]?.uses ?? {}), far = people(state, fit.apart).map((p) => p.name);
+  if (mode === 'near') return text.modes.near(far);
+  if (mode === 'tv') return text.modes.tv(far);
+  // Nobody at the screen would expect that, unless they have controllers and play there anyway
+  if (mode === 'own' && far.length) return Object.entries(fit.own!.uses).some(([id, u]) => u.input === 'touch' && !fit.apart.includes(id)) ? text.modes.because(far) : text.modes.tv(far);
   if (mode === 'own' || uses.every((u) => u.own)) return text.modes.own;
-  if (placesOf(state.company).length > 1 || uses.some((u) => u.own)) return text.modes.couchApart;
+  if (placesOf(around(state.company)).length > 1 || uses.some((u) => u.own)) return text.modes.couchApart;
   return onPhone ? text.modes.couchFromPhone : text.modes.couch;
 };
+/** On the button that changes it. Where it is not only the other one of two, it says what comes then. */
+export const changeWords = (mode: Choice, fits: readonly Choice[]): string => (mode === 'own' && fits.some((c) => c === 'tv' || c === 'near') ? text.ratherScreen : text.change);
 /** The one that was chosen, as long as it is possible */
-export const modeOf = (state: State, game: string, fits: readonly Mode[]): Mode | undefined => fits.find((m) => m === state.modes[game]) ?? fits[0];
+export const modeOf = (state: State, game: string, fits: readonly Choice[]): Choice | undefined => fits.find((m) => m === state.modes[game]) ?? fits[0];
 
 /** What the line above the shelves takes away from them, as in library.css */
 const NOTICE = 2.2;
@@ -270,13 +276,13 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
             {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'back')} /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}
           </div>
           <div class="lb-in">
-            <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{!helps && <p>{aboutOf(game)}</p>}</div>
+            <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{/* The words about who is far away need the room */}{!helps && !fit.apart.length && <p>{aboutOf(game)}</p>}</div>
             {!helps && <Facts game={game} fit={fit} state={state} />}
             {!mode && <Reasons state={state} fit={fit} />}
             {game.link && mode && <p>{text.ownPage(game.link)}</p>}
             {mode && !game.link && (fit.fits.length > 1
-              ? <button type="button" tabIndex={-1} class={`lb-mode ${at('mode')}`} onClick={byHand(change)}><Sign id={mode} /><span>{modeWords(state, mode, fit)}</span><u>{text.change}</u>{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
-              : <div class="lb-mode"><Sign id={mode} /><span>{modeWords(state, mode, fit)}</span></div>)}
+              ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
+              : <div class="lb-mode"><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}</span></div>)}
             {mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
             {helps && (
               <div class={`lb-code-large ${fit.reasons.length > 1 ? 'less' : ''}`}>

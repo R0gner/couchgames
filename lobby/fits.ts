@@ -3,7 +3,7 @@
  * What they are called is in texts/. The rules are those of docs/platform.md, "The description".
  */
 import type { Description, Input, Mode } from '../sdk/contract';
-import { placeOf, placesOf, type Company, type Member } from './company';
+import { around, placeOf, placesOf, type Company, type Member } from './company';
 
 export type Reason =
   /** Only at one screen, and these are somewhere else */
@@ -19,13 +19,27 @@ export type Reason =
 
 /** What somebody plays with, and at which device the game is shown for it. A phone that is a controller has `phone` as well. */
 export interface Use { input: Input; device: string; phone?: string; /** Everything on one page, while others look at the picture for all */ own?: true }
+/**
+ * How the host can have it played. With somebody far away and a screen that others sit at there are two more than the game has:
+ * tv: everybody on their own device, but whoever is near a screen shares it, with their phones as controllers. For the game it is `own`.
+ * near: only those at the screen, without whoever is far away. For the game it is `couch`.
+ */
+export type Choice = Mode | 'tv' | 'near';
+export const CHOICES: readonly Choice[] = ['couch', 'own', 'tv', 'near'];
+export const modeFor = (choice: Choice): Mode => ({ couch: 'couch', own: 'own', tv: 'own', near: 'couch' } as const)[choice];
+
 export interface Check { reasons: Reason[]; uses: Record<string, Use> }
 export interface Fit {
   /** Only the modes the game has */
   couch?: Check;
   own?: Check;
-  /** The modes that can be played now, the better one first */
-  fits: Mode[];
+  /** Only where they can be chosen */
+  tv?: Check;
+  near?: Check;
+  /** What can be played now, the better one first */
+  fits: Choice[];
+  /** Whoever is so far away that the others cannot simply play at their screen, which they could without them */
+  apart: string[];
   /** Empty if it fits. Otherwise those of the mode that is nearer. */
   reasons: Reason[];
 }
@@ -102,13 +116,19 @@ function mixed(inputs: Input[], own: Own, company: Company, rules: Rules): Check
   return { reasons: without.length ? [{ why: 'input', people: ids(without), needs: inputs }] : [], uses };
 }
 
+/** Where most of them are, and if there are several, where the host is */
+function largest(company: Company): { place: string; people: Member[] } {
+  const places = placesOf(company), host = places.find((r) => r.people.some((p) => p.id === company.host)) ?? places[0]!;
+  return places[0]!.people.length > host.people.length ? places[0]! : host;
+}
+
 function couch(inputs: Input[], company: Company, rules: Rules): Check {
   const places = placesOf(company), reasons: Reason[] = [], uses: Record<string, Use> = {}, screens = new Set(company.devices.filter((d) => d.screen).map((d) => d.place));
   const several = places.length > 1;
   // A second picture somewhere else only works if everybody has their own view: a game with controllers runs on one device
   if (several && !inputs.includes('phone')) {
-    const host = places.find((r) => r.people.some((p) => p.id === company.host)) ?? places[0]!, main = places[0]!.people.length > host.people.length ? places[0]! : host;
-    return { reasons: [{ why: 'apart', people: ids(places.filter((r) => r !== main).flatMap((r) => r.people)) }], uses };
+    const main = largest(company);
+    return { reasons: [{ why: 'apart', people: ids(places.filter((r) => r.place !== main.place).flatMap((r) => r.people)) }], uses };
   }
   const needs: Input[] = several ? ['phone'] : inputs, main = mainOf(inputs, company, rules), without: string[] = [];
   for (const p of company.people) {
@@ -123,9 +143,12 @@ function couch(inputs: Input[], company: Company, rules: Rules): Check {
   return { reasons, uses };
 }
 
-/** Everybody gets a device, and nobody has to leave it for somebody who could go somewhere else */
-function own(inputs: Input[], most: number, company: Company, rules: Rules): Check {
-  const all = new Map(company.people.map((p) => [p.id, ways(p, company, 'own', inputs, rules)])), uses: Record<string, Use> = {};
+const screensFirst = (list: Use[]): Use[] => [...list.filter((w) => w.input !== 'touch'), ...list.filter((w) => w.input === 'touch')];
+
+/** Everybody gets a device, and nobody has to leave it for somebody who could go somewhere else. shared: rather at a screen near them than on their phone. */
+function own(inputs: Input[], most: number, company: Company, rules: Rules, shared = false): Check {
+  const waysOf = (p: Member): Use[] => { const list = ways(p, company, 'own', inputs, rules); return shared ? screensFirst(list) : list; };
+  const all = new Map(company.people.map((p) => [p.id, waysOf(p)])), uses: Record<string, Use> = {};
   const seat = (id: string, seen: Set<string>): boolean => all.get(id)!.some((way) => {
     if (seen.has(way.device)) return false;
     seen.add(way.device);
@@ -148,7 +171,10 @@ function own(inputs: Input[], most: number, company: Company, rules: Rules): Che
 export function assign({ players, modes }: Description, mode: Mode, company: Company, kept: Readonly<Record<string, Use>>, rules: Rules): Record<string, Use> {
   const both = mode === 'couch' ? mixedOf({ modes }) : null, inputs = modes[mode]?.inputs ?? [], most = modes.own?.perDevice ?? 1, uses: Record<string, Use> = {};
   const main = Object.values(kept).find((u) => u.input !== 'phone' && !u.own)?.device ?? mainOf(inputs, company, rules);
-  const waysOf = (p: Member): Use[] => (mode === 'own' ? ways(p, company, 'own', inputs, rules) : couchWays(p, company, inputs, rules, main));
+  // Some of them share a screen with their phones, so whoever comes later does that as well
+  const shared = mode === 'own' && Object.values(kept).some((u) => u.phone);
+  const ownWay = (p: Member): Use[] => { const list = ways(p, company, 'own', inputs, rules); return shared ? screensFirst(list) : list; };
+  const waysOf = (p: Member): Use[] => (mode === 'own' ? ownWay(p) : couchWays(p, company, inputs, rules, main));
   const same = (a: Use, b: Use): boolean => a.input === b.input && a.device === b.device && a.phone === b.phone && a.own === b.own;
   for (const p of company.people) { const was = kept[p.id], way = was && [...waysOf(p), ...(both ? ownWays(p, company, both) : [])].find((w) => same(w, was)); if (way) uses[p.id] = way; }
   if (both) {
@@ -166,9 +192,10 @@ export function assign({ players, modes }: Description, mode: Mode, company: Com
 
 const weight = (reasons: readonly Reason[]): number => reasons.reduce((n, r) => n + ('people' in r ? r.people.length + (r.why === 'apart' ? 100 : 0) : 1), 0);
 
-export function fit({ players, modes }: Description, company: Company, rules: Rules = RULES): Fit {
-  const check = (mode: Mode, inputs: Input[], look: (company: Company) => Check): Check => {
-    const who = playing(company, mode, inputs, rules), are = who.people.length, { reasons, uses } = look(who), number: Reason[] = [];
+export function fit({ players, modes }: Description, all: Company, rules: Rules = RULES): Fit {
+  const company = around(all);
+  const check = (mode: Mode, inputs: Input[], look: (company: Company) => Check, some = company): Check => {
+    const who = playing(some, mode, inputs, rules), are = who.people.length, { reasons, uses } = look(who), number: Reason[] = [];
     if (are < players.min) number.push({ why: 'few', min: players.min, are });
     if (are > players.max) number.push({ why: 'many', max: players.max, are });
     return { reasons: [...reasons, ...number], uses };
@@ -181,7 +208,23 @@ export function fit({ players, modes }: Description, company: Company, rules: Ru
   const order: Mode[] = placesOf(company).length > 1 ? ['own', 'couch'] : ['couch', 'own'];
   const there = order.filter((m) => checks[m]), fits = there.filter((m) => !checks[m]!.reasons.length);
   const near = there.slice().sort((a, b) => weight(checks[a]!.reasons) - weight(checks[b]!.reasons))[0];
-  return { ...checks, fits, reasons: fits.length || !near ? [] : checks[near]!.reasons };
+  const more = both || !modes.own || !modes.couch || order[0] !== 'own' ? { apart: [] } : apart({ inputs: modes.own.inputs, most: modes.own.perDevice }, modes.couch.inputs, fits, checks.own!, company, check, rules);
+  return { ...checks, ...more, fits: [...fits, ...(['tv', 'near'] as const).filter((c) => c in more)], reasons: fits.length || !near ? [] : checks[near]!.reasons };
+}
+
+type Look = (mode: Mode, inputs: Input[], look: (company: Company) => Check, some?: Company) => Check;
+/** Somebody is far away, so it is proposed that everybody plays on their own device. What else those at the screen can do. */
+function apart(own_: { inputs: Input[]; most: number }, couchInputs: Input[], fits: readonly Choice[], usual: Check, company: Company, check: Look, rules: Rules): Pick<Fit, 'apart' | 'tv' | 'near'> {
+  const main = largest(company), at = main.people.map((p) => p.id), near = check('couch', couchInputs, (who) => couch(couchInputs, who, rules), { ...company, people: main.people });
+  if (fits.includes('couch') || !fits.includes('own') || near.reasons.length) return { apart: [] };
+  const out = { apart: company.people.filter((p) => !at.includes(p.id)).map((p) => p.id) };
+  const sits = ({ uses }: Check): boolean => at.every((id) => uses[id]?.input !== 'touch' || !near.uses[id]);
+  // They all have a real controller or the keyboard, so they are at the screen anyway
+  if (sits(usual)) return at.length > 1 ? out : { apart: [] };
+  const tv = check('own', own_.inputs, (who) => own(own_.inputs, own_.most, who, rules, true));
+  if (!tv.reasons.length && sits(tv)) return { ...out, tv };
+  // Too many for one device. Whoever chooses cannot leave themselves out.
+  return company.host && at.includes(company.host) ? { ...out, near } : out;
 }
 
 /** Whether somebody who is not in the running game could be in it, and what is missing. Only an estimate for the page, the server decides. */
