@@ -52,15 +52,21 @@ function Intro() {
   );
 }
 
-/** From the last place to the first. The best one hangs in gold. */
-function Wall({ session, view }: Props) {
-  const count = view.wall.length, best = view.wall[0]?.points;
+/** One sound for each picture that is hung up */
+export function useHanging(view: ScreenView): void {
+  const count = view.wall.length;
   useEffect(() => {
     // Came back later, everything hangs there already
     if (view.step) return;
     const timers = view.wall.map((_, i) => window.setTimeout(() => play(i === count - 1 ? 'answer' : 'guess'), TIME.before + i * TIME.each));
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
+}
+
+/** From the last place to the first. The best one hangs in gold. */
+function Wall({ session, view }: Props) {
+  const count = view.wall.length, best = view.wall[0]?.points;
+  useHanging(view);
   const seats = view.wall.map((h) => ({ h, p: session.players.find((x) => x.id === h.id) })).filter((x) => x.p);
   return (
     <div class="screen mw mw-hall">
@@ -111,10 +117,16 @@ function End({ session, view }: Props) {
   );
 }
 
-export function Screen({ session, view }: Props) {
-  const { phase, n, nth, done } = view, players = session.players, count = useRef(done.length);
+/** What everybody hears, wherever the picture for all is */
+export function useSounds({ phase, n, nth, done }: ScreenView): void {
+  const count = useRef(done.length);
   useEffect(() => { if (phase === 'paint') play('question'); if (phase === 'rate') play('guess'); }, [phase, n, nth]);
   useEffect(() => { if (done.length > count.current) play('done'); count.current = done.length; }, [done.length]);
+}
+
+export function Screen({ session, view }: Props) {
+  const { phase, n, nth, done } = view, players = session.players;
+  useSounds(view);
   switch (phase) {
     case 'intro': return <Intro />;
     case 'show': return <Wall key={n} session={session} view={view} />;

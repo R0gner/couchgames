@@ -56,7 +56,8 @@ jobs:
           - { part: own, only: '--project=games own.spec' }
           - { part: own-guess-1, only: '--project=games own-guess.spec --grep "eight people"' }
           - { part: own-guess-2, only: '--project=games own-guess.spec --grep-invert "eight people"' }
-          - { part: others, only: '--grep-invert "(own|own-guess|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
+          - { part: own-painter, only: '--project=games own-painter.spec' }
+          - { part: others, only: '--grep-invert "(own|own-guess|own-painter|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

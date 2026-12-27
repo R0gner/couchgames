@@ -21,7 +21,7 @@ export const text = {
   rateTv: 'Gebt auf dem Handy eine Zahl von 1 bis 10',
   worst: '1 ist schwach, 10 ist super',
   rated: (n: number) => `${n}! Du kannst noch ändern.`,
-  own: 'Das ist deins, zählt nicht mit.',
+  yours: 'Das ist deins, zählt nicht mit.',
   picture: (n: number, of: number) => `Bild ${n} von ${of}`,
 
   average: (n: number) => `Im Schnitt ${String(Math.round(n * 10) / 10).replace('.', ',')}`,
@@ -49,4 +49,14 @@ export const text = {
   again: 'Nochmal',
   other: 'Anderes Spiel',
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
+
+  /** Everything on one page, there is no TV and maybe no phone */
+  own: {
+    intro: ['Alle malen dasselbe, jeder für sich.', 'Dann seht ihr jedes Bild, aber nicht, von wem es ist.', 'Jeder gibt jedem Bild eine Zahl von 1 bis 10.'],
+    soon: 'Gleich steht hier, was du malen sollst.',
+    empty: 'Mal hier',
+    people: (n: number) => `${n} Leute`,
+    you: 'Du',
+    place: (n: number, average: string) => `Platz ${n}, ${average.charAt(0).toLowerCase()}${average.slice(1)}`,
+  },
 };

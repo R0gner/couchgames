@@ -10,7 +10,7 @@ test('what fits is on top, below it one shelf for every reason', () => {
   const four = list('couch', 4);
   expect(four.map((s) => [s.reason?.why ?? null, s.entries.map((e) => e.id)])).toEqual([[null, ['rotbox']], ['input', ['guess', 'bluff', 'painter']]]);
   // Not the same people everywhere: somebody far away needs no phone where everything is on one page
-  expect(list('mixed', 12).map((s) => s.reason?.why ?? null)).toEqual([null, 'input', 'apart', 'input']);
+  expect(list('mixed', 12).map((s) => s.reason?.why ?? null)).toEqual([null, 'input', 'input', 'apart']);
 });
 test('the last one is in front, if it fits', () => {
   expect(list('phones', 4, 'bluff')[0]!.entries.map((e) => e.id)).toEqual(['bluff', 'rotbox', 'guess', 'painter']);

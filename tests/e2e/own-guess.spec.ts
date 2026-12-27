@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { shapeList } from '../../games/guess/draw/shapes';
 import { hash } from '../../games/guess/shared';
-import { bots, inGame, inside, listen, problems, shot, start, without, wrong, type View } from './helpers';
+import { atRest, bots, inGame, inside, listen, problems, shot, start, studio, without, wrong, type View } from './helpers';
 
 const fits = async (page: View, what: string): Promise<void> => {
   // Five digits beside each other are 61 wide on the narrowest phone, and as high as everything else
@@ -27,9 +27,6 @@ const fits = async (page: View, what: string): Promise<void> => {
   }), what).toEqual([]);
 };
 
-/** Only where everything comes to rest is looked at */
-const atRest = (page: View): Promise<unknown> => page.addStyleTag({ content: '*, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }' });
-
 interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; scene?: object; shape?: string }
 /** The longest there may be (questions/limits.test.ts), and what the eight have answered */
 interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }
@@ -52,24 +49,6 @@ const cases = (english: boolean): Case[] => {
     { name: 'word', q: { kind: 'word', text: `${ask(46)} ...` }, values: Array.from({ length: 8 }, (_, i) => (i % 2 ? long(80, '.', english ? EN : DE) : long(18, '.', english ? EN : DE))), answer: { value: english ? 'than never to have loved at all' : 'aber dürfen hab ich mich nicht getraut', fact } },
   ].map((c) => (c.q.options ? { ...c, values: c.values.map((v) => c.q.options![v as number]), answer: { ...c.answer, value: c.q.options[0] } } : c)) as Case[];
 };
-
-/** From take() on the page only gets what the test shows it, with the people who are really there */
-async function studio(page: Page): Promise<{ /** Who is there, whoever holds the page first */ take(): string[]; show(picture: object, view: object): void }> {
-  let last: Record<string, unknown> | null = null, taken = false, send = (_: string): void => undefined;
-  await page.routeWebSocket(/\/ws\?rounds/, (ws) => {
-    const server = ws.connectToServer();
-    send = (m) => ws.send(m);
-    server.onMessage((data) => {
-      const m = JSON.parse(String(data)) as Record<string, unknown>;
-      if (m.t === 'state') last = m;
-      if (m.t !== 'state' || !taken) ws.send(data);
-    });
-  });
-  return {
-    take: () => { taken = true; const you = Object.keys(last!.phones as object)[0]!; return [you, ...(last!.session as { players: { id: string }[] }).players.map((p) => p.id).filter((id) => id !== you)]; },
-    show: (picture, view) => { const you = Object.keys(last!.phones as object)[0]!; send(JSON.stringify({ ...last, screen: picture, phones: { [you]: view } })); },
-  };
-}
 
 const SIZES = [[360, 560, 'upright', false], [640, 320, 'lying', false], [1280, 720, 'laptop', false], [412, 850, 'tall', false], [844, 390, 'wide', false], [360, 560, 'English', true]] as const;
 for (const [width, height, name, english] of SIZES) {

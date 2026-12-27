@@ -19,6 +19,14 @@
       "inputs": [
         "phone"
       ]
+    },
+    "own": {
+      "inputs": [
+        "touch",
+        "keyboard"
+      ],
+      "perDevice": 1,
+      "mixed": true
     }
   },
   "minutes": 15

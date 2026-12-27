@@ -1,11 +1,20 @@
 /** Painting on the phone. Nothing that was painted gets lost: every stroke is sent at once, and again until the server says that it has it. */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Button } from '../../../frame/client/parts';
 import { BRUSHES, MOST_POINTS, MOST_STROKES, PAINTS, PAPER, SEND_POINTS, STROKE_POINTS, pathOf, pointsOf, strokeOf, type Picture, type Point, type Stroke } from '../picture';
 import type { Move, PhoneView } from '../rules';
 import { text } from '../texts/index';
 
-interface Props { view: PhoneView; move(move: Move): void }
+interface Props {
+  view: PhoneView;
+  move(move: Move): void;
+  /** On one page (#33) the time stands with the task, and everybody only where they take nothing away from the paper */
+  own?: { time: ComponentChildren; faces: ComponentChildren; people: number; empty: string };
+}
+
+/** So much the faces need below the paper, beside it, and each of them there */
+const BELOW = 52, BESIDE = 64, EACH = 44;
 
 /** Points closer than this are the same place */
 const NEAR = 4;
@@ -26,10 +35,10 @@ function draw(ctx: CanvasRenderingContext2D, s: Stroke): void {
   ctx.stroke(new Path2D(pathOf(s.p)));
 }
 
-export function Easel({ view, move }: Props) {
+export function Easel({ view, move, own }: Props) {
   const [paint, setPaint] = useState(last.c), [brush, setBrush] = useState(last.b);
   const [count, setCount] = useState(0);
-  const [size, setSize] = useState(0);
+  const [box, setBox] = useState({ width: 0, height: 0 }), size = Math.floor(Math.min(box.width, box.height));
   const [touched, setTouched] = useState(false);
   const space = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), live = useRef<HTMLCanvasElement>(null);
   const it = useRef({
@@ -105,7 +114,7 @@ export function Easel({ view, move }: Props) {
   // As large as the space allows, and square, so that it looks the same on every phone
   useLayoutEffect(() => {
     const el = space.current!;
-    const measure = () => setSize(Math.floor(Math.min(el.clientWidth, el.clientHeight)));
+    const measure = () => setBox({ width: el.clientWidth, height: el.clientHeight });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -175,19 +184,22 @@ export function Easel({ view, move }: Props) {
     send();
     move({ t: 'done' });
   };
+  const below = !!own && box.height - size >= BELOW, beside = !!own && !below && box.width - size >= BESIDE && box.height >= own.people * EACH;
+  const place = { left: `${beside ? Math.max(box.width / 2, BESIDE + size / 2) : box.width / 2}px`, top: `${(box.height - (below ? BELOW : 0)) / 2}px` };
   const pixels = Math.round(size * Math.min(3, window.devicePixelRatio || 1));
 
   return (
     <div class="mw-easel">
-      <h1 class={view.thing.length > 24 ? 'long' : ''}>{view.thing}</h1>
+      <header>{own?.time}<h1 class={view.thing.length > 24 ? 'long' : ''}>{view.thing}</h1></header>
       <div class="mw-space" ref={space}>
-        <div class="mw-sheet" style={{ width: `${size}px`, height: `${size}px` }}>
+        <div class="mw-sheet" style={{ ...place, width: `${size}px`, height: `${size}px` }}>
           <canvas ref={base} width={pixels} height={pixels} />
           {/* Some browsers scroll in spite of touch-action, unless the touch itself is refused */}
           <canvas ref={live} width={pixels} height={pixels} class="mw-live" onPointerDown={down} onPointerMove={onMove} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}
             onTouchStart={(e) => e.preventDefault()} onTouchMove={(e) => e.preventDefault()} />
-          {!count && !touched && <p>{text.empty}</p>}
+          {!count && !touched && <p>{own?.empty ?? text.empty}</p>}
         </div>
+        {(below || beside) && <div class={below ? 'mw-below' : 'mw-beside'}>{own!.faces}</div>}
       </div>
       <div class="mw-paints">
         {PAINTS.map((color, i) => (

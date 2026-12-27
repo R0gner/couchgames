@@ -23,7 +23,7 @@ export const text: typeof german = {
   rateTv: 'Give it a number from 1 to 10 on your phone',
   worst: '1 is weak, 10 is great',
   rated: (n: number) => `${n}! You can still change it.`,
-  own: 'This is yours, it does not count.',
+  yours: 'This is yours, it does not count.',
   picture: (n: number, of: number) => `Picture ${n} of ${of}`,
 
   average: (n: number) => `Average ${Math.round(n * 10) / 10}`,
@@ -51,4 +51,13 @@ export const text: typeof german = {
   again: 'Again',
   other: 'Another game',
   hostDecides: (name: string) => `${name} decides what comes next.`,
+
+  own: {
+    intro: ['Everybody paints the same thing, each on their own.', 'Then you see every picture, but not who painted it.', 'Everybody gives every picture a number from 1 to 10.'],
+    soon: 'What to paint will be here in a moment.',
+    empty: 'Paint here',
+    people: (n: number) => `${n} people`,
+    you: 'You',
+    place: (n: number, average: string) => `Number ${n}, ${average.charAt(0).toLowerCase()}${average.slice(1)}`,
+  },
 };

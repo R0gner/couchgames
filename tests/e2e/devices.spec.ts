@@ -203,14 +203,15 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   const open = await tv.locator('.lb-panel').getAttribute('data-open');
   await far.keyboard.press('ArrowRight');
   await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', open!);
-  await expect(max.getByRole('heading', { name: /fehlt noch ein Handy$/ })).toBeVisible();
+  // With a computer of their own they need no phone, everything is on one page there
+  await expect(max.getByRole('heading', { name: /fehlt noch/ })).toHaveCount(0);
   const phone = listen(await (await phoneContext(browser)).newPage());
   await phone.goto(`/#${code}.s2`);
   await phone.locator('[data-person=p2]').tap();
   await phone.locator('#name').fill('Cem');
   await phone.getByRole('button', { name: 'Mitspielen' }).tap();
   await expect(tv.locator('.lb-room.away .lb-seat')).toHaveCount(1);
-  await expect(max.getByRole('heading', { name: /fehlt noch ein Handy$/ })).toHaveCount(0);
+  await expect(max.getByRole('heading', { name: /fehlt noch/ })).toHaveCount(0);
   await choose(max, 'Schätz mal');
   for (const page of [tv, max, far, phone]) await expect(page.locator('iframe.visit')).toBeVisible();
 });

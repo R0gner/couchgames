@@ -148,15 +148,24 @@ test('a TV whose screen may go dark says so, and nothing is in its way', async (
   await fine(tv, 'plug-en');
 });
 
-test('without a TV the phones say what is missing, and it comes back by itself', async ({ browser }) => {
+test('without a TV everything is on the phones, and it comes back by itself', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max');
-  await expect(max.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
+  await max.locator('.lb-crew').tap();
+  await max.getByRole('button', { name: 'Über mich' }).tap();
+  // Only somebody with a TV in the room can be away from it
+  const near = max.getByRole('button', { name: 'Ich bin woanders' });
+  await expect(near).toBeVisible();
   await tv.close();
-  await expect(max.getByRole('heading', { name: 'Max fehlt noch ein Bildschirm' })).toBeVisible({ timeout: 15_000 });
+  await expect(near).toHaveCount(0, { timeout: 15_000 });
+  await max.getByRole('button', { name: 'Zurück' }).tap();
+  await expect(max.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
+  await expect(max.getByRole('heading', { name: /Bildschirm/ })).toHaveCount(0);
   await fine(max, 'no-tv');
+  await max.locator('.lb-crew').tap();
+  await max.getByRole('button', { name: 'Über mich' }).tap();
   const page = listen(await (await browser.newContext()).newPage());
   await page.goto(`/#tv-${code}`);
-  await expect(max.getByRole('heading', { name: 'Max fehlt noch ein Bildschirm' })).toHaveCount(0);
+  await expect(near).toBeVisible();
 });
 
 test('two take the same figure: the second one is told', async ({ browser }) => {

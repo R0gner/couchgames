@@ -17,7 +17,7 @@ import { Paper } from './show';
 type Props = PhoneProps<PhoneView>;
 
 /** Goes on without the others, asked twice: nobody shall lose their turn by a wrong tap */
-function Skip({ label, question, onYes }: { label: string; question: string; onYes(): void }) {
+export function Skip({ label, question, onYes }: { label: string; question: string; onYes(): void }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <Button kind="second" onClick={() => setSure(true)}>{label}</Button>;
   return (
@@ -71,7 +71,7 @@ function Rate({ view, move }: Props) {
             </Picture>
           </div>
         </div>
-        <p>{view.own ? text.own : words}</p>
+        <p>{view.own ? text.yours : words}</p>
         <div class="mw-numbers">
           {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
             <button key={n} type="button" class={n === view.rated ? 'chosen' : ''} aria-pressed={n === view.rated} onClick={() => move({ t: 'rate', n: view.n, nth: view.nth, value: n })}>{n}</button>

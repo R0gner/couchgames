@@ -263,3 +263,27 @@ export async function withPads(browser: Browser, count: number): Promise<WithPad
   const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const)));
   return { page, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
 }
+
+/** Only where everything comes to rest is looked at */
+export const atRest = (page: View): Promise<unknown> => page.addStyleTag({ content: '*, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }' });
+
+/** From take() on the page only gets what the test shows it, with the people who are really there */
+export async function studio(page: Page): Promise<{ /** Who is there, whoever holds the page first */ take(): string[]; /** people: only these are there, everybody if it is left out */ show(picture: object, view: object, people?: readonly string[]): void }> {
+  let last: Record<string, unknown> | null = null, taken = false, send = (_: string): void => undefined;
+  await page.routeWebSocket(/\/ws\?rounds/, (ws) => {
+    const server = ws.connectToServer();
+    send = (m) => ws.send(m);
+    server.onMessage((data) => {
+      const m = JSON.parse(String(data)) as Record<string, unknown>;
+      if (m.t === 'state') last = m;
+      if (m.t !== 'state' || !taken) ws.send(data);
+    });
+  });
+  return {
+    take: () => { taken = true; const you = Object.keys(last!.phones as object)[0]!; return [you, ...(last!.session as { players: { id: string }[] }).players.map((p) => p.id).filter((id) => id !== you)]; },
+    show: (picture, view, people) => {
+      const you = Object.keys(last!.phones as object)[0]!, session = last!.session as { players: { id: string }[] };
+      send(JSON.stringify({ ...last, session: { ...session, players: session.players.filter((p) => !people || people.includes(p.id)) }, screen: picture, phones: { [you]: view } }));
+    },
+  };
+}
