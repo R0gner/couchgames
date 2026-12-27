@@ -100,23 +100,26 @@ test('everything on the TV by keyboard alone: look, hand over, the settings, sta
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max');
   await join(browser, code, 'Ute');
   const on = (what: string) => expect(tv.locator(what)).toHaveClass(/\bon\b/);
+  /** However many games are in between: the list grows, and what fits these two changes with it */
+  const walk = async (key: string, to: string) => {
+    for (let n = 0; n < 12 && !await tv.locator(`${to}.on`).count(); n++) { await tv.keyboard.press(key); await tv.waitForTimeout(100); }
+    await expect(tv.locator(`${to}.on`)).toBeVisible();
+  };
   await on('[data-game=guess]');
   await tv.keyboard.press('ArrowRight');
   await on('[data-game=bluff]');
   await max.locator('[data-game=bluff]').tap();
-  for (const key of ['ArrowRight', 'ArrowRight']) await tv.keyboard.press(key);
-  await on('.lb-go');
-  await tv.keyboard.press('ArrowUp');
-  await on('.lb-more');
+  // A game that can be played in several ways has them above its start
+  await walk('ArrowRight', ':is(.lb-mode, .lb-go)');
+  await walk('ArrowDown', '.lb-go');
+  await walk('ArrowUp', '.lb-more');
   await tv.keyboard.press('Enter');
   await expect(tv.getByRole('dialog')).toContainText('Ganzer Bildschirm');
   await tv.keyboard.press('ArrowUp');
   await expect(tv.locator('.lb-list .no')).toHaveClass(/\bon\b/);
   await tv.keyboard.press('Enter');
   await expect(tv.getByRole('dialog')).toHaveCount(0);
-  await tv.keyboard.press('ArrowLeft');
-  await tv.keyboard.press('ArrowLeft');
-  await on('[data-game=bluff]');
+  await walk('ArrowLeft', '[data-game=bluff]');
   await tv.keyboard.press('Enter');
   await expect(tv.locator('iframe.visit')).toBeVisible();
   await expect(max.locator('iframe.visit')).toBeVisible();
