@@ -3,6 +3,10 @@ import type { ClientMessage, ErrorCode, ServerMessage, LobbyView, Unclaimed } fr
 import { Line } from './line';
 
 type Plain<T> = T extends unknown ? Omit<T, 'build'> : never;
+/** From phones that are controllers and back. Many times per second, so it goes past the state of the page. */
+export type Quick = Extract<ServerMessage, { t: 'pad' | 'wire' }>;
+/** Gives back how to stop */
+export type Listen = (hear: (m: Quick) => void) => () => void;
 /** What is said first: who we are */
 export type Hello = Plain<Extract<ClientMessage, { build: string }>>;
 
@@ -18,6 +22,9 @@ export interface Handlers {
 
 export class Connection {
   private readonly line: Line<ClientMessage, ServerMessage>;
+  private static readonly hearing = new Set<(m: Quick) => void>();
+  /** Also for a connection that comes later: a page has one after the other */
+  static readonly listen: Listen = (hear) => { Connection.hearing.add(hear); return () => { Connection.hearing.delete(hear); }; };
 
   constructor(private hello: Hello, private readonly on: Handlers) {
     this.line = new Line('/ws', { hello: () => this.hello, message: (m) => this.receive(m), lost: () => this.on.online(false) });
@@ -35,6 +42,7 @@ export class Connection {
       case 'state': this.on.state(m.session, m.view); return;
       case 'seen': this.on.seen(m.ids); return;
       case 'error': this.close(); this.on.error(m.code, m.build); return;
+      case 'pad': case 'wire': Connection.hearing.forEach((hear) => hear(m)); return;
       case 'beat': return;
     }
   }

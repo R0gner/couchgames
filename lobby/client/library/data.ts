@@ -32,7 +32,7 @@ export interface State {
   wishes: Readonly<Record<string, string>>;
   /** By game: what the host has chosen, where both are possible */
   modes: Readonly<Record<string, Mode>>;
-  /** Phones can be controllers (#30) */
+  /** Phones can be controllers */
   phonePads: boolean;
   /** Of the session, to join */
   code: string;

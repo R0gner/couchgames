@@ -1,7 +1,7 @@
 /** A game in a frame that fills the window, and what the lobby lays over it: the curtain, the way out, the code for those who come late. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { watchPads } from '../../lobby/client/library/pads';
+import { setRemote, watchPads } from '../../lobby/client/library/pads';
 import { elsewhere, list, pageOf } from '../../lobby/list';
 import { pick, type Group, type Leaving, type Role, type Seat, type Start } from '../../sdk/contract';
 import { ALLOW, SANDBOX } from '../../sdk/frame';
@@ -9,10 +9,13 @@ import { COLORS } from '../colors';
 import type { ClientMessage, LobbyView } from '../protocol';
 import { text } from '../texts/index';
 import { language } from '../texts/language';
+import { REST } from '../remote';
 import { useBack } from './back';
 import { useButtons } from './buttons';
+import { Connection } from './connection';
 import { GameFrame } from './gameframe';
 import { sit } from './pads';
+import { PadTaker } from './padtake';
 import { Button, Message } from './parts';
 import { pictureOf } from './picture';
 import { allowSound, soundReady } from './sound';
@@ -106,6 +109,25 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     return () => t.close();
   }, []);
   useEffect(() => { talk.current?.group(groupOf(now.current), seatsOf(now.current)); }, [visit.revision, JSON.stringify(visit.seats)]);
+
+  // Phones that are controllers here
+  const remote = visit.seats.flatMap((s) => (s.pad === null ? s.person : [])).join(), taker = useRef<PadTaker | null>(null);
+  useEffect(() => {
+    if (kind === 'phone') return;
+    const t = new PadTaker((person, state) => {
+      setRemote(person, state);
+      // What is pressed for a question of the lobby is not for the game
+      talk.current?.pad(person, covered.current ? REST : state);
+    }, (person, wire) => send({ t: 'wire', person, wire }));
+    taker.current = t;
+    const stop = Connection.listen((m) => { if (m.person) { if (m.t === 'pad') t.take(m.person, m.pad); else t.wire(m.person, m.wire); } });
+    return () => { stop(); t.close(); taker.current = null; };
+  }, []);
+  useEffect(() => {
+    const people = remote.split(',').filter(Boolean);
+    taker.current?.only(people);
+    return () => people.forEach((p) => setRemote(p, null));
+  }, [remote]);
 
   const over = asking || stuck;
   useButtons(asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));

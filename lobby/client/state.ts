@@ -2,7 +2,7 @@
 import { useMemo } from 'preact/hooks';
 import type { ClientMessage, LobbyView, Personal } from '../../frame/protocol';
 import { companyOf } from '../company';
-import type { Rules } from '../fits';
+import { RULES } from '../fits';
 import { list } from '../list';
 import type { LibraryGame, State, Want } from './library/data';
 
@@ -16,8 +16,6 @@ export const library: readonly LibraryGame[] = list.map(({ description, link }) 
   return { description, icon: picture ?? iconOf(description.id), picture, color: COLORS[description.id] ?? '#cdb9ea', link };
 });
 export const gameOf = (id: string): LibraryGame | undefined => library.find((g) => g.description.id === id);
-/** Phones cannot be controllers yet (#30) */
-export const RULES: Rules = { phonePads: false };
 
 export const address = (): string => `${location.host}${location.pathname}`.replace(/\/$/, '');
 /** at: a screen that somebody far away has for themselves. Whoever scans its code is there as well. */
@@ -26,9 +24,9 @@ export const joinLink = (code: string, at?: string): string => `${location.origi
 export const isFar = ({ screens, screen }: LobbyView): boolean => screens.some((s) => s.id === screen && s.far);
 
 export function useLibrary(session: LobbyView): State {
-  const { players, host, screens, held, phones, focus, last, back, wishes, modes, code, screen } = session;
+  const { players, host, screens, held, phones, watching, focus, last, back, wishes, modes, code, screen } = session;
   // The server sends everything anew after every change, but most of it stays the same
-  const who = JSON.stringify([players, host, screens, held, phones]);
+  const who = JSON.stringify([players, host, screens, held, phones, watching]);
   const company = useMemo(() => companyOf(session), [who]);
   return { games: library, company, focus, last, back, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined) };
 }

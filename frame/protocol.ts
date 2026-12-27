@@ -27,7 +27,9 @@ export type Personal =
   | { t: 'look'; look: string }
   | { t: 'name'; name: string }
   /** What somebody would like to play. null: nothing any more. */
-  | { t: 'wish'; game: string | null };
+  | { t: 'wish'; game: string | null }
+  /** Whether their phone may be a controller. If not they only wish and watch. */
+  | { t: 'controller'; on: boolean };
 
 export type ClientMessage =
   /** A TV that begins a new evening */
@@ -68,6 +70,10 @@ export type ClientMessage =
   | { t: 'in'; visit: string }
   /** What a game in a frame has said about a match. Every device may bring it, the first one counts. */
   | { t: 'result'; visit: string; result: unknown }
+  /** From a phone that is a controller, for the screen where the game runs. What is in it: frame/remote.ts. The server only hands it on. */
+  | { t: 'pad'; pad: string }
+  /** To connect the two directly. person: whom the answer of a screen is for. */
+  | { t: 'wire'; wire: string; person?: PlayerId }
   /** Something for the game */
   | { t: 'move'; move: unknown };
 
@@ -98,6 +104,8 @@ export interface VisitView {
   seats: VisitSeat[];
   /** This device shows the game: the picture for all, or whatever its people play with */
   shown: boolean;
+  /** This phone is a controller for a screen */
+  pad: boolean;
 }
 export type VisitSeat = Pick<ContractSeat, 'person' | 'key' | 'input' | 'pad'>;
 
@@ -138,6 +146,8 @@ export interface LobbyView extends SessionView {
   held: Record<PlayerId, Hold[]>;
   /** Everybody who has a phone, and the screen whose code it has scanned */
   phones: Record<PlayerId, string | null>;
+  /** Whose phones shall not be controllers */
+  watching: PlayerId[];
   /** By game: what the host has chosen, where both are possible */
   modes: Record<string, Mode>;
   /** The game that the host is looking at, null as long as nobody has looked at any */
@@ -159,6 +169,9 @@ export type ServerMessage =
   | { t: 'state'; session: LobbyView; view: unknown }
   /** For the TV to keep: questions this household has seen */
   | { t: 'seen'; ids: string[] }
+  /** person: whose phone it was, left out if a screen has answered */
+  | { t: 'pad'; person: PlayerId; pad: string }
+  | { t: 'wire'; person?: PlayerId; wire: string }
   /** Now and then, so that a page notices a dead connection */
   | { t: 'beat' }
   | { t: 'error'; code: ErrorCode; build?: string };

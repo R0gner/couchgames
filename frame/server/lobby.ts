@@ -60,6 +60,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
       message(message) {
         const msg = message as ClientMessage;
         if (!session) { enter(msg, house.now()); return; }
+        if (msg.t === 'pad' || msg.t === 'wire') { if (!member || member.link === link) session.relay(member ?? link, msg); return; }
         if (msg.t === 'result') { session.result(link, msg.visit, msg.result); return; }
         if (!member) { session.onScreen(link, msg, house.now()); return; }
         if (member.link !== link) return; // late mail from before a reconnect

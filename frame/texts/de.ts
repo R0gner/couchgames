@@ -80,6 +80,15 @@ export const text = {
   noRoom: 'Gerade ist kein Platz frei.',
   playsThere: (game: string) => `Du spielst ${game} am großen Bildschirm.`,
   playNoMore: 'Nicht mehr mitspielen',
+  pad: {
+    title: (game: string) => `Dein Handy ist der Controller für ${game}`,
+    move: 'Bewegen', look: 'Umsehen', stop: 'Aufhören',
+    /** As they are called on most controllers, by their place in the standard Gamepad */
+    buttons: ['A', 'B', 'X', 'Y', 'L', 'R', 'ZL', 'ZR'] as readonly string[],
+    menus: { 0: 'OK', 1: 'Zurück', 9: 'Menü' } as Readonly<Record<number, string>>,
+  },
+  watchOnly: 'Handy nicht als Controller',
+  padToo: 'Handy als Controller',
   ownDevices: (game: string) => `Alle spielen ${game} am eigenen Gerät.`,
   otherScreen: (game: string) => `${game} läuft auf einem anderen Bildschirm.`,
   soundOffer: 'Für den Ton einmal hier klicken',

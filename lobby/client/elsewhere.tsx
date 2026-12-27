@@ -9,15 +9,20 @@ import { nameOf } from '../../frame/client/visit';
 import type { ClientMessage, LobbyView, Seat } from '../../frame/protocol';
 import { text } from '../../frame/texts/index';
 import { companyOf } from '../company';
-import { entry } from '../fits';
+import { RULES, entry } from '../fits';
 import { reasonText } from './library/texts/index';
-import { RULES, gameOf, isFar } from './state';
+import { gameOf, isFar } from './state';
 
 interface OutsideProps { session: LobbyView; send(m: ClientMessage): void }
 
 /** The way in for this person, or why there is none */
 function In({ session, person, send }: OutsideProps & { person: Seat }) {
   const { id, game, mode, people } = session.visit!, about = gameOf(game)?.description, can = about ? entry(about, mode, companyOf(session), people, person.id, RULES) : 'yes';
+  // They had only wanted to watch. Now they want to play.
+  const company = companyOf(session), without = { ...company, people: company.people.map((p) => ({ ...p, watches: false })) };
+  if (about && can === 'input' && session.watching.includes(person.id) && entry(about, mode, without, people, person.id, RULES) === 'yes') return (
+    <Button onClick={() => { send({ t: 'controller', on: true }); send({ t: 'in', visit: id }); }}>{text.playToo}</Button>
+  );
   switch (can) {
     case 'yes': return <Button onClick={() => send({ t: 'in', visit: id })}>{text.playToo}</Button>;
     case 'full': return <p>{text.noRoom}</p>;

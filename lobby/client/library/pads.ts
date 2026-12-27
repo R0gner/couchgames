@@ -2,6 +2,7 @@
  * Real controllers, navigator.getGamepads(). PadReader is pure: what is pressed goes in with the time, what somebody wants comes
  * out. A mapping and the two buttons that Nintendo has the other way round come from Rotbox (src/pads.ts, src/input.ts, same owner).
  */
+import { asButtons } from '../../../frame/remote';
 import type { Press, Direction } from './steer';
 
 export interface RawPad { index: number; id: string; mapping: string; buttons: readonly { pressed: boolean }[]; axes: readonly number[] }
@@ -82,13 +83,22 @@ export const connected = (): (RawPad | null)[] => {
 };
 export const nameOfPad = (index: number): string => connected()[index]?.id ?? '';
 
-/** Looks at the controllers with every picture. Ends when the function that comes back is called. */
-export function watchPads(onPress: (p: Pressed) => void): () => void {
+/** Phones that are controllers in the game on this screen, by their owner. They count where somebody has to answer a question that lies over the game. */
+const REMOTE_FROM = 1000;
+const remote = new Map<string, RawPad>();
+export function setRemote(person: string, state: { buttons: number; axes: readonly number[] } | null): void {
+  if (!state) { remote.delete(person); return; }
+  const index = remote.get(person)?.index ?? Math.max(REMOTE_FROM - 1, ...Array.from(remote.values(), (p) => p.index)) + 1;
+  remote.set(person, { index, id: '', mapping: 'standard', buttons: asButtons(state.buttons).map((b) => ({ pressed: b > 0 })), axes: state.axes });
+}
+
+/** Looks at the controllers with every picture. Ends when the function that comes back is called. phones: also at those that are controllers. */
+export function watchPads(onPress: (p: Pressed) => void, phones = false): () => void {
   const reader = new PadReader();
   let frame = 0;
   const look = (now: number): void => {
     frame = requestAnimationFrame(look);
-    for (const p of reader.read(connected(), now)) onPress(p);
+    for (const p of reader.read(phones ? [...connected(), ...remote.values()] : connected(), now)) onPress(p);
   };
   frame = requestAnimationFrame(look);
   return () => cancelAnimationFrame(frame);

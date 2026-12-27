@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useAwake } from '../../frame/client/awake';
 import { useBack } from '../../frame/client/back';
+import { Connection } from '../../frame/client/connection';
 import { Figure, type FigureId } from '../../frame/client/figures';
 import { Button, Message } from '../../frame/client/parts';
 import { NameForm } from '../../frame/client/join';
@@ -13,6 +14,7 @@ import type { ClientMessage, LobbyView } from '../../frame/protocol';
 import { text } from '../../frame/texts/index';
 import type { Want } from './library/data';
 import { PhoneLibrary } from './library/phone';
+import { PadPage } from './controller/page';
 import { PhoneOutside } from './elsewhere';
 import { gameOf, messageOf, useLibrary } from './state';
 import { WhichOne } from './unclaimed';
@@ -47,17 +49,22 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   if (wanted && wanted !== me.look && session.players.some((p) => p.look === wanted)) return (
     <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.lookTaken}><Button onClick={() => setWanted(null)}>{text.next}</Button></Message></div>
   );
+  if (session.visit?.pad) return <PadPage key={session.visit.id} session={session} me={me} send={send} listen={Connection.listen} />;
   if (session.visit) return <PhoneOutside session={session} me={me} send={send} />;
   if (opening) return <Curtain tv={false} game={opening} />;
   if (at === 'name') return <NameForm go={text.save} onName={(name) => { send({ t: 'name', name }); go('library'); }}><Button kind="quiet" onClick={() => go('myself')}>{text.back}</Button></NameForm>;
   // Whoever has joined with the phone first and then taken a controller sits there twice
   const phoneless = session.players.filter((p) => !(p.id in session.phones)).map((p) => ({ ...p, named: true }));
   if (at === 'which' && phoneless.length) return <WhichOne title={text.whichSeat} people={phoneless} onPick={(p) => { send({ t: 'same', person: p.id }); go('library'); }} other={text.back} onOther={() => go('myself')} />;
+  const watches = session.watching.includes(me.id);
   if (at === 'myself' || at === 'which') return (
     <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={me.name}>
         <div class="pair"><Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button><Button kind="second" onClick={() => go('name')}>{text.changeName}</Button></div>
-        {phoneless.length > 0 && <Button kind="second" onClick={() => go('which')}>{text.haveController}</Button>}
+        <div class={phoneless.length ? 'pair small' : ''}>
+          {phoneless.length > 0 && <Button kind="second" onClick={() => go('which')}>{text.haveController}</Button>}
+          <Button kind="second" onClick={() => send({ t: 'controller', on: watches })}>{watches ? text.padToo : text.watchOnly}</Button>
+        </div>
         <div class="pair"><Button kind="second" onClick={onLanguage}>{text.otherLanguage}</Button><Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button></div>
         <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>
       </Message>

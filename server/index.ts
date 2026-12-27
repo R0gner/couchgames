@@ -59,7 +59,7 @@ wss.on('connection', (ws, req) => {
 
   const link: Link = { send: (d) => { if (ws.readyState === ws.OPEN) ws.send(d); } };
   const line = (/\?rounds$/.test(req.url ?? '') ? engine : lobby).connect(link, () => ws.close());
-  let budget = 60, refilled = Date.now();
+  let budget = 60, quick = 200, refilled = Date.now();
 
   ws.on('close', () => {
     const n = (perAddress.get(address) ?? 1) - 1;
@@ -74,8 +74,11 @@ wss.on('connection', (ws, req) => {
   ws.on('message', (data, binary) => {
     const now = Date.now();
     budget = Math.min(60, budget + (now - refilled) * 0.02);
+    quick = Math.min(200, quick + (now - refilled) * 0.15);
     refilled = now;
-    if (--budget < 0) { ws.close(1008, 'too many messages'); return; }
+    // A phone that is a controller says something with every movement of a finger, at most 60 times per second and briefly
+    const small = !binary && (data as Buffer).length < 120 && (data as Buffer).includes('"t":"pad"');
+    if ((small ? --quick : --budget) < 0) { ws.close(1008, 'too many messages'); return; }
     if (binary || stopping) return;
     let message: unknown;
     try { message = JSON.parse((data as Buffer).toString()); } catch { return; }

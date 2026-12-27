@@ -37,6 +37,23 @@ describe('in one room', () => {
   });
 });
 
+describe('whose phone shall not be a controller', () => {
+  const not = (m: Member): Member => ({ ...m, watches: true }), room = (...people: Member[]) => company([TV, handy('a'), handy('d')], ...people);
+  test('they only watch, and nobody waits for them', () => {
+    const f = fit(RACE, room(who('ada', phone('a')), not(who('dora', phone('d')))));
+    expect(f).toMatchObject({ fits: ['couch'], couch: { uses: { ada: { phone: 'a' } } } });
+    expect(f.couch!.uses).not.toHaveProperty('dora');
+    expect(fit(game(RACE.modes, 2), room(who('ada', phone('a')), not(who('dora', phone('d'))))).reasons).toEqual([{ why: 'few', min: 2, are: 1 }]);
+  });
+  test('with a real controller they play, and with a game for phones as well', () => {
+    expect(fit(RACE, room(not(who('ada', pad(0), phone('a'))))).couch!.uses).toEqual({ ada: { input: 'controller', device: 'tv' } });
+    expect(fit(QUIZ, room(not(who('ada', phone('a'))))).couch!.uses).toEqual({ ada: { input: 'phone', device: 'a' } });
+  });
+  test('without a screen it is only the screen that is missing', () => {
+    expect(fit(RACE, company([handy('a')], who('ada', phone('a')))).reasons).toEqual([{ why: 'screen', people: ['ada'] }]);
+  });
+});
+
 describe('how many', () => {
   const three = company([TV], who('a', pad(0)), who('b', pad(1)), who('c', pad(2)));
   test('from and up to', () => {

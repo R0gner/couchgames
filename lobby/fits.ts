@@ -31,9 +31,11 @@ export interface Fit {
 }
 
 export interface Rules {
-  /** Phones can be controllers (#30) */
+  /** Phones can be controllers */
   phonePads: boolean;
 }
+/** For the server and for every page */
+export const RULES: Rules = { phonePads: true };
 
 /** All the ways somebody can take part, in the order of what they have */
 function ways(p: Member, company: Company, mode: Mode, inputs: readonly Input[], rules: Rules): Use[] {
@@ -44,11 +46,16 @@ function ways(p: Member, company: Company, mode: Mode, inputs: readonly Input[],
     if (h.with !== 'phone') return inputs.includes(h.with) ? [{ input: h.with, device: h.device }] : [];
     const own = mode === 'own' ? 'touch' : 'phone';
     const out: Use[] = inputs.includes(own) ? [{ input: own, device: h.device }] : [];
-    if (!rules.phonePads || !inputs.includes('controller')) return out;
+    if (!rules.phonePads || p.watches || !inputs.includes('controller')) return out;
     // The picture has to be somewhere near them
     return [...out, ...company.devices.filter((d) => d.screen && d.place === device.place).map((d): Use => ({ input: 'controller', device: d.id, phone: h.device }))];
   });
 }
+
+/** Without those who only watch: their phone could be a controller here, but they do not want that, and have nothing else */
+const playing = (company: Company, mode: Mode, inputs: readonly Input[], rules: Rules): Company => ({
+  ...company, people: company.people.filter((p) => !p.watches || ways(p, company, mode, inputs, rules).length || !ways({ ...p, watches: false }, company, mode, inputs, rules).length),
+});
 
 const ids = (people: readonly Member[]): string[] => people.map((p) => p.id);
 
@@ -73,7 +80,9 @@ function couch(inputs: Input[], company: Company, rules: Rules): Check {
     if (way) uses[p.id] = way; else without.push(p.id);
   }
   const dark = places.filter((r) => !screens.has(r.place)).flatMap((r) => r.people);
-  if (without.length) reasons.push({ why: 'input', people: without, needs });
+  // A phone becomes a controller as soon as there is a screen
+  const lacks = without.filter((id) => !(rules.phonePads && needs.includes('controller') && dark.some((p) => p.id === id && !p.watches && p.inputs.some((h) => h.with === 'phone'))));
+  if (lacks.length) reasons.push({ why: 'input', people: lacks, needs });
   if (dark.length) reasons.push({ why: 'screen', people: ids(dark) });
   return { reasons, uses };
 }
@@ -116,14 +125,16 @@ export function assign({ players, modes }: Description, mode: Mode, company: Com
 
 const weight = (reasons: readonly Reason[]): number => reasons.reduce((n, r) => n + ('people' in r ? r.people.length + (r.why === 'apart' ? 100 : 0) : 1), 0);
 
-export function fit({ players, modes }: Description, company: Company, rules: Rules = { phonePads: true }): Fit {
-  const are = company.people.length, number: Reason[] = [];
-  if (are < players.min) number.push({ why: 'few', min: players.min, are });
-  if (are > players.max) number.push({ why: 'many', max: players.max, are });
-  const with_ = (c: Check): Check => ({ ...c, reasons: [...c.reasons, ...number] });
+export function fit({ players, modes }: Description, company: Company, rules: Rules = RULES): Fit {
+  const check = (mode: Mode, inputs: Input[], look: (company: Company) => Check): Check => {
+    const who = playing(company, mode, inputs, rules), are = who.people.length, { reasons, uses } = look(who), number: Reason[] = [];
+    if (are < players.min) number.push({ why: 'few', min: players.min, are });
+    if (are > players.max) number.push({ why: 'many', max: players.max, are });
+    return { reasons: [...reasons, ...number], uses };
+  };
   const checks: Partial<Record<Mode, Check>> = {};
-  if (modes.couch) checks.couch = with_(couch(modes.couch.inputs, company, rules));
-  if (modes.own) checks.own = with_(own(modes.own.inputs, modes.own.perDevice, company, rules));
+  if (modes.couch) { const { inputs } = modes.couch; checks.couch = check('couch', inputs, (who) => couch(inputs, who, rules)); }
+  if (modes.own) { const { inputs, perDevice } = modes.own; checks.own = check('own', inputs, (who) => own(inputs, perDevice, who, rules)); }
   // Together in one room there is one picture for all, otherwise everybody has their own
   const order: Mode[] = placesOf(company).length > 1 ? ['own', 'couch'] : ['couch', 'own'];
   const there = order.filter((m) => checks[m]), fits = there.filter((m) => !checks[m]!.reasons.length);

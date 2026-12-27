@@ -106,3 +106,12 @@ test('the description in docs/platform.md is a right one', () => {
   const [, json] = /```json\n([\s\S]*?)```/.exec(readFileSync(new URL('../docs/platform.md', import.meta.url), 'utf8'))!;
   expect(checkDescription(JSON.parse(json!)).problems).toEqual([]);
 });
+
+test('the buttons of a phone that is a controller', () => {
+  const name = { en: 'Roll', de: 'Rollen' }, roll = { button: 0, name }, hit = { button: 7, name, hold: true };
+  const of = (pad: unknown) => checkDescription({ ...ROTBOX, pad });
+  expect(of({ rows: [[{ ...hit, later: 1 }], [roll]], look: true, later: 2 })).toEqual({ description: { ...ROTBOX, pad: { rows: [[hit], [roll]], look: true } }, problems: [] });
+  expect(of({ rows: [[roll]], look: false }).description!.pad).toEqual({ rows: [[roll]] });
+  const wrong = [null, {}, { rows: [] }, { rows: [[]] }, { rows: [[roll, roll]] }, { rows: [[roll, { ...hit, button: 17 }]] }, { rows: [[{ button: 0, name: { en: 'Roll' } }]] }, { rows: [[{ button: 0, name: { en: 'x'.repeat(15), de: 'x' } }]] }, { rows: Array.from({ length: 5 }, (_, button) => [{ button, name }]) }];
+  for (const pad of wrong) { const { description, problems } = of(pad); expect(description, JSON.stringify(pad)).toBeNull(); expect(problems).toHaveLength(1); expect(problems[0]).toContain('pad.rows'); }
+});

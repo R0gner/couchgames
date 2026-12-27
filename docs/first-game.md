@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.3/couchgames-sdk-1.0.0-beta.3.tgz
+npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.4/couchgames-sdk-1.0.0-beta.4.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/R0gner/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
@@ -32,6 +32,8 @@ No account is needed, and it brings nothing else with it. Newer ones are under [
 ```
 
 `inputs` is a promise: whoever has only one of them can play the whole game with it, menus included.
+
+Where there is `controller`, everybody with a phone can play as well: the lobby makes it one, and `pads()` gives you both in the same form. Say in `pad` what its buttons do, otherwise they have only letters: [platform.md](platform.md), "Phones as controllers". The test lobby does not show that page yet, it checks `pad` and has a small controller to click.
 
 ## 3. Ask for the lobby
 

@@ -3,7 +3,7 @@ import type { Language } from '../content';
 import type { PlayerId } from '../game';
 import type { Description, Mode } from '../../sdk/contract';
 import type { Company } from '../../lobby/company';
-import { assign, type Use } from '../../lobby/fits';
+import { RULES, assign, type Use } from '../../lobby/fits';
 import type { VisitView } from '../protocol';
 
 export interface SavedVisit {
@@ -62,9 +62,9 @@ export class Visit {
    * people: everybody of the session, with all of them that the game is told. company: what they have in their hands, whether it is
    * there at the moment or not. A change of anything is a new revision. Null: the last one has left.
    */
-  view<P extends { id: PlayerId }>(people: readonly P[], hostOf: (inside: P[]) => PlayerId, company: Company, description?: Description): Omit<VisitView, 'seats' | 'shown'> | null {
+  view<P extends { id: PlayerId }>(people: readonly P[], hostOf: (inside: P[]) => PlayerId, company: Company, description?: Description): Omit<VisitView, 'seats' | 'shown' | 'pad'> | null {
     const { id, game, shared, mode = 'couch' } = this.saved;
-    this.saved.uses = assign({ ...PHONES, ...description } as Description, mode, { ...company, people: company.people.filter((p) => this.has(p.id)) }, this.saved.uses ?? {}, { phonePads: false });
+    this.saved.uses = assign({ ...PHONES, ...description } as Description, mode, { ...company, people: company.people.filter((p) => this.has(p.id)) }, this.saved.uses ?? {}, RULES);
     // Whoever has nothing left to play with, or for whom there is no place, is in the lobby
     this.saved.inside = this.saved.inside.filter((p) => this.saved.uses![p]);
     const inside = people.filter((p) => this.has(p.id));

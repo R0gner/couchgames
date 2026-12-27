@@ -29,6 +29,26 @@ export type Mode = 'couch' | 'own';
 /** What a device shows. A phone that is a controller is not in here: the lobby draws it, the game is not loaded there. */
 export type Role = 'screen' | 'phone' | 'own';
 
+/** A button on a phone that is a controller */
+export interface PadButton {
+  /** Its index in the standard Gamepad: 0 is the lower one, 1 the right one, 2 left, 3 upper, 4 and 5 the shoulders, 6 and 7 the triggers */
+  button: number;
+  /** What it does, in one or two short words */
+  name: Text;
+  /** It is held, like a shield. A thumb between two such neighbours presses both. */
+  hold?: boolean;
+}
+/**
+ * What the right half of a phone looks like that is a controller. On the left there is always a stick, wherever the thumb lands, and
+ * above are small ones for menus: 0 to choose, 1 to go back, 9 for the menu.
+ */
+export interface PadLayout {
+  /** From below, so the first row is the one next to the thumb, and the largest: what is needed most */
+  rows: PadButton[][];
+  /** A second stick below the rows, for looking around. Then there is less room for buttons. */
+  look?: boolean;
+}
+
 /** couchgame.json, next to the page of the game */
 export interface Description {
   contract: number;
@@ -47,6 +67,8 @@ export interface Description {
   };
   /** How long one match usually takes */
   minutes: number;
+  /** For phones that are controllers. Left out: the usual buttons with their letters. */
+  pad?: PadLayout;
 }
 
 export interface Person {
@@ -269,6 +291,21 @@ export const fromGame = (data: unknown): GameMessage | null => read<GameMessage>
 /** A text in the language of the device, in English if there is none */
 export const pick = (text: Text, language: string): string => (Object.prototype.hasOwnProperty.call(text, language) ? text[language]! : text.en);
 
+const PAD_ROWS = 4, PAD_WIDE = 3, PAD_NAME = 14;
+function padButton(v: unknown): PadButton | null {
+  if (!isObject(v) || !isWhole(v.button, 0, 16) || !isObject(v.name)) return null;
+  const { name } = v, entries = Object.entries(name);
+  if (!isShort(name.en, PAD_NAME) || !isShort(name.de, PAD_NAME) || !entries.every(([l, t]) => LANGUAGE.test(l) && isShort(t, PAD_NAME))) return null;
+  return { button: v.button, name: Object.fromEntries(entries) as Text, ...(v.hold === true ? { hold: true } : {}) };
+}
+function padLayout(v: unknown): PadLayout | null {
+  if (!isObject(v)) return null;
+  const rows = all(v.rows, PAD_ROWS, (row) => { const list = all(row, PAD_WIDE, padButton); return list?.length ? list : null; });
+  const buttons = rows?.flat().map((b) => b.button) ?? [];
+  if (!rows?.length || new Set(buttons).size !== buttons.length) return null;
+  return { rows, ...(v.look === true ? { look: true } : {}) };
+}
+
 /** Checks couchgame.json. Either there is a description, or there are problems in words for whoever writes the game. */
 export function checkDescription(json: unknown): { description: Description | null; problems: string[] } {
   if (!isObject(json)) return { description: null, problems: ['couchgame.json has to be an object'] };
@@ -310,7 +347,9 @@ export function checkDescription(json: unknown): { description: Description | nu
   }
 
   need(isWhole(json.minutes, 1, 600), 'minutes has to be a whole number from 1 on');
+  const pad = json.pad === undefined ? null : padLayout(json.pad);
+  need(json.pad === undefined || !!pad, `pad.rows needs 1 to ${PAD_ROWS} rows with 1 to ${PAD_WIDE} buttons each: "button" from 0 to 16, each of them once, and "name" in en and de with up to ${PAD_NAME} characters`);
   if (problems.length) return { description: null, problems };
   const { contract, id, icon, minutes } = json as unknown as Description;
-  return { description: { contract, id, name, about, icon, players: { min: players.min as number, max: players.max as number }, modes, minutes }, problems };
+  return { description: { contract, id, name, about, icon, players: { min: players.min as number, max: players.max as number }, modes, minutes, ...(pad ? { pad } : {}) }, problems };
 }

@@ -216,8 +216,10 @@ test('somebody who comes later is in it as long as there is room and they have w
   const { watch, join, pass } = evening(), tv = watch();
   tv.sit(0);
   tv.say({ t: 'start', game: 'pads' });
+  // With a phone that shall not be a controller there is nothing to play with
   const a = join('A');
-  expect(a.visit()).toMatchObject({ people: ['p1'], seats: [], shown: false });
+  a.say({ t: 'controller', on: false });
+  expect(a.visit()).toMatchObject({ people: ['p1'], seats: [], shown: false, pad: false });
   a.say({ t: 'in', visit: a.visit().id });
   expect(a.visit().people).toEqual(['p1']);
   const before = tv.visit().revision;
@@ -295,4 +297,56 @@ test('a file from before goes on, and nonsense in it is no person', () => {
   const next = Session.restore(old, games, 0, Math.random, 0, true, frames, all);
   expect(next.members[0]).toMatchObject({ name: 'A', held: [], at: null, named: true });
   expect(() => Session.restore({ ...old, members: [{ ...old.members[0]!, token: '' }] }, games, 0, Math.random, 0, true, frames, all)).toThrow('not a session');
+});
+
+test('a phone is a controller for the screen, and what it does arrives there and nowhere else', () => {
+  const { watch, join, session, gone } = evening(), tv = watch(), second = watch(), a = join('A'), b = join('B');
+  a.say({ t: 'start', game: 'pads' });
+  expect(tv.visit().seats).toMatchObject([{ person: 'p1', input: 'controller', pad: null }, { person: 'p2', input: 'controller', pad: null }]);
+  expect(a.visit()).toMatchObject({ seats: [], shown: false, pad: true });
+  expect(tv.visit().pad).toBe(false);
+  const before = [tv, second, a, b].map((c) => c.got.length), last = (c: { got: ServerMessage[] }) => c.got[c.got.length - 1];
+  session.relay(b.member, { t: 'pad', pad: '7,1,0,-100,0,0' });
+  expect(last(tv)).toEqual({ t: 'pad', person: 'p2', pad: '7,1,0,-100,0,0' });
+  session.relay(b.member, { t: 'wire', wire: 'offer' });
+  expect(last(tv)).toEqual({ t: 'wire', person: 'p2', wire: 'offer' });
+  session.relay(tv.link, { t: 'wire', person: 'p2', wire: 'answer' });
+  expect(last(b)).toEqual({ t: 'wire', wire: 'answer' });
+  // Wrong, or from a screen that has nothing to do with it
+  for (const pad of ['', '7,1', `7,1,0,0,0,0${' '.repeat(200)}`, 7 as unknown as string]) session.relay(b.member, { t: 'pad', pad });
+  for (const link of [second.link, a.link]) session.relay(link, { t: 'wire', person: 'p2', wire: 'wrong' });
+  session.relay(tv.link, { t: 'wire', person: 'p2', wire: 'x'.repeat(20_000) });
+  expect([tv, second, a, b].map((c) => c.got.length)).toEqual([before[0]! + 2, before[1], before[2], before[3]! + 1]);
+  // Whoever has left is no controller any more
+  b.say({ t: 'out', visit: b.visit().id, everybody: false });
+  const now = tv.got.length;
+  session.relay(b.member, { t: 'pad', pad: '8,1,0,0,0,0' });
+  gone(tv.link);
+  session.relay(a.member, { t: 'pad', pad: '8,1,0,0,0,0' });
+  expect(tv.got.length).toBe(now);
+});
+
+test('a real controller comes before the phone, and whoever only wants to watch stops nobody', () => {
+  const { watch, join } = evening(), tv = watch();
+  tv.sit(0);
+  const a = join('A', 'p1'), b = join('B');
+  b.say({ t: 'controller', on: false });
+  expect(tv.state().watching).toEqual(['p2']);
+  a.say({ t: 'start', game: 'pads' });
+  expect(tv.visit()).toMatchObject({ people: ['p1'], seats: [{ person: 'p1', pad: 0 }] });
+  expect(a.visit().pad).toBe(false);
+  b.say({ t: 'controller', on: true });
+  b.say({ t: 'in', visit: b.visit().id });
+  expect(b.visit()).toMatchObject({ people: ['p1', 'p2'], pad: true });
+});
+
+test('while somebody plays with a phone the evening is being played, a phone that only lies there does not count', () => {
+  const { watch, join, session, pass } = evening(), a = (watch(), join('A'));
+  a.say({ t: 'start', game: 'pads' });
+  pass(19 * 60_000);
+  session.relay(a.member, { t: 'pad', pad: '7,0,0,0,0,0' });
+  pass(2 * 60_000);
+  expect(session.playing).toBe(false);
+  session.relay(a.member, { t: 'pad', pad: '8,0,50,0,0,0' });
+  expect(session.playing).toBe(true);
 });

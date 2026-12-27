@@ -27,6 +27,8 @@ export interface Member {
   /** false: their device sleeps, or their controller is gone */
   here: boolean;
   inputs: Held[];
+  /** Their phone shall not be a controller: where it would have to be one they only watch */
+  watches?: boolean;
 }
 
 /** Everybody who spends the evening together. More than the `Group` of the contract, which is only for a game. */
@@ -58,12 +60,12 @@ const HOME = 'home';
  * The same for the server and for every page. Everybody is at home, in front of the same TV. Only a screen that somebody has for
  * themselves is a place of its own, with whoever sits at it or has joined there with a phone.
  */
-export function companyOf({ players, host, screens, held, phones }: Pick<LobbyView, 'players' | 'host' | 'screens' | 'held' | 'phones'>): Company {
+export function companyOf({ players, host, screens, held, phones, watching = [] }: Pick<LobbyView, 'players' | 'host' | 'screens' | 'held' | 'phones'> & Partial<Pick<LobbyView, 'watching'>>): Company {
   const phone = (id: string): string => `phone-${id}`, far = new Set(screens.filter((s) => s.far).map((s) => s.id));
   const placeAt = (screen: string | null | undefined): string => (screen && far.has(screen) ? screen : HOME);
   return {
     host,
-    people: players.map((p) => ({ id: p.id, name: p.name, color: p.color, figure: p.look, here: p.here, inputs: [
+    people: players.map((p) => ({ id: p.id, name: p.name, color: p.color, figure: p.look, here: p.here, ...(watching.includes(p.id) ? { watches: true } : {}), inputs: [
       ...(held[p.id] ?? []).map((h): Held => (h.with === 'keyboard' ? { with: 'keyboard', device: h.screen } : { with: 'controller', device: h.screen, pad: h.pad })),
       ...(p.id in phones ? [{ with: 'phone' as const, device: phone(p.id) }] : []),
     ] })),

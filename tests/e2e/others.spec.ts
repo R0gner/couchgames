@@ -78,3 +78,121 @@ test('on phones: it stands on the shelf with its icon, and its link leads back i
   await other.goto('/#play=mygame');
   await expect(other.getByText('Welcher Code')).toBeVisible();
 });
+
+/** Several fingers on one phone. Points are in pixels of the page, as it is held upright or lying. */
+async function fingersOn(page: Page) {
+  const cdp = await page.context().newCDPSession(page), down = new Map<number, { x: number; y: number }>();
+  const say = (type: 'touchStart' | 'touchMove' | 'touchEnd') => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: Array.from(down, ([id, p]) => ({ id, ...p })) });
+  return {
+    put: async (id: number, x: number, y: number) => { const moves = down.has(id); down.set(id, { x, y }); await say(moves ? 'touchMove' : 'touchStart'); },
+    lift: async (id: number) => { down.delete(id); await say('touchEnd'); },
+  };
+}
+const middleOf = async (page: Page, selector: string): Promise<[number, number]> => { const b = (await page.locator(selector).first().boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2]; };
+interface Heard { person: string; buttons: number[]; axes: number[]; at: number }
+
+for (const direct of [true, false]) test(`two phones are the controllers, ${direct ? 'directly' : 'through the server'}`, async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  // What the game gets, with the time
+  await tv.context().addInitScript(() => {
+    const w = window as unknown as { heard: Heard[] };
+    w.heard = [];
+    if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { t?: string } & Heard; if (m.t === 'pad') w.heard.push({ person: m.person, buttons: m.buttons, axes: m.axes, at: performance.timeOrigin + performance.now() }); });
+  });
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!;
+  const phone = async (name: string, width: number, height: number) => join(browser, code, name, width, height, direct ? undefined : async (p) => { await p.evaluate(() => { delete (window as { RTCPeerConnection?: unknown }).RTCPeerConnection; }); });
+  // One turns its screen, the other one does not
+  const ada = await phone('Ada', 780, 360), ben = await phone('Ben', 360, 560);
+  for (const p of [ada, ben]) await p.evaluate(() => { const w = window as unknown as { put: number[] }; w.put = []; addEventListener('pointerdown', (e) => w.put.push(performance.timeOrigin + e.timeStamp), true); });
+  await open(tv);
+  // Two phones are enough for a game with controllers
+  await ada.locator('[data-game=mygame]').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  const game = inside(tv), heard = () => game.evaluate(() => (window as unknown as { heard: Heard[] }).heard);
+  for (const p of [ada, ben]) { await expect(p.locator('.pad-key').first()).toBeVisible(); expect(await wrong(p)).toEqual([]); }
+  await shot(ada, 'pad-lying');
+  await shot(ben, 'pad-upright');
+  await expect(game.locator('.people .away')).toHaveCount(0);
+  await expect(game.locator('.people img')).toHaveCount(2);
+
+  // The first button begins, and it is fast
+  const a = await fingersOn(ada), b = await fingersOn(ben);
+  await ada.waitForTimeout(1500);
+  const x = await middleOf(ada, '[data-button="3"]'), took: number[] = [];
+  for (let i = 0; i < 20; i++) { await a.put(1, ...x); await ada.waitForTimeout(60 + i * 3); await a.lift(1); await ada.waitForTimeout(70); }
+  const at = await ada.evaluate(() => (window as unknown as { put: number[] }).put.slice(-20)), list = (await heard()).filter((h) => h.person === 'p1');
+  const presses = list.filter((h, i) => h.buttons[3] && !list[i - 1]?.buttons[3]).slice(-20).map((h) => h.at);
+  expect(presses).toHaveLength(20);
+  at.forEach((t, i) => took.push(presses[i]! - t));
+  took.sort((p, q) => p - q);
+  console.log(`from the finger to the game ${direct ? 'directly' : 'through the server'}: ${took[10]!.toFixed(1)} ms, at most ${took[19]!.toFixed(1)} ms`);
+  expect(took[10]).toBeLessThan(60);
+
+  await a.put(1, ...await middleOf(ada, '[data-button="0"]'));
+  await expect(game.locator('button')).toHaveCount(0);
+  await a.lift(1);
+  // A stick begins where the thumb lands. On the phone that stands upright everything lies on its side: its left is up.
+  await a.put(1, 120, 250); await a.put(1, 220, 250);
+  await b.put(1, 180, 100); await b.put(1, 180, 200);
+  const now = async (person: string) => (await heard()).filter((h) => h.person === person).pop()!;
+  await expect.poll(async () => (await now('p1')).axes).toEqual([1, 0, 0, 0]);
+  await expect.poll(async () => (await now('p2')).axes).toEqual([1, 0, 0, 0]);
+  await shot(ada, 'pad-moves');
+  // The other thumb at the same time
+  await a.put(2, ...await middleOf(ada, '[data-button="2"]'));
+  await expect.poll(async () => { const h = await now('p1'); return [h.axes[0], h.buttons[2]]; }).toEqual([1, 1]);
+  await a.lift(2); await a.lift(1); await b.lift(1);
+  await expect.poll(async () => (await now('p1')).axes).toEqual([0, 0, 0, 0]);
+
+  // Whoever holds something while their phone is gone lets go
+  await b.put(1, 180, 100); await b.put(1, 180, 200);
+  await expect.poll(async () => (await now('p2')).axes[0]).toBe(1);
+  await ben.context().close();
+  await expect.poll(async () => (await now('p2')).axes[0]).toBe(0);
+
+  // The TV is loaded again, and the phone finds it by itself
+  await tv.reload();
+  await inGame(tv);
+  await a.put(1, 120, 250); await a.put(1, 20, 250);
+  await expect.poll(async () => (await heard()).filter((h) => h.person === 'p1').pop()?.axes[0]).toBe(-1);
+  await a.lift(1);
+
+  // A question of the lobby on the TV is answered with the phone
+  await a.put(1, ...await middleOf(ada, '[data-button="1"]')); await a.lift(1);
+  await expect(tv.getByRole('heading', { name: 'Für alle aufhören?' })).toBeVisible();
+  await tv.waitForTimeout(400);
+  await a.put(1, ...await middleOf(ada, '[data-button="0"]')); await ada.waitForTimeout(80); await a.lift(1);
+  await expect(tv.getByRole('heading', { name: 'Für alle aufhören?' })).toHaveCount(0);
+  // The back gesture asks, and nobody is thrown out by mistake
+  await ada.goBack();
+  await expect(ada.getByRole('heading', { name: 'Wer hört auf?' })).toBeVisible();
+  expect(await wrong(ada)).toEqual([]);
+  await shot(ada, 'pad-asks');
+  await ada.getByRole('button', { name: 'Weiterspielen' }).tap();
+  await ada.locator('.pad-me').tap();
+  await ada.getByRole('button', { name: 'Alle', exact: true }).tap();
+  await expect(tv.locator('iframe')).toHaveCount(0);
+});
+
+test('whoever does not want a controller only wishes, and can come in later', async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!;
+  const [ada, ben, cem] = [await join(browser, code, 'Ada'), await join(browser, code, 'Ben'), await join(browser, code, 'Cem')];
+  await cem!.getByRole('button', { name: 'Figur, Name, Sprache' }).tap();
+  await cem!.getByRole('button', { name: 'Handy nicht als Controller' }).tap();
+  await expect(cem!.getByRole('button', { name: 'Handy als Controller' })).toBeVisible();
+  expect(await wrong(cem!)).toEqual([]);
+  await shot(cem!, 'pad-choice');
+  await ada!.locator('[data-game=mygame]').tap();
+  await ada!.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  await expect(inside(tv).locator('.people img')).toHaveCount(2);
+  await expect(ben!.locator('.pad-page')).toBeVisible();
+  await expect(cem!.locator('.pad-page')).toHaveCount(0);
+  await cem!.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(cem!.locator('.pad-page')).toBeVisible();
+  await expect(inside(tv).locator('.people img')).toHaveCount(3);
+});

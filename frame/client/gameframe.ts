@@ -1,4 +1,5 @@
 /** The side of the lobby: talks to the page of a game in its frame, as docs/platform.md says. The other side is sdk/connect.ts. */
+import { asButtons, type PadState } from '../remote';
 import { PATIENCE } from '../../sdk/frame';
 import { CONTRACT, fromGame, type Group, type Leaving, type LobbyMessage, type Result, type Seat, type Sent, type Start } from '../../sdk/contract';
 
@@ -78,6 +79,8 @@ export class GameFrame {
   }
 
   group(group: Group, seats: Seat[]): void { if (this.at !== 'loading') this.send({ t: 'group', group, seats }); }
+  /** What a phone that is a controller does. A game that is loaded again is told the next time, that is soon. */
+  pad(person: string, { buttons, axes }: PadState): void { if (this.at !== 'loading') this.send({ t: 'pad', person, buttons: asButtons(buttons), axes: axes.slice() }); }
   pause(on: boolean): void {
     if (on === this.paused) return;
     this.paused = on;

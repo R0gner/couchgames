@@ -94,6 +94,7 @@ It lies next to the page of the game.
 | `modes.own` | The whole game is on every device, people may be far away. `perDevice`: how many can share one device, 1 if left out. |
 | `inputs` | What one person can play with. **Each of them alone is enough** for the whole game. |
 | `minutes` | How long one match usually takes |
+| `pad` | Optional: what a phone looks like that is a controller, see "Phones as controllers" |
 
 | Input | What it is | couch | own |
 |---|---|---|---|
@@ -116,11 +117,48 @@ The lobby keeps a checked copy of the description and the icon in its list. So t
 | `phone` | couch: the phone of somebody who plays with `phone` | What only they may see and do |
 | `own` | own: every device | The whole game for the people at it |
 
-A phone that is a controller has no role: the lobby draws it, the game is not loaded there. The role of a page never changes. If somebody turns their `phone` into a controller, its page is gone, and the `screen` gets a new list of `seats`.
+A phone that is a controller has no role: the lobby draws it, the game is not loaded there. The role of a page never changes. If somebody goes on with a `controller` instead of their `phone`, its page is gone, and the `screen` gets a new list of `seats`.
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
 `seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. Somebody who is alone at a device should be able to pick up any other input the game knows.
+
+## Phones as controllers
+
+Where a game takes `controller`, a phone can be one. Nobody has to choose that: whoever has only a phone gets it as soon as such a game begins, a real controller comes before the phone. The game gets it through `pads()` and does not notice a difference.
+
+- **Whoever does not want that** says so under "About me". In a game that needs a controller they only wish and watch: they are not counted, nobody waits for them, and "Join in" brings them in at any time.
+- **The left half is a stick** that begins where the thumb lands. If the thumb goes further than 52 pixels the middle comes along, so turning around works at once.
+- **The right half is filled with buttons** up to its edges, so that a thumb finds them without looking. Above are small ones for menus: OK (0), back (1), menu (9), and "Stop" for the way back to the lobby.
+- **The phone lies on its side.** If its screen does not turn, the page does. It takes the whole screen with the first touch, where the browser can do that, and stays awake. The back gesture asks first.
+
+What the buttons are called is said by the game. Without `pad` there are eight with the usual letters, two in each row.
+
+```json
+"pad": {
+  "rows": [
+    [{ "button": 6, "name": { "en": "Left hand", "de": "Linke Hand" }, "hold": true }, { "button": 7, "name": { "en": "Right hand", "de": "Rechte Hand" }, "hold": true }],
+    [{ "button": 2, "name": { "en": "Jump on", "de": "Sprung" } }, { "button": 0, "name": { "en": "Roll", "de": "Rollen" } }]
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `rows` | 1 to 4, from below, with 1 to 3 buttons each. The first one is next to the thumb and the largest: what is needed most. Three rows of two are plenty. |
+| `button` | Its index in the standard Gamepad, 0 to 16, each only once |
+| `name` | In English and German at least, up to 14 characters. A single word of up to 10 fits on every phone. |
+| `hold` | It is held, like a shield. A thumb between two such neighbours presses both, so one thumb can hold a shield and strike. |
+| `look` | Next to `rows`: a second stick in the lower half of the right side. The buttons share what is above it, so take one or two rows. |
+
+**Buttons or a second stick?** For a quick fight buttons, without `look`: two sticks leave no thumb for striking, and the buttons above the second one are half as high. Whoever has no second stick looks where they walk. `look` is for games in which aiming is what one does all the time. This was decided at the table, not yet by an evening with real thumbs.
+
+**The way from the phone to the screen.** Two ways, and the game does not know which one is used:
+
+- Through the server of the lobby. It only hands on what it gets.
+- Directly (WebRTC, unordered, nothing is sent again), if both are in the same network. The two exchange their addresses through the server of the lobby, no other server is asked. If the direct way says nothing for 0.45 seconds both are used until it does, and a way that is gone is tried again, less and less often.
+
+Every packet says everything (all buttons, all axes) and has a number that only goes up: whatever is late is dropped, and nothing depends on a packet that was lost. A change goes out at once, on the direct way again after 20 and 60 ms, and every 200 ms something is said anyway. After a second without a word everything is let go. A tap is held for at least 40 ms, so that a game that looks once for every picture does not miss it.
 
 ## Messages
 

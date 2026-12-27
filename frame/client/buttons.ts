@@ -23,7 +23,7 @@ export function useButtons(within: string | null, onBack: () => void): void {
     };
     const key = (e: KeyboardEvent): void => { if (does(pressOfKey(e.code))) e.preventDefault(); };
     window.addEventListener('keydown', key);
-    const stop = watchPads(({ press }) => { does(press); });
+    const stop = watchPads(({ press }) => { does(press); }, true);
     return () => { window.removeEventListener('keydown', key); stop(); };
   }, [within]);
 }

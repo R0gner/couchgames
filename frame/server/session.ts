@@ -10,6 +10,7 @@ import { problemsOfResult, type Description, type Mode, type Result } from '../.
 import { ROUND_POINTS, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
 import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type Hold, type LobbyView, type Personal, type ServerMessage, type VisitSeat } from '../protocol';
+import { isPacket, isWire, rests } from '../remote';
 import { textsIn } from '../texts/index';
 import { isLanguage } from '../texts/language';
 import { Screens, isPad, type SavedScreen, type Screen } from './screens';
@@ -30,6 +31,8 @@ export interface Member {
   held: Hold[];
   /** The screen whose code their phone has scanned */
   at: string | null;
+  /** Their phone shall not be a controller */
+  watches: boolean;
   /** They have said what they are called. Otherwise it is the name of their figure. */
   named: boolean;
   /** Their phone, their controller or their keyboard is there */
@@ -154,7 +157,7 @@ export class Session {
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && (m.token.length > 0 || held.length > 0));
       check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
       check(!s.members.some((o) => o.id === m.id || (m.token && o.token === m.token) || o.color === m.color));
-      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, on: false, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
+      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, on: false, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
     }
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
@@ -300,6 +303,7 @@ export class Session {
         this.shelf = { ...this.shelf, wishes: msg.game === null ? wishes : { ...wishes, [m.id]: msg.game } };
         return true;
       }
+      case 'controller': m.watches = msg.on === false; return true;
       case 'leave':
         if (here) { m.held = []; if (!m.token) this.free(m); } else { this.unplug(m); if (!m.held.length) this.free(m); }
         this.notice();
@@ -389,7 +393,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, on: false, goneAt: 0, points: 0 };
+    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, on: false, goneAt: 0, points: 0 };
     this.members.push(member);
     return member;
   }
@@ -447,7 +451,7 @@ export class Session {
         if (!this.play.id) return;
         this.play.move(m.id, msg.move, this.situation());
         break;
-      case 'look': case 'name': case 'wish': case 'leave':
+      case 'look': case 'name': case 'wish': case 'controller': case 'leave':
         if (!this.personal(m, msg, false)) return;
         break;
       case 'same': {
@@ -487,6 +491,29 @@ export class Session {
     this.touch();
   }
 
+  /**
+   * From a phone that is a controller to the screen where the game runs, and answers back. It comes many times per second, so
+   * nothing else happens here: nobody is told anything, and nothing is written down.
+   */
+  relay(from: Member | Link, msg: Extract<ClientMessage, { t: 'pad' | 'wire' }>): void {
+    if ('id' in from) {
+      const to = this.padOf(from);
+      if (!to) return;
+      if (msg.t === 'wire') { if (isWire(msg.wire)) this.send(to, { t: 'wire', person: from.id, wire: msg.wire }); return; }
+      if (!isPacket(msg.pad)) return;
+      if (!rests(msg.pad)) this.acted = this.now;
+      this.send(to, { t: 'pad', person: from.id, pad: msg.pad });
+      return;
+    }
+    const to = msg.t === 'wire' && isWire(msg.wire) && this.members.find((m) => m.id === msg.person);
+    if (to && to.link && this.padOf(to) === from) this.send(to.link, { t: 'wire', wire: msg.wire });
+  }
+  /** The screen that this phone is a controller for */
+  private padOf(m: Member): Link | null {
+    const use = this.visit?.useOf(m.id);
+    return (use?.input === 'controller' && use.phone && this.screens.get(use.device)?.link) || null;
+  }
+
   private touch(): void {
     this.acted = this.now;
     this.changed = true;
@@ -496,7 +523,7 @@ export class Session {
   /** Everybody goes into the game together. False if they are in one already, or if it does not fit them. */
   private begin(game: string): boolean {
     if (this.visit || (this.play.id && !this.play.over)) return false;
-    const about = this.all.find((d) => d.id === game), fits = about && fit(about, this.company(), { phonePads: false });
+    const about = this.all.find((d) => d.id === game), fits = about && fit(about, this.company());
     if (fits && !fits.fits.length) return false;
     const mode = fits?.fits.find((m) => m === this.shelf.modes?.[game]) ?? fits?.fits[0] ?? 'couch';
     this.play.end();
@@ -551,11 +578,12 @@ export class Session {
   private around(...screens: readonly Screen[]): Screen[] { return screens.filter((s) => s.link || this.now - s.goneAt < HOST_MS); }
 
   /** What everybody has in their hands. all: also at screens that are gone, for a game that is running. */
-  private hands(all = false): Pick<LobbyView, 'screens' | 'held' | 'phones'> {
+  private hands(all = false): Pick<LobbyView, 'screens' | 'held' | 'phones' | 'watching'> {
     return {
       screens: (all ? this.screens.all : this.around(...this.screens.all)).map(({ id, far }) => ({ id, far })),
       held: Object.fromEntries(this.members.filter((m) => m.held.length).map((m) => [m.id, m.held])),
       phones: Object.fromEntries(this.members.filter((m) => m.token).map((m) => [m.id, m.at])),
+      watching: this.members.filter((m) => m.watches).map((m) => m.id),
     };
   }
   private company(all = false): Company {
@@ -594,7 +622,7 @@ export class Session {
     const tell = (link: Link, you: PlayerId | null, screen: Screen | null, view: unknown) => {
       const seats = visit ? this.seatsAt(screen?.id ?? phoneOf(you!)) : [], main = this.visit?.main;
       const shown = seats.length > 0 || (!!visit && !!screen && visit.mode === 'couch' && (!main || main === screen.id));
-      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown } }, view } satisfies ServerMessage);
+      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown, pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
       this.changed = true;
@@ -612,8 +640,9 @@ export class Session {
     return this.members.flatMap((m): VisitSeat[] => {
       const use = this.visit!.useOf(m.id), key = this.visit!.keyOf(m.id);
       if (!key || use?.device !== device) return [];
-      const pad = m.held.find((h) => h.with === 'controller' && h.screen === device);
-      return [{ person: m.id, key, input: use.input, ...(use.input === 'controller' && pad?.with === 'controller' ? { pad: pad.pad } : {}) }];
+      const real = m.held.find((h) => h.with === 'controller' && h.screen === device);
+      const pad = use.phone ? { pad: null } : real?.with === 'controller' ? { pad: real.pad } : {};
+      return [{ person: m.id, key, input: use.input, ...(use.input === 'controller' ? pad : {}) }];
     });
   }
 }
