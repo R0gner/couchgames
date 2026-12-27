@@ -224,7 +224,7 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-my', show: 'outline', country: 'MY', name: 'Malaysia', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Das Land hat zwei etwa gleich große Teile. Dazwischen liegt das Südchinesische Meer.',
+    fact: 'Das Land hat zwei Teile. Dazwischen liegt das Südchinesische Meer.',
     source: 'https://de.wikipedia.org/wiki/Malaysia',
   },
 ];

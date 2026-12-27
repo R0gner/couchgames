@@ -103,7 +103,7 @@ export const words: WordsById<WordsOf['place']> = {
   'riddle-bologna': ['The meat sauce that children love best on spaghetti is named after this city. Which one is it?', 'Bologna, Italy',
     'There they eat the sauce with ribbon noodles. Putting it on spaghetti probably came from America.'],
   'riddle-tequila': ['Salt on your hand, a shot, a slice of lemon: in which town is this drink at home?', 'Tequila, Mexico',
-    'It is made from the heart of the agave plant. The local people called it the “House of the Moon”.'],
+    'It is made from the heart of the agave plant. They call that the “piña”, which means pineapple.'],
   'riddle-heidi': ['Heidi, her grandfather and Peter the goat boy: above which little town is their mountain pasture?', 'Maienfeld, Switzerland',
     'Many people now call one part of the town “Heidi’s Village”. Visitors come from all over the world.'],
   'riddle-komodo': ['Real dragons live here. They cannot breathe fire, but they grow three meters long. Where is that?', 'Komodo, Indonesia',

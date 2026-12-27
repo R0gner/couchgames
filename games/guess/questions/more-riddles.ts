@@ -123,7 +123,7 @@ const world: Row[] = [
   ['bologna', 'Nach dieser Stadt heißt die Soße mit Hackfleisch, die Kinder am liebsten über Spaghetti essen. Welche ist es?', 'Bologna, Italien', 44.4939, 11.3428,
     'Dort isst man die Soße zu Bandnudeln. Mit Spaghetti kam sie wohl aus Amerika.', 'Bologna'],
   ['tequila', 'Salz auf die Hand, Schnaps, Zitrone: In welcher Stadt ist dieses Getränk zu Hause?', 'Tequila, Mexiko', 20.8828, -103.8367,
-    'Gebrannt wird er aus dem Herzen der Agave. Die Einheimischen nannten es „Haus des Mondes“.', 'Tequila'],
+    'Gebrannt wird er aus dem Herzen der Agave. Man nennt es dort „Piña“, das heißt Ananas.', 'Tequila'],
   ['heidi', 'Heidi, der Almöhi und der Geißenpeter: Oberhalb von welchem Städtchen liegt ihre Alp?', 'Maienfeld, Schweiz', 47.0081, 9.5311,
     'Einen Ortsteil nennen heute viele das „Heididörfli“. Gäste kommen aus der ganzen Welt.', 'Maienfeld'],
   ['komodo', 'Hier leben echte Drachen. Sie können nicht Feuer spucken, werden aber drei Meter lang. Wo ist das?', 'Komodo, Indonesien', -8.6, 119.4167,

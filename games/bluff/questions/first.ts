@@ -25,7 +25,7 @@ const rows: Row[] = [
   ['hippo', 'Die Haut der Flusspferde gibt eine rötliche Flüssigkeit ab. Sie wirkt als ...', 'Sonnenschutz', ['Sonnencreme', 'Sonnenmilch', 'UV-Schutz', 'Sonne'], ['Parfüm', 'Mückenschutz', 'Klebstoff'],
     'Sie hilft auch noch gegen Krankheitserreger.', 'Flusspferd'],
   ['balloon', '1783 flogen die ersten Passagiere im Heißluftballon: ein Hammel, ein Hahn und ...', 'eine Ente', [], ['ein Affe', 'ein Hund', 'eine Ziege'],
-    'Der König von Frankreich schaute zu. Nach zwölf Minuten war der Flug vorbei.', 'Montgolfière'],
+    'Der König von Frankreich schaute zu. Zwei Monate später flogen dann auch Menschen.', 'Montgolfière'],
   ['pigeon', 'Ein Apotheker aus dem Taunus schnallte seinen Brieftauben ... um.', 'Kameras', ['Fotoapparate', 'Fotokameras', 'Medikamente', 'Medizin', 'Rezepte', 'Arznei'], ['Glöckchen', 'Fallschirme', 'Taschenlampen'],
     'So entstanden Luftbilder. 1909 gab es sie in Dresden gleich als Postkarten.', 'Brieftaubenfotografie'],
   ['dolly', 'Das Klonschaf Dolly bekam seinen Namen nach einer ...', 'Countrysängerin', ['Sängerin', 'Dolly Parton', 'Musikerin'], ['Puppenfirma', 'Wetterfrau', 'Bäuerin'],

@@ -46,5 +46,5 @@ export const words: WordsById<WordsOf['country']> = {
   'outline-ph': ['The country has 7641 islands, but people live on only about 880 of them.'],
   'outline-pa': ['At the narrowest point there are only about 60 kilometers between the two oceans.'],
   'outline-ro': ['The largest reed bed in the world grows here, in the Danube Delta.'],
-  'outline-my': ['The country has two parts of about the same size. The South China Sea lies in between.'],
+  'outline-my': ['The country has two parts. The South China Sea lies in between.'],
 };

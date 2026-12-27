@@ -18,7 +18,7 @@ export const words: WordsById<BluffWords> = {
   'bluff-hippo': ['The skin of a hippo gives off a reddish liquid. It works as ...', 'sunscreen', ['sun cream', 'sunblock', 'suntan lotion', 'sun', 'UV protection'], ['perfume', 'mosquito repellent', 'glue'],
     'It helps against germs as well.'],
   'bluff-balloon': ['In 1783 the first passengers went up in a hot-air balloon: a sheep, a rooster and ...', 'a duck', [], ['a monkey', 'a dog', 'a goat'],
-    'The King of France was watching. After twelve minutes the flight was over.'],
+    'The King of France was watching. Two months later it was the turn of people to fly.'],
   'bluff-pigeon': ['A German pharmacist sent his carrier pigeons up into the air with ...', 'cameras', ['photo cameras', 'medicine', 'medicines', 'medication', 'pills', 'drugs', 'prescriptions'], ['little bells', 'parachutes', 'flashlights'],
     'They took pictures from above. In 1909 you could buy them as postcards in Dresden.'],
   'bluff-dolly': ['Dolly, the cloned sheep, was named after a ...', 'country singer', ['singer', 'Dolly Parton', 'Parton', 'musician'], ['doll company', 'weather lady', 'farmer’s wife'],
