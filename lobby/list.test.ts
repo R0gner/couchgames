@@ -6,11 +6,13 @@ import { companyOf } from './company';
 import { library, messageOf } from './client/state';
 import { shelves } from './client/library/shelves';
 import { stateOf } from './client/library/trial/groups';
-import { list } from './list';
+import { elsewhere, list } from './list';
 
 const look = 'cat' as const;
 const players = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `N${i}`, color: i, look, here: true, points: 0 }));
-const shelf = (n: number, watched = true) => shelves({ ...stateOf('nobody', 4), games: library, phonePads: false, company: companyOf({ players: players(n), host: 'p1', screens: watched ? [{ id: 's1', far: false }] : [], held: {}, phones: Object.fromEntries(players(n).map((p) => [p.id, null])) }) })
+/** Without games from other addresses, a new one does not change what is right here */
+const ours = library.filter((g) => !elsewhere.includes(g.description.id));
+const shelf = (n: number, watched = true) => shelves({ ...stateOf('nobody', 4), games: ours, phonePads: false, company: companyOf({ players: players(n), host: 'p1', screens: watched ? [{ id: 's1', far: false }] : [], held: {}, phones: Object.fromEntries(players(n).map((p) => [p.id, null])) }) })
   .map((s) => [s.reason?.why ?? 'fits', ...s.entries.map((e) => e.id)].join(' '));
 
 test('every description is right, and every game is either played in a frame or only opened', () => {

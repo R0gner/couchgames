@@ -28,11 +28,11 @@ const descriptions = (): Plugin => ({
   },
 });
 
-/** The browser tests bring a game from another address, in a folder like lobby/others. Nothing of it gets into a real build. */
+/** The browser tests have their own games from other addresses, in a folder like lobby/others, or none. Nothing of it gets into a real build. */
 const more = process.env.COUCH_OTHERS;
 const others = (): Plugin => ({
   name: 'others', enforce: 'pre',
-  transform(code, id) { return more && /\/lobby\/(list|client\/state)\.ts$/.test(id) ? code.replace(/'\.\.?\/others\//g, `'${relative(dirname(id), more)}/`) : null; },
+  transform(code, id) { return more && /\/lobby\/(list|client\/state)\.ts$/.test(id) ? code.replace(/'\.\.?\/others\//g, `'./${relative(dirname(id), more)}/`) : null; },
 });
 
 const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };

@@ -22,7 +22,7 @@ const vite = (env, ...args) => new Promise((done, failed) => {
 });
 /** Two builds from the same source are two versions. They lie next to each other, one of them is online. */
 async function build() {
-  const env = { COUCH_BUILD: version, ...(/others/.test(version) ? { COUCH_OTHERS: await foreign() } : {}) };
+  const env = { COUCH_BUILD: version, COUCH_OTHERS: /others/.test(version) ? await foreign() : process.env.COUCH_OTHERS ?? NONE };
   await vite(env, '--outDir', join(OUT, `web-${version}`));
   await vite(env, '--ssr', 'server/index.ts', '--outDir', join(OUT, `server-${version}`));
 }
@@ -50,6 +50,8 @@ async function foreign() {
 const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
 /** Where the game from somewhere else is, once there is one */
 let elsewhere = '';
+/** Real games from other addresses are not in the tests, so that a new one changes none of them */
+const NONE = await mkdtemp(join(tmpdir(), 'couch-none-'));
 /** This name also switches some things on for the tests */
 let version = 'e2e', online = version, server = null;
 const start = () => {

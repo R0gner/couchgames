@@ -133,7 +133,7 @@ says whether your published game can be shown and what is wrong otherwise. Then 
 couchgames-lobby --check https://mygame.example/ --into lobby/others
 ```
 
-After a change of `couchgame.json` it has to be made again. A new version of the game itself needs nothing.
+After a change of `couchgame.json` it has to be made again. The browser tests of the lobby leave these games out, so nothing else has to be changed for a new one. A new version of the game itself needs nothing.
 
 **The way back:** somebody who opens the address of your game directly has no group. Your page needs no rooms, codes and phones as controllers for that: `lobbyLink('mygame')` leads into the lobby with your game in front.
 
