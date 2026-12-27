@@ -22,6 +22,8 @@ function useRoom(): { top: number; height: number } {
 
 /** Below this the field and the button are next to each other */
 const FLAT = 290;
+/** From here on there is room for more below it */
+const TALL = 440;
 
 export interface WordInputProps {
   /** The beginning: "Morgenstund hat ..." */
@@ -32,9 +34,11 @@ export interface WordInputProps {
   onDraft?(text: string): void;
   /** The time that is left, instead of the line above the question */
   time?: ComponentChildren;
+  /** Below it, as long as the keyboard leaves room */
+  foot?: ComponentChildren;
 }
 
-export function WordInput({ text, value: before, onSend, onDraft, time }: WordInputProps) {
+export function WordInput({ text, value: before, onSend, onDraft, time, foot }: WordInputProps) {
   const [typed, setTyped] = useState(before ?? ''), room = useRoom(), field = useRef<HTMLInputElement>(null);
   const value = checkWord(typed);
   return (
@@ -45,6 +49,7 @@ export function WordInput({ text, value: before, onSend, onDraft, time }: WordIn
       <input ref={field} type="text" value={typed} maxLength={LONGEST} placeholder={typeHere} aria-label={text} autocomplete="off" autocapitalize="sentences" spellcheck={false} enterkeyhint="done"
         onInput={(e) => { setTyped(e.currentTarget.value); onDraft?.(e.currentTarget.value); }} />
       <Button type="submit" class="send" disabled={!value}>{send}</Button>
+      {room.height >= TALL && foot}
     </form>
   );
 }

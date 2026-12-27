@@ -82,4 +82,12 @@ export const text: typeof german = {
     sound: 'Sound', word: 'Saying', draw: 'Drawing', seconds: 'Seconds', amount: 'Counting',
   } as Record<Sort, string>,
   hostDecides: (name: string) => `${name} decides what comes next.`,
+  /** For whoever has everything on one page */
+  own: {
+    intro: ['A question appears here.', 'You guess, everybody for themselves.', 'The closer you are, the more points you get.'],
+    soon: 'The first question is coming up.',
+    look: { amount: 'Look closely, the picture will be gone soon.', draw: 'Remember the shape, it will be gone soon.' } as Partial<Record<Question['kind'], string>>,
+    people: (n: number) => `${n} people`,
+    you: 'You',
+  },
 };

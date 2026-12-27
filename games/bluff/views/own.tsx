@@ -3,12 +3,13 @@
  * there once, and the solution appears on the same cards that were tapped.
  */
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
 import { Button, COLORS } from '../../../frame/client/parts';
 import { TimeLeft } from '../../../frame/client/time';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
+import { useArrows, useRoom } from '../../../sdk/rounds/client/own';
 import type { OwnProps } from '../../views';
 import type { OptionView, PhoneView, ScreenView } from '../rules';
 import { text } from '../texts/index';
@@ -21,45 +22,8 @@ type Props = OwnProps<PhoneView, ScreenView>;
 /** As names as long as they can be read in one breath */
 const whom = (list: readonly string[]): string => (list.length > 3 ? text.own.people(list.length) : names(list));
 
-/** 0: everything has room. 1: closer together, without what is only nice to have. 2: as close as it can be read. 3: one card after the other, and in the end only those that are about whoever holds this. 4: not even those, and nothing that is said besides. */
-const LEAST_ROOM = 4, ONE = 3;
-const tooHigh = (e: Element): boolean => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
-/** What stands on a card, as high as it will be: figures that are still on their way into it do not count for the browser */
-const tooFull = (e: Element): boolean => tooHigh(e) || Array.from(e.children).reduce((n, c) => n + (c as HTMLElement).offsetHeight, 0) > e.clientHeight - 2 * parseFloat(getComputedStyle(e).paddingTop);
-/** Nothing scrolls, so whatever does not fit is drawn with less. key: what is shown; as long as it stays the same nothing grows again. */
-function useRoom(what: string): { page: { current: HTMLDivElement | null }; room: number } {
-  const page = useRef<HTMLDivElement>(null), [size, setSize] = useState(''), [was, setWas] = useState({ key: '', room: 0 });
-  const key = `${what} ${size}`, room = was.key === key ? was.room : 0;
-  const [, setTaps] = useState(0);
-  useEffect(() => {
-    const resized = (): void => setSize(`${window.innerWidth}x${window.innerHeight}`);
-    // A part of the page may ask something back, which needs more room, and only that part knows
-    const tapped = (): void => { window.requestAnimationFrame(() => setTaps((n) => n + 1)); };
-    window.addEventListener('resize', resized);
-    window.addEventListener('click', tapped);
-    return () => { window.removeEventListener('resize', resized); window.removeEventListener('click', tapped); };
-  }, []);
-  useLayoutEffect(() => {
-    const e = page.current;
-    if (e && room < LEAST_ROOM && (tooHigh(e) || Array.from(e.querySelectorAll('main')).some(tooHigh) || Array.from(e.querySelectorAll('.bluff-answer')).some(tooFull))) setWas({ key, room: room + 1 });
-  });
-  return { page, room };
-}
-
-/** On a computer the arrows go through the buttons. Not while something is typed. */
-function useArrows(page: { current: HTMLDivElement | null }): void {
-  useEffect(() => {
-    const key = (e: KeyboardEvent): void => {
-      const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-      if (!step || !page.current || document.activeElement instanceof HTMLInputElement) return;
-      const all = Array.from(page.current.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')), at = all.indexOf(document.activeElement as HTMLButtonElement);
-      all[at < 0 ? 0 : (at + step + all.length) % all.length]?.focus();
-      e.preventDefault();
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, []);
-}
+/** Of useRoom(). 0: everything has room. 1: closer together, without what is only nice to have. 2: as close as it can be read. 3: one card after the other, and in the end only those that are about whoever holds this. 4: not even those, and nothing that is said besides. */
+const ONE = 3;
 
 /** Everybody, and who is done. With points: what this round has brought. */
 function Faces({ players, done, points }: { players: readonly Seat[]; done: readonly string[]; points?: Record<string, number> }) {
@@ -143,7 +107,7 @@ function Mine({ session, view, you, move }: Props) {
 /** Choosing and the solution: the same cards, in the same places */
 function Cards(props: Props) {
   const { session, view, picture, you, move } = props, { players } = session, { phase, stage, now, n, options } = picture, scored = stage === 'points' && !!view.result;
-  const { page, room } = useRoom(`${n} ${scored}`);
+  const { page, room } = useRoom(`${n} ${scored}`, 'main', '.bluff-answer');
   // Nobody has to look at the others any more, and the button of the host needs room
   const settled = phase === 'choose' && view.skip && !view.editing, one = room >= ONE && (phase === 'reveal' || settled);
   useArrows(page);

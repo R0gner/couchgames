@@ -1,4 +1,5 @@
 /** What the TV shows of a drawing: the shape to remember, and later what everybody has made of it. */
+import type { ComponentChildren } from 'preact';
 import { drawText as text } from './texts/index';
 import { smooth, strokes, type Drawing } from './drawing';
 import { score } from './score';
@@ -51,7 +52,8 @@ function around(points: readonly Point[]): string {
   return [left + wide / 2 - size / 2, top + high / 2 - size / 2, size, size].map((n) => n.toFixed(1)).join(' ');
 }
 
-function Card({ shape, guess, step, delay, best }: { shape: string; guess: DrawGuess; step: number; delay: number; best: boolean }) {
+/** picture: instead of the name, where there is no room for it */
+export function Card({ shape, guess, step, delay, best, picture }: { shape: string; guess: DrawGuess; step: number; delay: number; best: boolean; picture?: ComponentChildren }) {
   const drawn = strokes(guess.value), { x, y, scaleX, scaleY } = score(shape, guess.value).placing;
   const target = lines(shapePath(shape)).flatMap((l) => l.map((p): Point => [p[0] * scaleX + x, p[1] * scaleY + y]));
   return (
@@ -60,7 +62,7 @@ function Card({ shape, guess, step, delay, best }: { shape: string; guess: DrawG
         {drawn.map((l, i) => <path key={i} class="draw-line" d={smooth(l)} style={{ '--at': `${(i * 1200) / drawn.length}ms` }} />)}
         {step > 0 && <path class="draw-shape" transform={`translate(${x} ${y}) scale(${scaleX} ${scaleY})`} d={shapePath(shape)} />}
       </svg>
-      <b>{guess.name}</b>
+      {picture ?? <b>{guess.name}</b>}
       {step > 1 && <span>{Math.round(guess.points)}</span>}
     </div>
   );

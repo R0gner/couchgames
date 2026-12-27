@@ -22,6 +22,20 @@ The host may choose 90, 60 or 30 seconds for every question, usually there is no
 
 Whatever there is to look at can be shown on the whole phone (`views/look.tsx`). It lies above the answer, which stays as it is, and is only loaded when somebody opens it. The phone knows a photo or a flag by the same hash as the TV. What is visible for some seconds only comes with the view for exactly that long; for counting it is the list of what is to be drawn (`drawnFor` in `amounts/scenes.ts`), never the number or the seed.
 
+## Everything on one page
+
+For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of what the TV and what the phone is told, the rules do not know about it.
+
+- The question is there once, its picture right below it. A tap shows the picture on the whole page. What is visible for some seconds has all of the page until it is gone.
+- **Numbers** have two rows of five digits instead of the keypad, so that the picture keeps its place. On a computer the keys do the same, and Enter sends.
+- A **sound** plays on every such device, and everybody can hear it again for themselves.
+- **Drawing** and stopping take the whole page. Lying, only the time and the question stay besides.
+- **The solution of numbers** is a line from top to bottom in every size: a row for everybody, with a string to where it belongs, and the answer as a dark bar across. Beside each other, as on the TV, eight names would not be readable on a phone.
+- **The solution on the map** has pins without names, in the colours of the rows below it. With more than one person the rows of a phone leave out the points, the best one has a ring.
+- **Nothing scrolls.** The page is drawn closer together until everything fits (`useRoom` in `sdk/rounds/client/own.tsx`): without the figures, without the picture (its solution only), with lower rows, and in the end without the sentence about the answer. Letters never get smaller than 20 px, only whose photo it is stands there smaller, as on the TV.
+
+`tests/e2e/own-guess.spec.ts` shows every kind with the longest texts there may be, with one person and with eight.
+
 ## Points
 
 0 to 100 for a question, so a longer game counts more. All curves fall quickly at first and never quite end, so that a bad guess is still worth more than a very bad one. The formulas are in `games/guess/points.ts`.

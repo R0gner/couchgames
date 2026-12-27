@@ -41,6 +41,17 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
+/** A phone that begins a round, without any TV */
+export async function without(browser: Browser, name: string, width = 360, height = 560): Promise<{ page: Page; code: string }> {
+  const page = listen(await (await phoneContext(browser, width, height)).newPage());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Neue Runde ohne Fernseher' }).tap();
+  await page.locator('#name').fill(name);
+  await page.getByRole('button', { name: 'Los geht' }).tap();
+  await page.locator('.figures .mine').tap();
+  await expect(page.getByRole('button', { name: 'Einladen' })).toBeVisible();
+  return { page, code: /#([A-Z]{4})$/.exec(page.url())![1]! };
+}
 /** A TV with the library, and nobody there yet */
 export async function newTv(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
   const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
@@ -198,7 +209,7 @@ export const wrong = (page: Pick<Page, 'evaluate'>): Promise<string[]> => page.e
     const r = range.getBoundingClientRect(), box = e.getBoundingClientRect(), hidden = getComputedStyle(e).textOverflow === 'ellipsis';
     if (hidden ? false : r.left < box.left - 1 || r.right > box.right + 1) out.push(`too wide: ${name(e)}`);
     // Only names of people may be shortened
-    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name, .bluff-answer em, .bluff-place')) out.push(`shortened: ${name(e)}`);
+    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name, .bluff-answer em, .bluff-place, .own-place, .own-one')) out.push(`shortened: ${name(e)}`);
     if (!hidden && (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5)) out.push(`cut off: ${name(e)}`);
   }
   const buttons = Array.from(document.querySelectorAll('#app button, #app .qr')).filter(seen);

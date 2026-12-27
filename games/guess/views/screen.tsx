@@ -121,12 +121,17 @@ function End({ session, view }: Props) {
 
 const nameOf = (players: Seat[], ids: string[]) => names(players.filter((p) => ids.includes(p.id)).map((p) => p.name));
 
-export function Screen({ session, view }: Props) {
-  const { phase, step, n, done } = view, players = session.players;
+/** What is heard during the questions, by whatever shows them */
+export function useSounds({ phase, step, n, done }: ScreenView): void {
   const count = useRef(done.length);
   useEffect(() => { if (phase === 'ask') play('question'); }, [phase, n]);
   useEffect(() => { if (done.length > count.current) play('done'); count.current = done.length; }, [done.length]);
   useEffect(() => { if (phase === 'show' && step === 1) play('answer'); }, [phase, step, n]);
+}
+
+export function Screen({ session, view }: Props) {
+  const { phase, step, n, done } = view, players = session.players;
+  useSounds(view);
 
   if (phase === 'intro') return <Intro />;
   if (phase === 'end') return <End session={session} view={view} />;

@@ -20,7 +20,7 @@ For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of wha
 
 - The sentence is there once. All answers are on cards, the own one pale and marked "Deins", and it cannot be tapped. The solution appears on the same cards in the same places: who has believed it, whose it was, the truth in green and in the sentence.
 - A tap chooses, another tap on another card changes it, as long as somebody is still thinking.
-- **Nothing scrolls.** The page measures itself and is drawn closer together until everything fits (`useRoom`): first without the figures, then with smaller distances, but never with letters below 20 px. With eight people on a small phone the solution shows one card after the other, and at the end only those that are about whoever holds the phone.
+- **Nothing scrolls.** The page measures itself and is drawn closer together until everything fits (`useRoom`): first without the figures, then with smaller distances, but never with letters below 20 px. With eight people on a small phone the solution shows one card after the other, and at the end only those that are about whoever holds the phone. While the others still choose, the button of the host needs room there: only the chosen card stays, with a button to change it.
 - On a computer the field has the cursor at once, Enter sends, and the arrows go through the cards.
 
 ## Points

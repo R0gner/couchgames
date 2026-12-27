@@ -8,6 +8,7 @@ interface Props {
   /** country is null for whoever did not guess */
   guesses: readonly { name: string; color: string; country: string | null }[];
   step?: RevealStep;
+  close?: boolean;
 }
 
 const howFar = (answer: string, guess: string): string => {
@@ -17,9 +18,10 @@ const howFar = (answer: string, guess: string): string => {
 };
 
 /** The map on the TV with the countries of everybody, then the right one, then how far away the others are. */
-export const CountryReveal = ({ answer, guesses, step }: Props) => (
+export const CountryReveal = ({ answer, guesses, step, close = false }: Props) => (
   <MapReveal
     step={step}
+    close={close}
     answer={answer && { ...answer, ...countryPlace(answer.country) }}
     guesses={guesses.map(({ name, color, country }) => country === null
       ? { name, color, lat: null, lon: null, km: null }

@@ -15,12 +15,20 @@ const yearProblem = (typed: string): string => {
   return Number(typed) > new Date().getFullYear() ? text.notYet : '';
 };
 
-export function NumberInput({ question, start, onSend, onDraft, onLook }: InputProps) {
+/** What is typed, and whether it can be sent */
+export function useNumber({ question, start, onDraft }: Pick<InputProps, 'question' | 'start' | 'onDraft'>) {
   const [typed, setTyped] = useState(typeof start === 'number' ? String(start) : '');
   const year = question.kind === 'year', problem = year ? yearProblem(typed) : question.kind === 'age' && Number(typed) > 120 ? text.tooOld : '';
   const digits = { year: 4, age: 3 }[question.kind as string] ?? 6, hint = { year: text.typeYear, age: text.typeAge }[question.kind as string] ?? text.typeNumber;
   const unit = { year: '', age: text.years }[question.kind as string] ?? question.unit;
-  const ready = !!typed && !problem && (!year || typed.length === 4);
+  return {
+    typed, digits, hint, unit, problem, year, ready: !!typed && !problem && (!year || typed.length === 4),
+    change: (v: string): void => { setTyped(v); onDraft(v ? Number(v) : null); },
+  };
+}
+
+export function NumberInput({ question, start, onSend, onDraft, onLook }: InputProps) {
+  const { typed, digits, hint, unit, problem, year, ready, change } = useNumber({ question, start, onDraft });
   return (
     <div class="ask ask-number">
       <div class="ask-top">
@@ -31,7 +39,7 @@ export function NumberInput({ question, start, onSend, onDraft, onLook }: InputP
           {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
       </div>
-      <Keypad corner={onLook && <LookButton onClick={onLook} />} value={typed} digits={digits} onChange={(v) => { setTyped(v); onDraft(v ? Number(v) : null); }} />
+      <Keypad corner={onLook && <LookButton onClick={onLook} />} value={typed} digits={digits} onChange={change} />
       {/* Why it cannot be sent stands on the button itself */}
       <Button class={`send ${problem ? 'why' : ''}`} disabled={!ready} onClick={() => onSend(Number(typed))}>{problem || (typed || !unit ? text.send : hint)}</Button>
     </div>

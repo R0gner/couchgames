@@ -1,0 +1,80 @@
+/* Everything on one page, in pixels: a phone in the hand, or a computer in front of somebody. Closer together from room-0 on. */
+.own-page { grid-template-columns: minmax(0, 1fr); grid-gap: 10px; font-size: 20px; line-height: 1.2; background: var(--back); }
+.own-page > main { min-width: 0; min-height: 0; }
+.own-page header, .own-page footer { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 8px; justify-items: center; text-align: center; }
+.phone.own-page h1 { font-size: 24px; line-height: 1.14; text-align: center; }
+.own-page h2 { margin: 0; font-size: 28px; line-height: 1.12; font-weight: 800; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
+.own-page footer p { font-weight: 600; }
+.own-page .time { min-width: 220px; }
+.own-page .sure { width: 100%; max-width: 440px; }
+.own-page footer > .button { max-width: 440px; font-size: 21px; min-height: 64px; }
+@keyframes own-appear { from { opacity: 0; transform: translateY(10px); } }
+
+.own-faces { display: flex; justify-content: center; }
+.own-faces span { position: relative; width: 40px; margin: 0 6px; opacity: .7; text-align: center; }
+.own-faces .done { opacity: 1; }
+.own-faces .cushion, .own-faces .figure { width: 100%; }
+.own-faces.full span { width: 34px; margin: 0 3px; }
+.own-faces .own-tick { position: absolute; width: 20px; right: -7px; top: -4px; }
+
+/* ---- the rules ---- */
+.own-rules { grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; }
+.phone.own-rules h1 { font-size: 30px; }
+.own-rules main { display: grid; align-content: center; }
+.own-rules ol { list-style: none; align-self: center; max-width: 560px; }
+.own-rules li { display: flex; align-items: center; margin: 12px 0; font-size: 22px; font-weight: 700; }
+.own-rules li b { flex: none; width: 44px; line-height: 44px; margin-right: 12px; border-radius: 50%; background: var(--ink); color: #fff; text-align: center; }
+.own-rules .button { max-width: 440px; }
+.own-rules.room-1 li, .own-rules.room-2 li { margin: 5px 0; font-size: 20px; }
+
+/* ---- the end ---- */
+.own-end { grid-template-rows: auto minmax(0, 1fr) auto; }
+.phone.own-end h1 { font-size: 28px; }
+.own-end main { display: grid; grid-template-columns: minmax(0, 620px); grid-gap: 9px; align-content: center; justify-content: center; }
+.own-place { display: flex; align-items: center; animation: own-appear .6s var(--delay) both; }
+.own-place > svg { flex: none; width: 44px; margin-right: 9px; }
+.own-place > div { width: calc(214px + (100% - 267px) * var(--share)); height: 48px; border-radius: 24px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; color: #fff; font-size: 21px; white-space: nowrap; }
+.own-place b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.own-place span { margin-left: 12px; font-weight: 700; }
+.own-place.first > div { height: 56px; border-radius: 28px; font-size: 24px; }
+.own-end main.full { grid-gap: 5px; }
+.full .own-place > svg { width: 36px; margin-right: 8px; }
+.full .own-place > div, .full .own-place.first > div { height: 38px; border-radius: 19px; font-size: 20px; }
+.own-end.room-1 main, .own-end.room-2 main, .own-end.room-3 main { grid-gap: 2px; }
+.own-end.room-2 .full .own-place > svg, .own-end.room-3 .full .own-place > svg { width: 30px; }
+.own-end.room-2 .full .own-place > div, .own-end.room-3 .full .own-place > div { height: 34px; }
+.own-end footer { width: 100%; max-width: 440px; margin: 0 auto; }
+.own-end footer .button { font-size: 22px; min-height: 64px; }
+.own-end footer .pair { width: 100%; }
+.own-end footer .pair .button { font-size: 20px; }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .phone.own-page h1 { font-size: 21px; }
+  .own-page { grid-gap: 7px; }
+  .own-page footer { grid-gap: 4px; }
+  .own-rules ol { max-width: none; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0 18px; }
+  .own-end { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-gap: 8px 18px; }
+  .own-end main { grid-row: 1 / 3; grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .own-end h1 { grid-column: 2; grid-row: 1; align-self: end; }
+  .own-end footer { grid-column: 2; grid-row: 2; align-content: start; }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .phone.own-page { font-size: 25px; padding: 26px 40px 22px; grid-gap: 18px; }
+  .phone.own-page h1 { font-size: 38px; }
+  .own-page .time { font-size: 25px; height: 38px; line-height: 38px; border-radius: 19px; min-width: 280px; }
+  .own-page h2 { font-size: 42px; }
+  .own-faces span { width: 66px; margin: 0 10px; }
+  .own-faces .own-tick { width: 30px; }
+  .phone.own-rules h1 { font-size: 60px; }
+  .own-rules ol { max-width: 900px; }
+  .own-rules li, .own-rules.room-1 li { font-size: 32px; margin: 18px 0; }
+  .own-rules li b { width: 60px; line-height: 60px; margin-right: 20px; }
+  .own-end main { grid-template-columns: minmax(0, 820px); grid-gap: 14px; }
+  .own-place > svg, .full .own-place > svg { width: 58px; margin-right: 14px; }
+  .own-place > div { width: calc(340px + (100% - 412px) * var(--share)); height: 60px; border-radius: 30px; font-size: 28px; }
+  .own-place.first > div { height: 70px; border-radius: 35px; font-size: 32px; }
+  .own-end main.full { grid-gap: 8px; }
+  .full .own-place > svg { width: 40px; }
+  .full .own-place > div, .full .own-place.first > div { height: 42px; border-radius: 21px; font-size: 25px; }
+}

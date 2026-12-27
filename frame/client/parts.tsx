@@ -39,7 +39,7 @@ export function Message({ picture, title, children }: { picture?: ComponentChild
   );
 }
 
-const Delete = () => (
+export const Delete = () => (
   <svg viewBox="0 0 48 36" aria-hidden="true"><path d="M16 4h26a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H16L3 18Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" /><path d="M22 12l12 12M34 12L22 24" stroke="currentColor" stroke-width="4" stroke-linecap="round" /></svg>
 );
 

@@ -2,7 +2,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { first } from '../../games/bluff/questions/first';
 import { second } from '../../games/bluff/questions/second';
-import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, wrong, type View } from './helpers';
+import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, wrong, type View } from './helpers';
 
 const card = '.bluff-answer', invent = '.bluff-write input';
 
@@ -39,17 +39,6 @@ async function laptop(browser: Browser, code: string, name: string): Promise<Pag
   await page.keyboard.press('Enter');
   await expect(page.locator('.lb-seat', { hasText: name })).toBeVisible();
   return page;
-}
-/** A phone that begins a round, without any TV */
-async function without(browser: Browser, name: string, width = 360, height = 560): Promise<{ page: Page; code: string }> {
-  const page = listen(await (await phoneContext(browser, width, height)).newPage());
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Neue Runde ohne Fernseher' }).tap();
-  await page.locator('#name').fill(name);
-  await page.getByRole('button', { name: 'Los geht' }).tap();
-  await page.locator('.figures .mine').tap();
-  await expect(page.getByRole('button', { name: 'Einladen' })).toBeVisible();
-  return { page, code: /#([A-Z]{4})$/.exec(page.url())![1]! };
 }
 async function begin(host: View): Promise<void> {
   await change(host, 'Runden', /5 Runden/);

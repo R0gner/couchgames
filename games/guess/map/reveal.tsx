@@ -29,6 +29,8 @@ interface Props {
   step?: RevealStep;
   /** The world if it is left out */
   map?: MapName;
+  /** In somebody's hand: nothing has a name, who is who and what it is called stand somewhere else */
+  close?: boolean;
 }
 
 const GLIDE = 2000, PIN = 900, PAUSE = 1000, ANSWER = 2500, GROW = 900;
@@ -40,13 +42,15 @@ export const revealTimes = (guesses: number) => {
 };
 
 /** A hundredth of the height of the map, or of most of the TV if the map is only a part of it: names have to be readable from far away */
-const unit = (size: Size): number => Math.max(size.height, Math.min(window.innerHeight, window.innerWidth * 0.5625) * 0.85) / 100;
+/** In the hand nothing gets smaller than what can be read */
+const CLOSE = 5.6;
+const unit = (size: Size, close: boolean): number => close ? CLOSE : Math.max(size.height, Math.min(window.innerHeight, window.innerWidth * 0.5625) * 0.85) / 100;
 
 type Placed = MapGuess & { lat: number; lon: number };
 const isPlaced = (guess: MapGuess): guess is Placed => guess.lat !== null && guess.lon !== null;
 
 /** The map on the TV that shows who was how close, fills the element around it. */
-export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
+export const MapReveal = ({ answer, guesses, step, map = 'world', close = false }: Props) => {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<Size | null>(null), [now, setNow] = useState(() => performance.now());
   const placed = guesses.filter(isPlaced), missing = guesses.filter(g => !isPlaced(g));
@@ -62,7 +66,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
   useEffect(() => watchSize(root.current!, setSize), []);
 
   const key = JSON.stringify([answer, guesses, size, map]);
-  const scene = useMemo(() => size && arrange(map, size, answer, placed, missing.length > 0, root.current!), [key]);
+  const scene = useMemo(() => size && arrange(map, size, answer, placed, missing.length > 0 && !close, root.current!, close), [key]);
 
   // Where the picture comes from and goes to
   const camera = useRef<{ from: View; to: View; start: number } | null>(null), seen = useRef<Size | null>(null);
@@ -95,7 +99,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
   useEffect(() => {
     if (!view || !size || !scene) return;
     // A television is weak and far away, more than this many pixels only make it slow
-    const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = unit(size);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1920 / size.width), u = unit(size, close);
     fillCanvas(canvas.current!, size, ratio);
     const ctx = canvas.current!.getContext('2d', { alpha: false })!;
     paint(ctx, map, view, size, ratio, scene.colors, u / 5, lit);
@@ -115,7 +119,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
   }, [scene, view?.x, view?.y, view?.scale, moving, JSON.stringify(lit)]);
 
   const grown = ease(since('distances') / GROW);
-  const u = size ? unit(size) : 0;
+  const u = size ? unit(size, close) : 0;
   return (
     <div class="map-reveal" ref={root} data-testid="map-reveal" data-busy={String(busy)} style={{ '--u': `${u}px` }}>
       <canvas ref={canvas} />
@@ -137,7 +141,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
           })}
         </svg>
         {scene.pins.map(pin => {
-          const visible = appeared(pin);
+          const visible = close ? 0 : appeared(pin);
           if (!visible) return null;
           const p = toScreen(pin.point, view, size);
           return (
@@ -150,7 +154,7 @@ export const MapReveal = ({ answer, guesses, step, map = 'world' }: Props) => {
             </div>
           );
         })}
-        {missing.length > 0 && !moving && <div class="map-missing">{noGuess} {missing.map(g => g.name).join(', ')}</div>}
+        {missing.length > 0 && !close && !moving && <div class="map-missing">{noGuess} {missing.map(g => g.name).join(', ')}</div>}
       </>}
     </div>
   );
@@ -178,8 +182,8 @@ const corners = (country: string): Point[] => { const b = countryBox(country); r
 const NAMES = { world: COUNTRIES, germany: [...STATES, ...COUNTRIES.filter(([name]) => name !== 'Deutschland')] };
 
 /** Where everything stands once the picture has stopped moving */
-const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: readonly Placed[], strip: boolean, element: Element) => {
-  const u = unit(size), dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
+const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: readonly Placed[], strip: boolean, element: Element, close: boolean) => {
+  const u = unit(size, close), dot = u * 1.7, style = getComputedStyle(element), family = style.fontFamily;
   const color = (name: string, otherwise: string) => style.getPropertyValue(`--map-${name}`).trim() || otherwise;
   const all = [
     ...(answer ? [{ ...answer, answer: true, color: color('answer', '#1d7a3e'), far: '', turn: 0 }] : []),
@@ -187,7 +191,7 @@ const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: re
   ].map(p => ({ ...p, point: project(p) }));
   const view = fit(all.flatMap(p => p.country ? [p.point, ...corners(p.country)] : [p.point]), size, { x: size.width * 0.17, y: size.height * 0.15 }, REGIONS[map].least, REGIONS[map]);
 
-  const labels = all.map(p => {
+  const labels = (close ? [] : all).map(p => {
     const name = textWidth(`700 ${u * (p.answer ? 4.4 : 3.6)}px ${family}`, p.name) + u * 4.2;
     const wanted = name + (p.far ? textWidth(`700 ${u * 3.6}px ${family}`, p.far) + u * 1.8 : 0);
     return { at: toScreen(p.point, view, size), width: Math.min(wanted, size.width * (p.answer || p.country ? 0.85 : 0.36)), height: u * (p.answer ? 7 : 5.6) };
@@ -195,13 +199,14 @@ const arrange = (map: MapName, size: Size, answer: MapAnswer | null, guesses: re
   const bottom: Box[] = strip ? [{ left: 0, right: size.width, top: size.height - u * 9, bottom: size.height }] : [];
   const spots = placeLabels(labels, dot, size, bottom);
   const pins: Pin[] = all.map(({ answer, name, color, far, country, point, turn }, i) => {
+    if (!labels[i]) return { answer, name, color, far, country, point, turn, width: 0, side: 0, dx: 0, dy: 0 };
     const { at, width } = labels[i]!, spot = spots[i]!, away = spot.x - at.x;
     // It gets wider with the distance, away from the pin
     const side = Math.abs(away) < width / 4 ? -50 : away > 0 ? 0 : -100;
     return { answer, name, color, far, country, point, turn, width, side, dx: away - (side === 0 ? width / 2 : side === -100 ? -width / 2 : 0), dy: spot.y - at.y };
   });
 
-  const countryFont = `600 ${u * 3}px ${family}`;
+  const countryFont = `600 ${u * (close ? 3.6 : 3)}px ${family}`;
   const taken: Box[] = [...bottom, ...spots.map((s, i) => boxAt(s, labels[i]!.width, labels[i]!.height)), ...labels.map(l => boxAt(l.at, dot * 3, dot * 3))];
   const countries: { name: string; at: Point }[] = [];
   for (const [long, lat, lon, wide] of NAMES[map]) {

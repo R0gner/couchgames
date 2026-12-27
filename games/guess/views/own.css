@@ -1,0 +1,184 @@
+/* "Schätz mal" on one page, in pixels. Upright: question, picture, answer, everybody. Lying: the answer on the right, the rest on the left. On a computer: the picture beside the answer. */
+.phone.guess-own { grid-template-areas: "head" "pic" "body" "foot"; grid-template-rows: auto minmax(84px, 1fr) auto auto; }
+.phone.guess-own.unseen { grid-template-areas: "head" "body" "foot"; grid-template-rows: auto minmax(0, 1fr) auto; }
+.guess-own > header { grid-area: head; }
+.guess-own > .own-pic { grid-area: pic; }
+.guess-own > .own-body { grid-area: body; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-content: center; }
+.guess-own > footer { grid-area: foot; }
+.phone.guess-own h1.longest { font-size: 21px; }
+
+/* Maps, the solution and whatever comes after the answer need more room than the picture */
+.phone.guess-own.seen.solved, .phone.guess-own.seen.kind-place.answers, .phone.guess-own.seen.kind-country.answers { grid-template-rows: auto minmax(84px, 1fr) minmax(0, 2.4fr) auto; }
+.phone.guess-own.looking { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.solved > .own-body, .kind-place > .own-body, .kind-country > .own-body, .guess-own.alone > .own-body { align-content: stretch; }
+
+.own-pic { position: relative; min-height: 0; min-width: 0; }
+.own-pic > .pic-thumb { position: absolute; top: 0; left: 0; border-radius: 18px; background: rgba(255, 255, 255, .4); }
+.own-pic .photo img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; }
+.own-pic .draw-picture { display: block; }
+.own-pic .draw-picture b { display: none; }
+.own-pic .scene { padding: 0; }
+.own-hint { font-size: 22px; font-weight: 700; text-align: center; }
+.phone.guess-own.kind-sound.seen.answers, .phone.guess-own.kind-sound.seen { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.kind-sound > .own-pic { display: grid; grid-template-columns: 84px minmax(0, 300px); grid-gap: 4px 14px; align-items: center; justify-content: center; }
+.kind-sound .listen { display: contents; }
+.kind-sound .listen svg { width: 84px; }
+.kind-sound .tiles { display: none; }
+.kind-sound .silent { order: 1; font-size: 20px; }
+
+/* ---- answering ---- */
+.own-send.button { background: var(--green); min-height: 64px; }
+.own-send.button:disabled { background: var(--ink); opacity: .6; }
+.own-send.button.why { font-size: 20px; padding: 4px 12px; opacity: 1; background: #8d1410; }
+.own-number { width: 100%; max-width: 480px; margin: 0 auto; display: grid; grid-gap: 7px; }
+.own-number output { position: relative; display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 70px 0 14px; border-radius: 32px; background: rgba(255, 255, 255, .55); white-space: nowrap; }
+.own-number output b { font-size: 36px; }
+.own-number output span { margin-left: 10px; font-size: 24px; font-weight: 800; line-height: 1.05; }
+.own-number output .long { font-size: 20px; white-space: normal; max-width: 130px; }
+.own-number output .blank { width: 76px; height: 36px; border-bottom: 5px solid; opacity: .6; }
+.own-number output.empty span { margin: 0; font-size: 20px; font-weight: 600; }
+.own-number output button { position: absolute; right: 2px; top: 0; width: 66px; height: 64px; padding: 0; }
+.own-number output button svg { height: 30px; margin: 0 auto; }
+.own-number output button:disabled { opacity: .35; }
+.own-digits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 64px; grid-gap: 7px 6px; }
+.own-digits button { padding: 0; border-radius: 24px; background: #fff; font-size: 30px; font-weight: 800; box-shadow: 0 4px 0 rgba(55, 18, 63, .18); }
+.own-digits button:active { transform: translateY(3px); box-shadow: none; background: #fff3d2; }
+.guess-own button:focus-visible { outline: 5px solid #2463d6; outline-offset: 2px; }
+.own-map { height: 100%; min-height: 230px; display: grid; grid-template-rows: minmax(0, 1fr) 68px; grid-gap: 8px; }
+.own-map > div { position: relative; min-height: 0; border-radius: 22px; overflow: hidden; }
+.own-choices { width: 100%; max-width: 480px; margin: 0 auto; display: grid; grid-gap: 9px; align-content: center; }
+.own-choices > * { min-height: 66px; font-size: 22px; }
+.own-choices .chosen { box-shadow: 0 0 0 5px var(--ink); }
+.own-sent { text-align: center; display: grid; grid-gap: 10px; justify-items: center; }
+.own-sent h2.long { font-size: 23px; }
+.own-sent .button { max-width: 440px; min-height: 64px; font-size: 22px; }
+.guess-own.alone .ask, .guess-own.alone .seconds { padding: 0; }
+.own-typing footer { margin-top: 14px; }
+
+/* ---- the solution ---- */
+.own-one { display: flex; align-items: center; min-width: 0; height: 100%; padding: 0 12px 0 4px; border-radius: 24px; background: var(--color); color: #fff; font-size: 20px; line-height: 1.1; animation: own-appear .5s var(--delay) both; }
+.own-one svg { flex: none; width: 28px; margin-right: 7px; padding: 1px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
+.own-one span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.own-one b { flex: none; margin-left: 9px; font-weight: 800; }
+.own-one em { flex: none; min-width: 48px; margin-left: 9px; font-style: normal; font-weight: 700; text-align: right; }
+.own-one.best { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5px var(--ink); }
+.own-right { display: block; padding: 5px 18px; border-radius: 24px; background: var(--ink); color: #fff; font-size: 21px; line-height: 1.12; font-weight: 800; text-align: center; animation: own-appear .5s both; }
+.own-line { position: relative; height: 100%; }
+.own-line svg { position: absolute; top: 0; left: 0; overflow: visible; }
+.own-line > div { position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.own-line > div > svg { width: 100%; height: 100%; }
+.own-line > div > svg g { animation: own-seen .5s var(--delay) both; }
+.own-line .own-one svg { position: static; }
+@keyframes own-seen { from { opacity: 0; } }
+.own-at { position: absolute; left: 40px; right: 6px; top: 0; height: var(--row); padding: 2px 0; transition: transform 1s; }
+.own-at.answer { left: 0; right: 0; z-index: 1; }
+.own-at .own-right { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 12px; white-space: nowrap; }
+.own-words { display: grid; grid-gap: 6px; align-content: center; height: 100%; }
+.own-words .own-one { height: auto; min-height: 36px; padding: 3px 12px 3px 4px; }
+.own-words .own-one span { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.own-words .own-right { margin-top: 3px; }
+.own-solved-map { height: 100%; display: grid; grid-template-rows: minmax(130px, 1fr); grid-auto-rows: auto; grid-gap: 8px; }
+.own-solved-map .own-right { padding: 4px 14px; font-size: 20px; }
+.own-solved-map > div:first-child { position: relative; min-height: 0; border: 4px solid #fff; border-radius: 20px; overflow: hidden; }
+.own-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 34px; grid-gap: 6px; }
+.own-two em { display: none; }
+.own-two.one em { display: block; }
+.own-two.one { grid-template-columns: minmax(0, 1fr); }
+.own-choices.solved { height: 100%; }
+.own-choices.solved > div { display: grid; align-content: center; justify-items: center; padding: 4px 12px; border-radius: 28px; background: #fff; text-align: center; line-height: 1.1; transition: background-color .5s, color .5s, opacity .5s; }
+.own-choices.solved span { display: flex; justify-content: center; height: 30px; margin-top: 2px; }
+.own-choices.solved i { width: 30px; margin: 0 2px; animation: own-appear .5s var(--delay) both; }
+.own-choices.solved .right { background: var(--green); color: #fff; }
+.own-choices.solved .other { opacity: .55; }
+.own-drawings { height: 100%; min-height: 200px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-gap: 12px 10px; padding: 8px 8px 0 2px; }
+.own-drawings.of-1 { grid-template-columns: minmax(0, 1fr); }
+.own-drawings.of-5, .own-drawings.of-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.own-drawings.of-7, .own-drawings.of-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.own-drawings .draw-card { padding: 5px; border-width: 4px; border-radius: 16px; transform: none; }
+.own-drawings .draw-card.best { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5px var(--ink); }
+.own-drawings .draw-card > svg:last-of-type { width: 30px; height: 30px; margin: 0 auto; }
+.own-drawings .draw-card span { right: -7px; top: -9px; min-width: 40px; padding: 0 6px; border-radius: 16px; font-size: 20px; line-height: 30px; }
+.own-drawings .draw-line { stroke-width: 6px; }
+.own-drawings .draw-shape { stroke-width: 2.5px; stroke-dasharray: 6px 6px; }
+
+.own-result { width: 100%; max-width: 620px; display: grid; grid-template-columns: 50px minmax(0, 1fr); grid-gap: 6px 11px; align-items: center; text-align: left; }
+.own-result > svg { width: 50px; }
+.own-result h2 { font-size: 24px; }
+.own-result > .button, .own-result > .soft { grid-column: 1 / 3; text-align: center; }
+.button.own-next { background: var(--green); min-height: 64px; font-size: 22px; }
+.guess-own footer .own-credit { font-size: 13px; line-height: 1.15; opacity: .85; }
+
+/* ---- closer together ---- */
+.guess-own.room-1 .own-faces, .guess-own.room-2 .own-faces, .guess-own.room-3 .own-faces, .guess-own.room-4 .own-faces { display: none; }
+.phone.guess-own.room-1, .phone.guess-own.room-2, .phone.guess-own.room-3, .phone.guess-own.room-4 { grid-gap: 7px; }
+.phone.guess-own.room-2 h1, .phone.guess-own.room-3 h1, .phone.guess-own.room-4 h1 { font-size: 20px; line-height: 1.1; }
+.phone.guess-own.room-3, .phone.guess-own.room-4 { grid-gap: 5px; padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+.room-1 .own-choices, .room-2 .own-choices, .room-3 .own-choices, .room-4 .own-choices { grid-gap: 6px; }
+.room-2 .own-words, .room-3 .own-words, .room-4 .own-words { grid-gap: 4px; }
+.room-2 .own-words .own-one, .room-3 .own-words .own-one, .room-4 .own-words .own-one { min-height: 30px; padding: 1px 12px 1px 3px; }
+.room-3 .own-words .own-one span, .room-4 .own-words .own-one span { white-space: nowrap; }
+.room-3 .own-two, .room-4 .own-two { grid-auto-rows: 30px; grid-gap: 4px; }
+.room-4 .own-solved-map { grid-template-rows: minmax(98px, 1fr); grid-gap: 5px; }
+.guess-own.room-4 footer > p:not(.own-fact) { display: none; }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .phone.guess-own, .phone.guess-own.seen.solved, .phone.guess-own.seen.kind-place.answers, .phone.guess-own.seen.kind-country.answers, .phone.guess-own.kind-sound.seen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr); grid-template-areas: "head body" "pic body" "foot body"; grid-template-rows: auto minmax(64px, 1fr) auto; grid-gap: 7px 14px; }
+  .phone.guess-own.unseen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr); grid-template-areas: "head body" "foot body"; grid-template-rows: minmax(0, 1fr) auto; }
+  .guess-own.unseen > header { align-content: center; }
+  .phone.guess-own.looking { grid-template-areas: "head pic" "body pic" "foot pic"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  /* Drawing and counting need all of it */
+  .phone.guess-own.alone { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body"; grid-template-rows: auto minmax(0, 1fr); }
+  .guess-own.alone > footer { display: none; }
+  .own-number { grid-gap: 6px; }
+  .own-digits { grid-gap: 6px; }
+  .own-map { grid-template-rows: minmax(0, 1fr) 64px; }
+  .own-result { grid-template-columns: 42px minmax(0, 1fr); grid-gap: 5px 9px; }
+  .own-result > svg { width: 42px; }
+  .own-choices { grid-gap: 7px; }
+  .own-solved-map, .room-4 .own-solved-map { grid-template-rows: minmax(84px, 1fr); grid-gap: 5px; }
+  .room-4 .own-words { grid-gap: 2px; }
+  .room-4 .own-words .own-one { min-height: 27px; padding: 0 12px 0 3px; }
+  .room-4 .own-words .own-one svg { width: 25px; }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .phone.guess-own, .phone.guess-own.seen.solved, .phone.guess-own.seen.kind-place.answers, .phone.guess-own.seen.kind-country.answers, .phone.guess-own.kind-sound.seen { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas: "head head" "pic body" "foot foot"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .phone.guess-own.unseen { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "body" "foot"; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .phone.guess-own.looking { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pic" "body" "foot"; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .phone.guess-own h1.longest { font-size: 32px; }
+  .phone.guess-own.room-2 h1, .phone.guess-own.room-3 h1, .phone.guess-own.room-4 h1 { font-size: 28px; }
+  .phone.guess-own .ask h1, .phone.guess-own .seconds h1, .phone.own-typing .word h1 { font-size: 34px; }
+  .guess-own .seconds p, .own-typing .word p { font-size: 25px; }
+  .own-number { grid-gap: 12px; }
+  .own-number output { height: 84px; border-radius: 42px; }
+  .own-number output b { font-size: 50px; }
+  .own-number output span { font-size: 32px; }
+  .own-number output button { height: 84px; width: 80px; }
+  .own-digits { grid-auto-rows: 78px; grid-gap: 11px; }
+  .own-choices > * { min-height: 82px; font-size: 28px; }
+  .own-choices.solved span, .own-choices.solved i { height: 40px; }
+  .own-choices.solved i { width: 40px; }
+  .own-hint { font-size: 32px; }
+  .own-sent .button { font-size: 26px; }
+  .own-one, .own-right { font-size: 25px; }
+  .own-one svg { width: 34px; }
+  .own-one em { min-width: 62px; }
+  .unseen > .own-body > .own-line, .unseen > .own-body > .own-words { width: 100%; max-width: 860px; margin: 0 auto; }
+  .own-two, .room-3 .own-two, .room-4 .own-two { grid-auto-rows: 38px; }
+  .own-two em { display: block; }
+  .own-drawings, .own-drawings.of-3 { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1000px; width: 100%; margin: 0 auto; }
+  .own-drawings.of-1 { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+  .own-drawings.of-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
+  .own-drawings.of-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .unseen > .own-body > .own-solved-map { width: 100%; max-width: 900px; margin: 0 auto; }
+  .own-drawings .draw-card span { font-size: 25px; line-height: 36px; }
+  .own-drawings .draw-card > svg:last-of-type { width: 46px; height: 46px; }
+  .own-result { max-width: 900px; grid-template-columns: 76px minmax(0, 1fr) 280px; grid-gap: 6px 22px; }
+  .own-result > svg { width: 76px; }
+  .own-result h2 { font-size: 34px; }
+  .own-result > .button, .own-result > .soft { grid-column: 3; }
+  .button.own-next { font-size: 25px; }
+  .guess-own footer .own-credit { font-size: 15px; }
+  .guess-own.alone .seconds, .guess-own.alone .ask { max-width: 760px; }
+  .own-typing .word { padding-top: 60px; grid-gap: 18px; grid-template-columns: minmax(0, 720px); }
+}

@@ -31,7 +31,7 @@
 .draw-card span { position: absolute; right: -.9rem; top: -.9rem; min-width: 5.4rem; padding: 0 1rem; border-radius: 2.7rem; background: var(--color); color: #fff; font-size: 3.2rem; line-height: 5.4rem; font-weight: 800; text-align: center; animation: draw-card .4s both; }
 .two .draw-card b { font-size: 1.95rem; }
 .two .draw-card span { min-width: 4.4rem; font-size: 2.6rem; line-height: 4.4rem; }
-.draw-card path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.draw-card .draw-line, .draw-card .draw-shape { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 /* It is drawn again before everybody's eyes, one stroke after the other */
 .draw-line { stroke: var(--color); stroke-width: 1rem; stroke-opacity: .8; animation: draw-in .01s calc(var(--delay) + var(--at) + 300ms) both; }
 .draw-shape { stroke: var(--ink); stroke-width: .42rem; stroke-dasharray: .9rem .85rem; animation: draw-shape .9s both; }

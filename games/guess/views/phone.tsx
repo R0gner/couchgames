@@ -13,7 +13,7 @@ import { Look, hasLook } from './look';
 type Props = PhoneProps<PhoneView>;
 
 /** Goes on without the others, asked twice: nobody shall lose their turn by a wrong tap */
-function Skip({ who, onYes }: { who: string; onYes(): void }) {
+export function Skip({ who, onYes }: { who: string; onYes(): void }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <Button kind="second" onClick={() => setSure(true)}>{text.skip(who)}</Button>;
   return (
@@ -92,7 +92,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 }
 
 /** For the kinds that do not say how far away: right, or nearly, or nothing */
-const closeness = (kind: string, points: number, known: boolean): string => {
+export const closeness = (kind: string, points: number, known: boolean): string => {
   if (points === 100 && known) return text.exact;
   if (kind === 'country' && points === 60) return text.neighbour;
   return kind === 'word' && points > 0 ? text.almost : '';

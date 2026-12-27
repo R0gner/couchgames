@@ -81,4 +81,12 @@ export const text = {
     sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
   } as Record<Sort, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
+  /** For whoever has everything on one page */
+  own: {
+    intro: ['Hier erscheint eine Frage.', 'Du schätzt, jeder für sich.', 'Je näher du dran bist, desto mehr Punkte bekommst du.'],
+    soon: 'Gleich kommt die erste Frage.',
+    look: { amount: 'Schau genau hin, gleich ist das Bild weg.', draw: 'Merk dir die Form, gleich ist sie weg.' } as Partial<Record<Question['kind'], string>>,
+    people: (n: number) => `${n} Leute`,
+    you: 'Du',
+  },
 };
