@@ -34,7 +34,7 @@ function play(id: string, restarts: readonly number[]) {
       const link = { send: (m: string) => { if (m.startsWith('{"t":"state"') && links.get(name) === link) last.set(name, m); } };
       links.set(name, link);
       const start: Start = { t: 'start', visit: room.visit, enter: 'menu', mode: 'couch', role: i ? 'phone' : 'screen', group: { revision: 1, host: 'p1', people }, seats: i ? [{ person: `p${i}`, key: `key-${name}-0123456789`, input: 'phone' }] : [], language: 'de', shared: 'de' };
-      expect(room.enter(link, start, [], now)).toBe(true);
+      expect(room.enter(link, start, [], now)).toBeNull();
     }
   };
   enter();
