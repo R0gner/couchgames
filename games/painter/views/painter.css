@@ -19,8 +19,9 @@
 
 .mw-judge { height: 100%; min-height: 0; width: 100%; max-width: 640px; margin: 0 auto; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; grid-auto-rows: auto; grid-gap: 8px; text-align: center; }
 .phone .mw-judge h1 { font-size: 25px; }
-.mw-look { position: relative; min-height: 0; }
-.mw-look svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.mw-look { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.mw-look-square { position: relative; width: 100%; height: 100%; border-radius: 14px; overflow: hidden; }
+.mw-look .mw-paper { width: 100%; height: 100%; display: block; }
 .mw-judge > p { font-size: 20px; line-height: 27px; min-height: 27px; font-weight: 600; }
 .mw-numbers { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 64px; grid-gap: 7px; }
 .mw-numbers button { padding: 0; border-radius: 22px; background: #fff; font-size: 30px; font-weight: 800; box-shadow: 0 4px 0 rgba(55, 18, 63, .18); }
@@ -39,6 +40,35 @@
   .mw-judge > :not(.mw-look) { grid-column: 2; }
 }
 @media (orientation: landscape) and (max-height: 340px) { .mw-look { min-height: 0; } }
+
+/* ---- phone gallery after rating ---- */
+.mw-gallery { position: fixed; z-index: 12; top: 0; left: 0; right: 0; bottom: 0; background: var(--back); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+.mw-gallery-top { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
+.mw-gallery-top h1 { font-size: 24px; line-height: 1.15; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
+.mw-gallery-close { flex: none; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(55, 18, 63, .18); display: flex; align-items: center; justify-content: center; }
+.mw-gallery-close svg { width: 28px; height: 28px; }
+.mw-gallery-close:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
+.mw-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-gap: 8px; min-height: 0; }
+.mw-gallery-of-1 { grid-template-columns: minmax(0, 1fr); }
+.mw-gallery-of-2 { grid-template-columns: minmax(0, 1fr); }
+.mw-gallery-card { display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-gap: 4px; min-width: 0; min-height: 0; background: rgba(255, 255, 255, .6); border-radius: 16px; padding: 6px; }
+.mw-gallery-card.best { box-shadow: 0 0 0 3px var(--ink); background: #fff; }
+.mw-gallery-pic { position: relative; min-width: 0; min-height: 0; border-radius: 10px; overflow: hidden; background: #fff; }
+.mw-gallery-pic .mw-paper { width: 100%; height: 100%; display: block; }
+.mw-gallery-pic .pic-sign { right: 4px; bottom: 4px; width: 28px; height: 28px; }
+.mw-gallery-pic .pic-sign svg { width: 17px; height: 17px; }
+.mw-gallery-cap { display: flex; align-items: center; justify-content: space-between; font-size: 20px; line-height: 1.15; padding: 0 4px; min-width: 0; }
+.mw-gallery-cap b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 6px; }
+.mw-gallery-cap span { flex: none; font-weight: 800; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .mw-gallery { grid-gap: 6px; }
+  .mw-gallery-of-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mw-gallery-of-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mw-gallery-of-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .mw-gallery-of-5, .mw-gallery-of-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mw-gallery-of-7, .mw-gallery-of-8 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 
 /* ---- the TV ---- */
 .mw { --back: #f4b6c8; display: grid; }

@@ -37,6 +37,7 @@ export const text: typeof german = {
   goesOn: 'It goes on in a moment.',
   next: 'Next round',
   toEnd: 'See the result',
+  gallery: 'Pictures',
 
   skip: (who: string) => `Go on without ${who}`,
   skipSure: (who: string) => `Really stop waiting for ${who}?`,

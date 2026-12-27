@@ -16,5 +16,8 @@ export const text: typeof german = {
   onlyMe: 'Only I stop',
   onlyLobby: 'This game begins on the start page.',
   toStart: 'To the start page',
+  picture: 'Picture',
+  enlarge: 'Enlarge picture',
+  close: 'Close',
   errors: { busy: 'It is very busy right now. Please try again in a few minutes.', refused: 'This game cannot go on here.' },
 };

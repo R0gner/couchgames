@@ -35,6 +35,7 @@ export const text = {
   goesOn: 'Gleich geht es weiter.',
   next: 'Nächste Runde',
   toEnd: 'Zum Ergebnis',
+  gallery: 'Bilder',
 
   skip: (who: string) => `Ohne ${who} weiter`,
   skipSure: (who: string) => `Wirklich nicht mehr auf ${who} warten?`,

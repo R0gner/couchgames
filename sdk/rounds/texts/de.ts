@@ -14,5 +14,8 @@ export const text = {
   onlyMe: 'Nur ich höre auf',
   onlyLobby: 'Dieses Spiel fängt man auf der Startseite an.',
   toStart: 'Zur Startseite',
+  picture: 'Bild',
+  enlarge: 'Bild vergrößern',
+  close: 'Schließen',
   errors: { busy: 'Gerade ist sehr viel los. Bitte versuch es in ein paar Minuten nochmal.', refused: 'Dieses Spiel geht hier nicht weiter.' },
 };

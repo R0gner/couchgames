@@ -75,6 +75,8 @@ export interface PhoneView extends Both {
   skip: boolean;
   next: boolean;
   result: { points: number; average: number | null; place: number; of: number } | null;
+  /** After rating: all pictures of this round, best first */
+  wall: Hung[];
   total: number;
   rank: number;
 }
@@ -300,6 +302,7 @@ export const painterGame: Game<State, ScreenView, PhoneView> = {
       rated, own: rated !== null && painter(s) === player,
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),
       result: mine ? { points: mine.points, average: mine.average, place: 1 + hung.filter((h) => h.points > mine.points).length, of: hung.length } : null,
+      wall: hung,
       total: s.total[player] ?? 0, rank: 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[player] ?? 0)).length,
     };
   },

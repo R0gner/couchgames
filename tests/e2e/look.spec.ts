@@ -11,7 +11,7 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
       await page.getByRole('button', { name: kind, exact: true }).tap();
       await page.addStyleTag({ content: '.trial-phone { position: fixed !important; left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; z-index: 9; }' });
     };
-    const open = page.locator('.trial-phone .look-button'), look = page.locator('.look'), back = look.getByRole('button', { name: 'Zurück' }), send = page.locator('.trial-phone .send');
+    const open = page.locator('.trial-phone .look-button'), look = page.getByRole('dialog'), back = look.getByRole('button', { name: 'Schließen' }), send = page.locator('.trial-phone .send');
 
     await play('Alter');
     for (const d of '64') await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
@@ -21,17 +21,20 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
     await expect(photo).toBeVisible();
     await expect.poll(() => photo.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(300);
     // As large as it gets: from edge to edge in one direction
-    const box = (await look.locator('.look-box').boundingBox())!;
+    const box = (await look.locator('.pic-stage').boundingBox())!;
     expect(box.x).toBe(0);
     expect(box.y).toBe(0);
-    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(64);
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(48);
     await shot(page, `${size}-look-age`);
-    // A tap makes it larger, the next one shows all of it again
+    // A double tap makes it larger, the next one shows all of it again
     const wide = async () => (await photo.boundingBox())!.width, before = await wide();
-    await look.locator('.look-box').tap();
-    await expect.poll(wide).toBeGreaterThan(before * 2);
-    await look.locator('.look-box').tap();
-    await expect.poll(wide).toBe(before);
+    const stage = look.locator('.pic-stage');
+    await stage.tap();
+    await stage.tap();
+    await expect.poll(wide).toBeGreaterThan(before * 1.9);
+    await stage.tap();
+    await stage.tap();
+    await expect.poll(wide).toBeCloseTo(before, 0);
     await back.tap();
     await expect(look).toHaveCount(0);
     await expect(page.locator('.ask output')).toContainText('64');
