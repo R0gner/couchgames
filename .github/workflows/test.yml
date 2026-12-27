@@ -1,19 +1,15 @@
-# Types, build and unit tests in one job, browser tests next to it: for pull requests and branches.
-# For a push to main publish.yml calls it, unless this commit has been green on a branch already. So it never runs twice.
+# Types, build and unit tests in one job, browser tests next to it: for pull requests, by hand, and called by publish.yml for main.
 name: Test
 
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
   workflow_call:
 
 permissions:
   contents: read
 
-# On a branch that several agents push to, a run that has begun goes on to its end: otherwise none ever gets there. Of those
-# that wait only the newest stays. In a pull request a new commit ends the run before. Called by publish.yml these are its event and branch.
+# In a pull request a new commit ends the run before. Called by publish.yml these are its event and branch, so a run on main goes on to its end.
 concurrency:
   group: test-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
