@@ -139,6 +139,8 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .start-main .far p { grid-column: 1 / 3; font-size: 2rem; font-weight: 700; margin: 0; }
 .far .far-name { letter-spacing: 0; font-size: 2.4rem; }
 .photo-note { position: absolute; left: 6rem; bottom: 1.2rem; font-size: 1.1rem; max-width: 50rem; }
+/* Where a controller or the arrow keys are */
+.screen.start button:focus { outline: none; box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; }
 .button:focus-visible, .game-card:focus-visible, .corner-link:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
 
 .lobby { text-align: left; }

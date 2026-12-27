@@ -85,6 +85,8 @@ export const text = {
   space: 'Leer',
   delete: 'Löschen',
 
+  /** On the key that gives a seat at the keyboard */
+  joinKey: 'Leertaste',
   joinHere: 'Mitspielen:',
   scan: 'Kamera hierauf halten',
   orCode: 'Oder Code',

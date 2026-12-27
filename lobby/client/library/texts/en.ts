@@ -79,6 +79,8 @@ export const text: typeof de.text = {
   space: 'Space',
   delete: 'Delete',
 
+  /** On the key that gives a seat at the keyboard */
+  joinKey: 'Space bar',
   joinHere: 'Join in:',
   scan: 'Point your camera here',
   orCode: 'Or code',

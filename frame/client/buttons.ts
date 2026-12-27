@@ -1,6 +1,7 @@
 /** Buttons one after the other, for controllers and the keyboard. For whatever has only a few of them: questions, messages, the trial pages. */
 import { useEffect, useRef } from 'preact/hooks';
 import { pressOfKey, watchPads } from '../../lobby/client/library/pads';
+import type { Direction, Press } from '../../lobby/client/library/steer';
 
 /** within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does. */
 export function useButtons(within: string | null, onBack: () => void): void {
@@ -26,4 +27,47 @@ export function useButtons(within: string | null, onBack: () => void): void {
     const stop = watchPads(({ press }) => { does(press); }, true);
     return () => { window.removeEventListener('keydown', key); stop(); };
   }, [within]);
+}
+
+type Box = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
+/** What lies in this direction: near, and rather straight ahead than to the side. null: nothing. */
+export function nextOf(boxes: readonly Box[], from: Box, to: Direction): number | null {
+  const [ahead, side] = to === 'left' || to === 'right' ? (['left', 'right'] as const) : (['top', 'bottom'] as const), across = side === 'right' ? (['top', 'bottom'] as const) : (['left', 'right'] as const);
+  let best: number | null = null, least = Infinity;
+  boxes.forEach((b, i) => {
+    const way = to === 'right' || to === 'down' ? b[ahead] - from[side] : from[ahead] - b[side], off = Math.max(0, b[across[0]] - from[across[1]], from[across[0]] - b[across[1]]);
+    // A little overlap is still ahead
+    if (b === from || way < -2) return;
+    if (way + 3 * off < least) { least = way + 3 * off; best = i; }
+  });
+  return best;
+}
+
+/** The same for a page whose buttons are not one after the other: up is what is above. first: a selector, where it begins. */
+export function useDirections(within: string, first: string): void {
+  useEffect(() => {
+    const all = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>(`${within} button:not(:disabled), ${within} input`)), start = () => document.querySelector<HTMLElement>(first);
+    const on = (): HTMLElement | undefined => all().find((e) => e === document.activeElement);
+    if (!on()) start()?.focus({ preventScroll: true });
+    const does = (press: Press | 'other' | null): boolean => {
+      const now = on();
+      switch (press) {
+        case 'up': case 'down': case 'left': case 'right': {
+          const list = all(), boxes = list.map((e) => e.getBoundingClientRect()), to = now && nextOf(boxes, boxes[list.indexOf(now)]!, press);
+          (now ? list[to ?? -1] : start())?.focus({ preventScroll: true });
+          return true;
+        }
+        case 'choose': (now ?? start())?.click(); return true;
+        default: return false;
+      }
+    };
+    const key = (e: KeyboardEvent): void => {
+      const press = pressOfKey(e.code), typing = document.activeElement instanceof HTMLInputElement;
+      if (e.ctrlKey || e.altKey || e.metaKey || (typing && press !== 'up' && press !== 'down') || (e.repeat && press === 'choose')) return;
+      if (does(press)) e.preventDefault();
+    };
+    window.addEventListener('keydown', key);
+    const stop = watchPads(({ press }) => { does(press); });
+    return () => { window.removeEventListener('keydown', key); stop(); };
+  }, []);
 }

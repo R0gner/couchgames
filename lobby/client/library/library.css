@@ -101,6 +101,11 @@
 .lb-join p { font-size: 1.75rem; font-weight: 700; line-height: 1.18; }
 .lb-join .lb-code { margin-top: .5rem; font-size: 2.7rem; }
 
+/* The way in for whoever sits at the keyboard */
+.lb .lb-keys { display: flex; align-items: center; margin-top: .5rem; font-size: 1.7rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.lb-keys .lb-sign { margin-right: .6rem; font-size: 2.4rem; }
+.lb-code-large .lb-keys { justify-content: center; }
+
 /* The settings, on the picture of the open game, and before there is one next to the sofa */
 .lb-more { position: absolute; z-index: 2; right: .5rem; top: .5rem; width: 5.2rem; height: 5.2rem; border-radius: 50%; background: #fff; }
 .lb-more .lb-sign { margin: 0 auto; font-size: 2.8rem; }

@@ -57,6 +57,9 @@ export const changeWords = (mode: Choice, fits: readonly Choice[]): string => (m
 /** The one that was chosen, as long as it is possible */
 export const modeOf = (state: State, game: string, fits: readonly Choice[]): Choice | undefined => fits.find((m) => m === state.modes[game]) ?? fits[0];
 
+/** With it a seat is taken at the keyboard. Its name is in the texts. */
+const JOIN_KEY = 'Space';
+
 /** What the line above the shelves takes away from them, as in library.css */
 const NOTICE = 2.2;
 const sizeOfName = (name: string): string => (name.length > 20 ? 'longest' : name.length > 13 ? 'long' : '');
@@ -86,7 +89,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
     const echo = state.focus === null ? -1 : sent.current.indexOf(state.focus);
     if (echo >= 0) sent.current = sent.current.slice(echo + 1); else { sent.current = []; wanted = state.focus; }
   }
-  const any = planFor(null), id = [wanted, where?.game].find((g) => !!g && !!find(any, g)) ?? firstOf(any), plan = planFor(id);
+  // As long as nobody has chosen anything it is one that they can play, also after somebody has come. Then it stays where it is.
+  const before = where?.game, stays = state.focus !== null || sent.current.length > 0 || (company.people.length > 0 && !!entries.find((e) => e.id === before)?.fit.fits.length);
+  const any = planFor(null), id = [wanted, stays ? before : null].find((g) => !!g && !!find(any, g)) ?? firstOf(any), plan = planFor(id);
   const now = keep(plan, where, id);
   useLayoutEffect(() => { if (now && (now.game !== where?.game || now.spot !== where.spot)) setWhere(now); });
 
@@ -181,7 +186,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
     }
   };
   const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else onBack?.(); };
-  const pressed = (press: Press | 'other', source: Source): void => {
+  /** joins: the key that stands next to the code. The others help the host as long as the keyboard belongs to nobody. */
+  const pressed = (press: Press | 'other', source: Source, joins = false): void => {
+    if (joins && !question && !keyboardOf) { sitDown(source); return; }
     const p = whoPressed(company, device, source);
     if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press); return; }
     if (!p) { if (source.from === 'keyboard' && press === 'back') onBack?.(); else sitDown(source); return; }
@@ -226,7 +233,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       if (!press || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
       // Otherwise the button that was clicked last is pressed as well
       e.preventDefault();
-      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' });
+      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, e.code === JOIN_KEY);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -254,6 +261,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
   const { game, fit } = open, helps = codeHelps(fit);
+  const withKeys = !keyboardOf && <p class="lb-keys"><Sign id="keyboard" /><KeyCap>{text.joinKey}</KeyCap></p>;
 
   return (
     <div class="screen lb" onMouseDown={(e) => e.preventDefault()}>
@@ -290,6 +298,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
                 <p><b>{text.scan}</b></p>
                 <p>{needsScreen(fit) ? <>{text.openThere} {state.address}</> : text.orCode}</p>
                 <span class="lb-code">{state.code}</span>
+                {withKeys}
               </div>
             )}
           </div>
@@ -297,7 +306,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
         <Seats state={state} here={here} focus={now.spot.at === 'person' ? now.spot.id : null} nudge={nudge} choosing={signsOfChoosing}
           onPick={(id) => { setChoosing(choosing.filter((c) => c !== id)); byHand(() => { go({ ...now, spot: { at: 'person', id } }); pick(id); }, (p) => (p.id === id && sits(p) ? show({ what: 'me', person: id }) : setNudge((n) => n + 1)))(); }} />
         {!helps && (
-          <div class="lb-join"><QrCode address={state.link} /><div><p>{text.joinHere}<br />{state.address.split('.').slice(0, 1)}.<br />{state.address.split('.').slice(1).join('.')}</p><span class="lb-code">{state.code}</span></div></div>
+          <div class="lb-join"><QrCode address={state.link} /><div><p>{text.joinHere}<br />{state.address.split('.').slice(0, 1)}.<br />{state.address.split('.').slice(1).join('.')}</p><span class="lb-code">{state.code}</span>{withKeys}</div></div>
         )}
         {over}
       </div>

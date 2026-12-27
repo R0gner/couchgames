@@ -4,6 +4,7 @@ import { Picture, nameOf } from '../../lobby/client/library/parts';
 import { library } from '../../lobby/client/state';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type LobbyView, type SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
+import { useDirections } from './buttons';
 import { useCast, useFull } from './cast';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
@@ -61,6 +62,7 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
 export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
+  useDirections('.start', '.start-main .button');
   return (
     <div class="screen start">
       <Backdrop />

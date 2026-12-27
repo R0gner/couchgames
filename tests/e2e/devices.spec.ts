@@ -93,6 +93,64 @@ test('with controllers: a seat, a figure, a name, a phone, and then the game fit
   for (const page of [tv, phone, second]) await expect(page.locator('iframe.visit')).toBeVisible();
 });
 
+test('from the start page to a game with a controller alone, and somebody else sits down at the keyboard', async ({ browser }) => {
+  const { page: tv, press } = await withPads(browser, 2), on = (name: string | RegExp) => expect(tv.getByRole('button', { name })).toBeFocused();
+  await tv.goto('/');
+  await on('Neue Runde');
+  // The browser only shows a controller once something is pressed
+  await press('other');
+  await press('up');
+  await expect(tv.locator('.game-card:focus')).toHaveCount(1);
+  await press('left');
+  await on('Neue Runde');
+  await press('right');
+  await expect(tv.locator('.game-card:focus')).toHaveCount(1);
+  await press('right');
+  await expect(tv.locator('.game-card:focus')).toContainText('Rotbox');
+  await shot(tv, 'devices-start');
+  await press('choose');
+  await expect(tv.locator('.lb-code')).toBeVisible();
+  for (let i = 0; i < 2 && !await seats(tv).count(); i++) { await press('choose'); await tv.waitForTimeout(400); }
+  await expect(seats(tv)).toHaveCount(1);
+  await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', 'rotbox');
+  if (await choosing(tv).count()) await press('choose');
+  await expect(choosing(tv)).toHaveCount(0);
+  // The arrows help the host, only the key that is written there gives a seat
+  await tv.keyboard.press('ArrowRight');
+  await expect(seats(tv)).toHaveCount(1);
+  await expect(tv.locator('.lb-keys')).toContainText('Leertaste');
+  await fine(tv, 'keys');
+  await tv.keyboard.press('Space');
+  await expect(seats(tv)).toHaveCount(2);
+  await expect(choosing(tv)).toHaveCount(1);
+  await expect(tv.locator('.lb-keys')).toHaveCount(0);
+  await tv.keyboard.press('Space');
+  await expect(choosing(tv)).toHaveCount(0);
+  // The second controller as before, and now the space bar is theirs
+  await press('choose', 1);
+  await expect(seats(tv)).toHaveCount(3);
+  await tv.keyboard.press('Space');
+  await expect(seats(tv)).toHaveCount(3);
+});
+
+test('without a choice the first game that they can play is open, and it stays there once somebody has chosen', async ({ browser }) => {
+  const { page: tv, press, code } = await newTvWithPads(browser, 1), open = (game: string) => expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', game);
+  await press('other');
+  await expect(seats(tv)).toHaveCount(1);
+  await press('choose');
+  // The others need a phone
+  await open('rotbox');
+  const come = async (name: string) => { const p = listen(await (await phoneContext(browser)).newPage()); await p.goto(`/#${code}`); await p.getByRole('button', { name: 'Ich bin neu' }).tap(); await p.locator('#name').fill(name); await p.getByRole('button', { name: 'Mitspielen' }).tap(); };
+  await come('Ute');
+  await expect(seats(tv)).toHaveCount(2);
+  await open('rotbox');
+  await tv.locator('.lb-box[data-game=painter]').click();
+  await open('painter');
+  await come('Papa');
+  await expect(seats(tv)).toHaveCount(3);
+  await open('painter');
+});
+
 test('pulled out, a reload, and back with another number: it is the same seat', async ({ browser }) => {
   const { page: tv, press, plug } = await newTvWithPads(browser, 3);
   for (const pad of [0, 1]) for (let i = 0; i < 2; i++) await press('choose', pad);
