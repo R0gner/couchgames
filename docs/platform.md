@@ -180,7 +180,7 @@ What the buttons are called is said by the game. Without `pad` there are eight w
 - Through the server of the lobby. It only hands on what it gets.
 - Directly (WebRTC, unordered, nothing is sent again), if both are in the same network. The two exchange their addresses through the server of the lobby, no other server is asked. If the direct way says nothing for 0.45 seconds both are used until it does, and a way that is gone is tried again, less and less often.
 
-Every packet says everything (all buttons, all axes) and has a number that only goes up: whatever is late is dropped, and nothing depends on a packet that was lost. A change goes out at once, on the direct way again after 20 and 60 ms, and every 200 ms something is said anyway. After a second without a word everything is let go. A tap is held for at least 40 ms, so that a game that looks once for every picture does not miss it.
+Every packet says everything (all buttons, all axes) and has a number that only goes up: whatever is late is dropped, and nothing depends on a packet that was lost. A change goes out at once, on the direct way again after 20 and 60 ms, and every 200 ms something is said anyway. After a second without a word everything is let go. A tap is held for at least 40 ms, so that a game that looks once for every picture does not miss it. If press and release still arrive between two pictures, because the network delivers in bursts or a picture takes long, `pads()` shows the button as pressed for one whole picture, and a stick that was pushed and let go as well. What has been seen as held is let go at once. A game that listens to the `pad` messages itself has to do that on its own.
 
 ## Messages
 

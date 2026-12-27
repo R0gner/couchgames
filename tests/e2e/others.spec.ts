@@ -215,6 +215,62 @@ for (const direct of [true, false]) test(`two phones are the controllers, ${dire
   await expect(tv.locator('iframe')).toHaveCount(0);
 });
 
+test('a slow page misses no tap of a phone: twenty are twenty', async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  // Before the game listens itself
+  await tv.context().addInitScript(() => {
+    const w = window as unknown as { bursts: MessageEvent[]; pictures?: number[] };
+    w.bursts = [];
+    if (window !== window.top) addEventListener('message', (e) => { if (e.isTrusted && w.pictures && (e.data as { t?: string }).t === 'pad') { e.stopImmediatePropagation(); w.bursts.push(e); } });
+  });
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!, ada = await join(browser, code, 'Ada', 780, 360);
+  await join(browser, code, 'Ben');
+  await open(tv);
+  await ada.locator('[data-game=mygame]').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  const game = inside(tv), a = await fingersOn(ada);
+  await expect(ada.locator('.pad-key').first()).toBeVisible();
+  const tap = async (button: number): Promise<void> => { await a.put(1, ...await middleOf(ada, `[data-button="${button}"]`)); await a.lift(1); };
+  await expect(async () => { await tap(0); await expect(game.locator('button')).toHaveCount(0, { timeout: 1000 }); }).toPass();
+
+  // As on a weak laptop with bad Wi-Fi: every picture takes a while, and what the phones say comes all at once, every fourth picture
+  const cdp = await tv.context().newCDPSession(tv);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await game.evaluate(() => {
+    type Said = { t?: string; person?: string; buttons?: number[] };
+    const w = window as unknown as { bursts: MessageEvent<Said>[]; pictures: number[]; changes: number; within: number };
+    Object.assign(w, { pictures: [], changes: 0, within: 0 });
+    // The menu that comes with one tap and goes with the next one
+    new MutationObserver(() => { w.changes++; }).observe(document.getElementById('menu')!, { childList: true });
+    const busy = (): void => {
+      requestAnimationFrame(busy);
+      const from = performance.now();
+      w.pictures.push(from);
+      while (performance.now() - from < 100);
+      if (w.pictures.length % 4) return;
+      let began = false;
+      for (const { data, origin, source } of w.bursts.splice(0)) {
+        dispatchEvent(new MessageEvent('message', { data, origin, source }));
+        // Pressed and let go again before the game can look
+        const on = !!data.buttons?.some((b) => b > 0);
+        if (data.person === 'p1') { if (began && !on) w.within++; began = on; }
+      }
+    };
+    busy();
+  });
+  // The second button asks, the first one goes on: a tap that is lost would be one change less
+  for (let i = 0; i < 20; i++) { await tap(i % 2 ? 0 : 1); await ada.waitForTimeout(800 + (i * 73) % 350); }
+  await expect.poll(() => game.evaluate(() => (window as unknown as { changes: number }).changes)).toBe(20);
+  const { pictures, within } = await game.evaluate(() => { const w = window as unknown as { pictures: number[]; within: number }; return { pictures: w.pictures, within: w.within }; });
+  expect((pictures[pictures.length - 1]! - pictures[0]!) / (pictures.length - 1)).toBeGreaterThan(90);
+  // Otherwise nothing was tested here
+  console.log(`taps that were over before the game looked: ${within} of 20`);
+  expect(within).toBeGreaterThan(5);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+});
+
 test('whoever does not want a controller only wishes, and can come in later', async ({ browser }) => {
   const { page: tv } = await withPads(browser, 0);
   await tv.goto('/#play=mygame');

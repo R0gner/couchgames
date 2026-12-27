@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest';
 import type { Group, LobbyMessage, Seat } from './contract';
 import { person, SECRET } from './examples';
-import { pads, type Pad } from './pads';
+import { pads, type Clock, type Pad } from './pads';
 
 const seat = (id: string, pad: number | null): Seat => ({ person: id, key: SECRET, input: 'controller', pad });
 const plugged = (...values: number[]): Pad => ({ connected: true, mapping: 'standard', buttons: values.map((value) => ({ pressed: value > 0.5, value })), axes: [0.5, 0] });
 
 /** A lobby with Ada at a real controller, Ben with a phone as one, and Cem at the keyboard */
-function lobby(getGamepads: () => (Pad | null)[]) {
+function lobby(getGamepads: () => (Pad | null)[], clock?: Clock) {
   const handlers: { t: string; handler(m: LobbyMessage): void }[] = [];
   const l = {
     group: { revision: 1, host: 'p1', people: [person('p1', 'Ada'), person('p2', 'Ben'), person('p3', 'Cem')] } as Group,
@@ -15,7 +15,7 @@ function lobby(getGamepads: () => (Pad | null)[]) {
     on: (t: string, handler: never) => { const h = { t, handler }; handlers.push(h); return () => { handlers.splice(handlers.indexOf(h), 1); }; },
   };
   const say = (m: LobbyMessage) => { if (m.t === 'group') { l.group = m.group; l.seats = m.seats; } for (const h of handlers) if (h.t === m.t) h.handler(m); };
-  return { l, say, handlers, pads: pads(l as never, { getGamepads }) };
+  return { l, say, handlers, pads: pads(l as never, { getGamepads }, clock) };
 }
 
 test('a real one is read where the lobby says, and what it does not have is not pressed', () => {
@@ -59,4 +59,73 @@ test('what a controller is called is known before the browser shows it, and with
   list = [null, { ...plugged(0, 0, 1), id: PRO, mapping: '', axes: [0, 0, 0, 0, 0, -1] }];
   expect(p.of('p1')).toMatchObject({ connected: true, id: PRO, mapping: 'standard' });
   expect(p.of('p1')!.buttons.flatMap((b, i) => (b.pressed ? [i] : []))).toEqual([3, 12]);
+});
+
+/** Ben's phone, and pictures that are drawn when the test says so */
+function phone() {
+  let picture = 0, now = 0;
+  const { say, pads: p, l } = lobby(() => [], { picture: () => picture, now: () => now });
+  const look = (): string => { const { buttons, axes } = p.of('p2')!; return [buttons.flatMap((b, i) => (b.pressed ? [i] : [])).join('+') || '-', axes.map((a) => Number(a.toFixed(2))).join(' ')].join(' | '); };
+  return {
+    l, group: say,
+    say: (buttons: number[], ...axes: number[]) => { now += 5; say({ t: 'pad', person: 'p2', buttons: Array.from({ length: 17 }, (_, i) => Number(buttons.includes(i))), axes: axes.length ? axes : [0, 0, 0, 0] }); },
+    /** The next picture, and what the game sees in it, however often it asks */
+    see: (ms = 100) => { picture++; now += ms; const all = [look(), look(), look()]; expect(new Set(all).size).toBe(1); return all[0]!; },
+    again: look, wait: (ms: number) => { now += ms; },
+  };
+}
+const NOTHING = '- | 0 0 0 0';
+
+test('a tap between two pictures is pressed for one whole picture', () => {
+  const { say, see, again } = phone();
+  expect(see()).toBe(NOTHING);
+  say([3]); say([]);
+  expect([see(), see(), see()]).toEqual(['3 | 0 0 0 0', NOTHING, NOTHING]);
+  // What comes in the middle of a picture is there in the next one, so that everybody sees the same
+  say([5]); say([]);
+  expect(again()).toBe(NOTHING);
+  expect([see(), see()]).toEqual(['5 | 0 0 0 0', NOTHING]);
+  // Two in one gap are one, two different ones are both there
+  say([3]); say([]); say([3]); say([]); say([0]); say([]);
+  expect([see(), see()]).toEqual(['0+3 | 0 0 0 0', NOTHING]);
+});
+test('what was held is let go at once, whatever was said again in between', () => {
+  const { say, see } = phone();
+  say([7]);
+  expect([see(), see()]).toEqual(['7 | 0 0 0 0', '7 | 0 0 0 0']);
+  say([7]); say([7]); say([]);
+  expect(see()).toBe(NOTHING);
+  // Pressed in a gap and still held: from then on, and no longer than that
+  say([7]);
+  expect([see(), see()]).toEqual(['7 | 0 0 0 0', '7 | 0 0 0 0']);
+  say([7, 2]); say([7]);
+  expect([see(), see()]).toEqual(['2+7 | 0 0 0 0', '7 | 0 0 0 0']);
+});
+test('a stick that was pushed and let go is seen once, as far as it was pushed', () => {
+  const { say, see } = phone();
+  say([], 0.4, 0, 0, 0); say([], 0.6, -0.8, 0, 0); say([], 0.2, 0, 0, 0); say([]);
+  expect([see(), see()]).toEqual(['- | 0.6 -0.8 0 0', NOTHING]);
+  // Only its beginning was seen, and the other stick is one of its own
+  say([], 0, 0, 0.3, 0); expect(see()).toBe('- | 0 0 0.3 0');
+  say([], 1, 0, 1, 0); say([], 1, 0, 0, 0);
+  expect([see(), see()]).toEqual(['- | 1 0 1 0', '- | 1 0 0 0']);
+  // It was held and trembles: let go is let go
+  say([], 0.95, 0.1, 0, 0); say([], 1, 0, 0, 0); say([]);
+  expect(see()).toBe(NOTHING);
+  // Turned around: where it is now
+  say([], 1, 0, 0, 0); say([], -1, 0, 0, 0);
+  expect(see()).toBe('- | -1 0 0 0');
+});
+test('nobody has looked for a while: old taps are forgotten, and a phone that sleeps has tapped nothing', () => {
+  const { say, see, again, wait, l, group } = phone();
+  say([3], 1, 0, 0, 0); say([]);
+  expect(see(1500)).toBe(NOTHING);
+  // No picture is drawn in a tab that nobody sees. Then it is not pressed for ever.
+  say([3]); say([]);
+  expect(see()).toBe('3 | 0 0 0 0');
+  wait(1500);
+  expect(again()).toBe(NOTHING);
+  say([3]); say([]);
+  group({ t: 'group', group: { ...l.group, revision: 2, people: l.group.people.map((q) => ({ ...q, here: q.id !== 'p2' })) }, seats: l.seats });
+  expect(see()).toBe(NOTHING);
 });
