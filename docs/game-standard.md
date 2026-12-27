@@ -2,7 +2,7 @@
 
 For every game in the list of the lobby, wherever its code is. How it talks to the lobby is in `docs/platform.md`.
 
-Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by `checkDescription()`. **Test lobby** can be checked by a program that plays the lobby (#29). **Person** has to be looked at.
+Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by `checkDescription()`. **Test lobby** can be checked with the one that comes with the SDK, by hand or in browser tests of the game (`docs/first-game.md`). **Person** has to be looked at.
 
 ## People and inputs
 

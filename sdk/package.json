@@ -1,16 +1,40 @@
 {
   "name": "couchgames-sdk",
-  "version": "1.0.0-beta.1",
-  "description": "For games that are played with the lobby of couchgames.maxkroner.de: the contract, the connection and controllers",
+  "version": "1.0.0-beta.2",
+  "description": "For games that are played with the lobby of couchgames.maxkroner.de: the contract, the connection, controllers and a test lobby",
   "license": "MIT",
-  "repository": { "type": "git", "url": "git+https://github.com/R0gner/couchgames.git", "directory": "sdk" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/R0gner/couchgames.git",
+    "directory": "sdk"
+  },
   "homepage": "https://github.com/R0gner/couchgames/blob/main/docs/first-game.md",
   "type": "module",
   "sideEffects": false,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "files": ["dist"],
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./playwright": {
+      "types": "./dist/lobby/playwright.d.ts",
+      "default": "./dist/lobby/playwright.js"
+    },
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "couchgames-lobby": "dist/lobby/cli.js"
+  },
+  "peerDependencies": {
+    "@playwright/test": ">=1.50"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
   }
 }

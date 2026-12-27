@@ -1,0 +1,14 @@
+html, body { height: 100%; margin: 0; overflow: hidden; background: #37123f; color: #fff6df; font-family: system-ui, sans-serif; }
+canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+/* At least 3 % of the height for whatever matters: it is read from 4 metres away */
+#menu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; padding: 4vh; text-align: center; font-size: 3.6vh; background: rgba(55, 18, 63, .85); }
+#menu:empty { display: none; }
+#menu h1 { margin: 0; font-size: 9vh; }
+#menu p { margin: 0; }
+.people { display: flex; flex-wrap: wrap; justify-content: center; gap: 3vh; }
+.people div { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+.people img { height: 10vh; }
+.people .away { opacity: .4; }
+button, a.button { font: inherit; font-weight: 700; color: #37123f; background: #fff6df; border: 0; border-radius: 2vh; padding: 1.6vh 5vh; min-height: 64px; min-width: 40vh; box-sizing: border-box; text-decoration: none; cursor: pointer; }
+button:focus { outline: .8vh solid #ffc63f; }
+button:disabled { opacity: .4; }

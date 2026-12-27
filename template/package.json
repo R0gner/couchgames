@@ -1,0 +1,24 @@
+{
+  "name": "mygame",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5187 --strictPort",
+    "lobby": "couchgames-lobby http://localhost:5187 -- npm run dev",
+    "types": "tsc",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "test:lobby": "playwright test"
+  },
+  "dependencies": {
+    "couchgames-sdk": "https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.2/couchgames-sdk-1.0.0-beta.2.tgz"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

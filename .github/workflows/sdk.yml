@@ -9,7 +9,7 @@ on:
     tags: ['sdk-v*']
     # Changes of the package are tried out as well, without a release
     branches: ['**']
-    paths: ['sdk/**', '!sdk/rounds/**', '.github/workflows/sdk.yml']
+    paths: ['sdk/**', '!sdk/rounds/**', 'template/**', '.github/workflows/sdk.yml']
 
 permissions:
   contents: read
@@ -38,7 +38,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npx vitest run sdk tests/parts.test.ts
       - run: node sdk/build.mjs --pack
-      # In a folder of its own, as somebody else would use it
+      # In a folder of its own, as somebody else would use it, with the template and the test lobby in a browser
       - run: node sdk/try.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

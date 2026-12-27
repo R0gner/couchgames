@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; font: 16px/1.4 system-ui, sans-serif; color: #37123f; }
+button, select { font: inherit; color: inherit; border: 1px solid #b9a7bd; border-radius: 8px; background: #fff; padding: 5px 10px; cursor: pointer; }
+button:hover { background: #f4ecf5; }
+button.main { background: #37123f; color: #fff; border-color: #37123f; padding: 9px 16px; }
+h1, h2, p { margin: 0; }
+
+.device { overflow: hidden; background: #37123f; }
+#game, #game iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+.sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center; background: #fff6df; font-size: 20px; }
+.sheet h1 { font-size: 30px; }
+.sheet button { min-width: 240px; min-height: 64px; }
+/* As much room as the real lobby takes for its code */
+.late { position: fixed; top: 0; right: 0; width: 25%; height: 9%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .85); border-radius: 0 0 0 12px; font-weight: 700; font-size: 3.2vh; pointer-events: none; }
+
+.desk { display: grid; grid-template-columns: 370px 1fr; background: #ece4d2; }
+.desk aside { overflow-y: auto; height: 100vh; padding: 16px; background: #fffaf0; display: flex; flex-direction: column; gap: 18px; }
+.desk aside > * { flex: none; }
+.desk main { overflow-y: auto; height: 100vh; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-content: flex-start; }
+#head, #people, #problems, #results { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.desk h1 { font-size: 24px; }
+.desk h2 { font-size: 17px; }
+.desk ul, .desk ol { margin: 0; padding-left: 20px; }
+.desk li { overflow-wrap: anywhere; }
+.bad { color: #b3261e; }
+.good { color: #16834a; }
+.line { display: flex; flex-wrap: wrap; gap: 6px; }
+article { width: 100%; padding: 10px; border-radius: 12px; background: #fff; border-left: 6px solid var(--color); display: flex; flex-direction: column; gap: 8px; }
+article.away img, article.away b, figure.away .glass { opacity: .4; }
+.who { display: flex; align-items: center; gap: 8px; }
+.who img { height: 32px; width: auto; }
+.who b { flex: 1; }
+.tag { background: #37123f; color: #fff; border-radius: 8px; padding: 2px 10px; }
+.why { color: #b3261e; }
+.pad { display: flex; align-items: center; gap: 8px; touch-action: none; user-select: none; }
+.pad .stick { flex: none; width: 62px; height: 62px; border-radius: 50%; background: #e4d9e6; display: grid; place-items: center; cursor: grab; }
+.pad .stick i { width: 26px; height: 26px; border-radius: 50%; background: #37123f; }
+.pad .keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.pad .keys button { padding: 2px 0; font-size: 12px; }
+.pad .keys button:active { background: #37123f; color: #fff; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+.glass { overflow: hidden; border-radius: 10px; background: #37123f; box-shadow: 0 2px 12px rgba(55, 18, 63, .3); }
+.glass iframe { border: 0; transform-origin: 0 0; display: block; }
+#notes ol { font-size: 13px; max-height: 240px; overflow-y: auto; }
+#notes .lobby { color: #77617c; }
+#refused { position: fixed; left: 390px; bottom: 16px; z-index: 5; max-width: 640px; padding: 14px 18px; border-radius: 12px; background: #b3261e; color: #fff; }
+@media (max-width: 800px) { .desk { display: block; } .desk aside, .desk main { height: auto; } #refused { left: 16px; right: 16px; } }

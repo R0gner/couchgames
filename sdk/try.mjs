@@ -1,16 +1,17 @@
-// Installs the packed SDK in an empty project outside of this repository, and checks it there: types, Vite and Node.
-// node sdk/try.mjs, after node sdk/build.mjs --pack
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// Tries the packed SDK the way somebody else would use it, outside of this repository: node sdk/try.mjs [--quick] [--keep], after node sdk/build.mjs --pack
+// First an empty project (types, Vite, Node), then the template with its tests in the test lobby. --quick leaves out the browser.
+import { execFileSync, spawn } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const sdk = import.meta.dirname, { version } = JSON.parse(readFileSync(join(sdk, 'package.json'), 'utf8'));
-const root = JSON.parse(readFileSync(join(sdk, '../package.json'), 'utf8')).devDependencies;
-const at = mkdtempSync(join(tmpdir(), 'couchgames-sdk-')), run = (command, ...args) => execFileSync(command, args, { cwd: at, stdio: 'inherit' });
-const write = (name, text) => writeFileSync(join(at, name), text);
+const sdk = import.meta.dirname, { version } = JSON.parse(readFileSync(join(sdk, 'package.json'), 'utf8')), packed = join(sdk, `couchgames-sdk-${version}.tgz`);
+const root = mkdtempSync(join(tmpdir(), 'couchgames-sdk-')), empty = join(root, 'empty'), game = join(root, 'game');
+const run = (at, command, ...args) => execFileSync(command, args, { cwd: at, stdio: 'inherit' });
 
-try {
+function emptyProject() {
+  const write = (name, text) => writeFileSync(join(empty, name), text), versions = JSON.parse(readFileSync(join(sdk, '../package.json'), 'utf8')).devDependencies;
+  mkdirSync(empty);
   write('package.json', JSON.stringify({ name: 'try', private: true, type: 'module' }));
   // Strict in the way Node wants it, and without looking away from the types of the package
   write('tsconfig.json', JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', lib: ['ES2022', 'DOM'], types: ['node'], strict: true, noEmit: true }, include: ['*.ts'] }));
@@ -24,12 +25,48 @@ document.title = pick({ en: 'Try', de: 'Versuch' }, lobby?.start.language ?? 'en
   write('server.mjs', `import { checkDescription } from 'couchgames-sdk';
 if (!checkDescription({}).problems.length) throw new Error('nothing is wrong with an empty description?');
 `);
-  run('npm', 'install', '--no-audit', '--no-fund', join(sdk, `couchgames-sdk-${version}.tgz`));
-  const own = JSON.parse(readFileSync(join(at, 'package-lock.json'), 'utf8')).packages;
-  if (Object.keys(own).length !== 2) throw new Error(`the SDK brings other packages: ${Object.keys(own).join(', ')}`);
-  run('npm', 'install', '--no-audit', '--no-fund', '-D', ...['typescript', 'vite', '@types/node'].map((p) => `${p}@${root[p]}`));
-  run('npx', 'tsc');
-  run('npx', 'vite', 'build');
-  run('node', 'server.mjs');
+  run(empty, 'npm', 'install', '--no-audit', '--no-fund', packed);
+  const own = Object.keys(JSON.parse(readFileSync(join(empty, 'package-lock.json'), 'utf8')).packages);
+  if (own.length !== 2) throw new Error(`the SDK brings other packages: ${own.join(', ')}`);
+  run(empty, 'npm', 'install', '--no-audit', '--no-fund', '-D', ...['typescript', 'vite', '@types/node'].map((p) => `${p}@${versions[p]}`));
+  run(empty, 'npx', 'tsc');
+  run(empty, 'npx', 'vite', 'build');
+  run(empty, 'node', 'server.mjs');
+}
+
+/** One command starts the game and the lobby, and ends both */
+async function command() {
+  const child = spawn('npm', ['run', 'lobby'], { cwd: game, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+  let said = '';
+  child.stdout.on('data', (d) => { said += d; });
+  const until = async (what, ok) => { for (let i = 0; i < 100; i++) { if (await ok()) return; if (child.exitCode) break; await new Promise((r) => { setTimeout(r, 200); }); } throw new Error(`${what}\n${said}`); };
+  const answers = (url) => fetch(url).then((r) => r.ok, () => false);
+  await until('the test lobby does not start', () => /Test lobby: (\S+)/.test(said));
+  const url = /Test lobby: (\S+)/.exec(said)[1];
+  if (!(await answers(url)) || !(await answers('http://localhost:5187/'))) throw new Error('the test lobby or the game does not answer');
+  // Like Ctrl+C in a terminal
+  process.kill(-child.pid, 'SIGINT');
+  await until('the game still runs after its lobby has ended', async () => !(await answers('http://localhost:5187/')));
+}
+
+try {
+  emptyProject();
+  cpSync(join(sdk, '../template'), game, { recursive: true, filter: (f) => !/node_modules|dist|test-results/.test(f.slice(sdk.length)) });
+  const file = join(game, 'package.json'), own = JSON.parse(readFileSync(file, 'utf8'));
+  own.dependencies['couchgames-sdk'] = `file:${packed}`;
+  writeFileSync(file, JSON.stringify(own));
+  run(game, 'npm', 'install', '--no-audit', '--no-fund');
+  run(game, 'npm', 'run', 'build');
+  run(game, 'npm', 'test');
+  await command();
+  if (!process.argv.includes('--quick')) {
+    run(game, 'npm', 'run', 'test:lobby', '--', '--reporter=list');
+    // The template is only for one screen, the test lobby can do more
+    const about = join(game, 'public/couchgame.json'), description = JSON.parse(readFileSync(about, 'utf8'));
+    description.modes.own = { inputs: ['controller', 'keyboard', 'touch'], perDevice: 2 };
+    writeFileSync(about, JSON.stringify(description));
+    cpSync(join(sdk, 'lobby/more.spec.mjs'), join(game, 'tests/more.spec.ts'));
+    run(game, 'npm', 'run', 'test:lobby', '--', '--reporter=list', 'more');
+  }
   console.log(`couchgames-sdk ${version} works in a project of its own`);
-} finally { rmSync(at, { recursive: true, force: true }); }
+} finally { if (!process.argv.includes('--keep')) rmSync(root, { recursive: true, force: true }); else console.log(root); }

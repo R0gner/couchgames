@@ -23,6 +23,8 @@ lobby.result({ match: crypto.randomUUID(), together: false, rounds: 5, points: {
 lobby.leave();                       // back to the lobby, which asks whatever has to be asked
 ```
 
+**A test lobby is part of it:** `npx couchgames-lobby http://localhost:5173` shows your game like the real lobby, with pretended people and controllers, and says what breaks the contract. For browser tests there is `openLobby()` in `couchgames-sdk/playwright`.
+
 No dependencies, types included, works with Vite and every other bundler, and in Node for a server that wants the types or the checks.
 
 - [Your first game](https://github.com/R0gner/couchgames/blob/main/docs/first-game.md)

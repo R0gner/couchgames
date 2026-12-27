@@ -1,0 +1,59 @@
+/** The game in a lobby: who comes in, who leaves, and what the lobby is told. `lobby.check()` says whether the contract was kept. */
+import { expect, test } from '@playwright/test';
+import { openLobby } from 'couchgames-sdk/playwright';
+import type { Match } from '../src/rules';
+
+const game = 'http://localhost:5187/';
+
+test('without a lobby it says where to find one', async ({ page }) => {
+  await page.goto(game);
+  await expect(page.getByRole('link', { name: 'Into the lobby' })).toBeVisible();
+});
+
+test('a match, from the menu to the result, with a real controller, a phone and the keyboard', async ({ browser }) => {
+  const lobby = await openLobby(browser, { game, shared: 'de', people: [{ name: 'Ada', input: 'keyboard' }, { name: 'Ben', input: 'controller', pad: 0 }, { name: 'Cem', input: 'controller' }] });
+  try {
+    await expect(lobby.game().getByRole('heading', { name: 'Münzen' })).toBeVisible();
+    await expect(lobby.game().getByText('Cem')).toBeVisible();
+    // Any controller can start it
+    await lobby.press('Ben', 'a');
+    await expect(lobby.game().getByRole('button')).toHaveCount(0);
+    // Ben runs from coin to coin, Cem runs into a corner
+    const frame = await lobby.frame(), ben = lobby.idOf('Ben');
+    lobby.hold('Cem', { left: [-1, -1] });
+    await expect.poll(async () => {
+      const to = await frame.evaluate((id) => {
+        const m = (window as unknown as { match(): Match | null }).match(), p = m?.players.find((q) => q.id === id);
+        return m && p ? [m.coin.x - p.x, m.coin.y - p.y] as const : null;
+      }, ben);
+      if (to) { const far = Math.max(1, Math.hypot(...to)); lobby.hold('Ben', { left: [to[0] / far, to[1] / far] }); }
+      return lobby.results.length;
+    }, { timeout: 40_000, intervals: [50] }).toBe(1);
+    lobby.hold('Ben');
+    expect(await frame.evaluate((id) => (window as unknown as { match(): Match }).match().players.find((q) => q.id === id)!.x, lobby.idOf('Cem'))).toBeLessThan(10);
+    expect(lobby.results[0]).toMatchObject({ winners: [ben], points: { [ben]: 100 } });
+    await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeVisible();
+    lobby.check();
+  } finally { await lobby.close(); }
+});
+
+test('people come late, fall asleep and leave, and the page is loaded again', async ({ browser }) => {
+  const lobby = await openLobby(browser, { game, people: [{ name: 'Ada', input: 'keyboard' }, { name: 'Ben', input: 'controller' }] });
+  try {
+    await lobby.game().getByRole('button', { name: 'Go' }).click();
+    expect(await lobby.join({ name: 'Dora', input: 'controller' })).toBe(true);
+    await lobby.sleep('Ben');
+    await lobby.wake('Ben');
+    await lobby.reload();
+    await expect(lobby.game().getByText('Dora')).toBeVisible();
+    lobby.leave('Dora');
+    lobby.leave('Ben');
+    await expect(lobby.game().getByText('Two people are needed.')).toBeVisible();
+    // Back to the lobby, which asks
+    await lobby.game().getByRole('button', { name: 'Other games' }).click();
+    await lobby.page().getByRole('button', { name: 'Yes, stop' }).click();
+    await expect(lobby.page().getByText('In the lobby')).toBeVisible();
+    expect(lobby.playing).toEqual([]);
+    lobby.check();
+  } finally { await lobby.close(); }
+});
