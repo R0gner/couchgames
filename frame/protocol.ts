@@ -21,9 +21,9 @@ export type ErrorCode =
 
 export type ClientMessage =
   /** A TV that begins a new evening */
-  | { t: 'create'; build: string; seen?: string[]; language?: Language }
-  /** A TV that shows a session */
-  | { t: 'watch'; code: string; build: string }
+  | { t: 'create'; build: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean }
+  /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
+  | { t: 'watch'; code: string; far?: boolean; build: string }
   | { t: 'join'; code: string; name: string; look?: string; language?: Language; build: string }
   | { t: 'resume'; token: string; build: string }
   | { t: 'leave' }
@@ -34,6 +34,11 @@ export type ClientMessage =
   /** Host only */
   | { t: 'start'; game: string; /** Left out: like the last time */ option?: unknown }
   | { t: 'lobby' }
+  /** Out of a game in a frame, and in again. everybody: only from the host of the visit or from a TV, it ends for all. */
+  | { t: 'out'; visit: string; everybody: boolean }
+  | { t: 'in'; visit: string }
+  /** What a game in a frame has said about a match. Every device may bring it, the first one counts. */
+  | { t: 'result'; visit: string; result: unknown }
   /** Something for the game */
   | { t: 'move'; move: unknown };
 
@@ -47,11 +52,26 @@ export interface Seat {
   points: number;
 }
 
+/** A game that is played in a frame. Without the secrets of the others. */
+export interface VisitView {
+  id: string;
+  game: string;
+  /** What several people read together, it stays the same for the whole visit */
+  shared: Language;
+  revision: number;
+  /** Decides in the game: the first one of those who are in it */
+  host: PlayerId;
+  /** Who is in it. Whoever has left is still in the session. */
+  people: PlayerId[];
+  /** Of the person at this device, null if they are not in it and on a TV */
+  key: string | null;
+}
+
 export interface SessionView {
   code: string;
   players: Seat[];
   host: PlayerId | null;
-  /** null: everybody is choosing what to play */
+  /** null: everybody is choosing what to play, or plays in a frame */
   game: string | null;
   /** The game has ended and its result is still shown */
   over: boolean;
@@ -67,9 +87,16 @@ export interface SessionView {
   you: PlayerId | null;
 }
 
+/** What the lobby gets. The games do not know about the rest. */
+export interface LobbyView extends SessionView {
+  /** The games that are played in a frame, by id */
+  framed: string[];
+  visit: VisitView | null;
+}
+
 export type ServerMessage =
   | { t: 'joined'; code: string; token: string | null }
-  | { t: 'state'; session: SessionView; view: unknown }
+  | { t: 'state'; session: LobbyView; view: unknown }
   /** For the TV to keep: questions this household has seen */
   | { t: 'seen'; ids: string[] }
   /** Now and then, so that a page notices a dead connection */

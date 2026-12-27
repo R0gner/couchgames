@@ -9,6 +9,7 @@ import { Line } from '../../../frame/client/line';
 import { useMouse } from '../../../frame/client/mouse';
 import { Button, Cushion, Message } from '../../../frame/client/parts';
 import { reloadFor } from '../../../frame/client/reload';
+import { keepSound } from '../../../frame/client/sound';
 import { load, save } from '../../../frame/client/store';
 import type { Language } from '../../../frame/content';
 import { text as frame } from '../../../frame/texts/index';
@@ -42,9 +43,16 @@ function useBar(): '' | 'top' | 'side' {
   return place;
 }
 
+/** The views are large, on a slow line they would hold up the menus of the other devices. So they wait a moment. In the middle of a match they are wanted at once. */
+function useViews(id: string, { game }: State['session']) {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setDrawn(true), 1500); return () => window.clearTimeout(timer); }, []);
+  return useGame(game || drawn ? id : null);
+}
+
 function Phone({ lobby, entry, state, send }: { lobby: Lobby; entry: GameEntry; state: State; send(m: FromPage): void }) {
-  const views = useGame(entry.id), place = useBar(), [stopping, setStopping] = useState(false);
-  const { session } = state, you = lobby.seats[0]?.person ?? '', view = state.phones[you], isHost = session.host === you;
+  const { session } = state, views = useViews(entry.id, session), place = useBar(), [stopping, setStopping] = useState(false);
+  const you = lobby.seats[0]?.person ?? '', view = state.phones[you], isHost = session.host === you;
   const ended = !session.game || session.over, inside = useRef<HTMLDivElement>(null), strip = ended ? '' : place;
   useLayoutEffect(() => { bar.height = strip === 'top' ? BAR : 0; }, [strip]);
   useEffect(() => { if (ended) setStopping(false); }, [ended]);
@@ -66,8 +74,9 @@ function Phone({ lobby, entry, state, send }: { lobby: Lobby; entry: GameEntry; 
 }
 
 function Screen({ lobby, entry, state }: { lobby: Lobby; entry: GameEntry; state: State }) {
-  const views = useGame(entry.id), { session, screen } = state;
+  const { session, screen } = state, views = useViews(entry.id, session);
   useMouse(true);
+  useEffect(keepSound, []);
   return (
     <>
       {session.game ? views && !!screen && <views.Screen session={session} view={screen} /> : <ScreenMenu entry={entry} session={session} />}

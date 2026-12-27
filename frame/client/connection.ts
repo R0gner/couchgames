@@ -1,5 +1,5 @@
 /** The connection to the server of the lobby */
-import type { ClientMessage, ErrorCode, ServerMessage, SessionView } from '../protocol';
+import type { ClientMessage, ErrorCode, ServerMessage, LobbyView } from '../protocol';
 import { Line } from './line';
 
 type Plain<T> = T extends unknown ? Omit<T, 'build'> : never;
@@ -8,7 +8,7 @@ export type Hello = Plain<Extract<ClientMessage, { build: string }>>;
 
 export interface Handlers {
   joined(code: string, token: string | null): void;
-  state(session: SessionView, view: unknown): void;
+  state(session: LobbyView, view: unknown): void;
   seen(ids: string[]): void;
   online(yes: boolean): void;
   error(code: ErrorCode, build?: string): void;
@@ -25,7 +25,7 @@ export class Connection {
     switch (m.t) {
       case 'joined':
         // From now on we come back to the same place
-        this.hello = m.token ? { t: 'resume', token: m.token } : { t: 'watch', code: m.code };
+        this.hello = m.token ? { t: 'resume', token: m.token } : { t: 'watch', code: m.code, far: this.hello.t === 'watch' && !!this.hello.far };
         this.on.online(true);
         this.on.joined(m.code, m.token);
         return;

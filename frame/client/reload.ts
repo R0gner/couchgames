@@ -6,9 +6,10 @@ import { BUILD } from './line';
  */
 export function reloadFor(build: string | undefined): boolean {
   try {
-    const key = `${BUILD}-${build ?? ''}`;
-    if (sessionStorage.getItem('couch.reloaded') === key) return false;
-    sessionStorage.setItem('couch.reloaded', key);
+    // A game in a frame shares this storage with the page around it
+    const name = `couch.reloaded${location.pathname}`, key = `${BUILD}-${build ?? ''}`;
+    if (sessionStorage.getItem(name) === key) return false;
+    sessionStorage.setItem(name, key);
   } catch { return false; }
   const until = Date.now() + 40_000;
   const look = async (): Promise<void> => {

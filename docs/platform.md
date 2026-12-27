@@ -2,7 +2,7 @@
 
 For whoever writes a game, in this repository or anywhere else. The types and checks are in `sdk/`, they are the exact version of what is said here.
 
-**State:** contract 1, a draft until the first game from another repository uses it (#26). The running site still builds its games in.
+**State:** contract 1, a draft until the first game from another repository uses it (#26). The three games in rounds of this repository use it since December 2026.
 
 ## Three parts
 
@@ -88,7 +88,7 @@ The lobby keeps a checked copy of the description and the icon in its list. So t
 
 A phone that is a controller has no role: the lobby draws it, the game is not loaded there. The role of a page never changes. If somebody turns their `phone` into a controller, its page is gone, and the `screen` gets a new list of `seats`.
 
-There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more: such a game has a server anyway.
+There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
 `seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. Somebody who is alone at a device should be able to pick up any other input the game knows.
 
@@ -113,7 +113,7 @@ Every message is an object with `t` and with `couchgames`, the number of the con
 | `hello` | The page listens and speaks this contract. The SDK says it, after every reload. |
 | `ready` | There is something to see, the curtain goes up |
 | `result` | A match was played to its end. The game goes on. |
-| `leave` | Somebody at this device wants back to the lobby. The `screen` takes everybody along. The host is asked by the lobby: only you, or everybody? Anybody else leaves alone, and can come in again. |
+| `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. |
 
 **`start`** carries:
 
@@ -189,7 +189,13 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 - For one screen with controllers: static files. With phones or over the network: a server of its own, too.
 - HTTPS, and the lobby has to be allowed to show it: `Content-Security-Policy: frame-ancestors https://couchgames.maxkroner.de`. Without this header at all it works as well.
 - **An origin of its own.** On the origin of the lobby only what is in this repository may lie, anything else there could read the tokens.
-- The frame allows sound, full screen, controllers and keeping the screen awake. It does not allow opening windows or replacing the lobby. Full screen and the screen lock belong to the lobby.
+- **What the frame allows** is the same for every game, from here or from another domain: `allow="autoplay; gamepad"` and `sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"`. So a game keeps its own origin and with it its storage and its server. It cannot open windows, and it cannot replace the lobby.
+- **Full screen and keeping the screen awake belong to the lobby.** It asks for both again after a device was locked. A game asks for neither.
+- **Sound** may begin without a touch inside of the game, because somebody has touched the lobby. After a reload, or once the page was hidden for a while, a browser may want another touch. The lobby notices that at the big screen and offers it. So a game tries `resume()` again about once a second while its sound does not run and the page is visible, and never waits for a touch of its own.
+- **The back gesture** first goes back in the game, if the game has made entries in the history, and then to the lobby, which asks. A game never has to do anything for it.
+- **At the top right of a `screen`** the lobby shows the code for people who come late: keep the last quarter of the width free there, down to 9 % of the height.
+- A page in a frame does not know about the notch of a phone, `env(safe-area-inset-*)` is 0. The lobby keeps the frame away from it.
+- `connect()` says `hello` once, as soon as it is called. Call it right at the start and load the rest after that.
 - The storage of a game on another domain is separate inside of the frame, and Safari may empty it after a week.
 
 What a good game keeps to is in `docs/game-standard.md`.

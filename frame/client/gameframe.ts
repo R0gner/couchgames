@@ -1,0 +1,87 @@
+/** The side of the lobby: talks to the page of a game in its frame, as docs/platform.md says. The other side is sdk/connect.ts. */
+import { CONTRACT, fromGame, type Group, type LobbyMessage, type Result, type Seat, type Sent, type Start } from '../../sdk/contract';
+
+/** What is needed of the window of the lobby and of the frame, so that tests can bring their own */
+export interface Around {
+  addEventListener(type: 'message', listener: (e: MessageEvent) => void): void;
+  removeEventListener(type: 'message', listener: (e: MessageEvent) => void): void;
+}
+export interface FrameHandlers {
+  /** What it is told, as it is now. Again after every reload of the game. */
+  start(): Start;
+  ready(yes: boolean): void;
+  leave(): void;
+  result(result: Result): void;
+  /** Nothing has been heard for too long. It may only be slow, so this can end again. */
+  stuck(yes: boolean): void;
+}
+
+const HELLO_S = 15, READY_S = 30, PONG_S = 15, PING_S = 5;
+
+export class GameFrame {
+  private at: 'loading' | 'started' | 'ready' = 'loading';
+  /** Seconds in which this page was awake: a phone that has slept has not waited */
+  private waited = 0;
+  private ticked = Date.now();
+  private paused = false;
+  private isStuck = false;
+  private readonly timer: ReturnType<typeof setInterval>;
+
+  constructor(private readonly target: () => { postMessage(message: unknown, origin: string): void } | null, private readonly origin: string, private readonly on: FrameHandlers, private readonly around: Around = window) {
+    around.addEventListener('message', this.listen);
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+
+  private send(message: LobbyMessage): void { this.target()?.postMessage({ couchgames: CONTRACT, ...message } satisfies Sent<LobbyMessage>, this.origin); }
+
+  private readonly listen = (e: MessageEvent): void => {
+    if (e.origin !== this.origin || !e.source || e.source !== this.target()) return;
+    const message = fromGame(e.data);
+    if (!message) return;
+    switch (message.t) {
+      case 'hello':
+        // Later versions of the contract would have to be answered in their number, there is only one so far
+        if (message.contract !== CONTRACT) return;
+        this.at = 'started';
+        this.on.ready(false);
+        this.send(this.on.start());
+        if (this.paused) this.send({ t: 'pause', on: true });
+        break;
+      case 'ready':
+        if (this.at === 'loading') return;
+        this.at = 'ready';
+        this.on.ready(true);
+        break;
+      case 'result': this.on.result(message); break;
+      case 'leave': this.on.leave(); break;
+      case 'pong': break;
+    }
+    this.waited = 0;
+    this.stuck(false);
+  };
+
+  private stuck(yes: boolean): void {
+    if (yes === this.isStuck) return;
+    this.isStuck = yes;
+    this.on.stuck(yes);
+  }
+
+  private tick(): void {
+    const now = Date.now(), slept = now - this.ticked > 3000;
+    this.ticked = now;
+    if (slept) { this.waited = 0; return; }
+    this.waited++;
+    if (this.at === 'ready' && this.waited % PING_S === 0) this.send({ t: 'ping' });
+    if (this.waited >= { loading: HELLO_S, started: READY_S, ready: PONG_S }[this.at]) this.stuck(true);
+  }
+
+  group(group: Group, seats: Seat[]): void { if (this.at !== 'loading') this.send({ t: 'group', group, seats }); }
+  pause(on: boolean): void {
+    if (on === this.paused) return;
+    this.paused = on;
+    if (this.at !== 'loading') this.send({ t: 'pause', on });
+  }
+  /** The frame was loaded anew */
+  again(): void { this.at = 'loading'; this.waited = 0; this.stuck(false); this.on.ready(false); }
+  close(): void { this.around.removeEventListener('message', this.listen); clearInterval(this.timer); }
+}

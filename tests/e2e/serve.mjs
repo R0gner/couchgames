@@ -4,6 +4,7 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const ROOT = join(import.meta.dirname, '../..'), OUT = process.env.COUCH_OUT ?? join(ROOT, 'dist-test');
 const web = Number(process.env.COUCH_PORT) || 5210, game = web + 1;
@@ -68,16 +69,19 @@ await build();
 start();
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; frame-src 'self' https://*.maxkroner.de; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 const pages = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), path = normalize(url.pathname), file = path.endsWith('/') ? `${path}index.html` : path;
   if (req.method === 'POST' && path === '/restart') { await restart(url.searchParams); res.end(); return; }
-  // Only this one may show the games in a frame. At the real address that comes with the first game that has moved (#26).
+  // The engine is tested without the real lobby around it
   if (path === '/lobby') { res.writeHead(200, { 'content-type': TYPES['.html'] }).end(await readFile(join(import.meta.dirname, 'lobby.html'))); return; }
-  const csp = path.startsWith('/games/') ? CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") : CSP;
   try {
-    const data = await readFile(join(OUT, `web-${online}`, file));
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': csp }).end(data);
+    const data = await readFile(join(OUT, `web-${online}`, file)), type = TYPES[extname(file)] ?? 'application/octet-stream';
+    // Kept and packed like at the real address, otherwise it says nothing about how quick something is
+    const packed = /text|json|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
+    res.writeHead(200, {
+      'content-type': type, 'content-security-policy': CSP, 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(packed ? { 'content-encoding': 'gzip' } : {}),
+    }).end(packed ? gzipSync(data) : data);
   } catch { res.writeHead(404).end(); }
 });
 pages.on('upgrade', (req, socket, head) => {

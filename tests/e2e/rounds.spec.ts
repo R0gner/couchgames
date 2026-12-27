@@ -143,13 +143,9 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await fits(max, 'too few');
   await tap(max, 'Andere Spiele');
   await expect.poll(async () => (await max.said('leave')).length).toBe(1);
-  // The TV asks first
+  // Whether they really all want to go is asked by the lobby
   await tv.page.mouse.move(400, 300);
   await tv.frame().getByRole('button', { name: 'Andere Spiele' }).click();
-  await tv.frame().getByRole('button', { name: 'Nein' }).click();
-  expect(await tv.said('leave')).toHaveLength(0);
-  await tv.frame().getByRole('button', { name: 'Andere Spiele' }).click();
-  await tv.frame().getByRole('button', { name: 'Ja', exact: true }).click();
   await expect.poll(async () => (await tv.said('leave')).length).toBe(1);
   expect(problems).toEqual([]);
 });

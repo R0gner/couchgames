@@ -16,9 +16,10 @@ export function listen(page: Page): Page {
   return page;
 }
 
+/** In the old way, without frames: these tests are about the views of the games and are at home there until it goes (#26). frames.spec.ts plays in the new way. */
 export async function newRound(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
   const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
-  await tv.goto('/');
+  await tv.goto('/?old');
   await shot(tv, 'tv-0-start');
   await tv.getByRole('button', { name: 'Neue Runde' }).click();
   const code = (await tv.locator('.invite-code b').textContent())!;

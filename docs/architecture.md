@@ -32,7 +32,6 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 - `/` is the start page: on a big screen it leads to a new session with a QR code, on a phone to joining. `/#ABCD` joins with the phone, that is what the QR code says. `/#tv-ABCD` shows the session on another screen.
 - Everybody has a secret token in their browser, with which they get their seat back.
 - The first person is the host: chooses the game, starts, may go on without waiting. If they are gone for a while, the next one is.
-- The session adds up the points of the evening over all games.
 - `/healthz` says in `playing` how many sessions are in use. The home server only starts a new version while it is 0.
 
 ## Languages
@@ -54,14 +53,22 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## The engine for games in rounds
 
-`sdk/rounds/`. With it our three games are pages of their own that only know the contract: `/games/guess/`, `/games/bluff/` and `/games/painter/`, each with a `couchgame.json`. **Nobody is led there yet**, the site still plays them in `frame/` (steps in #26). Both ways use the same rules, the same views and the same `Play` (`play.ts`, `clock.ts`), so a change of a game is a change in both.
+`sdk/rounds/`. With it our three games are pages of their own that only know the contract: `/games/guess/`, `/games/bluff/` and `/games/painter/`, each with a `couchgame.json`. The lobby shows them in a frame. The old way, inside of `frame/`, is still there until a whole evening was played with the new one (step 6 in #26): `ways` in `games/index.ts` says for each game which one counts, and `/?old` on the TV takes the old way for one evening. Both ways use the same rules, the same views and the same `Play` (`play.ts`, `clock.ts`), so a change of a game is a change in both.
 
 - **Server** at `/ws?rounds`, in the same process as the lobby and without knowing it. A `Room` is one visit: it is opened by the first page that brings its id. The pages bring the list of people, the highest `revision` is right, and the first key of a seat owns it.
 - **In a room:** the menu with the choices of the host, any number of matches, the standing over all of them, and a `result` for every match that was played to its end. If too few are left it goes back to the menu.
 - **A device can show the picture for all, the views of people who sit at it, or both.** Several devices can show the picture.
 - **The way out** is in the menu, after a match, and in a strip on the phone while they play. A phone of 360 x 560 has no room for the strip.
 - Rooms are written into `rooms.json` next to the sessions and go on in the same way after a restart. Visits and keys are as secret as the tokens of seats.
-- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it.
+- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it. `frames.spec.ts` plays with the real one. All other browser tests are about the views and still use the old way.
+
+## A game in a frame
+
+- **On the server** (`frame/server/visit.ts`) a session has a `Visit`: the game, who is in it, a key for each of them, and the `revision` that goes up with every change of the group. All of it survives a restart, with a jump of the revision, because the devices may have been told more than was written down.
+- **In the page** `frame/client/visit.tsx` shows the frame and what the lobby lays over it, `gameframe.ts` talks to it, `back.ts` keeps the back gesture on the page, `full.ts` brings full screen back, `warm.ts` fetches the small files of the games while people are still in the lobby.
+- **Screens:** `/#tv-ABCD` is the picture for all, `/#far-ABCD` the one that somebody far away has for themselves.
+- **Points** of the evening are gone from the lobby. It only remembers who has won what (`won`), nobody is shown that yet.
+- A new version loads the page of the lobby again, and the game with it. That the lobby waits until the group is back is part of step 6.
 
 ## Publishing
 

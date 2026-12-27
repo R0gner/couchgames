@@ -1,5 +1,4 @@
 /** The main menu of a game in rounds, what comes after a match, and the ways out */
-import { useState } from 'preact/hooks';
 import type { GameEntry } from '../../../games/views';
 import { Figure } from '../../../frame/client/figures';
 import { Button, Message } from '../../../frame/client/parts';
@@ -59,9 +58,5 @@ export const ScreenMenu = ({ entry, session }: { entry: GameEntry; session: Sess
   </div>
 );
 
-/** Only there while somebody moves a mouse. It takes everybody along, so it asks first. */
-export function ScreenOut({ onOut }: { onOut(): void }) {
-  const [sure, setSure] = useState(false);
-  if (!sure) return <div class="extras rounds-out"><Button kind="quiet" onClick={() => setSure(true)}>{text.out}</Button></div>;
-  return <div class="extras"><b>{text.everybody}</b><Button kind="quiet" onClick={onOut}>{text.yes}</Button><Button kind="quiet" onClick={() => setSure(false)}>{text.no}</Button></div>;
-}
+/** Only there while somebody moves a mouse. The lobby asks whether they really all want to go. */
+export const ScreenOut = ({ onOut }: { onOut(): void }) => <div class="extras rounds-out"><Button kind="quiet" onClick={onOut}>{text.out}</Button></div>;

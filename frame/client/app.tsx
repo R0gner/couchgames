@@ -1,28 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { entries } from '../../games/views';
-import { normalizeCode, type ErrorCode, type SessionView } from '../protocol';
+import { normalizeCode, type ErrorCode, type LobbyView } from '../protocol';
 import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { Connection, type Hello } from './connection';
+import { guardBack, useBack } from './back';
 import { Button, Cushion, Message } from './parts';
 import { change, deviceLanguage, LanguageButton, show } from './language';
+import { useFullScreen } from './full';
 import { Join } from './join';
 import { useMouse } from './mouse';
 import { Phone } from './phone';
 import { reloadFor } from './reload';
 import { forget, load, save, type SavedSeat } from './store';
 import { StartTv, Tv } from './tv';
+import { Visit } from './visit';
+import { useWarm } from './warm';
 
-type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string } | { at: 'phone'; code: string };
+type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string };
 
 const placeOf = (address: string): Place => {
   if (/^#\/?test\/?$/i.test(address)) return { at: 'test' };
-  const tv = /^#tv-/i.test(address), code = normalizeCode(address.replace(/^#(tv-)?/i, ''));
+  const kind = /^#(tv|far)-/i.exec(address)?.[1]?.toLowerCase(), code = normalizeCode(address.replace(/^#((tv|far)-)?/i, ''));
   if (code.length !== 4) return { at: 'start' };
-  return { at: tv ? 'tv' : 'phone', code };
+  return kind ? { at: 'tv', code, far: kind === 'far' } : { at: 'phone', code };
 };
-const setAddress = (hash: string) => history.replaceState(null, '', `${location.pathname}${location.search}${hash}`);
+const setAddress = (hash: string) => history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
 
 /** A phone or a tablet that is held, no TV and no laptop */
 const isPhone = () => Math.min(screen.width, screen.height) < 700 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -39,7 +43,7 @@ function TrialPage() {
 export function App() {
   const [place, setPlace] = useState<Place>(() => placeOf(location.hash));
   const [phone, setPhone] = useState(isPhone);
-  const [session, setSession] = useState<SessionView | null>(null);
+  const [session, setSession] = useState<LobbyView | null>(null);
   const [view, setView] = useState<unknown>(null);
   const [online, setOnline] = useState(true);
   const [error, setError] = useState<ErrorCode | 'gone' | null>(null);
@@ -72,7 +76,8 @@ export function App() {
       joined: (code, token) => {
         setBusy(false);
         if (token) { save('seat', { code, token, at: Date.now() } satisfies SavedSeat); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }
-        else { setAddress(`#tv-${code}`); setPlace({ at: 'tv', code }); }
+        else { const far = hello.t === 'watch' && !!hello.far; setAddress(`#${far ? 'far' : 'tv'}-${code}`); setPlace({ at: 'tv', code, far }); }
+        guardBack();
       },
       state: (s, v) => { setSession(s); setView(v); },
       seen: (ids) => save('seen', ids),
@@ -97,6 +102,9 @@ export function App() {
   }, [onTv]);
 
   useMouse(onTv);
+  useBack(false, () => undefined);
+  useFullScreen();
+  useWarm(session && !session.visit ? session.framed.join() : '');
 
   useEffect(() => {
     const go = (): void => {
@@ -104,7 +112,7 @@ export function App() {
       setPlace(to);
       const seat = load<SavedSeat>('seat');
       switch (to.at) {
-        case 'tv': connect({ t: 'watch', code: to.code }); return;
+        case 'tv': connect({ t: 'watch', code: to.code, far: to.far }); return;
         case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); return;
         // Opened the page again without the code: back to the seat of this evening
         case 'start': if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
@@ -143,15 +151,18 @@ export function App() {
   }
 
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
+  const c = connection.current;
   if (onTv) {
-    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [], language: device })} onPhone={() => setPhone(true)} />;
+    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) })}
+      onFar={(code) => connect({ t: 'watch', code, far: true })} onPhone={() => setPhone(true)} />;
+    if (session?.visit && c) return <Visit key={session.visit.id} session={session} kind={place.at === 'tv' && place.far ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} />;
     return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
-  const c = connection.current;
   if (session?.you && c) {
+    if (session.visit?.key) return <Visit key={session.visit.id} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
     return (
       <>
-        <Phone onLanguage={changeLanguage} choose={fresh} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
+        <Phone onLanguage={changeLanguage} choose={fresh} onChosen={() => setFresh(false)} session={session} view={view} send={(m) => c.send(m)} onLeave={() => { c.send({ t: 'leave' }); forget('seat'); c.close(); setSession(null); }} />
         {lost}
       </>
     );

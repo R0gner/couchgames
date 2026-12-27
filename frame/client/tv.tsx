@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
-import type { SessionView } from '../protocol';
+import { CODE_LENGTH, normalizeCode, type LobbyView, type SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
@@ -56,7 +56,24 @@ const ART: Readonly<Record<string, ComponentChildren>> = {
 };
 const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
-export function StartTv({ busy, onNew, onPhone, onLanguage }: { busy: boolean; onNew(): void; onPhone(): void; onLanguage(): void }) {
+/** For whoever is far away and has no TV in front of them: the picture of the others, next to their own phone */
+function Far({ onFar }: { onFar(code: string): void }) {
+  const [open, setOpen] = useState(false), [typed, setTyped] = useState('');
+  if (!open) return <Button kind="quiet" onClick={() => setOpen(true)}>{text.farPicture}</Button>;
+  return (
+    <form class="far" onSubmit={(e) => { e.preventDefault(); if (typed.length === CODE_LENGTH) { allowSound(); onFar(typed); } }}>
+      <label for="far">{text.farCode}</label>
+      <input id="far" ref={(e) => { e?.focus(); }} value={typed} placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false}
+        onInput={(e) => { const v = normalizeCode(e.currentTarget.value); e.currentTarget.value = v; setTyped(v); }} />
+      <Button type="submit" disabled={typed.length !== CODE_LENGTH}>{text.next}</Button>
+    </form>
+  );
+}
+
+/** Where to go for whoever comes in the middle of a game */
+export const Late = ({ code }: { code: string }) => <div class="late"><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
+
+export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boolean; onNew(): void; onFar(code: string): void; onPhone(): void; onLanguage(): void }) {
   return (
     <div class="screen start">
       <Backdrop />
@@ -65,6 +82,7 @@ export function StartTv({ busy, onNew, onPhone, onLanguage }: { busy: boolean; o
         <h1>{text.title}</h1>
         <p>{text.claim}</p>
         <Button disabled={busy} onClick={() => { allowSound(); onNew(); }}>{text.newRound}</Button>
+        <Far onFar={onFar} />
       </div>
       <div class="start-games">
         {entries.map((e) => {
@@ -81,7 +99,7 @@ export function StartTv({ busy, onNew, onPhone, onLanguage }: { busy: boolean; o
 }
 
 /** The couch that everybody sits down on */
-export function Couch({ session }: { session: SessionView }) {
+export function Couch({ session, points = true }: { session: SessionView; points?: boolean }) {
   return (
     <div class="couch">
       <div class="couch-seats">
@@ -89,7 +107,7 @@ export function Couch({ session }: { session: SessionView }) {
           <div key={p.id} class="couch-seat">
             <Figure look={p.look} color={p.color} mood={p.here ? 'happy' : 'sleep'} />
             <b style={{ background: COLORS[p.color] }}>{p.name}</b>
-            {session.played > 0 && <span>{formatNumber(p.points)}</span>}
+            {points && session.played > 0 && <span>{formatNumber(p.points)}</span>}
           </div>
         ))}
         {!session.players.length && <p class="couch-empty">{text.nobody}</p>}
@@ -119,20 +137,20 @@ function Lobby({ session, sleepy, onLanguage }: { session: SessionView; sleepy: 
         </div>
       </div>
       {sleepy && <p class="plug">{text.plug}</p>}
-      <Couch session={session} />
+      <Couch session={session} points={false} />
       <p class="lobby-next">{session.renewed ? text.renewed : host && text.hostStarts(host.name)}</p>
     </div>
   );
 }
 
-export function Tv({ session, view, sleepy, onLanguage }: { session: SessionView; view: unknown; sleepy: boolean; onLanguage(): void }) {
+export function Tv({ session, view, sleepy, onLanguage }: { session: LobbyView; view: unknown; sleepy: boolean; onLanguage(): void }) {
   const game = useGame(session.game);
   if (!session.game) return <Lobby session={session} sleepy={sleepy} onLanguage={onLanguage} />;
   if (!game || !view) return <div class="screen"><Backdrop /></div>;
   return (
     <>
       <game.Screen session={session} view={view} />
-      <div class="late"><span>{text.joinLate}: {address()}</span><b>{session.code}</b></div>
+      <Late code={session.code} />
     </>
   );
 }

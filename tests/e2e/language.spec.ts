@@ -33,7 +33,7 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
         ws.send(JSON.stringify(m));
       });
     });
-    await tv.goto('/');
+    await tv.goto('/?old');
     await expect(tv.getByRole('button', { name: 'New game' })).toBeVisible();
     expect(await lang(tv)).toBe('en');
     expect(await fits(tv)).toEqual([]);
@@ -80,7 +80,7 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
 
 test('an English laptop shows German to a German group, one tap changes it, and the device remembers', async ({ browser }) => {
   const tv = await page(browser, 'en-US'), host = await page(browser, 'de-DE', PORTRAIT), guest = await page(browser, 'de-DE', PORTRAIT);
-  await tv.goto('/');
+  await tv.goto('/?old');
   await tv.getByRole('button', { name: 'New game' }).click();
   await expect(tv.getByText('Who is playing?')).toBeVisible();
   const code = (await tv.locator('.invite-code b').textContent())!;
@@ -108,7 +108,7 @@ test('an English laptop shows German to a German group, one tap changes it, and 
 test('the other two games fit in English as well', async ({ browser }) => {
   const tv = await page(browser, 'en-US'), host = await page(browser, 'en-US', PORTRAIT), wide = await page(browser, 'en-US', LANDSCAPE), guest = await page(browser, 'en-US', PORTRAIT);
   const all = [host, wide, guest];
-  await tv.goto('/');
+  await tv.goto('/?old');
   await tv.getByRole('button', { name: 'New game' }).click();
   const code = (await tv.locator('.invite-code b').textContent())!;
   for (const [i, p] of all.entries()) await join(p, code, ['Maximiliane1', 'Wilhelmina 2', 'Bartholomew3'][i]!);
@@ -140,7 +140,7 @@ test('the other two games fit in English as well', async ({ browser }) => {
   // A new evening, because a game is played to its end
   const second = [await page(browser, 'en-US', PORTRAIT), await page(browser, 'en-US', LANDSCAPE), await page(browser, 'en-US', PORTRAIT)];
   all.splice(0, 3, ...second);
-  await tv.goto('/');
+  await tv.goto('/?old');
   await tv.getByRole('button', { name: 'New game' }).click();
   const next = (await tv.locator('.invite-code b').textContent())!;
   for (const [i, p] of all.entries()) await join(p, next, ['Maximiliane1', 'Wilhelmina 2', 'Bartholomew3'][i]!);

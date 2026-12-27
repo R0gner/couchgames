@@ -46,6 +46,17 @@ const sounds = {
 export type SoundName = keyof typeof sounds;
 export const play = (name: SoundName): void => { if (audio?.state === 'running') sounds[name](); };
 
+/**
+ * For the page of a game: nobody may ever touch it, a touch of the lobby around it counts as well. A browser may also take the
+ * sound away while the page is hidden. So it tries again and again. Returns how to stop.
+ */
+export function keepSound(): () => void {
+  const go = (): void => { if (document.visibilityState === 'visible' && !soundReady()) allowSound(); };
+  go();
+  const timer = window.setInterval(go, 1000);
+  return () => window.clearInterval(timer);
+}
+
 /** false: nobody has clicked on this page yet, so the browser keeps it silent */
 export const soundReady = (): boolean => audio?.state === 'running';
 

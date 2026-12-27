@@ -4,7 +4,7 @@ import { rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { lobbyPart } from '../frame/server/lobby';
-import { games, rounds } from '../games/index';
+import { frames, games, rounds } from '../games/index';
 import { roundsPart } from '../sdk/rounds/server';
 import type { House, Link } from './part';
 
@@ -32,7 +32,7 @@ const house: House = {
   now: () => started + (Date.now() - started) * SPEED,
   random: () => randomInt(2 ** 32) / 2 ** 32,
 };
-const lobby = lobbyPart(games, house), engine = roundsPart(rounds, house), parts = [lobby, engine];
+const lobby = lobbyPart(games, frames, house), engine = roundsPart(rounds, house), parts = [lobby, engine];
 let stopping = false;
 
 const http = createServer((req, res) => {

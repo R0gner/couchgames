@@ -1,0 +1,13 @@
+/* The game fills everything but the notch of a phone: a page in a frame does not know about that */
+.visit { position: fixed; border: 0; top: env(safe-area-inset-top); left: env(safe-area-inset-left); width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right)); height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+.curtain { z-index: 6; }
+.asking { z-index: 8; }
+.curtain.screen, .asking.screen { display: grid; place-items: center; }
+.curtain.screen .message, .asking.screen .message { position: relative; max-width: 70rem; font-size: 3rem; }
+.curtain.screen h1, .asking.screen h1 { font-size: 6rem; }
+.asking.screen .button, .curtain.screen .button { max-width: 40rem; min-height: 6rem; margin: 2rem auto 0; font-size: 2.6rem; border-radius: 3rem; }
+/* On a slow line there is something to read, on a quick one nothing flashes */
+.curtain p { animation: curtain-in .3s .5s both; }
+@keyframes curtain-in { from { opacity: 0; } }
+/* The corner that no game uses: the way in is on the right, the question in the middle, the people below */
+.sound-offer { position: fixed; z-index: 5; left: 1.8rem; top: 1.4rem; min-height: 3.6rem; padding: .4rem 1.8rem; border-radius: 1.8rem; background: var(--ink); color: #fff; font-size: 1.7rem; font-weight: 700; }

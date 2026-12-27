@@ -4,12 +4,13 @@ import { Play, type Games, type SavedPlay, type Situation } from '../../sdk/roun
 import type { Kind } from '../../server/keep';
 import type { Link } from '../../server/part';
 import type { Language } from '../content';
+import { problemsOfResult, type Result } from '../../sdk/contract';
 import { ROUND_POINTS, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
-import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type ServerMessage, type SessionView } from '../protocol';
+import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type ServerMessage, type LobbyView } from '../protocol';
 import { textsIn } from '../texts/index';
 import { isLanguage } from '../texts/language';
-
+import { Visit, type SavedVisit } from './visit';
 
 export type { Link };
 
@@ -39,7 +40,14 @@ export interface SavedSession {
   played: number;
   /** Left out in files from before there were languages */
   language?: Language;
+  /** These are left out in files from before games were played in frames */
+  visit?: SavedVisit | null;
+  won?: Won[];
+  old?: boolean;
 }
+/** Who has won what. Nobody is shown it yet, evenings and tournaments will be made of it (#31). */
+export interface Won { game: string; match: string; winners: PlayerId[] }
+const MOST_WON = 200;
 /** Until December 2026 what is played was not kept apart. Can go once this version has been online. */
 export type OldSession = Omit<SavedSession, 'play'> & SavedPlay;
 const renew = (saved: SavedSession | OldSession): SavedSession => {
@@ -64,10 +72,14 @@ const check = (right: boolean): void => { if (!right) throw new Error('not a ses
 
 export class Session {
   readonly members: Member[] = [];
-  private readonly screens = new Set<Link>();
+  /** far: somebody has this one for themselves */
+  private readonly screens = new Map<Link, { far: boolean }>();
   private readonly last = new Map<Link, string>();
   private clock: Clock;
   private play: Play;
+  private visit: Visit | null = null;
+  private won: Won[] = [];
+  private old = false;
   private played = 0;
   private language: Language = 'de';
   private nextId = 1;
@@ -79,12 +91,16 @@ export class Session {
   /** Something is different from what was written down the last time */
   changed = true;
 
-  constructor(readonly code: string, private readonly games: Games, now: number, random: () => number) {
+  /** framed: the games that are played in a frame */
+  constructor(readonly code: string, private readonly games: Games, now: number, private readonly random: () => number, private readonly frames: readonly string[] = []) {
     this.clock = new Clock(now);
     this.play = new Play(games, random);
     this.acted = this.emptyAt = now;
   }
   private get now(): number { return this.clock.now; }
+  private get framed(): readonly string[] { return this.old ? [] : this.frames; }
+  /** Every game without a frame, for this evening */
+  inTheOldWay(): void { this.old = true; }
 
   // ---- over a restart of the server
 
@@ -93,6 +109,7 @@ export class Session {
       code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
       members: this.members.map(({ link, ...m }) => ({ ...m, here: !!link, goneAt: link ? this.now : m.goneAt })),
       screens: this.screens.size, play: this.play.save(), played: this.played, language: this.language,
+      visit: this.visit?.save() ?? null, won: this.won, old: this.old,
     };
   }
 
@@ -100,12 +117,12 @@ export class Session {
    * Goes on with what save() has given. It was read from a file, so it may be anything: throws if it is no session.
    * gone: for how long there was no server. sameRules: whether the game still has the rules that its state was made with.
    */
-  static restore(file: SavedSession | OldSession, games: Games, now: number, random: () => number, gone: number, sameRules: boolean): Session {
+  static restore(file: SavedSession | OldSession, games: Games, now: number, random: () => number, gone: number, sameRules: boolean, frames: readonly string[] = []): Session {
     const saved = renew(file);
     check(!!saved && typeof saved === 'object' && !!saved.play && typeof saved.play === 'object' && typeof saved.code === 'string' && saved.code.length === CODE_LENGTH && normalizeCode(saved.code) === saved.code);
     check([saved.now, saved.acted, saved.emptyAt].every(Number.isFinite) && whole(saved.nextId, 1) && whole(saved.played, 0) && whole(saved.screens, 0));
     check(Array.isArray(saved.members) && saved.members.length <= MAX_PLAYERS);
-    const s = new Session(saved.code, games, saved.now, random);
+    const s = new Session(saved.code, games, saved.now, random, frames);
     s.clock = Clock.stopped(saved.now, now);
     s.acted = saved.acted - gone;
     s.emptyAt = saved.emptyAt - gone;
@@ -120,6 +137,10 @@ export class Session {
     }
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
+    s.old = saved.old === true;
+    if (Array.isArray(saved.won)) s.won = saved.won.slice(-MOST_WON);
+    // A game that is not played in a frame any more: they choose again
+    if (saved.visit && s.framed.includes(saved.visit.game)) s.visit = Visit.restore(saved.visit, s.framed, random);
     return s;
   }
 
@@ -130,8 +151,8 @@ export class Session {
 
   // ---- coming and going
 
-  watch(link: Link, now: number): void {
-    this.screens.add(link);
+  watch(link: Link, now: number, far = false): void {
+    this.screens.set(link, { far });
     this.pass(now);
     this.send(link, { t: 'joined', code: this.code, token: null });
     this.update();
@@ -142,7 +163,7 @@ export class Session {
 
   /** What everybody reads together. A game that is being played keeps its language, its questions are chosen already. */
   speak(language: unknown): void {
-    if (this.play.id || !isLanguage(language) || language === this.language) return;
+    if (this.play.id || this.visit || !isLanguage(language) || language === this.language) return;
     this.language = language;
     this.changed = true;
   }
@@ -152,6 +173,13 @@ export class Session {
     if (!this.screens.has(link)) return;
     this.speak(language);
     this.update();
+  }
+
+  /** From a TV: it takes everybody along. One that somebody has for themselves just goes. */
+  outOn(link: Link, visit: unknown): void {
+    if (this.screens.get(link)?.far !== false || !this.visit || visit !== this.visit.id) return;
+    this.visit = null;
+    this.touch();
   }
 
   join(link: Link, wanted: unknown, token: string, now: number, look?: unknown, language?: unknown): Member | 'full' {
@@ -172,6 +200,7 @@ export class Session {
     while (colors.has(color)) color++;
     const member: Member = { id: `p${this.nextId++}`, token, name: this.unique(name), color, look: this.freeLook(look), link: null, goneAt: 0, points: 0 };
     this.members.push(member);
+    this.visit?.enter(member.id);
     return this.seat(member, link, now);
   }
 
@@ -234,12 +263,21 @@ export class Session {
         this.speak(msg.language);
         break;
       case 'start':
-        if (!host || !this.play.start(msg.game, msg.option, this.situation())) return;
-        for (const s of this.screens) this.send(s, { t: 'seen', ids: this.play.ids });
+        if (host && this.framed.includes(msg.game)) { if (!this.begin(msg.game)) return; break; }
+        if (!host || this.visit || !this.play.start(msg.game, msg.option, this.situation())) return;
+        for (const s of this.screens.keys()) this.send(s, { t: 'seen', ids: this.play.ids });
         break;
       case 'lobby':
         if (!host || !this.play.over) return;
         this.play.end();
+        break;
+      case 'out':
+        if (!this.visit?.has(m.id) || msg.visit !== this.visit.id) return;
+        if (msg.everybody && this.hostOf(this.members.filter((x) => this.visit!.has(x.id))) === m.id) this.visit = null; else this.visit.leave(m.id);
+        break;
+      case 'in':
+        if (!this.visit || msg.visit !== this.visit.id) return;
+        this.visit.enter(m.id);
         break;
       case 'leave': {
         const link = m.link;
@@ -251,9 +289,33 @@ export class Session {
       }
       default: return;
     }
+    this.touch();
+  }
+
+  private touch(): void {
     this.acted = this.now;
     this.changed = true;
     this.update();
+  }
+
+  /** Everybody goes into the game together. False if they are in one already. */
+  private begin(game: string): boolean {
+    if (this.visit || (this.play.id && !this.play.over)) return false;
+    this.play.end();
+    this.play.renewed = false;
+    this.visit = Visit.begin(game, this.language, this.random);
+    for (const m of this.members) this.visit.enter(m.id);
+    return true;
+  }
+
+  /** From any device of the group */
+  result(link: Link, visit: unknown, result: unknown): void {
+    if (!this.visit || visit !== this.visit.id || !(this.screens.has(link) || this.members.some((m) => m.link === link))) return;
+    if (problemsOfResult(result).length) return;
+    const { match, winners } = result as Result, { game } = this.visit;
+    if (this.won.some((w) => w.match === match && w.game === game)) return;
+    this.won = [...this.won, { game, match, winners }].slice(-MOST_WON);
+    this.touch();
   }
 
   /** About four times per second */
@@ -269,7 +331,10 @@ export class Session {
   private get connected(): boolean { return this.screens.size > 0 || this.members.some((m) => m.link); }
   private here(m: Member): boolean { return !!m.link || this.now - m.goneAt < HERE_MS; }
   get host(): PlayerId | null {
-    return (this.members.find((m) => m.link || this.now - m.goneAt < HOST_MS) ?? this.members[0])?.id ?? null;
+    return this.hostOf(this.members);
+  }
+  private hostOf(members: readonly Member[]): PlayerId | null {
+    return (members.find((m) => m.link || this.now - m.goneAt < HOST_MS) ?? members[0])?.id ?? null;
   }
   get playing(): boolean { return this.connected && this.members.length > 0 && this.now - this.acted < PLAYING_MS; }
   get dead(): boolean {
@@ -292,13 +357,16 @@ export class Session {
       this.played++;
       for (const m of this.members) m.points += Math.max(0, Math.min(ROUND_POINTS * 100, Math.round(points[m.id] ?? 0)));
     }
-    const session: SessionView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null,
+    const told = who.players.map(({ id, name, color, look, here }) => ({ id, name, color, look, here }));
+    const visit = this.visit?.view(told, (inside) => this.hostOf(this.members.filter((m) => inside.some((p) => p.id === m.id)))!) ?? null;
+    if (!visit) this.visit = null;
+    const session: LobbyView = {
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: visit && { ...visit, key: null },
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, view: unknown) => {
-      const text = JSON.stringify({ t: 'state', session: { ...session, you }, view } satisfies ServerMessage);
+      const text = JSON.stringify({ t: 'state', session: { ...session, you, visit: visit && { ...visit, key: you && this.visit!.keyOf(you) } }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
       this.changed = true;
@@ -306,14 +374,14 @@ export class Session {
     };
     if (this.screens.size) {
       const view = play.screen(who);
-      for (const s of this.screens) tell(s, null, view);
+      for (const s of this.screens.keys()) tell(s, null, view);
     }
     for (const m of this.members) if (m.link) tell(m.link, m.id, play.phone(m.id, who));
   }
 }
 
 /** How the server writes them down */
-export const sessionsOf = (games: Games): Kind<Session, SavedSession | OldSession> => ({
+export const sessionsOf = (games: Games, frames: readonly string[] = []): Kind<Session, SavedSession | OldSession> => ({
   name: 'sessions', idOf: (s) => s.code, gameOf: (saved) => renew(saved).play.game,
-  restore: (saved, now, random, gone, sameRules) => Session.restore(saved, games, now, random, gone, sameRules),
+  restore: (saved, now, random, gone, sameRules) => Session.restore(saved, games, now, random, gone, sameRules, frames),
 });
