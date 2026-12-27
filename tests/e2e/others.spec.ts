@@ -59,6 +59,40 @@ test('two with controllers begin it from its link, play, load the page again, an
   await expect(tv.locator('.lb-seat')).toHaveCount(2);
 });
 
+for (const locale of ['de-DE', 'en-GB']) test(`the code over a game stays in the corner that is promised to the games, ${locale}`, async ({ browser }) => {
+  const tv = listen(await (await browser.newContext({ locale, viewport: { width: 1280, height: 720 } })).newPage());
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!, phones: Page[] = [];
+  for (const name of ['Ada', 'Ben']) {
+    const p = listen(await (await browser.newContext({ locale, viewport: { width: 360, height: 560 }, isMobile: true, hasTouch: true })).newPage());
+    await p.goto(`/#${code}`);
+    await p.locator('#name').fill(name);
+    await p.locator('.form .button').first().tap();
+    await p.locator('.figures .mine').tap();
+    await expect(p.locator('.figures')).toHaveCount(0);
+    phones.push(p);
+  }
+  await phones[0]!.locator('[data-game=mygame]').tap();
+  await phones[0]!.getByRole('button', { name: /^(Los geht|Let’s go)/ }).tap();
+  await inGame(tv);
+  await expect(tv.locator('html')).toHaveAttribute('lang', locale.slice(0, 2));
+  await expect(tv.locator('.late')).toHaveText(`127.0.0.1:${new URL(tv.url()).port}${code}`);
+  // The real address, and the widest code there can be
+  await tv.evaluate(() => { document.querySelector('.late span')!.textContent = 'couchgames.maxkroner.de'; document.querySelector('.late b')!.textContent = 'WWWW'; });
+  for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080]] as const) {
+    await tv.setViewportSize({ width, height });
+    const { left, right, bottom, size } = await tv.evaluate(() => { const r = document.querySelector('.late')!.getBoundingClientRect(); return { left: r.left / innerWidth, right: r.right / innerWidth, bottom: r.bottom / innerHeight, size: parseFloat(getComputedStyle(document.querySelector('.late b')!).fontSize) / innerHeight }; }), what = `${width} x ${height}`;
+    console.log(what, JSON.stringify({ left, right, bottom, size }));
+    // docs/platform.md: the last quarter of the width, down to 9 % of the height
+    expect(left, what).toBeGreaterThanOrEqual(0.75);
+    expect(right, what).toBeLessThanOrEqual(1);
+    expect(bottom, what).toBeLessThanOrEqual(0.09);
+    // And it can still be read from the couch
+    expect(size, what).toBeGreaterThanOrEqual(0.03);
+  }
+  await shot(tv, `others-plate-${locale}`);
+});
+
 for (const slow of [false, true]) test(`whoever holds a direction for a second does not jump back to the first answer${slow ? ', with pictures that take 0.35 s' : ''}`, async ({ browser }) => {
   const { page: tv, press } = await withPads(browser, 2);
   await tv.goto('/#play=mygame');

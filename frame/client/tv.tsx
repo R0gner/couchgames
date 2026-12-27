@@ -59,7 +59,7 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
 }
 
 /** Where to go for whoever comes in the middle of a game */
-export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
+export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{plate ? '' : `${text.joinLate}: `}{address()}</span><b>{code}</b></div>;
 
 export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   useDirections('.start', '.start-main .button');
