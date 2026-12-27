@@ -1,0 +1,39 @@
+/* The colours of the lobby, without its files: they are being rebuilt at the moment. */
+:root { --ink: #37123f; --red: #d8372f; --sun: #ffc63f; --green: #16834a; font: 700 20px/1.35 ui-rounded, "Nunito", "Arial Rounded MT Bold", "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--sun); }
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--sun); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+h1, h2, p { margin: 0; }
+h1 { font-size: 34px; line-height: 1.1; }
+h2 { font-size: 22px; }
+p { font-weight: 500; }
+small { font-size: 20px; opacity: .75; }
+button, input, textarea, .button { font: inherit; color: inherit; }
+button, .button { display: block; min-height: 64px; padding: 8px 18px; border: 0; border-radius: 32px; background: rgba(255, 255, 255, .55); cursor: pointer; touch-action: manipulation; text-align: center; text-decoration: none; }
+.button { display: flex; align-items: center; justify-content: center; }
+button.main { background: var(--ink); color: #fff; }
+button.quiet { background: none; text-decoration: underline; }
+button.chosen { background: var(--green); color: #fff; }
+button.chosen.no { background: var(--red); }
+input { width: 100%; min-height: 64px; padding: 8px 18px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; }
+/* Only this scrolls, should a phone be very small */
+.card { display: flex; flex-direction: column; height: 100%; max-width: 760px; margin: auto; overflow: hidden auto; scrollbar-width: none; padding: calc(14px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left)); }
+.card::-webkit-scrollbar { display: none; }
+.card > * { flex: none; margin-bottom: 12px; }
+.card > :first-child { margin-top: auto; }
+.card > :last-child { margin-bottom: auto; }
+.pair, .devices { display: flex; }
+.pair > *, .devices > * { flex: 1; }
+.pair > * + *, .devices > * + * { margin-left: 10px; }
+.end textarea { flex: 1 0 200px; width: 100%; padding: 12px; border: 3px solid var(--ink); border-radius: 18px; background: #fff; font: 500 14px/1.4 monospace; resize: none; }
+iframe { position: fixed; left: 0; top: 0; width: 100%; height: 100%; border: 0; background: #08090c; }
+.opening { position: fixed; z-index: 1; left: 0; right: 0; top: 45%; text-align: center; color: #fff; pointer-events: none; }
+.measuring { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 16px; background: var(--sun); text-align: center; }
+/* As narrow as it can be: the game lies below it */
+.bar { position: fixed; z-index: 2; left: 50%; top: env(safe-area-inset-top); transform: translateX(-50%); display: flex; }
+.bar button { border-radius: 0 0 18px 18px; background: rgba(255, 198, 63, .82); padding: 4px 16px; }
+.bar button + button { margin-left: 8px; }
+@media (max-width: 480px) { .devices { flex-direction: column; } .devices > * + * { margin: 10px 0 0; } }
+/* Small phones: everything on one page */
+@media (max-height: 680px) { .card > * { margin-bottom: 8px; } h1 { font-size: 28px; } h2 { font-size: 20px; } p { line-height: 1.25; } .card { padding-top: 8px; padding-bottom: 8px; } }
+@media (max-height: 480px) and (orientation: landscape) { .step { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 6px 14px; align-content: center; max-width: none; padding-top: 4px; padding-bottom: 4px; } .step > * { margin: 0 !important; } .step p { grid-row: 3 / span 3; } .step h1, .step small { grid-column: 1; } .step > button, .step > .button, .step .pair, .step input { grid-column: 2; } }

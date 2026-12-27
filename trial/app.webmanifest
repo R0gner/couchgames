@@ -1,0 +1,11 @@
+{
+  "name": "Couchgames Trial",
+  "short_name": "Couch Trial",
+  "id": "/trial.html",
+  "start_url": "/trial.html",
+  "scope": "/trial.html",
+  "display": "fullscreen",
+  "background_color": "#ffc63f",
+  "theme_color": "#ffc63f",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
