@@ -1,4 +1,4 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
 export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
@@ -10,7 +10,13 @@ export const shot = async (page: Page, name: string): Promise<void> => {
 
 /** Errors of the page, the Content Security Policy among them */
 export const problems: string[] = [];
+const open = new Set<BrowserContext>();
+let running = '';
 export function listen(page: Page): Page {
+  // What was opened by hand stays open after a test, and the server takes only so many connections from one address
+  const { testId, retry } = test.info(), now = `${testId} ${retry}`;
+  if (now !== running) { open.forEach((c) => { c.close().catch(() => { /* is closed */ }); }); open.clear(); running = now; }
+  open.add(page.context());
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket/.test(m.text())) problems.push(m.text()); });
   return page;
