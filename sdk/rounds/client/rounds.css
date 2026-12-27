@@ -8,7 +8,7 @@
 .rounds-bar i { width: 12px; height: 12px; margin: 0 10px 0 6px; border: solid #fff; border-width: 0 0 4px 4px; transform: rotate(45deg); }
 .rounds-bar.side i { margin: 0 0 12px 6px; }
 .rounds-stop { z-index: 10; }
-.rounds-stop .button + .button { margin-top: 12px; }
+.rounds-stop .message-words > .button + * { margin-top: 12px; }
 
 .rounds-menu h1 { position: absolute; left: 0; right: 0; top: 7rem; text-align: center; font-size: 8rem; letter-spacing: -.02em; }
 .rounds-menu > p:not(.lobby-next) { position: absolute; left: 0; right: 0; top: 18rem; text-align: center; font-size: 2.8rem; font-weight: 700; }

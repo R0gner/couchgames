@@ -126,7 +126,7 @@ Every message is an object with `t` and with `couchgames`, the number of the con
 | `hello` | The page listens and speaks this contract. The SDK says it, after every reload. |
 | `ready` | There is something to see, the curtain goes up |
 | `result` | A match was played to its end. The game goes on. |
-| `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. |
+| `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. **Nobody is asked twice:** a game that has a question of its own, in the middle of a match, asks who stops right there and says it with `who`: `"me"` or `"everybody"`. Then the lobby does it without a word. `"everybody"` only counts from the host or a `screen`. |
 
 **`start`** carries:
 

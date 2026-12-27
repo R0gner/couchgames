@@ -15,7 +15,7 @@ function both() {
   const around: Around = { addEventListener: (_, l) => { inLobby.add(l); }, removeEventListener: (_, l) => { inLobby.delete(l); } };
   const page: Page = { parent: lobbyWindow, location: { hostname: 'game.example' }, addEventListener: (_, l) => { inGame.add(l); }, removeEventListener: (_, l) => { inGame.delete(l); } };
   const frame = new GameFrame(() => gameWindow, ORIGIN, {
-    start, ready: (yes) => said.push(`ready ${yes}`), leave: () => said.push('leave'), result: (r) => said.push(`result ${r.match}`), stuck: (yes) => said.push(`stuck ${yes}`),
+    start, ready: (yes) => said.push(`ready ${yes}`), leave: (who) => said.push(`leave ${who ?? ''}`.trim()), result: (r) => said.push(`result ${r.match}`), stuck: (yes) => said.push(`stuck ${yes}`),
   }, around);
   return { frame, said, page, stranger: (m: unknown) => { for (const l of inLobby) l(event(m, {})); }, silent: () => inGame.clear() };
 }
@@ -29,7 +29,8 @@ test('a game with the SDK gets its start, and what it says arrives', async () =>
   game.result(result());
   stranger({ couchgames: 1, t: 'leave' });
   game.leave();
-  expect(said).toEqual(['ready false', 'ready true', `result ${result().match}`, 'leave']);
+  game.leave('me');
+  expect(said).toEqual(['ready false', 'ready true', `result ${result().match}`, 'leave', 'leave me']);
   const seen: number[] = [];
   game.on('group', (m) => seen.push(m.group.revision));
   frame.group({ ...start().group, revision: 50 }, []);

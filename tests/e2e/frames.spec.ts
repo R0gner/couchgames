@@ -88,6 +88,28 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await tv.getByRole('button', { name: 'Ja, aufhören' }).click();
   await expect(tv.locator('.lb-join .lb-code')).toHaveText(code);
   await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+
+  // In the middle of a match the game asks, and then nobody asks again: neither for one nor for all
+  const stop = async (page: Page, answer: string) => { await inside(page).locator('.rounds-bar').tap(); await shot(page, 'frames-stop-host'); await tap(page, answer); };
+  for (const answer of ['Nur ich höre auf', 'Alle hören auf']) {
+    await max.getByRole('button', { name: 'Noch einmal' }).tap();
+    await inGame(tv, max, ute);
+    for (const page of [max, ute]) await page.setViewportSize({ width: 384, height: 750 });
+    await tap(max, 'Los geht');
+    await inside(max).locator('.rounds-bar').waitFor();
+    await stop(max, answer);
+    await expect(max.locator('iframe')).toHaveCount(0);
+    await expect(max.locator('.asking')).toHaveCount(0);
+    if (answer.startsWith('Nur')) {
+      await expect(max.getByText('Die anderen spielen gerade Meisterwerk.')).toBeVisible();
+      // Two are too few: they are back in the menu, where Ute decides now. There the lobby asks, and only the lobby.
+      await tap(ute, 'Andere Spiele');
+      await expect(ute.getByRole('heading', { name: 'Wer hört auf?' })).toBeVisible();
+      await ute.getByRole('button', { name: 'Alle', exact: true }).tap();
+    }
+    for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+  }
   expect(problems).toEqual([]);
 });
 

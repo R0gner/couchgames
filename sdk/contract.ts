@@ -127,6 +127,10 @@ export interface Result {
   winners: string[];
 }
 
+/** everybody: only the host or a screen can decide that. From anybody else it means the same as me. */
+export const LEAVING = ['me', 'everybody'] as const;
+export type Leaving = (typeof LEAVING)[number];
+
 /** What a game says to the lobby */
 export type GameMessage =
   /** The page listens. Again after every reload. connect() sends it. */
@@ -135,8 +139,8 @@ export type GameMessage =
   | { t: 'ready' }
   /** After every match, as often as they like. Every device may say it, the first one counts. The game goes on. */
   | ({ t: 'result' } & Result)
-  /** Whoever is at this device wants back to the lobby */
-  | { t: 'leave' }
+  /** Whoever is at this device wants back to the lobby. who: the game has asked them already. Left out, or unknown here: the lobby asks. */
+  | { t: 'leave'; who?: Leaving }
   /** Answer to ping. connect() sends it. */
   | { t: 'pong' };
 
@@ -248,7 +252,7 @@ const FROM_GAME: { [T in GameMessage['t']]: (v: Fields) => Extract<GameMessage, 
     const { match, together, rounds, points, winners } = v as unknown as Result;
     return { t: 'result', match, together, rounds, points: { ...points }, winners: winners.slice() };
   },
-  leave: () => ({ t: 'leave' }),
+  leave: (v) => (isOne(v.who, LEAVING) ? { t: 'leave', who: v.who } : { t: 'leave' }),
   pong: () => ({ t: 'pong' }),
 };
 

@@ -51,9 +51,10 @@ test('says hello, is started, and then only talks to this lobby', async () => {
   lobby.ready();
   lobby.result(result());
   lobby.leave();
+  lobby.leave('everybody');
   expect(l.got).toEqual([
     { message: { t: 'hello', contract: 1 }, to: '*' }, { message: { t: 'ready' }, to: REAL },
-    { message: { t: 'result', ...result() }, to: REAL }, { message: { t: 'leave' }, to: REAL },
+    { message: { t: 'result', ...result() }, to: REAL }, { message: { t: 'leave' }, to: REAL }, { message: { t: 'leave', who: 'everybody' }, to: REAL },
   ]);
 });
 

@@ -12,6 +12,8 @@ export const text: typeof german = {
   stop: 'Stop playing?',
   goOn: 'Go on playing',
   toMenu: 'Start over',
+  allStop: 'We all stop',
+  onlyMe: 'Only I stop',
   onlyLobby: 'This game begins on the start page.',
   toStart: 'To the start page',
   errors: { busy: 'It is very busy right now. Please try again in a few minutes.', refused: 'This game cannot go on here.' },

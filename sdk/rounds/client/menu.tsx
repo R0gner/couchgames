@@ -4,6 +4,7 @@ import { Figure } from '../../../frame/client/figures';
 import { Button, Message } from '../../../frame/client/parts';
 import { Ready, type Picked } from '../../../frame/client/ready';
 import { Backdrop, Couch } from '../../../frame/client/tv';
+import type { Leaving } from '../../contract';
 import type { SessionView } from '../../../frame/protocol';
 import { text as frame } from '../../../frame/texts/index';
 import { text } from '../texts/index';
@@ -37,13 +38,15 @@ export function After({ session, isHost, onAgain, onMenu, onOut }: { session: Se
   return <><Button onClick={onAgain}>{text.again}</Button><div class="pair"><Button kind="quiet" onClick={onMenu}>{text.settings}</Button><Button kind="quiet" onClick={onOut}>{text.out}</Button></div></>;
 }
 
-/** In the middle of a match. A wrong tap costs nothing. */
-export const Stop = ({ isHost, onNo, onMenu, onOut }: { isHost: boolean; onNo(): void; onMenu(): void; onOut(): void }) => (
+/** In the middle of a match. A wrong tap costs nothing, and it is the only question: the lobby does not ask the host once more who else goes. alone: nobody else is in the game. */
+export const Stop = ({ isHost, alone, onNo, onMenu, onOut }: { isHost: boolean; alone: boolean; onNo(): void; onMenu(): void; onOut(who: Leaving): void }) => (
   <div class="phone centered rounds-stop">
     <Message title={text.stop}>
       <Button onClick={onNo}>{text.goOn}</Button>
       {isHost && <Button kind="second" onClick={onMenu}>{text.toMenu}</Button>}
-      <Button kind="second" onClick={onOut}>{text.out}</Button>
+      {isHost && !alone
+        ? <div class="pair"><Button kind="second" onClick={() => onOut('everybody')}>{text.allStop}</Button><Button kind="second" onClick={() => onOut('me')}>{text.onlyMe}</Button></div>
+        : <Button kind="second" onClick={() => onOut('me')}>{text.out}</Button>}
     </Message>
   </div>
 );

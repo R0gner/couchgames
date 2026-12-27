@@ -68,7 +68,7 @@ function Phone({ lobby, entry, state, send }: { lobby: Lobby; entry: GameEntry; 
         <views.Phone session={{ ...session, you }} view={view} you={you} isHost={isHost} move={(move) => send({ t: 'move', person: you, move })} again={again} lobby={menu}
           after={<After session={session} isHost={isHost} onAgain={again} onMenu={menu} onOut={out} />} />
       </div>
-      {stopping && <Stop isHost={isHost} onNo={() => setStopping(false)} onMenu={menu} onOut={() => { setStopping(false); out(); }} />}
+      {stopping && <Stop isHost={isHost} alone={session.players.length < 2} onNo={() => setStopping(false)} onMenu={menu} onOut={(who) => { setStopping(false); lobby.leave(who); }} />}
     </>
   );
 }

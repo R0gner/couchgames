@@ -129,6 +129,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await max.page.setViewportSize({ width: 384, height: 750 });
   await max.frame().locator('.rounds-bar').tap();
   await fits(max, 'really, host');
+  await shot(max.page, 'rounds-stop-host');
   await tap(max, 'Neu anfangen');
   await expect(tv.frame().getByText('Maximiliane1 sucht aus')).toBeVisible();
   await expect(tv.frame().locator('.couch-seat span').first()).not.toHaveText('0');

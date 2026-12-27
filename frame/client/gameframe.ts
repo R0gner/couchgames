@@ -1,5 +1,5 @@
 /** The side of the lobby: talks to the page of a game in its frame, as docs/platform.md says. The other side is sdk/connect.ts. */
-import { CONTRACT, fromGame, type Group, type LobbyMessage, type Result, type Seat, type Sent, type Start } from '../../sdk/contract';
+import { CONTRACT, fromGame, type Group, type Leaving, type LobbyMessage, type Result, type Seat, type Sent, type Start } from '../../sdk/contract';
 
 /** What is needed of the window of the lobby and of the frame, so that tests can bring their own */
 export interface Around {
@@ -10,7 +10,8 @@ export interface FrameHandlers {
   /** What it is told, as it is now. Again after every reload of the game. */
   start(): Start;
   ready(yes: boolean): void;
-  leave(): void;
+  /** who: they have been asked already */
+  leave(who?: Leaving): void;
   result(result: Result): void;
   /** Nothing has been heard for too long. It may only be slow, so this can end again. */
   stuck(yes: boolean): void;
@@ -53,7 +54,7 @@ export class GameFrame {
         this.on.ready(true);
         break;
       case 'result': this.on.result(message); break;
-      case 'leave': this.on.leave(); break;
+      case 'leave': this.on.leave(message.who); break;
       case 'pong': break;
     }
     this.waited = 0;

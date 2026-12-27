@@ -10,6 +10,8 @@ export const text = {
   stop: 'Aufhören?',
   goOn: 'Weiterspielen',
   toMenu: 'Neu anfangen',
+  allStop: 'Alle hören auf',
+  onlyMe: 'Nur ich höre auf',
   onlyLobby: 'Dieses Spiel fängt man auf der Startseite an.',
   toStart: 'Zur Startseite',
   errors: { busy: 'Gerade ist sehr viel los. Bitte versuch es in ein paar Minuten nochmal.', refused: 'Dieses Spiel geht hier nicht weiter.' },

@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
-import type { Group, Seat, Start } from '../../sdk/contract';
+import type { Group, Leaving, Seat, Start } from '../../sdk/contract';
 import { COLORS } from '../colors';
 import type { ClientMessage, LobbyView } from '../protocol';
 import { text } from '../texts/index';
@@ -63,9 +63,9 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     setAsking(false);
     send({ t: 'out', visit: visit.id, everybody: everybody || kind === 'tv' });
   };
-  const leave = useRef<() => void>(() => undefined);
-  // The game has its own question in the middle of a match. Here it is only asked who else goes.
-  leave.current = () => { if (phone && !decides) out(false); else setAsking(true); };
+  const leave = useRef<(who?: Leaving) => void>(() => undefined);
+  // Nobody is asked twice: what a game has asked in the middle of a match it says with `who`
+  leave.current = (who) => { if (who || (phone && !decides)) out(who === 'everybody'); else setAsking(true); };
   useBack(true, () => setAsking((on) => !on));
 
   // Before the browser does anything else: a game says hello only once, and may be there very quickly
@@ -75,7 +75,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       return { t: 'start', visit: v.id, enter: 'menu', mode: 'couch', role: phone ? 'phone' : 'screen', group: groupOf(s), seats: seatsOf(s), language: phone ? language() : v.shared, shared: v.shared };
     };
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, location.origin, {
-      start, ready: setReady, stuck: setStuck, leave: () => leave.current(),
+      start, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
     });
     talk.current = t;
