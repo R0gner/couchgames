@@ -48,7 +48,7 @@ async function foreign() {
   // Like Rotbox: a second stick, and three buttons in a row above it
   if (/look/.test(version)) {
     const key = (button, en, de) => ({ button, name: { en, de } });
-    description.pad = { look: true, rows: [[key(2, 'Weapon 2', 'Waffe 2'), key(4, 'Utility', 'Hilfe'), key(3, 'Special', 'Spezial')], [key(7, 'Weapon 1', 'Waffe 1'), key(11, 'Reload', 'Nachladen'), key(6, 'Lock', 'Merken')]] };
+    description.pad = { look: { en: 'Aim and shoot', de: 'Zielen und schießen' }, rows: [[key(2, 'Weapon 2', 'Waffe 2'), key(4, 'Utility', 'Hilfe'), key(3, 'Special', 'Spezial')], [key(7, 'Weapon 1', 'Waffe 1'), key(11, 'Reload', 'Nachladen'), key(6, 'Lock', 'Merken')]] };
   }
   await writeFile(join(list, `${description.id}.json`), JSON.stringify({ address: `${elsewhere}/`, description }));
   await copyFile(join(dir, description.icon), join(list, `${description.id}${extname(description.icon)}`));

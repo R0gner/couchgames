@@ -45,8 +45,8 @@ export interface PadButton {
 export interface PadLayout {
   /** From below, so the first row is the one next to the thumb, and the largest: what is needed most */
   rows: PadButton[][];
-  /** A second stick below the rows, for looking around. Then there is less room for buttons. */
-  look?: boolean;
+  /** A second stick below the rows, with what it does ("Aim and shoot"). true: "Look around". Then there is less room for buttons. */
+  look?: true | Text;
 }
 
 /** couchgame.json, next to the page of the game */
@@ -312,19 +312,26 @@ export const fromGame = (data: unknown): GameMessage | null => read<GameMessage>
 /** A text in the language of the device, in English if there is none */
 export const pick = (text: Text, language: string): string => (Object.prototype.hasOwnProperty.call(text, language) ? text[language]! : text.en);
 
-const PAD_ROWS = 4, PAD_WIDE = 3, PAD_NAME = 14;
+const PAD_ROWS = 4, PAD_WIDE = 3, PAD_NAME = 14, STICK_NAME = 20;
+/** In English and German at least, no language longer than that */
+function nameIn(v: unknown, most: number): Text | null {
+  if (!isObject(v) || !isShort(v.en, most) || !isShort(v.de, most)) return null;
+  const entries = Object.entries(v);
+  return entries.every(([l, t]) => LANGUAGE.test(l) && isShort(t, most)) ? (Object.fromEntries(entries) as Text) : null;
+}
 function padButton(v: unknown): PadButton | null {
-  if (!isObject(v) || !isWhole(v.button, 0, 16) || !isObject(v.name)) return null;
-  const { name } = v, entries = Object.entries(name);
-  if (!isShort(name.en, PAD_NAME) || !isShort(name.de, PAD_NAME) || !entries.every(([l, t]) => LANGUAGE.test(l) && isShort(t, PAD_NAME))) return null;
-  return { button: v.button, name: Object.fromEntries(entries) as Text, ...(v.hold === true ? { hold: true } : {}) };
+  if (!isObject(v) || !isWhole(v.button, 0, 16)) return null;
+  const name = nameIn(v.name, PAD_NAME);
+  return name && { button: v.button, name, ...(v.hold === true ? { hold: true } : {}) };
 }
 function padLayout(v: unknown): PadLayout | null {
   if (!isObject(v)) return null;
   const rows = all(v.rows, PAD_ROWS, (row) => { const list = all(row, PAD_WIDE, padButton); return list?.length ? list : null; });
   const buttons = rows?.flat().map((b) => b.button) ?? [];
   if (!rows?.length || new Set(buttons).size !== buttons.length) return null;
-  return { rows, ...(v.look === true ? { look: true } : {}) };
+  // Anything else than a name or true is no second stick, a wrong name is said by checkDescription
+  const look = v.look === true || nameIn(v.look, STICK_NAME);
+  return { rows, ...(look ? { look } : {}) };
 }
 
 /** Checks couchgame.json. Either there is a description, or there are problems in words for whoever writes the game. */
@@ -373,6 +380,7 @@ export function checkDescription(json: unknown): { description: Description | nu
   need(isWhole(json.minutes, 1, 600), 'minutes has to be a whole number from 1 on');
   const pad = json.pad === undefined ? null : padLayout(json.pad);
   need(json.pad === undefined || !!pad, `pad.rows needs 1 to ${PAD_ROWS} rows with 1 to ${PAD_WIDE} buttons each: "button" from 0 to 16, each of them once, and "name" in en and de with up to ${PAD_NAME} characters`);
+  need(!pad || !isObject(json.pad) || !isObject(json.pad.look) || !!pad.look, `pad.look has to be true, or a name in en and de with up to ${STICK_NAME} characters`);
   if (problems.length) return { description: null, problems };
   const { contract, id, icon, minutes } = json as unknown as Description;
   return { description: { contract, id, name, about, icon, players: { min: players.min as number, max: players.max as number }, modes, minutes, ...(pad ? { pad } : {}) }, problems };
