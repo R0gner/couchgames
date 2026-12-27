@@ -1,10 +1,13 @@
 /** Controllers: real ones and phones in the same form, so that a game that can do controllers gets phones as controllers for nothing. */
 import type { Lobby } from './connect';
+import { asStandard } from './controllers';
 
 /** The part of a Gamepad that games use, in the order of https://w3c.github.io/gamepad/#remapping */
 export interface Pad {
   /** false: unplugged, or the phone sleeps. Then nothing is pressed. */
   readonly connected: boolean;
+  /** What the browser calls it, for kindOfPad(). Also before the first press. '' for a phone. */
+  readonly id?: string;
   /** 'standard', or '' if the browser does not know where the buttons of this controller are */
   readonly mapping: string;
   /** Always at least 17 */
@@ -40,19 +43,20 @@ export function pads(lobby: Pick<Lobby, 'group' | 'seats' | 'on'>, browser: Cont
       for (const id of Array.from(phones.keys())) if (!holds(id)) phones.delete(id);
     }),
   ];
-  const real = (index: number): Pad => {
+  const real = (index: number, id = ''): Pad => {
     let list: ArrayLike<Pad | null> = [];
     // Safari refuses with an error if the frame may not have controllers
     try { list = browser.getGamepads(); } catch { /* the same as none */ }
-    const pad = list[index];
-    if (!pad?.connected) return REST;
-    return { connected: true, mapping: pad.mapping, buttons: filled(pad.buttons, REST.buttons), axes: filled(pad.axes, REST.axes) };
+    const seen = list[index];
+    if (!seen?.connected) return { ...REST, id };
+    const pad = asStandard(seen);
+    return { connected: true, id: seen.id ?? id, mapping: pad.mapping, buttons: filled(pad.buttons, REST.buttons), axes: filled(pad.axes, REST.axes) };
   };
   return {
     of(person) {
       const seat = lobby.seats.find((s) => s.person === person);
       if (seat?.input !== 'controller') return null;
-      if (typeof seat.pad === 'number') return real(seat.pad);
+      if (typeof seat.pad === 'number') return real(seat.pad, seat.padId);
       return phones.get(person) ?? { ...REST, connected: lobby.group.people.some((p) => p.id === person && p.here) };
     },
     stop: () => stop.forEach((s) => s()),

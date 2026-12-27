@@ -115,6 +115,11 @@ export interface Seat {
   input: Input;
   /** For a controller: its index in navigator.getGamepads(), null if it is a phone and comes as `pad` messages */
   pad?: number | null;
+  /**
+   * For a real controller: its `id` in navigator.getGamepads(), as the lobby sees it. In a frame a browser only shows a controller once
+   * a button was pressed there, and until then this says which buttons to draw. Left out if it is not known.
+   */
+  padId?: string;
 }
 
 /** How the group comes in. menu: into the main menu of the game. Others follow, only for games that say they can do them. */
@@ -230,7 +235,8 @@ function seat(v: unknown): Seat | null {
   const out: Seat = { person: v.person, key: v.key, input: v.input };
   if (v.input !== 'controller') return out;
   if (v.pad !== null && !isWhole(v.pad, 0, 63)) return null;
-  return { ...out, pad: v.pad };
+  // Only there to be read: a lobby that says nonsense here is no reason to refuse the seat
+  return { ...out, pad: v.pad, ...(v.pad !== null && isShort(v.padId, 200) ? { padId: v.padId } : {}) };
 }
 
 /** Everybody at this device has to be in the group as well */

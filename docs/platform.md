@@ -143,7 +143,7 @@ A page with `own` is not two pictures next to each other, but one page made for 
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
-`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. Somebody who is alone at a device should be able to pick up any other input the game knows.
+`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `kindOfPad(padId)` the right button is drawn before that. It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
 
 ## Phones as controllers
 

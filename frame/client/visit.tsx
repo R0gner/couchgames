@@ -1,7 +1,7 @@
 /** A game in a frame that fills the window, and what the lobby lays over it: the curtain, the way out, the code for those who come late. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { setRemote, watchPads } from '../../lobby/client/library/pads';
+import { nameOfPad, setRemote, watchPads } from '../../lobby/client/library/pads';
 import { elsewhere, list, pageOf } from '../../lobby/list';
 import { pick, type Group, type Leaving, type Role, type Seat, type Start } from '../../sdk/contract';
 import { ALLOW, SANDBOX } from '../../sdk/frame';
@@ -32,7 +32,8 @@ const groupOf = ({ players, visit }: LobbyView): Group => ({
   revision: visit!.revision, host: visit!.host,
   people: players.filter((p) => visit!.people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color]!, figure: p.look, picture: pictureOf(p.look, p.color), here: p.here, ...(visit!.choosing.includes(p.id) ? { choosing: true as const } : {}) })),
 });
-const seatsOf = ({ visit }: LobbyView): Seat[] => visit!.seats;
+/** With what the browser calls their controller: the frame of a game does not see it before something is pressed there */
+const seatsOf = ({ visit }: LobbyView): Seat[] => visit!.seats.map((s) => { const padId = typeof s.pad === 'number' ? nameOfPad(s.pad) : ''; return padId ? { ...s, padId } : s; });
 /** A picture that everybody looks at, or the whole game for whoever is at this device */
 const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' || visit!.own ? 'own' : you ? 'phone' : 'screen');
 

@@ -12,6 +12,7 @@ const open = (page: Page) => expect(page.locator('.lb-panel')).toHaveAttribute('
 
 test('two with controllers begin it from its link, play, load the page again, and come back', async ({ browser }) => {
   const { page: tv, press } = await withPads(browser, 2);
+  await tv.addInitScript(() => { if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { t?: string; seats?: unknown }; if (m.t === 'start') (window as unknown as { seats: unknown }).seats = m.seats; }); });
   // Right into a new round: nobody has to tap anything on the TV
   await tv.goto('/#play=mygame');
   await expect(tv.locator('.lb-code')).toBeVisible();
@@ -34,6 +35,8 @@ test('two with controllers begin it from its link, play, load the page again, an
   await expect(tv.locator('iframe.visit')).toHaveAttribute('title', 'Münzen');
   expect(new URL(tv.frames()[1]!.url()).origin).not.toBe(new URL(tv.url()).origin);
   await expect(game.getByRole('heading', { name: 'Münzen' })).toBeVisible();
+  // The game knows which buttons to draw before one is pressed in its frame
+  expect(await tv.frames()[1]!.evaluate(() => (window as unknown as { seats: { pad: number; padId: string }[] }).seats.map((s) => [s.pad, s.padId]))).toEqual([[0, 'Pretended (STANDARD GAMEPAD)'], [1, 'Pretended (STANDARD GAMEPAD)']]);
   await expect(game.locator('.people img')).toHaveCount(2);
   // It has chosen that itself. It may only do so while its frame has the focus, otherwise the browser complains and `problems` has it.
   await expect(game.locator('button').first()).toBeFocused();

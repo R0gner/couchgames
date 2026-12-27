@@ -49,3 +49,14 @@ test('whoever plays with something else or sits somewhere else has none, and a b
   expect(p.of('p9')).toBeNull();
   expect(p.of('p1')).toMatchObject({ connected: false });
 });
+
+test('what a controller is called is known before the browser shows it, and without the standard mapping its buttons are in their places', () => {
+  let list: (Pad | null)[] = [];
+  const { l, pads: p } = lobby(() => list), PRO = '057e-2009-Pro Controller';
+  l.seats[0]!.padId = PRO;
+  expect(p.of('p1')).toMatchObject({ connected: false, id: PRO });
+  // The upper button is the third there, and the cross two axes
+  list = [null, { ...plugged(0, 0, 1), id: PRO, mapping: '', axes: [0, 0, 0, 0, 0, -1] }];
+  expect(p.of('p1')).toMatchObject({ connected: true, id: PRO, mapping: 'standard' });
+  expect(p.of('p1')!.buttons.flatMap((b, i) => (b.pressed ? [i] : []))).toEqual([3, 12]);
+});

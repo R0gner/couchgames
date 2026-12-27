@@ -126,3 +126,11 @@ test('nobody is called like something that every object has already', () => {
     expect(problemsOfResult({ match: 'm', together: false, rounds: 1, points: { [id]: 5 }, winners: [id] }), id).not.toEqual([]);
   }
 });
+
+test('what the browser calls a controller comes along, and nonsense there refuses nobody', () => {
+  const s = start(), id = s.group.people[0]!.id, seat = (more: object) => ({ person: id, key: SECRET, input: 'controller', pad: 1, ...more });
+  const of = (one: object) => (fromLobby({ couchgames: CONTRACT, t: 'group', group: s.group, seats: [one] }) as { seats: object[] }).seats[0];
+  expect(of(seat({ padId: 'Pro Controller' }))).toEqual(seat({ padId: 'Pro Controller' }));
+  for (const padId of [5, '', 'x'.repeat(201)]) expect(of(seat({ padId }))).toEqual(seat({}));
+  expect(of(seat({ pad: null, padId: 'x' }))).toEqual(seat({ pad: null }));
+});
