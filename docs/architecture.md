@@ -2,6 +2,8 @@
 
 One repository, one build, one server for all games. A game is a folder. Splitting the frame off into a package of its own is worth it once a game outside of this repository needs it (Rotbox may be the first).
 
+This is how it is today. It is being changed into a lobby and games that only know a contract: `docs/platform.md`, steps in #26.
+
 ```
 frame/            what all games share, knows none of them
   game.ts         what a game has to be

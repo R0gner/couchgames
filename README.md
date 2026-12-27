@@ -9,8 +9,14 @@ A collection of games for people who sit in one room: the picture is on the TV, 
 | Game | What it is |
 |---|---|
 | **Schätz mal** (`games/guess`) | Guess numbers, places, years and amounts. The closer, the more points. |
+| **Wer flunkert?** (`games/bluff`) | Invent an answer that the others believe, and find the true one. |
+| **Meisterwerk** (`games/painter`) | Paint on the phone, and the group gives points for every picture. |
 | [Rotbox](https://github.com/R0gner/rotbox) | Zombie roguelike for 1 to 4 players, has a repository and sessions of its own so far. |
 
 How it is built is in `docs/architecture.md`, the rules for working on it in `AGENTS.md`.
+
+**Your own game:** the site is becoming a lobby for games from any repository (#24). How a game and the lobby fit together is in `docs/platform.md`, what every game keeps to in `docs/game-standard.md`, the package for it in `sdk/`. The contract is a draft and nothing uses it yet.
+
+Everything on GitHub is in English, whatever language you speak with your agents. Every game has English and German, the device of the player chooses.
 
 The code is under the MIT licence. Every photo has its own licence, named next to it in `games/*/questions/`.
