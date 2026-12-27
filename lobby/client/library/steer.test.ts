@@ -1,0 +1,65 @@
+import { describe, expect, test } from 'vitest';
+import type { Company } from './data';
+import { find, keep, move, type Direction, type Plan, type Where } from './steer';
+import { stateOf } from './trial/groups';
+import { whoPressed } from './who';
+
+const PLAN: Plan = { pages: [[['a', 'b', 'c'], ['d']], [['e', 'f']]], side: ['mode', 'go'], people: ['ada', 'ben', 'cem'] };
+const at = (game: string): Where => ({ game, spot: { at: 'game' } });
+const walk = (from: Where, ...to: Direction[]): Where => to.reduce((w, d) => move(PLAN, w, d), from);
+
+describe('four directions', () => {
+  test('through the rows, and on to the next page', () => {
+    expect(walk(at('a'), 'right', 'right')).toEqual(at('c'));
+    expect(walk(at('c'), 'down')).toEqual(at('d'));
+    expect(walk(at('d'), 'down')).toEqual(at('e'));
+    expect(walk(at('e'), 'up', 'up')).toEqual(at('a'));
+    expect(walk(at('a'), 'left', 'up')).toEqual(at('a'));
+  });
+  test('to what is next to the games, and back to the same one', () => {
+    const side = walk(at('c'), 'right');
+    expect(side).toEqual({ game: 'c', spot: { at: 'side', what: 'mode' } });
+    expect(walk(side, 'up', 'down')).toEqual({ game: 'c', spot: { at: 'side', what: 'go' } });
+    expect(walk(side, 'left')).toEqual(at('c'));
+    expect(move({ ...PLAN, side: [] }, at('c'), 'right')).toEqual(at('c'));
+  });
+  test('to the people below, and back', () => {
+    const below = walk(at('f'), 'down');
+    expect(below.spot).toEqual({ at: 'person', id: 'cem' });
+    expect(walk(below, 'left', 'left', 'left').spot).toEqual({ at: 'person', id: 'ada' });
+    expect(walk(below, 'up')).toEqual(at('f'));
+  });
+  test('everything can be reached from everywhere', () => {
+    const key = (w: Where) => JSON.stringify(w), seen = new Map([[key(at('a')), at('a')]]);
+    for (const w of seen.values()) for (const d of ['up', 'down', 'left', 'right'] as const) { const next = move(PLAN, w, d); if (!seen.has(key(next))) seen.set(key(next), next); }
+    const spots = Array.from(seen.values());
+    for (const g of ['a', 'b', 'c', 'd', 'e', 'f']) expect(spots.some((w) => w.game === g && w.spot.at === 'game'), g).toBe(true);
+    for (const p of PLAN.people) expect(spots.some((w) => w.spot.at === 'person' && w.spot.id === p), p).toBe(true);
+    for (const s of PLAN.side) expect(spots.some((w) => w.spot.at === 'side' && w.spot.what === s), s).toBe(true);
+  });
+});
+
+test('the focus survives changes', () => {
+  expect(keep(PLAN, null, null)).toEqual(at('a'));
+  expect(keep(PLAN, at('b'), null)).toEqual(at('b'));
+  expect(keep(PLAN, at('gone'), null)).toEqual(at('a'));
+  expect(keep(PLAN, at('b'), 'e')).toEqual(at('e'));
+  expect(keep(PLAN, { game: 'b', spot: { at: 'person', id: 'gone' } }, null)).toEqual(at('b'));
+  expect(keep({ ...PLAN, side: ['go'] }, { game: 'b', spot: { at: 'side', what: 'mode' } }, null)).toEqual(at('b'));
+  expect(keep({ pages: [], side: [], people: [] }, at('a'), 'a')).toBeNull();
+  expect(find(PLAN, 'f')).toEqual({ page: 1, row: 0, column: 1 });
+});
+
+describe('whose hand it was', () => {
+  const mixed: Company = stateOf('mixed', 4).company, id = (...a: Parameters<typeof whoPressed>) => whoPressed(...a)?.id;
+  test('a controller belongs to one person, at one device', () => {
+    expect(id(mixed, 'tv', { from: 'pad', pad: 101 })).toBe('ben');
+    expect(id(mixed, 'laptop', { from: 'pad', pad: 101 })).toBeUndefined();
+    expect(id(mixed, 'tv', { from: 'pad', pad: 7 })).toBeUndefined();
+  });
+  test('a keyboard that is nobody’s is for the host, but only in the same room', () => {
+    expect(id(mixed, 'tv', { from: 'keyboard' })).toBe('ada');
+    expect(id(mixed, 'laptop', { from: 'mouse' })).toBe('cem');
+    expect(id({ ...mixed, host: 'dora' }, 'tv', { from: 'mouse' })).toBeUndefined();
+  });
+});

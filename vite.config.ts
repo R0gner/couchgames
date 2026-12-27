@@ -41,5 +41,5 @@ export default defineConfig(({ isSsrBuild }) => ({
     ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs' } } }
     // Old phones and televisions. The names of pictures would give answers away, so files are only called by their hash.
     // The f: a hash may begin with a dash, which the home server refuses.
-    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
+    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html', 'library.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
 }));

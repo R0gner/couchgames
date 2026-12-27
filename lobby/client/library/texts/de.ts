@@ -1,0 +1,100 @@
+import type { Input } from '../../../../sdk/contract';
+import type { Reason } from '../fits';
+
+const and = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} und ${list[list.length - 1]}`);
+const or = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} oder ${list[list.length - 1]}`);
+const THING: Record<Input, string> = { controller: 'ein Controller', keyboard: 'eine Tastatur', touch: 'ein Handy', phone: 'ein Handy' };
+const things = (needs: readonly Input[]): string => or(Array.from(new Set(needs.map((n) => THING[n]))));
+/** Names as long as they are short, otherwise how many */
+const whom = (names: readonly string[]): string => { const all = and(names); return all.length <= 22 ? all : `${names.length} Leuten`; };
+const who = (names: readonly string[]): string => { const all = and(names); return all.length <= 22 ? all : `${names.length} Leute`; };
+
+type Texts<T> = { [W in Reason['why']]: (r: Extract<Reason, { why: W }>, names: string[]) => T };
+
+/** What is missing. shelf: above all games it goes for. tag: a second reason, on the box. full: for the open game, with all names. */
+export const reasonText: { shelf: Texts<string>; tag: Texts<string>; full: Texts<string> } = {
+  shelf: {
+    apart: (_, n) => `${who(n)} ${n.length === 1 ? 'ist' : 'sind'} zu weit weg`,
+    input: (r, n) => `${whom(n)} fehlt noch ${things(r.needs)}`,
+    screen: (_, n) => `${whom(n)} fehlt noch ein Bildschirm`,
+    device: (r) => (r.most === 1 ? 'Jeder braucht ein eigenes Gerät' : `Höchstens ${r.most} an einem Gerät`),
+    few: (r) => `Erst ab ${r.min} Leuten`,
+    many: (r) => (r.max === 1 ? 'Nur für eine Person' : `Nur bis ${r.max} Leute`),
+  },
+  tag: {
+    apart: () => 'gleiches Zimmer', input: () => 'mehr Geräte', screen: () => 'mehr Bildschirme', device: () => 'mehr Geräte',
+    few: (r) => `erst ab ${r.min}`, many: (r) => `nur bis ${r.max}`,
+  },
+  full: {
+    apart: (_, n) => `Nur im selben Zimmer. ${and(n)} ${n.length === 1 ? 'ist' : 'sind'} weit weg.`,
+    input: (r, n) => `${and(n)} fehlt noch ${things(r.needs)}`,
+    screen: (_, n) => `${and(n)} fehlt noch ein Laptop oder Fernseher für das Bild`,
+    device: (r, n) => (r.most === 1 ? `${and(n)} fehlt noch ein eigenes Gerät` : `Höchstens ${r.most} an einem Gerät. ${and(n)} fehlt noch eins.`),
+    few: (r) => (r.min - r.are === 1 ? 'Eine Person fehlt noch' : `${r.min - r.are} Leute fehlen noch`),
+    many: (r) => (r.max === 1 ? `Nur für eine Person, ihr seid ${r.are}` : `Nur bis ${r.max} Leute, ihr seid ${r.are}`),
+  },
+};
+
+export const text = {
+  fits: 'Passt zu euch',
+  people: (min: number, max: number) => (min === max ? `${min}` : `${min} bis ${max}`),
+  peopleLong: (min: number, max: number) => (max === 1 ? '1 Person' : `${min === max ? min : `${min} bis ${max}`} Leute`),
+  minutes: (n: number) => (n === 1 ? '1 Minute' : `${n} Minuten`),
+  inputs: { controller: 'Controller', keyboard: 'Tastatur', phone: 'Handy' },
+  onlyPhone: 'Jeder mit seinem Handy',
+  /** For a game that everybody has on their own device, or that all look at together */
+  modes: { couch: 'An diesem Bildschirm', couchFromPhone: 'Alle am großen Bildschirm', couchApart: 'Alle sehen das gleiche Bild', own: 'Jeder am eigenen Gerät' },
+  change: 'ändern',
+  go: 'Los geht’s',
+  again: 'Noch einmal',
+  justPlayed: 'Gerade gespielt',
+  chooses: 'sucht aus',
+  wishToo: 'Will ich auch',
+  here: 'Hier',
+  away: 'Weit weg',
+  asleep: 'gerade weg',
+
+  joinHere: 'Mitspielen:',
+  scan: 'Kamera hierauf halten',
+  orCode: 'Oder Code',
+  openThere: 'Dort öffnen:',
+  openWithCode: (address: string, code: string) => `Dort öffnen: ${address}, Code\u00a0${code}`,
+
+  previousPage: 'Vorige Spiele',
+  nextPage: 'Weitere Spiele',
+  morePages: (n: number) => (n === 1 ? 'Noch 1 Spiel' : `Weitere ${n} Spiele`),
+  page: (n: number, of: number) => `${n} von ${of}`,
+
+  handOver: (name: string) => `Soll ${name} aussuchen?`,
+  handOverMeans: (name: string) => `Danach sucht nur noch ${name} die Spiele aus.`,
+  yes: (name: string) => `Ja, ${name}`,
+  no: 'Nein',
+  someoneElse: 'Jemand anders soll aussuchen',
+  whoChooses: 'Wer soll aussuchen?',
+
+  first: {
+    title: 'Wer spielt mit?',
+    phone: 'Mit dem Handy', phoneHow: 'Kamera auf das Muster halten',
+    pad: 'Mit Controller oder Tastatur', padHow: 'Irgendeine Taste drücken',
+    away: 'Von weit weg',
+    free: 'Hier ist noch alles frei',
+  },
+
+  whatToPlay: (name: string) => `Was spielen wir, ${name}?`,
+  invite: 'Einladen',
+  inviteTitle: 'Wer soll noch mitspielen?',
+  showCode: 'Zeig das Muster. Wer mitspielen will, hält die Kamera vom Handy darauf.',
+  farAway: 'Von weit weg:',
+  toTheShelf: 'Zurück zum Regal',
+  everybodyBack: 'Alle sind wieder da',
+  anotherGame: 'Ein anderes Spiel',
+
+  whatWouldYouLike: 'Worauf hast du Lust?',
+  tapOne: (host: string) => `Tippe ein Spiel an. ${host} sucht am Ende eins aus.`,
+  hostSees: (host: string) => `${host} sieht deinen Wunsch`,
+  hostLooks: (host: string, game: string) => `${host} schaut gerade „${game}“ an.`,
+  looks: (host: string) => `${host} schaut`,
+  yourWish: 'Dein Wunsch',
+  myself: 'Meine Figur ändern',
+  myselfShort: 'Figur',
+};

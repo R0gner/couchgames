@@ -1,0 +1,107 @@
+/**
+ * What fits the group and why the rest does not. One pure function: a description and the people go in, reasons come out as data.
+ * What they are called is in texts/. The rules are those of docs/platform.md, "The description".
+ */
+import type { Description, Input, Mode } from '../../../sdk/contract';
+import { placesOf, type Company, type Member } from './data';
+
+export type Reason =
+  /** Only at one screen, and these are somewhere else */
+  | { why: 'apart'; people: string[] }
+  /** They have nothing the game can be played with. needs: one of these is enough. */
+  | { why: 'input'; people: string[]; needs: Input[] }
+  /** Nobody near them has a screen for the picture that all look at */
+  | { why: 'screen'; people: string[] }
+  /** Too many for the devices there are: so many can share one, these are left over */
+  | { why: 'device'; people: string[]; most: number }
+  | { why: 'few'; min: number; are: number }
+  | { why: 'many'; max: number; are: number };
+
+/** What somebody plays with, and at which device the game is shown for it. A phone that is a controller has `phone` as well. */
+export interface Use { input: Input; device: string; phone?: string }
+export interface Check { reasons: Reason[]; uses: Record<string, Use> }
+export interface Fit {
+  /** Only the modes the game has */
+  couch?: Check;
+  own?: Check;
+  /** The modes that can be played now, the better one first */
+  fits: Mode[];
+  /** Empty if it fits. Otherwise those of the mode that is nearer. */
+  reasons: Reason[];
+}
+
+export interface Rules {
+  /** Phones can be controllers (#30) */
+  phonePads: boolean;
+}
+
+/** All the ways somebody can take part, in the order of what they have */
+function ways(p: Member, company: Company, mode: Mode, inputs: readonly Input[], rules: Rules): Use[] {
+  const devices = new Map(company.devices.map((d) => [d.id, d]));
+  return p.inputs.flatMap((h): Use[] => {
+    const device = devices.get(h.device);
+    if (!device) return [];
+    if (h.with !== 'phone') return inputs.includes(h.with) ? [{ input: h.with, device: h.device }] : [];
+    const own = mode === 'own' ? 'touch' : 'phone';
+    const out: Use[] = inputs.includes(own) ? [{ input: own, device: h.device }] : [];
+    if (!rules.phonePads || !inputs.includes('controller')) return out;
+    // The picture has to be somewhere near them
+    return [...out, ...company.devices.filter((d) => d.screen && d.place === device.place).map((d): Use => ({ input: 'controller', device: d.id, phone: h.device }))];
+  });
+}
+
+const ids = (people: readonly Member[]): string[] => people.map((p) => p.id);
+
+function couch(inputs: Input[], company: Company, rules: Rules): Check {
+  const places = placesOf(company), reasons: Reason[] = [], uses: Record<string, Use> = {}, screens = new Set(company.devices.filter((d) => d.screen).map((d) => d.place));
+  const several = places.length > 1;
+  // A second picture somewhere else only works if everybody has their own view: a game with controllers runs on one device
+  if (several && !inputs.includes('phone')) {
+    const host = places.find((r) => r.people.some((p) => p.id === company.host)) ?? places[0]!, main = places[0]!.people.length > host.people.length ? places[0]! : host;
+    return { reasons: [{ why: 'apart', people: ids(places.filter((r) => r !== main).flatMap((r) => r.people)) }], uses };
+  }
+  const needs: Input[] = several ? ['phone'] : inputs, without: string[] = [];
+  for (const p of company.people) {
+    const way = ways(p, company, 'couch', needs, rules)[0];
+    if (way) uses[p.id] = way; else without.push(p.id);
+  }
+  const dark = places.filter((r) => !screens.has(r.place)).flatMap((r) => r.people);
+  if (without.length) reasons.push({ why: 'input', people: without, needs });
+  if (dark.length) reasons.push({ why: 'screen', people: ids(dark) });
+  return { reasons, uses };
+}
+
+/** Everybody gets a device, and nobody has to leave it for somebody who could go somewhere else */
+function own(inputs: Input[], most: number, company: Company, rules: Rules): Check {
+  const all = new Map(company.people.map((p) => [p.id, ways(p, company, 'own', inputs, rules)])), uses: Record<string, Use> = {};
+  const seat = (id: string, seen: Set<string>): boolean => all.get(id)!.some((way) => {
+    if (seen.has(way.device)) return false;
+    seen.add(way.device);
+    const there = Object.keys(uses).filter((other) => uses[other]!.device === way.device);
+    if (there.length >= most && !there.some((other) => { const was = uses[other]!; delete uses[other]; if (seat(other, seen)) return true; uses[other] = was; return false; })) return false;
+    uses[id] = way;
+    return true;
+  });
+  const without = company.people.filter((p) => !all.get(p.id)!.length), left = company.people.filter((p) => all.get(p.id)!.length && !seat(p.id, new Set()));
+  const reasons: Reason[] = [];
+  if (without.length) reasons.push({ why: 'input', people: ids(without), needs: inputs });
+  if (left.length) reasons.push({ why: 'device', people: ids(left), most });
+  return { reasons, uses };
+}
+
+const weight = (reasons: readonly Reason[]): number => reasons.reduce((n, r) => n + ('people' in r ? r.people.length + (r.why === 'apart' ? 100 : 0) : 1), 0);
+
+export function fit({ players, modes }: Description, company: Company, rules: Rules = { phonePads: true }): Fit {
+  const are = company.people.length, number: Reason[] = [];
+  if (are < players.min) number.push({ why: 'few', min: players.min, are });
+  if (are > players.max) number.push({ why: 'many', max: players.max, are });
+  const with_ = (c: Check): Check => ({ ...c, reasons: [...c.reasons, ...number] });
+  const checks: Partial<Record<Mode, Check>> = {};
+  if (modes.couch) checks.couch = with_(couch(modes.couch.inputs, company, rules));
+  if (modes.own) checks.own = with_(own(modes.own.inputs, modes.own.perDevice, company, rules));
+  // Together in one room there is one picture for all, otherwise everybody has their own
+  const order: Mode[] = placesOf(company).length > 1 ? ['own', 'couch'] : ['couch', 'own'];
+  const there = order.filter((m) => checks[m]), fits = there.filter((m) => !checks[m]!.reasons.length);
+  const near = there.slice().sort((a, b) => weight(checks[a]!.reasons) - weight(checks[b]!.reasons))[0];
+  return { ...checks, fits, reasons: fits.length || !near ? [] : checks[near]!.reasons };
+}

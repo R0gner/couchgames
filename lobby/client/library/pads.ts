@@ -1,0 +1,94 @@
+/**
+ * Real controllers, navigator.getGamepads(). PadReader is pure: what is pressed goes in with the time, what somebody wants comes
+ * out. A mapping and the two buttons that Nintendo has the other way round come from Rotbox (src/pads.ts, src/input.ts, same owner).
+ */
+import type { Press, Direction } from './steer';
+
+export interface RawPad { index: number; id: string; mapping: string; buttons: readonly { pressed: boolean }[]; axes: readonly number[] }
+export interface Pressed { pad: number; press: Press }
+/** Where a button is on the controller. That is how it is drawn: what is printed on it differs. */
+export type Position = 'lower' | 'right' | 'left' | 'upper';
+
+const NINTENDO = /057e|0?57e-|nintendo|joy-?con|\bswitch\b|^pro controller/i;
+const isNintendo = (id: string): boolean => NINTENDO.test(id) && !/^pro controller extended/i.test(id);
+/** On a Nintendo controller A is the right one. Safari passes its buttons on by their letter, so there A is 0 already. */
+const signsOf = (id: string): Record<'choose' | 'back' | 'wish', Position> =>
+  NINTENDO.test(id) ? { choose: 'right', back: 'lower', wish: 'upper' } : { choose: 'lower', back: 'right', wish: 'upper' };
+export const signOf = (id: string, press: 'choose' | 'back' | 'wish'): Position => signsOf(id)[press];
+
+const STANDARD: Record<Position, number> = { lower: 0, right: 1, left: 2, upper: 3 };
+/** Older Firefox on Linux, in the order of the kernel (hid-nintendo) */
+const KERNEL: Record<Position, number> = { lower: 0, right: 1, left: 3, upper: 2 };
+const CROSS: readonly (readonly [Direction, number])[] = [['up', 12], ['down', 13], ['left', 14], ['right', 15]];
+
+function buttonsOf(p: RawPad): Record<'choose' | 'back' | 'wish', number> {
+  const signs = signsOf(p.id), at = p.mapping === 'standard' || !isNintendo(p.id) ? STANDARD : KERNEL;
+  if (/^pro controller extended/i.test(p.id)) return { choose: 0, back: 1, wish: 2 };
+  return { choose: at[signs.choose], back: at[signs.back], wish: at[signs.wish] };
+}
+
+/** From here on a stick is a direction, and until it is back below the second one it stays that */
+const PUSHED = 0.6, LET_GO = 0.35;
+const FIRST = 400, NEXT = 140;
+
+function directionOf(p: RawPad, was: Direction | null): Direction | null {
+  if (p.mapping === 'standard') for (const [d, b] of CROSS) if (p.buttons[b]?.pressed) return d;
+  const sticks: (readonly [number, number])[] = [[p.axes[0] ?? 0, p.axes[1] ?? 0]];
+  // Without the standard mapping the cross is two axes at the end
+  if (p.mapping !== 'standard' && p.axes.length >= 6) { const n = p.axes.length; sticks.push([p.axes[n - 2]!, p.axes[n - 1]!]); }
+  for (const [x, y] of sticks) {
+    const wide = Math.abs(x) > Math.abs(y), much = Math.max(Math.abs(x), Math.abs(y));
+    const d: Direction = wide ? (x < 0 ? 'left' : 'right') : y < 0 ? 'up' : 'down';
+    if (much > (d === was ? LET_GO : PUSHED)) return d;
+  }
+  return null;
+}
+
+interface Before { direction: Direction | null; again: number; held: Set<number> }
+
+export class PadReader {
+  private readonly before = new Map<number, Before>();
+
+  /** Everything new since the last look. What was held already when a controller is seen for the first time does not count: they come back from a game with a finger on the button. */
+  read(pads: readonly (RawPad | null)[], now: number): Pressed[] {
+    const out: Pressed[] = [], there = new Set<number>();
+    for (const p of pads) {
+      if (!p) continue;
+      there.add(p.index);
+      const map = buttonsOf(p), held = new Set((Object.values(map)).filter((b) => p.buttons[b]?.pressed));
+      const was = this.before.get(p.index), direction = directionOf(p, was?.direction ?? null);
+      if (!was) { this.before.set(p.index, { direction, again: Infinity, held }); continue; }
+      if (direction !== was.direction) { was.again = now + FIRST; if (direction) out.push({ pad: p.index, press: direction }); }
+      else if (direction && now >= was.again) { was.again = now + NEXT; out.push({ pad: p.index, press: direction }); }
+      for (const press of ['choose', 'back', 'wish'] as const) if (held.has(map[press]) && !was.held.has(map[press])) out.push({ pad: p.index, press });
+      was.direction = direction;
+      was.held = held;
+    }
+    for (const index of Array.from(this.before.keys())) if (!there.has(index)) this.before.delete(index);
+    return out;
+  }
+}
+
+const connected = (): (RawPad | null)[] => {
+  // Forbidden in some frames, and then it throws
+  try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; }
+};
+export const nameOfPad = (index: number): string => connected()[index]?.id ?? '';
+
+/** Looks at the controllers with every picture. Ends when the function that comes back is called. */
+export function watchPads(onPress: (p: Pressed) => void): () => void {
+  const reader = new PadReader();
+  let frame = 0;
+  const look = (now: number): void => {
+    frame = requestAnimationFrame(look);
+    for (const p of reader.read(connected(), now)) onPress(p);
+  };
+  frame = requestAnimationFrame(look);
+  return () => cancelAnimationFrame(frame);
+}
+
+const KEYS: Readonly<Record<string, Press>> = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  Enter: 'choose', NumpadEnter: 'choose', Space: 'choose', Escape: 'back', Backspace: 'back', KeyW: 'wish',
+};
+export const pressOfKey = (code: string): Press | null => (Object.prototype.hasOwnProperty.call(KEYS, code) ? KEYS[code]! : null);

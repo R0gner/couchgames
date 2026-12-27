@@ -1,0 +1,5 @@
+/* Only on the trial page */
+.trial-library .button { margin-top: 10px; }
+.trial-library .language { margin-top: 14px; }
+.trial-picture { position: relative; height: 150px; border-radius: 22px; margin-bottom: 14px; }
+#app .trial-library .button:focus { outline: 5px solid #2463d6; outline-offset: 2px; }
