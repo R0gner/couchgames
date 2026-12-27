@@ -1,5 +1,7 @@
 /** Whoever has only one device gets everything on one page: a phone or a laptop far away, in a group with others in front of a TV, or alone (#33) */
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { first } from '../../games/bluff/questions/first';
+import { second } from '../../games/bluff/questions/second';
 import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, wrong, type View } from './helpers';
 
 const card = '.bluff-answer', invent = '.bluff-write input';
@@ -175,11 +177,62 @@ test('near or away can be changed, and a link can say it', async ({ browser }) =
   await max.close();
 });
 
+/** What the test of eight people shows is always the same: the longest there is of everything, whichever questions were drawn. */
+const QUESTIONS = [...first, ...second], longest = (of: (q: (typeof QUESTIONS)[number]) => string): string => QUESTIONS.map(of).sort((a, b) => b.length - a.length || (a < b ? -1 : 1))[0]!;
+const LONG = { text: longest((q) => q.text), truth: longest((q) => q.truth), fact: longest((q) => q.fact) };
+/** Eight of 40 letters that nobody takes for the same one. Some begin with the widest letters. */
+const TYPED = ['Wwww', 'Mmmm', 'Gggg', 'Oooo', 'Qqqq', 'Dddd', 'Hhhh', 'Bbbb'].map((c) => `${c}Siebenundneunzig zerquetschte Zwetschgen`.slice(0, 40));
+interface Views { editing?: boolean; stage?: string | null; now?: number | null; n: number; text?: string; fact?: string; phase: string; mine?: string | null; left: number | null; skip?: boolean; waiting: string[]; options: { id: number; text: string }[]; result?: { truth: string } | null }
+/** Between the server and the page: long words instead of those of the question, the answers in the same order, a time that runs, and the button of the host.
+ * From hold() on the page gets one picture after the other, whenever step() asks for it: some are there for a moment only, and each has to be looked at. */
+async function longWords(page: Page): Promise<{ hold(): void; step(): Promise<string>; free(): void }> {
+  const kept: { key: string; stage: string; send(): void }[] = [];
+  let held = false, shown = '';
+  const texts = new Map<string, string>();
+  const change = (v: Views): void => {
+    const q = QUESTIONS.find((x) => x.text === v.text);
+    if (q) { texts.clear(); texts.set(q.truth.toLowerCase(), LONG.truth); v.text = LONG.text; }
+    const other = (t: string): string => texts.get(t.toLowerCase()) ?? t;
+    if (v.fact) v.fact = LONG.fact;
+    if (v.mine) v.mine = other(v.mine);
+    if (v.result) v.result.truth = LONG.truth;
+    v.options = v.options.map((o) => ({ ...o, text: other(o.text) })).sort((a, b) => (a.text < b.text ? 1 : -1));
+    if (v.phase === 'write' || v.phase === 'choose') { v.left = 45; if (v.mine && v.waiting.length && !v.editing) v.skip = true; }
+  };
+  await page.routeWebSocket(/\/ws\?rounds/, (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((data) => {
+      const m = JSON.parse(String(data)) as { t: string; session: { game: string | null }; screen: Views | null; phones: Record<string, Views | null> };
+      if (m.t !== 'state' || !m.session.game || !m.screen) { ws.send(data); return; }
+      [m.screen, ...Object.values(m.phones)].forEach((v) => { if (v) change(v); });
+      const { phase, stage, now, n } = m.screen, key = `${phase} ${stage} ${now} ${n}`, send = (): void => { shown = key; ws.send(JSON.stringify(m)); };
+      if (held) kept.push({ key, stage: stage ?? '', send }); else send();
+    });
+  });
+  return {
+    hold: () => { held = true; },
+    step: async () => {
+      await expect.poll(() => kept.some((k) => k.key !== shown), { timeout: 15_000 }).toBe(true);
+      while (kept[0]!.key === shown) kept.shift();
+      const { stage, send } = kept.shift()!;
+      send();
+      return stage;
+    },
+    free: () => { held = false; kept.splice(0).forEach((k) => k.send()); },
+  };
+}
+/** What each of the seven others chooses, and then whoever holds the page: a number of TYPED, or T for the truth. rest: so many nobody has believed. */
+const T = -1, ROUNDS = [
+  { rest: 5, chosen: [7, 7, 7, 7, 0, 0, T], me: 1 }, { rest: 4, chosen: [7, 7, 7, 0, 0, 1, T], me: 2 }, { rest: 7, chosen: [7, 7, 7, 7, 7, 7, 7], me: T },
+  { rest: 8, chosen: [T, T, T, T, T, T, T], me: T }, { rest: 3, chosen: [7, 7, 7, 0, 1, 2, T], me: 3 },
+] as const;
+
 for (const [width, height, name] of [[360, 560, 'upright'], [640, 320, 'lying'], [1280, 720, 'laptop'], [412, 850, 'tall']] as const) {
   test(`eight people with the longest names and answers, ${name}`, async ({ browser, baseURL }) => {
-    test.setTimeout(100_000);
+    test.setTimeout(150_000);
     const { page, code } = await without(browser, 'Maximiliane1', ...(name === 'laptop' ? [360, 560] as const : [width, height] as const));
-    const others = bots(7, code, baseURL!), LONG = 'Siebenundneunzig karierte Regenschirme xx', texts = 'abcdefgh'.split('').map((c) => `${c.repeat(4)}${LONG}`.slice(0, 40));
+    const others = bots(7, code, baseURL!);
+    const feed = await longWords(page);
     await expect(page.locator('.lb-crew svg.figure, .lb-crew .figure')).toHaveCount(8);
     if (name === 'laptop') await page.setViewportSize({ width, height });
     await page.locator('.lb-tile', { hasText: 'Wer flunkert' }).tap();
@@ -190,45 +243,46 @@ for (const [width, height, name] of [[360, 560, 'upright'], [640, 320, 'lying'],
     await me.locator('.bluff-rules').waitFor();
     await look('0-rules');
     await me.getByRole('button', { name: 'Verstanden' }).tap();
-    await me.locator(invent).waitFor();
-    await look('1-write');
-    others.slice(0, 3).forEach((b, i) => b.move({ t: 'lie', text: texts[i] }));
-    // Lying there is only room for what is typed
-    if (name !== 'lying') await expect(me.locator('.bluff-faces .done')).toHaveCount(3);
-    await me.locator(invent).fill(texts[7]!);
-    await me.getByRole('button', { name: 'Fertig' }).tap();
-    await me.getByRole('button', { name: 'Ändern' }).waitFor();
-    await look('2-sent');
-    others.slice(3).forEach((b, i) => b.move({ t: 'lie', text: texts[i + 3] }));
-    await expect(me.locator(card)).toHaveCount(9);
-    await look('3-choose');
-    await expect.poll(() => others.every((b) => b.view?.phase === 'choose')).toBe(true);
-    const options = await me.locator(card).evaluateAll((all) => all.map((e) => ({ id: Number(e.getAttribute('data-option')), mine: (e as HTMLButtonElement).disabled })));
-    const mine = options.find((o) => o.mine)!.id;
-    // Four fall for mine, the others for two different ones
-    others.forEach((b, i) => b.move({ t: 'choose', id: i < 4 ? mine : b.view!.options.filter((o) => o.id !== mine)[i % 2]!.id }));
-    await me.locator(`${card}:enabled`).last().tap();
-    const seen = new Set<string>();
-    for (let i = 0; i < 90 && !(await me.locator('.bluff-result').count()); i++) {
-      const line = (await me.locator('.bluff-says').textContent().catch(() => '')) ?? '';
-      if (line && !seen.has(line)) { seen.add(line); await look(`4-solve-${seen.size}`); } else await page.waitForTimeout(200);
-    }
-    expect(seen.size).toBeGreaterThan(4);
-    await me.locator('.bluff-result').waitFor();
-    await look('5-result');
-    // The rest goes by itself: straight to the end
-    for (let n = 2; n <= 5; n++) {
-      await me.locator('.bluff-next').tap();
+    for (const [at, { rest, chosen, me: mine }] of ROUNDS.entries()) {
+      const round = at + 1;
       await me.locator(invent).waitFor();
-      others.forEach((b) => b.move({ t: 'noIdea' }));
-      await me.getByRole('button', { name: 'Mir fällt nichts ein' }).tap();
+      if (round === 1) await look('1-write');
+      const lie = (from: number, to: number): void => others.slice(from, to).forEach((b, i) => b.move({ t: 'lie', text: TYPED[from + i] }));
+      lie(0, 3);
+      // Lying there is only room for what is typed
+      if (round === 1 && name !== 'lying') await expect(me.locator('.bluff-faces .done')).toHaveCount(3);
+      await me.locator(invent).fill(TYPED[7]!);
+      await me.getByRole('button', { name: 'Fertig' }).tap();
+      await me.getByRole('button', { name: 'Ändern' }).waitFor();
+      if (round === 1) await look('2-sent');
+      lie(3, 7);
+      await expect(me.locator(card)).toHaveCount(9);
+      await expect(me.locator('h1')).toHaveText(LONG.text.replace('...', ''));
+      if (round === 1) await look('3-choose');
       await expect.poll(() => others.every((b) => b.view?.phase === 'choose')).toBe(true);
-      others.forEach((b) => b.move({ t: 'choose', id: b.view!.options[0]!.id }));
-      await me.locator(`${card}:enabled`).first().tap();
-      await me.locator('.bluff-result').waitFor({ timeout: 30_000 });
-      if (n === 3) await look('5-result-3');
+      await me.locator(card, { hasText: mine === T ? LONG.truth : TYPED[mine]! }).tap();
+      await expect(me.locator('.bluff-answer.chosen')).toHaveCount(1);
+      if (round === 1) {
+        await look('3-chosen');
+        await me.getByRole('button', { name: /^Ohne/ }).tap();
+        await look('3-sure');
+        await me.getByRole('button', { name: 'Nein' }).tap();
+      }
+      feed.hold();
+      others.forEach((b, i) => {
+        const options = b.view!.options as { id: number; text: string }[], to = chosen[i]!;
+        // Whatever nobody has typed is the truth
+        b.move({ t: 'choose', id: options.find((o) => (to === T ? !TYPED.includes(o.text) : o.text === TYPED[to]))!.id });
+      });
+      for (let n = 1, stage = await feed.step(); stage !== 'points'; n++, stage = await feed.step()) {
+        await look(`4-solve-${round}-${n}-${stage}`);
+        if (stage === 'rest') await expect(me.locator('.bluff-answer.lie').filter({ hasNot: page.locator('i') }), 'that nobody has believed').toHaveCount(rest);
+      }
+      await me.locator('.bluff-result').waitFor();
+      await look(`5-result-${round}`);
+      await me.locator('.bluff-next').tap();
+      feed.free();
     }
-    await me.locator('.bluff-next').tap();
     await me.locator('.bluff-place').first().waitFor();
     await page.waitForTimeout(1300);
     await look('6-end');

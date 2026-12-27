@@ -21,19 +21,23 @@ type Props = OwnProps<PhoneView, ScreenView>;
 /** As names as long as they can be read in one breath */
 const whom = (list: readonly string[]): string => (list.length > 3 ? text.own.people(list.length) : names(list));
 
-/** 0: everything has room. 1: closer together, without what is only nice to have. 2: as close as it can be read. 3: one card after the other, and in the end only those that are about whoever holds this. 4: not even those. */
+/** 0: everything has room. 1: closer together, without what is only nice to have. 2: as close as it can be read. 3: one card after the other, and in the end only those that are about whoever holds this. 4: not even those, and nothing that is said besides. */
 const LEAST_ROOM = 4, ONE = 3;
 const tooHigh = (e: Element): boolean => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1;
 /** What stands on a card, as high as it will be: figures that are still on their way into it do not count for the browser */
-const tooFull = (e: Element): boolean => tooHigh(e) || Array.from(e.children).reduce((n, c) => n + (c as HTMLElement).offsetHeight, 0) + 2 > e.clientHeight;
+const tooFull = (e: Element): boolean => tooHigh(e) || Array.from(e.children).reduce((n, c) => n + (c as HTMLElement).offsetHeight, 0) > e.clientHeight - 2 * parseFloat(getComputedStyle(e).paddingTop);
 /** Nothing scrolls, so whatever does not fit is drawn with less. key: what is shown; as long as it stays the same nothing grows again. */
 function useRoom(what: string): { page: { current: HTMLDivElement | null }; room: number } {
   const page = useRef<HTMLDivElement>(null), [size, setSize] = useState(''), [was, setWas] = useState({ key: '', room: 0 });
   const key = `${what} ${size}`, room = was.key === key ? was.room : 0;
+  const [, setTaps] = useState(0);
   useEffect(() => {
     const resized = (): void => setSize(`${window.innerWidth}x${window.innerHeight}`);
+    // A part of the page may ask something back, which needs more room, and only that part knows
+    const tapped = (): void => { window.requestAnimationFrame(() => setTaps((n) => n + 1)); };
     window.addEventListener('resize', resized);
-    return () => window.removeEventListener('resize', resized);
+    window.addEventListener('click', tapped);
+    return () => { window.removeEventListener('resize', resized); window.removeEventListener('click', tapped); };
   }, []);
   useLayoutEffect(() => {
     const e = page.current;
@@ -139,7 +143,9 @@ function Mine({ session, view, you, move }: Props) {
 /** Choosing and the solution: the same cards, in the same places */
 function Cards(props: Props) {
   const { session, view, picture, you, move } = props, { players } = session, { phase, stage, now, n, options } = picture, scored = stage === 'points' && !!view.result;
-  const { page, room } = useRoom(`${n} ${scored}`), one = room >= ONE && phase === 'reveal';
+  const { page, room } = useRoom(`${n} ${scored}`);
+  // Nobody has to look at the others any more, and the button of the host needs room
+  const settled = phase === 'choose' && view.skip && !view.editing, one = room >= ONE && (phase === 'reveal' || settled);
   useArrows(page);
   /** Without their own: it was offered to everybody else */
   const [others, setOthers] = useState<{ n: number; ids: number[] } | null>(null);
@@ -150,18 +156,20 @@ function Cards(props: Props) {
   if (phase === 'choose') tapped.current = view.options.find((o) => o.text === view.mine)?.id ?? null;
   const shown = (): readonly OptionView[] => {
     if (!one) return options;
+    if (settled) return options.filter((o) => o.id === tapped.current);
     if (scored) return room > ONE ? [] : options.filter((o) => o.truth || isMine(o) || o.id === tapped.current);
     return stage === 'rest' ? options.filter((o) => o.truth === false && !o.believed) : options.filter((o) => o.id === now);
   };
   const list = shown(), time = view.left === null ? null : <TimeLeft seconds={view.left} />;
   return (
-    <div ref={page} class={`phone bluff-own bluff-cards-own room-${Math.min(room, ONE)} ${one ? 'one' : ''} ${scored ? 'scored' : ''}`}>
+    <div ref={page} class={`phone bluff-own bluff-cards-own room-${Math.min(room, ONE)} ${room > ONE ? 'least' : ''} ${one ? 'one' : ''} ${scored ? 'scored' : ''} ${settled ? 'settled' : ''}`}>
       <header>{time}<Sentence sentence={picture.text} truth={options.find((o) => o.truth)?.text} /></header>
       <main class={`of-${list.length} ${list.length > 5 ? 'many' : ''}`}>
         {list.map((o) => (
           <Answer key={o.id} option={o} now={phase === 'reveal' && !scored && o.id === now && !one} mine={isMine(o)} chosen={o.id === tapped.current && o.truth === undefined} players={players} you={you} plain={one && stage === 'rest'}
-            onChoose={phase === 'choose' && !isMine(o) && view.left !== 0 ? () => move({ t: 'choose', id: o.id }) : undefined} />
+            onChoose={phase === 'choose' && !one && !isMine(o) && view.left !== 0 ? () => move({ t: 'choose', id: o.id }) : undefined} />
         ))}
+        {phase === 'choose' && one && <Button kind="second" class="bluff-again" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
       </main>
       {phase === 'choose' ? <Foot {...props} first={text.own.choose} /> : (
         <footer>
