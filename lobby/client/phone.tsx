@@ -16,7 +16,7 @@ import type { Want } from './library/data';
 import { PhoneLibrary } from './library/phone';
 import { PadPage } from './controller/page';
 import { PhoneOutside } from './elsewhere';
-import { AWAY } from '../company';
+import { AWAY, placeOf } from '../company';
 import { gameOf, messageOf, useLibrary } from './state';
 import { WhichOne } from './unclaimed';
 
@@ -58,7 +58,8 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   if (opening) return <Curtain tv={false} game={opening} />;
   if (at === 'name') return <NameForm go={text.save} onName={(name) => { send({ t: 'name', name }); go('library'); }}><Button kind="quiet" onClick={() => go('myself')}>{text.back}</Button></NameForm>;
   // Whoever has joined with the phone first and then taken a controller sits there twice
-  const phoneless = session.players.filter((p) => !(p.id in session.phones)).map((p) => ({ ...p, named: true }));
+  const myPlace = placeOf(state.company, state.company.people.find((p) => p.id === me.id)!);
+  const phoneless = session.players.filter((p) => !(p.id in session.phones) && placeOf(state.company, state.company.people.find((x) => x.id === p.id)!) === myPlace).map((p) => ({ ...p, named: true }));
   if (at === 'which' && phoneless.length) return <WhichOne title={text.whichSeat} people={phoneless} onPick={(p) => { send({ t: 'same', person: p.id }); go('library'); }} other={text.back} onOther={() => go('myself')} />;
   const watches = session.watching.includes(me.id), away = session.phones[me.id] === AWAY;
   if (at === 'myself' || at === 'which') return (
