@@ -7,6 +7,7 @@ import { checkDescription, type Description, type Input, type LobbyMessage, type
 import { LOBBIES } from '../connect';
 import { ALLOW, SANDBOX } from '../frame';
 import { Evening, SCREEN, type Settings } from './evening';
+import { fetched, MOST_DESCRIPTION, MOST_ICON, type Answer } from './fetched';
 import { accept, type Line } from './socket';
 import type { Action, DeskView, DeviceView, FromPage, ToPage } from './wire';
 
@@ -27,10 +28,12 @@ const TYPES: Readonly<Record<string, string>> = { '.html': 'text/html', '.css': 
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
 
 /** Waits until the address answers. Whatever it answers. */
-async function fetched(url: string, patience: number): Promise<Response> {
+async function answering(url: string, patience: number): Promise<Answer> {
   for (let left = patience * 4; ; left--) {
-    try { return await fetch(url, { signal: AbortSignal.timeout(10_000) }); } catch (e) {
-      if (left <= 0) throw new Error(`nothing answers at ${url}: ${(e as Error & { cause?: Error }).cause?.message ?? (e as Error).message}`);
+    try { return await fetched(url, 0); } catch (e) {
+      // Only fetch() itself has a cause: nobody is there. Anything else is an answer that is not allowed.
+      const { cause, message } = e as Error & { cause?: Error };
+      if (left <= 0 || (!cause && (e as Error).name !== 'TimeoutError')) throw new Error(cause ? `nothing answers at ${url}: ${cause.message}` : message);
       await sleep(250);
     }
   }
@@ -44,23 +47,33 @@ export function framing(headers: Pick<Headers, 'get'>): string[] {
   return allowed.some((a) => ['*', 'https:', lobby, `${lobby}/`, lobby.replace('https://', '')].includes(a)) ? [] : [`Content-Security-Policy: frame-ancestors does not name ${lobby}, so the lobby cannot show the game`];
 }
 
+export interface Seen { description: Description | null; problems: string[]; icon: string | null; /** The icon itself, if it may be used */ picture: Buffer | null }
 /** couchgame.json, and everything about the page that can be seen without opening it */
-export async function look(game: string, patience = 0): Promise<{ description: Description | null; problems: string[]; icon: string | null }> {
-  const page = await fetched(game, patience), problems = page.ok ? framing(page.headers) : [`the page of the game answers with ${page.status}`];
-  const at = new URL('couchgame.json', page.url || game), answer = await fetched(at.href, 0);
+export async function look(game: string, patience = 0): Promise<Seen> {
+  const page = await answering(game, patience), problems = page.ok ? framing(page.headers) : [`the page of the game answers with ${page.status}`];
+  const at = new URL('couchgame.json', page.url);
   let json: unknown;
-  try { if (!answer.ok) throw new Error(`the answer is ${answer.status}`); json = await answer.json(); } catch (e) { return { description: null, icon: null, problems: [...problems, `no couchgame.json at ${at.href}: ${(e as Error).message}`] }; }
+  try {
+    const answer = await fetched(at.href, MOST_DESCRIPTION);
+    if (!answer.ok) throw new Error(`the answer is ${answer.status}`);
+    json = JSON.parse(answer.body.toString('utf8'));
+  } catch (e) { return { description: null, icon: null, picture: null, problems: [...problems, `no couchgame.json at ${at.href}: ${(e as Error).message}`] }; }
   const { description, problems: wrong } = checkDescription(json);
   problems.push(...wrong.map((w) => `couchgame.json: ${w}`));
-  let icon: string | null = null;
-  if (description) {
-    icon = new URL(description.icon, at).href;
-    const there = await fetched(icon, 0), type = there.headers.get('content-type') ?? '';
+  if (!description) return { description, problems, icon: null, picture: null };
+  const icon = new URL(description.icon, at).href;
+  let picture: Buffer | null = null;
+  try {
+    const there = await fetched(icon, MOST_ICON), type = there.headers.get('content-type') ?? '', kind = description.icon.endsWith('.png') ? 'image/png' : 'image/svg';
     // Servers for development answer every address with the page
-    if (!there.ok || !/^image\/(svg|png)/.test(type)) problems.push(`couchgame.json: the icon ${description.icon} is not there as an SVG or PNG`);
-  }
-  return { description, problems, icon };
+    if (there.ok && type.startsWith(kind)) picture = there.body;
+    else problems.push(`couchgame.json: the icon ${description.icon} is not there as an SVG or PNG`);
+  } catch (e) { problems.push(`couchgame.json: the icon ${description.icon} cannot be used: ${(e as Error).message}`); }
+  return { description, problems, icon, picture };
 }
+
+/** What stands in the list of the lobby, as a file */
+export const entryOf = (address: string, description: Description): string => `${JSON.stringify({ address, description }, null, 2)}\n`;
 
 export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {
   const { game, port = 0, patience = 0, pretendPads = false } = options;

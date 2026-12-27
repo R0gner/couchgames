@@ -12,7 +12,7 @@ export interface Listed {
   link?: string;
 }
 
-/** Whatever lies in others/. `couchgames-lobby --check <address> --into lobby/others` writes it, nothing has to be changed here. */
+/** Whatever lies in others/. `couchgames-lobby --check <address> --into lobby/others` writes it, nothing has to be changed here. tools/entries looks whether it is still right. */
 const others = import.meta.glob<Required<Omit<Listed, 'link'>>>('./others/*.json', { import: 'default', eager: true });
 
 export const list: readonly Listed[] = [

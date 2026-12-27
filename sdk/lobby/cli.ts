@@ -6,7 +6,7 @@ import { extname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { INPUTS, type Input, type Mode } from '../contract';
 import type { Someone } from './evening';
-import { look, startLobby } from './server';
+import { entryOf, look, startLobby } from './server';
 
 const HELP = `The test lobby of Couchgames: shows your game like the real lobby, with pretended people.
 
@@ -44,14 +44,14 @@ function peopleOf(list: string): Someone[] {
 
 /** For the list of the lobby: a checked copy, so that its start page asks no other server */
 async function check(address: string, into?: string): Promise<void> {
-  const { description, problems, icon } = await look(address), { protocol, hostname } = new URL(address);
+  const { description, problems, picture } = await look(address), { protocol, hostname } = new URL(address);
   if (protocol !== 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(hostname)) problems.push('the address has to begin with https://, otherwise the lobby cannot show the game');
-  if (problems.length || !description || !icon) throw new Error([`${address} cannot be in the list yet:`, ...problems].join('\n  '));
+  if (problems.length || !description || !picture) throw new Error([`${address} cannot be in the list yet:`, ...problems].join('\n  '));
   console.log(`${description.name.en} (${description.id}) can be in the list`);
   if (!into) return;
-  const file = join(into, description.id), picture = Buffer.from(await (await fetch(icon)).arrayBuffer());
+  const file = join(into, description.id);
   mkdirSync(into, { recursive: true });
-  writeFileSync(`${file}.json`, `${JSON.stringify({ address, description }, null, 2)}\n`);
+  writeFileSync(`${file}.json`, entryOf(address, description));
   writeFileSync(`${file}${extname(description.icon)}`, picture);
   console.log(`written: ${file}.json, ${file}${extname(description.icon)}`);
 }

@@ -1,0 +1,73 @@
+# Looks once an hour whether a game with an address of its own says something new about itself in its couchgame.json (#40).
+# If that is valid it is offered: a branch entries/<id> with only the files of this game, and one issue with the link that opens
+# the pull request. A person decides, nothing gets to main by itself. If nothing has changed nothing happens.
+#
+# Two jobs, because what is fetched comes from others: the first one fetches and may only read. The second one may write, but
+# fetches nothing from a game and installs nothing.
+name: Entries
+run-name: Descriptions of the games
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  # "Run workflow" under Actions, for whoever does not want to wait for the hour
+  workflow_dispatch:
+  # After the merge the issue closes at once
+  push:
+    branches: [main]
+    paths: ['lobby/others/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: entries
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: Look at the games
+    if: github.repository == 'R0gner/couchgames' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node sdk/build.mjs
+      - run: node tools/entries/look.ts found
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: found
+          path: found/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 3
+
+  offer:
+    name: Offer what is new
+    needs: look
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name found --dir found
+          node tools/entries/offer.ts found
