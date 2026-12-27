@@ -140,7 +140,8 @@ export async function answer(page: View, number = '450', sent = true): Promise<v
   };
   await input();
   if (!sent) return;
-  await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
+  // After the last answer it is only there for a moment
+  await expect(page.getByRole('heading', { name: /Abgeschickt|Schau jetzt|Punkt/ }).first()).toBeVisible();
 }
 
 export interface Bot { view: null | { phase: string; options: { id: number }[] }; move(m: unknown): void; close(): void }

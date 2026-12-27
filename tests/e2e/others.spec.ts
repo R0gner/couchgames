@@ -82,10 +82,11 @@ test('on phones: it stands on the shelf with its icon, and its link leads back i
 /** Several fingers on one phone. Points are in pixels of the page, as it is held upright or lying. */
 async function fingersOn(page: Page) {
   const cdp = await page.context().newCDPSession(page), down = new Map<number, { x: number; y: number }>();
-  const say = (type: 'touchStart' | 'touchMove' | 'touchEnd') => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: Array.from(down, ([id, p]) => ({ id, ...p })) });
+  const say = (type: 'touchStart' | 'touchMove') => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: Array.from(down, ([id, p]) => ({ id, ...p })) });
   return {
     put: async (id: number, x: number, y: number) => { const moves = down.has(id); down.set(id, { x, y }); await say(moves ? 'touchMove' : 'touchStart'); },
-    lift: async (id: number) => { down.delete(id); await say('touchEnd'); },
+    // Whoever is in the list of a touchEnd is lifted, everybody else stays
+    lift: async (id: number) => { const p = down.get(id)!; down.delete(id); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [{ id, ...p }] }); },
   };
 }
 const middleOf = async (page: Page, selector: string): Promise<[number, number]> => { const b = (await page.locator(selector).first().boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2]; };
@@ -280,4 +281,48 @@ test('nobody looks at a phone that is a controller: everything is let go, the ga
   await b.lift(1);
   await b.put(2, ...await middleOf(ben, '[data-button="3"]'));
   await expect.poll(async () => (await last('pressed'))?.pressed).toBe(true);
+});
+
+test('a game in which one aims all the time: two sticks and the buttons above the second one, all at the same time', async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  await publish(tv, 'e2e-others-look');
+  await tv.context().addInitScript(() => {
+    const w = window as unknown as { heard: Record<string, Heard> };
+    w.heard = {};
+    if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { t?: string } & Heard; if (m.t === 'pad') w.heard[m.person] = m; });
+  });
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!, ada = await join(browser, code, 'Ada', 915, 412), ben = await join(browser, code, 'Ben', 412, 915);
+  await open(tv);
+  await ada.locator('[data-game=mygame]').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  const now = (person: string) => inside(tv).evaluate((id) => { const m = (window as unknown as { heard: Record<string, Heard> }).heard[id as string]; return m && [m.axes, m.buttons.flatMap((b, i) => (b ? [i] : []))]; }, person);
+  for (const [phone, person, turned] of [[ada, 'p1', false], [ben, 'p2', true]] as const) {
+    await expect(phone.locator('.pad-stick')).toHaveCount(2);
+    await expect(phone.locator('.pad-field')).toHaveText(['Bewegen', 'Umsehen']);
+    await expect(phone.locator('.pad-key:not(.small)')).toHaveText(['Waffe 2', 'Hilfe', 'Spezial', 'Waffe 1', 'Nachladen', 'Merken']);
+    expect(await wrong(phone)).toEqual([]);
+    await shot(phone, `pad-look-${turned ? 'upright' : 'lying'}`);
+    const f = await fingersOn(phone), [left, right] = [await middleOf(phone, '.pad-field >> nth=0'), await middleOf(phone, '.pad-field >> nth=1')];
+    // Seen from the phone on its side: to the right, and down. Upright its right is below, and its lower edge on the left.
+    const by = ([x, y]: [number, number], dx: number, dy: number): [number, number] => (turned ? [x - dy, y + dx] : [x + dx, y + dy]);
+    await f.put(1, ...left); await f.put(2, ...right);
+    await f.put(1, ...by(left, 60, 0)); await f.put(2, ...by(right, 0, 60));
+    await expect.poll(() => now(person)).toEqual([[1, 0, 0, 1], []]);
+    await f.lift(2); await f.put(2, ...right); await f.put(2, ...by(right, -60, 0));
+    await expect.poll(() => now(person)).toEqual([[1, 0, -1, 0], []]);
+    // The thumb goes up to a button: it aims no more, and the other one still walks
+    await f.lift(2);
+    for (const button of [2, 4, 3, 7, 11, 6]) {
+      await f.put(2, ...await middleOf(phone, `[data-button="${button}"]`));
+      await expect.poll(() => now(person)).toEqual([[1, 0, 0, 0], [button]]);
+      await f.lift(2);
+    }
+    // A finger more
+    await f.put(2, ...right); await f.put(2, ...by(right, 0, -60)); await f.put(3, ...await middleOf(phone, '[data-button="7"]'));
+    await expect.poll(() => now(person)).toEqual([[1, 0, 0, -1], [7]]);
+    for (const id of [1, 2, 3]) await f.lift(id);
+    await expect.poll(() => now(person)).toEqual([[0, 0, 0, 0], []]);
+  }
 });
