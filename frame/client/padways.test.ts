@@ -91,6 +91,26 @@ describe('the phone', () => {
     sender.set(pressed(1, -1));
     expect(states(direct).pop()).toBe(1);
   });
+  test('whoever does not look at their phone lets go on both ways, and then it is silent until they do', () => {
+    const { sender, pass, server, direct, states, lines, clear } = phone();
+    pass(500);
+    sender.set(pressed(1, 1));
+    clear();
+    sender.sleep(true);
+    expect([states(server), states(direct)]).toEqual([[0], [0]]);
+    expect(read(server[0])!.axes).toEqual([0, 0, 0, 0]);
+    pass(120_000);
+    expect(server.length + direct.length).toBe(2);
+    clear();
+    sender.sleep(false);
+    // The way there was is still good
+    expect(states(direct)).toEqual([0]);
+    sender.set(pressed(2));
+    pass(1000);
+    expect(states(direct).pop()).toBe(2);
+    expect(sender.isDirect).toBe(true);
+    expect(lines).toHaveLength(1);
+  });
   test('at the end everything is let go, on both ways', () => {
     const { sender, pass, server, direct, states } = phone();
     pass(500);

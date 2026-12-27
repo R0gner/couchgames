@@ -56,7 +56,18 @@ export function PadPage({ session, me, send, listen }: PadPageProps) {
     const s = new PadSender({ pad: (packet) => send({ t: 'pad', pad: packet }), wire: (wire) => send({ t: 'wire', wire }) });
     sender.current = s;
     const stop = listen((m) => { if (m.t === 'wire') s.answer(m.wire); });
-    return () => { stop(); s.close(); };
+    const look = (): void => s.sleep(document.visibilityState === 'hidden'), hide = (): void => s.sleep(true);
+    document.addEventListener('visibilitychange', look);
+    window.addEventListener('pagehide', hide);
+    window.addEventListener('pageshow', look);
+    look();
+    return () => {
+      document.removeEventListener('visibilitychange', look);
+      window.removeEventListener('pagehide', hide);
+      window.removeEventListener('pageshow', look);
+      stop();
+      s.close();
+    };
   }, []);
 
   useEffect(() => {

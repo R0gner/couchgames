@@ -28,7 +28,15 @@ export class Connection {
 
   constructor(private hello: Hello, private readonly on: Handlers) {
     this.line = new Line('/ws', { hello: () => this.hello, message: (m) => this.receive(m), lost: () => this.on.online(false) });
+    document.addEventListener('visibilitychange', this.look);
+    window.addEventListener('pagehide', this.hide);
+    window.addEventListener('pageshow', this.look);
   }
+
+  /** The server cannot know whether anybody looks at a phone: a page that is not seen goes on answering for a while */
+  private readonly look = (): void => this.tell(document.visibilityState === 'hidden');
+  private readonly hide = (): void => this.tell(true);
+  private tell(on: boolean): void { if (this.hello.t === 'resume') this.send({ t: 'hidden', on }); }
 
   private receive(m: ServerMessage): void {
     switch (m.t) {
@@ -36,6 +44,8 @@ export class Connection {
         // From now on we come back to the same place
         this.hello = m.token ? { t: 'resume', token: m.token } : { t: 'watch', code: m.code, far: this.hello.t === 'watch' && !!this.hello.far, screen: 'screen' in this.hello ? this.hello.screen : undefined };
         this.on.online(true);
+        // It has come back without anybody looking
+        if (document.visibilityState === 'hidden') this.look();
         this.on.joined(m.code, m.token);
         return;
       case 'who': this.on.online(true); this.on.who(m.people, m.screen); return;
@@ -48,5 +58,10 @@ export class Connection {
   }
 
   send(message: ClientMessage): void { this.line.send(message); }
-  close(): void { this.line.close(); }
+  close(): void {
+    document.removeEventListener('visibilitychange', this.look);
+    window.removeEventListener('pagehide', this.hide);
+    window.removeEventListener('pageshow', this.look);
+    this.line.close();
+  }
 }

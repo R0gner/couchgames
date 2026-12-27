@@ -237,6 +237,7 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 | Somebody joins | A new person in `group`, and a `start` on their device. In "Meisterwerk" they get the same thing to paint, in Rotbox the place of a bot or a new one. |
 | Somebody leaves | They are not in `group` any more, nobody waits for them. With too few left: back to the menu of the game. |
 | Everybody leaves in the middle of a match | The pages are gone without a word, and there is no `result`. A game that wants to go on another time keeps its state while it is played. |
+| Nobody looks at a phone that is a controller | Its screen is off, or another app is in front. Everything is let go at once, and after not quite two seconds `here` is `false`. The moment somebody looks again it is `true`. A phone with a page of the game (`phone`, `own`) may be put away for a moment, there it stays the rule of a device that sleeps. |
 | A controller is unplugged | `here` is `false`. When it is back, `seats` says at which `pad`. |
 | No `hello` for 15 seconds, no `ready` for 30, or no `pong` for 15 | The lobby offers "Try again" (a new frame, the same visit) and "Back to the lobby". It never closes a game by itself, it may only be slow. |
 | The game is broken in a way it does not notice | The back button of the device always opens the menu of the lobby, with "Back to the lobby" for the host |

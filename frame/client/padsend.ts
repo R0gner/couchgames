@@ -31,6 +31,7 @@ export class PadSender {
   private tries = 0;
   private retry: unknown = null;
   private ended = false;
+  private asleep = false;
 
   /** open: makes a direct way, null where the browser has none */
   constructor(private readonly server: { pad(packet: string): void; wire(offer: string): void }, private readonly clock: Clock = real, private readonly open: typeof offer = offer) {
@@ -42,7 +43,7 @@ export class PadSender {
   get isDirect(): boolean { return !!this.direct?.open && this.clock.now() - this.heard < SILENT_MS; }
 
   set(state: PadState): void {
-    if (this.ended || same(state, this.state)) return;
+    if (this.ended || this.asleep || same(state, this.state)) return;
     // Buttons never wait, a stick that is moved says enough
     const pressed = state.buttons !== this.state.buttons, wait = this.sentAt + (this.isDirect ? GAP_MS : SERVER_GAP_MS) - this.clock.now();
     this.state = state;
@@ -68,7 +69,7 @@ export class PadSender {
   }
 
   private readonly beats = (): void => {
-    if (this.ended) return;
+    if (this.ended || this.asleep) return;
     this.beat = this.clock.later(this.beats, BEAT_MS);
     if (this.clock.now() - this.sentAt >= BEAT_MS - 20) this.send();
     if (this.direct && !this.isDirect && this.clock.now() - Math.max(this.since, this.heard) > GIVE_UP_MS) this.connect();
@@ -89,12 +90,34 @@ export class PadSender {
   /** The screen has answered the offer */
   answer(wire: string): void { this.direct?.answer(wire); }
 
-  /** Lets go of everything, on every way there is */
-  close(): void {
-    if (this.ended) return;
+  /** Lets go of everything, on every way there is: directly it may get lost, and nobody says it again */
+  private rest(): void {
     this.state = REST;
+    this.clock.stop(this.waiting);
+    this.waiting = null;
     this.send();
     if (this.isDirect) this.server.pad(write(this.n, REST));
+  }
+
+  /** Nobody looks at the phone. Everything is let go, and it says nothing more until somebody does. */
+  sleep(on: boolean): void {
+    if (this.ended || on === this.asleep) return;
+    if (on) {
+      this.rest();
+      this.asleep = true;
+      [this.beat, ...this.again].forEach((t) => this.clock.stop(t));
+      return;
+    }
+    this.asleep = false;
+    // The direct way had no reason to answer until now
+    this.since = this.clock.now();
+    this.send();
+    this.beat = this.clock.later(this.beats, BEAT_MS);
+  }
+
+  close(): void {
+    if (this.ended) return;
+    if (!this.asleep) this.rest();
     this.ended = true;
     [this.waiting, this.beat, this.retry, ...this.again].forEach((t) => this.clock.stop(t));
     // What was said last still has to go out

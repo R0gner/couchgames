@@ -232,3 +232,52 @@ test('a game knows who is still choosing their figure', async ({ browser }) => {
   await expect(dora.locator('.pad-page')).toBeVisible();
   await expect.poll(async () => (await groups()).pop()).toBe('Ada,Ben,Cem,Dora');
 });
+
+test('nobody looks at a phone that is a controller: everything is let go, the game knows it within two seconds, and at once when they are back', async ({ browser }) => {
+  const { page: tv } = await withPads(browser, 0);
+  await tv.context().addInitScript(() => {
+    const w = window as unknown as { log: { at: number; here?: string; pressed?: boolean }[] };
+    w.log = [];
+    if (window !== window.top) addEventListener('message', (e) => {
+      const m = e.data as { t: string; person: string; buttons: number[]; axes: number[]; group?: { people: { name: string; here: boolean }[] } };
+      if (m.group) w.log.push({ at: Date.now(), here: m.group.people.filter((p) => p.here).map((p) => p.name).join() });
+      if (m.t === 'pad' && m.person === 'p2') w.log.push({ at: Date.now(), pressed: m.buttons.some(Boolean) || m.axes.some(Boolean) });
+    });
+  });
+  await tv.goto('/#play=mygame');
+  const code = (await tv.locator('.lb-code').textContent())!, ada = await join(browser, code, 'Ada'), ben = await join(browser, code, 'Ben');
+  await ada.locator('[data-game=mygame]').tap();
+  await ada.getByRole('button', { name: 'Los geht' }).tap();
+  await inGame(tv);
+  await expect(ben.locator('.pad-page')).toBeVisible();
+  const log = () => inside(tv).evaluate(() => (window as unknown as { log: { at: number; here?: string; pressed?: boolean }[] }).log);
+  const last = async (what: 'here' | 'pressed') => (await log()).filter((l) => l[what] !== undefined).pop();
+  /** As the browser says it, only that the page goes on: a real phone does that for a while, too */
+  const see = (on: boolean): Promise<number> => ben.evaluate((visible) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: visible ? 'visible' : 'hidden' });
+    Object.defineProperty(document, 'hidden', { configurable: true, value: !visible });
+    document.dispatchEvent(new Event('visibilitychange'));
+    return Date.now();
+  }, on);
+  const b = await fingersOn(ben);
+  await ben.waitForTimeout(1000);
+  await b.put(1, ...await middleOf(ben, '[data-button="3"]'));
+  await expect.poll(async () => (await last('pressed'))?.pressed).toBe(true);
+  const gone = await see(false);
+  await expect.poll(async () => (await last('here'))?.here).toBe('Ada');
+  const free = (await last('pressed'))!, away = (await last('here'))!;
+  expect(free.pressed).toBe(false);
+  expect(free.at - gone).toBeLessThan(400);
+  // The clock of the server runs faster in these tests, how long it takes in real life is in frame/server/hidden.test.ts
+  expect(away.at - gone).toBeLessThan(2000);
+  // It says nothing that could look like a controller that is there
+  const count = (await log()).length;
+  await ben.waitForTimeout(1500);
+  expect((await log()).length).toBe(count);
+  const back = await see(true);
+  await expect.poll(async () => (await last('here'))?.here).toBe('Ada,Ben');
+  expect((await last('here'))!.at - back).toBeLessThan(500);
+  await b.lift(1);
+  await b.put(2, ...await middleOf(ben, '[data-button="3"]'));
+  await expect.poll(async () => (await last('pressed'))?.pressed).toBe(true);
+});

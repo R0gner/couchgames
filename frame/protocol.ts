@@ -76,6 +76,8 @@ export type ClientMessage =
   | { t: 'result'; visit: string; result: unknown }
   /** From a phone that is a controller, for the screen where the game runs. What is in it: frame/remote.ts. The server only hands it on. */
   | { t: 'pad'; pad: string }
+  /** The page of a phone is not looked at: its screen is off, or another app is in front. It may still be connected for a long time. */
+  | { t: 'hidden'; on: boolean }
   /** To connect the two directly. person: whom the answer of a screen is for. */
   | { t: 'wire'; wire: string; person?: PlayerId }
   /** Something for the game */

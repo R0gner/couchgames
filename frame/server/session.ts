@@ -41,6 +41,8 @@ export interface Member {
   on: boolean;
   /** When the last of them was gone */
   goneAt: number;
+  /** Since when nobody looks at the page on their phone, null while somebody does */
+  hiddenAt: number | null;
   points: number;
 }
 
@@ -52,7 +54,7 @@ export interface SavedSession {
   emptyAt: number;
   nextId: number;
   /** here: was connected */
-  members: (Omit<Member, 'link' | 'on' | 'held' | 'at' | 'named' | 'choosing'> & Partial<Pick<Member, 'held' | 'at' | 'named' | 'choosing'>> & { here: boolean })[];
+  members: (Omit<Member, 'link' | 'on' | 'hiddenAt' | 'held' | 'at' | 'named' | 'choosing'> & Partial<Pick<Member, 'held' | 'at' | 'named' | 'choosing'>> & { here: boolean })[];
   screens: number;
   play: SavedPlay;
   played: number;
@@ -81,6 +83,8 @@ const renew = (saved: SavedSession | OldSession): SavedSession => {
 
 /** A phone that sleeps for a moment is not gone yet */
 const HERE_MS = 6000;
+/** Nobody presses anything on a controller that is not seen. So long, because a message on top or a wrong touch is over at once. Together with a tick it is less than two seconds. */
+const HIDDEN_MS = 1500;
 /** After that the next one is the host, until they are back */
 const HOST_MS = 20_000;
 /** A session that nobody is connected to stays this long, one that nobody ever joined only shortly */
@@ -131,7 +135,7 @@ export class Session {
   save(): SavedSession {
     return {
       code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
-      members: this.members.map(({ link, on, ...m }) => ({ ...m, here: !!link, goneAt: on ? this.now : m.goneAt })),
+      members: this.members.map(({ link, on, hiddenAt: _, ...m }) => ({ ...m, here: !!link, goneAt: on ? this.now : m.goneAt })),
       screens: this.screens.links.length, devices: this.screens.save(this.now), play: this.play.save(), played: this.played, language: this.language,
       visit: this.visit?.save() ?? null, won: this.won, old: this.old, shelf: this.shelf,
     };
@@ -159,7 +163,7 @@ export class Session {
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && (m.token.length > 0 || held.length > 0));
       check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
       check(!s.members.some((o) => o.id === m.id || (m.token && o.token === m.token) || o.color === m.color));
-      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, choosing: m.choosing === true, on: false, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
+      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, choosing: m.choosing === true, on: false, hiddenAt: null, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
     }
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
@@ -416,7 +420,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, choosing: false, on: false, goneAt: 0, points: 0 };
+    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, choosing: false, on: false, hiddenAt: null, goneAt: 0, points: 0 };
     this.members.push(member);
     return member;
   }
@@ -429,6 +433,7 @@ export class Session {
   private seat(m: Member, link: Link, now: number): Member {
     if (m.link && m.link !== link) { this.send(m.link, { t: 'error', code: 'elsewhere' }); this.last.delete(m.link); }
     m.link = link;
+    m.hiddenAt = null;
     this.notice();
     // Only now: they may be the last one that everything is standing still for
     this.pass(now);
@@ -477,6 +482,11 @@ export class Session {
       case 'choosing':
         // The page says that by itself, so nobody has done anything
         if (this.personal(m, msg, false)) { this.changed = true; this.update(); }
+        return;
+      case 'hidden':
+        // Said again it is still the same sleep
+        m.hiddenAt = msg.on === true ? m.hiddenAt ?? this.now : null;
+        this.update();
         return;
       case 'look': case 'name': case 'wish': case 'controller': case 'away': case 'leave':
         if (!this.personal(m, msg, false)) return;
@@ -530,7 +540,7 @@ export class Session {
       if (from.choosing) { from.choosing = false; this.update(); }
       if (msg.t === 'wire') { if (isWire(msg.wire)) this.send(to, { t: 'wire', person: from.id, wire: msg.wire }); return; }
       if (!isPacket(msg.pad)) return;
-      if (!rests(msg.pad)) this.acted = this.now;
+      if (!rests(msg.pad)) { this.acted = this.now; if (from.hiddenAt !== null) { from.hiddenAt = null; this.update(); } }
       this.send(to, { t: 'pad', person: from.id, pad: msg.pad });
       return;
     }
@@ -595,7 +605,11 @@ export class Session {
   // ---- what everybody sees
 
   private get connected(): boolean { return this.screens.links.length > 0 || this.members.some((m) => m.link); }
-  private here(m: Member): boolean { return m.on || this.now - m.goneAt < HERE_MS; }
+  /** A phone that only answers questions may sleep for a moment, nobody presses anything there all the time */
+  private here(m: Member): boolean {
+    if (m.hiddenAt !== null && this.now - m.hiddenAt >= HIDDEN_MS && this.padOf(m)) return false;
+    return m.on || this.now - m.goneAt < HERE_MS;
+  }
   get host(): PlayerId | null {
     return this.hostOf(this.members);
   }
