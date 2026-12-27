@@ -10,8 +10,8 @@ const toy: Game<object> = { id: 'toy', asksIn: () => 'de', players: { min: 1, ma
 const ARENA: Description = { contract: 1, id: 'toy', name: { en: 'T', de: 'T' }, about: { en: 't', de: 't' }, icon: 'i.svg', players: { min: 1, max: 8 }, minutes: 5, modes: { couch: { inputs: ['controller', 'keyboard'] }, own: { inputs: ['controller', 'keyboard', 'touch'], perDevice: 4 } } };
 
 /** So many at the TV with their phones, and Anna far away */
-function evening(near: number) {
-  const session = new Session('ABCD', { toy: toy as Game }, 0, Math.random, ['toy'], [ARENA]);
+function evening(near: number, perDevice = 4) {
+  const session = new Session('ABCD', { toy: toy as Game }, 0, Math.random, ['toy'], [{ ...ARENA, modes: { ...ARENA.modes, own: { ...ARENA.modes.own!, perDevice } } }]);
   let now = 0;
   const connect = () => {
     const got: ServerMessage[] = [], link: Link = { send: (m) => { got.push(JSON.parse(m) as ServerMessage); } };
@@ -88,6 +88,17 @@ test('the host chooses the TV: phones are controllers there, and Anna has it on 
   expect(visit!.seats.map((s) => [s.person, s.input, s.pad])).toEqual(people.map((p) => [p.member.id, 'controller', null]));
   expect(people.every((p) => p.state().visit!.pad && !p.state().visit!.shown)).toBe(true);
   expect(anna.state().visit).toMatchObject({ pad: false, shown: true, seats: [{ input: 'touch' }] });
+});
+
+test('seven at the TV and Anna fill the round, and everybody has their seat', () => {
+  const { session, tv, people, anna, connect } = evening(7, 7), [host] = people;
+  expect(session.join(connect().link, 'Late', 'token-Late', 0)).toBe('full');
+  host!.say({ t: 'mode', game: 'toy', mode: 'tv' });
+  host!.say({ t: 'start', game: 'toy' });
+  expect(tv.state().visit!.seats.map((s) => [s.person, s.input, s.pad])).toEqual(people.map((p) => [p.member.id, 'controller', null]));
+  expect(people.every((p) => p.state().visit!.pad)).toBe(true);
+  expect(anna.state().visit).toMatchObject({ mode: 'own', shown: true, seats: [{ person: anna.member.id, input: 'touch' }] });
+  expect(tv.state().visit!.people).toHaveLength(8);
 });
 
 test('five are too many for that, so the TV is without her', () => {

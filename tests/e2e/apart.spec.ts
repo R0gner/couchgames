@@ -1,6 +1,6 @@
 /** People at a TV with their phones, and somebody else far away: there, or gone long ago (#41) */
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { inGame, listen, join, newTv, phoneContext, problems, shot, withPads, wrong } from './helpers';
+import { inGame, inside, listen, join, newTv, phoneContext, problems, shot, withPads, wrong } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 // The template of the SDK, which can also be played by everybody on their own device
@@ -9,7 +9,7 @@ test.afterAll(async ({ browser }) => { const page = await browser.newPage(); awa
 test.beforeEach(() => { problems.length = 0; });
 test.afterEach(() => { expect(problems).toEqual([]); });
 
-const NAMES = ['Ada', 'Ben', 'Cem', 'Dora', 'Emil'];
+const NAMES = ['Ada', 'Ben', 'Cem', 'Dora', 'Emil', 'Fay'];
 async function evening(browser: Browser, near: number) {
   const { tv, code } = await newTv(browser), people: Page[] = [];
   for (const name of NAMES.slice(0, near)) people.push(await join(browser, code, name));
@@ -50,8 +50,8 @@ test('five at the TV, and the sixth has closed the page long ago: it opens on th
   await fine(back, 'back');
 });
 
-test('with one tap four play at the TV with their phones, and Anna on her own', async ({ browser }) => {
-  const { tv, people, host, anna } = await evening(browser, 4);
+test('with one tap five play at the TV with their phones, and Anna on her own', async ({ browser }) => {
+  const { tv, people, host, anna } = await evening(browser, 5);
   await open(host);
   await host.locator('.lb-pmode').tap();
   await expect(host.locator('.lb-pmode')).toContainText('Am großen Bildschirm, Anna am eigenen Gerät');
@@ -69,10 +69,14 @@ test('with one tap four play at the TV with their phones, and Anna on her own', 
   await host.getByRole('button', { name: 'Los geht' }).tap();
   await inGame(tv, anna);
   for (const p of people) await expect(p.locator('.pad-page')).toBeVisible();
+  // Everybody is in the game on both devices
+  for (const page of [tv, anna]) await expect(inside(page).locator('.people img')).toHaveCount(6);
+  await fine(anna, 'far-plays');
+  await shot(tv, 'apart-tv-plays');
 });
 
-test('left as it is everybody has it on their own device, and the TV says why. Five can play without her.', async ({ browser }) => {
-  const { tv, people, host, anna } = await evening(browser, 5);
+test('left as it is everybody has it on their own device, and the TV says why. Six can play without her.', async ({ browser }) => {
+  const { tv, people, host, anna } = await evening(browser, 6);
   await open(host);
   await host.getByRole('button', { name: 'Los geht' }).tap();
   await inGame(...people, anna);

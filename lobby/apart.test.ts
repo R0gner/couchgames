@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { Description } from '../sdk/contract';
 import { companyOf, type Company, type Device, type Held, type Member } from './company';
 import { RULES, assign, fit } from './fits';
+import morituri from './others/morituri.json';
 
 const ARENA: Description = { contract: 1, id: 'a', name: { en: 'A', de: 'A' }, about: { en: 'a', de: 'a' }, icon: 'i.svg', players: { min: 1, max: 8 }, minutes: 5, modes: { couch: { inputs: ['controller', 'keyboard'] }, own: { inputs: ['controller', 'keyboard', 'touch'], perDevice: 4 } } };
 const TV: Device = { id: 'tv', place: 'home', screen: true };
@@ -55,6 +56,19 @@ describe('somebody far away who is there', () => {
     expect(Object.keys(f.near!.uses)).toEqual(['p0', 'p1', 'p2', 'p3', 'p4']);
     // Whoever chooses is not left out
     expect(fit(ARENA, { ...evening(5, {}), host: 'anna' })).toMatchObject({ fits: ['own'], apart: ['anna'] });
+  });
+  test('the real Morituri: five or seven at the TV with their phones, and she plays along', () => {
+    const real = morituri.description as Description;
+    for (const n of [5, 7]) {
+      const f = fit(real, evening(n, {})), at = Object.values(f.tv!.uses).filter((u) => u.device === 'tv');
+      expect(f).toMatchObject({ fits: ['own', 'tv'], apart: ['anna'], tv: { reasons: [], uses: { anna: { input: 'touch', device: 'ha' } } } });
+      expect(at.map((u) => [u.input, u.phone])).toEqual(Array.from({ length: n }, (_, i) => ['controller', `h${i}`]));
+      // It stays so while they play
+      expect(assign(real, 'own', evening(n, {}), f.tv!.uses, RULES)).toEqual(f.tv!.uses);
+    }
+    // An eighth at the TV is one too many for the game itself, with her. Without her they all play at the TV.
+    expect(fit(real, evening(8, {}))).toMatchObject({ fits: [], reasons: [{ why: 'many', max: 8, are: 9 }] });
+    expect(fit(real, evening(8, { gone: true })).fits[0]).toBe('couch');
   });
   test('nothing to choose, and nobody to blame, without a TV or with real controllers', () => {
     expect(fit(ARENA, evening(3, {}, false))).toMatchObject({ fits: ['own'], apart: [] });
