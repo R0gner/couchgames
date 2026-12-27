@@ -116,9 +116,10 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   }
   await expect(max.frame().getByRole('button', { name: 'Nochmal' })).toBeVisible();
   for (const [i, d] of here.entries()) { await fits(d, `end ${i}`); await shot(d.page, `rounds-end-${i}`); }
-  // Everybody says the same result
-  const results = await Promise.all([tv, ...here].map((d) => d.said('result')));
-  expect(results.map((r) => r.length)).toEqual([1, 1, 1, 1]);
+  // Everybody says the same result, a moment after it is drawn
+  const said = () => Promise.all([tv, ...here].map((d) => d.said('result')));
+  await expect.poll(async () => (await said()).map((r) => r.length)).toEqual([1, 1, 1, 1]);
+  const results = await said();
   expect(new Set(results.map((r) => JSON.stringify(r))).size).toBe(1);
   expect(results[0]![0]).toMatchObject({ rounds: 3, together: false });
   await tap(max, 'Nochmal');
