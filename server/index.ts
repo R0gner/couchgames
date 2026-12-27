@@ -7,6 +7,7 @@ import { lobbyPart } from '../frame/server/lobby';
 import { frames, games, rounds } from '../games/index';
 import { elsewhere, list } from '../lobby/list';
 import { roundsPart } from '../sdk/rounds/server';
+import { Talk } from './limits';
 import type { House, Link } from './part';
 
 declare const __BUILD__: string;
@@ -59,7 +60,7 @@ wss.on('connection', (ws, req) => {
 
   const link: Link = { send: (d) => { if (ws.readyState === ws.OPEN) ws.send(d); } };
   const line = (/\?rounds$/.test(req.url ?? '') ? engine : lobby).connect(link, () => ws.close());
-  let budget = 60, quick = 200, refilled = Date.now();
+  const talk = new Talk(Date.now());
 
   ws.on('close', () => {
     const n = (perAddress.get(address) ?? 1) - 1;
@@ -72,17 +73,9 @@ wss.on('connection', (ws, req) => {
   ws.on('pong', () => alive.add(ws));
 
   ws.on('message', (data, binary) => {
-    const now = Date.now();
-    budget = Math.min(60, budget + (now - refilled) * 0.02);
-    quick = Math.min(200, quick + (now - refilled) * 0.15);
-    refilled = now;
-    // A phone that is a controller says something with every movement of a finger, at most 60 times per second and briefly
-    const small = !binary && (data as Buffer).length < 120 && (data as Buffer).includes('"t":"pad"');
-    if ((small ? --quick : --budget) < 0) { ws.close(1008, 'too many messages'); return; }
-    if (binary || stopping) return;
-    let message: unknown;
-    try { message = JSON.parse((data as Buffer).toString()); } catch { return; }
-    if (!message || typeof message !== 'object') return;
+    const message = talk.read(data as Buffer, Date.now());
+    if (message === 'too many') { ws.close(1008, 'too many messages'); return; }
+    if (!message || binary || stopping) return;
     try { line.message(message); } catch (e) { console.error('message failed', e); }
   });
 });

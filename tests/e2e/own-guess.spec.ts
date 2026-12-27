@@ -1,5 +1,6 @@
 /** "Schätz mal" on one page (#33): a whole game with a phone alone, and every kind of question at its fullest with eight people */
 import { expect, test, type Page } from '@playwright/test';
+import { drawnFor } from '../../games/guess/amounts/scenes';
 import { shapeList } from '../../games/guess/draw/shapes';
 import { hash } from '../../games/guess/shared';
 import { atRest, bots, inGame, inside, listen, problems, shot, start, studio, without, wrong, type View } from './helpers';
@@ -27,7 +28,7 @@ const fits = async (page: View, what: string): Promise<void> => {
   }), what).toEqual([]);
 };
 
-interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; scene?: object; shape?: string }
+interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; drawn?: object; shape?: string }
 /** The longest there may be (questions/limits.test.ts), and what the eight have answered */
 interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }
 const long = (n: number, end: string, words: string): string => `${words.repeat(4).slice(0, n - end.length)}${end}`;
@@ -39,7 +40,7 @@ const cases = (english: boolean): Case[] => {
     { name: 'age', q: { kind: 'age', text: ask(64), picture: hash('age-elvis.webp') }, values: [27, 29, 33, 36, 38, 40, 42, 105], answer: { value: 35, fact }, off: true },
     { name: 'number', q: { kind: 'number', text: ask(90), unit: english ? 'kilometers per hour' : 'Kilometer pro Stunde' }, values: [150000, 150000, 150001, 1200000, 999999, 20, 151000, 149000], answer: { value: 150000, fact }, off: true },
     { name: 'year', q: { kind: 'year', text: ask(90), picture: hash('1912-titanic.webp') }, values: [1911, 1912, 1912, 1913, 1914, 1910, 1700, 1990], answer: { value: 1912, fact }, off: true },
-    { name: 'amount', q: { kind: 'amount', text: english ? 'How many sheep are there?' : 'Wie viele Schafe sind das?', unit: english ? 'sheep' : 'Schafe', scene: { what: 'sheep', answer: 87, seed: 5 } }, values: [80, 90, 100, 120, 60, 87, 75, 200], answer: { value: 87, fact: '' }, off: true, first: true },
+    { name: 'amount', q: { kind: 'amount', text: english ? 'How many sheep are there?' : 'Wie viele Schafe sind das?', unit: english ? 'sheep' : 'Schafe', drawn: drawnFor('sheep', 87, 5) }, values: [80, 90, 100, 120, 60, 87, 75, 200], answer: { value: 87, fact: '' }, off: true, first: true },
     { name: 'seconds', q: { kind: 'seconds', text: english ? 'Stop after 12 seconds' : 'Stopp nach 12 Sekunden' }, values: [11, 11.2, 12.1, 13, 9.4, 12, 12.4, 25], answer: { value: 12, fact: '' }, off: true },
     { name: 'photo', q: { kind: 'place', map: 'world', text: ask(90), picture: hash('eiffelturm.webp') }, values: spots, answer: { value: { lat: 48.86, lon: 2.29 }, name: english ? 'Chalk cliffs on the island of Rügen, Germany' : 'Grand Prismatic Spring, Yellowstone, USA', fact }, off: true },
     { name: 'riddle', q: { kind: 'place', map: 'germany', text: ask(140) }, values: spots.map((_, i) => ({ lat: 48 + i * 0.8, lon: 8 + (i % 3) * 2 })), answer: { value: { lat: 51.2, lon: 6.95 }, name: 'Neandertal bei Düsseldorf', fact }, off: true },
@@ -71,7 +72,7 @@ for (const [width, height, name, english] of SIZES) {
       await atRest(me);
       let n = 1;
       for (const c of cases(english)) {
-        const q = { unit: '', ...c.q }, guesses = people.map((id, i) => ({ id, value: c.values[i] })), rest = people.slice(1), open = c.first ? { visible: false } : {}, hidden = c.first ? { ...q, scene: undefined, shape: undefined, visible: false } : { ...q, ...open };
+        const q = { unit: '', ...c.q }, guesses = people.map((id, i) => ({ id, value: c.values[i] })), rest = people.slice(1), open = c.first ? { visible: false } : {}, hidden = c.first ? { ...q, drawn: undefined, shape: undefined, visible: false } : { ...q, ...open };
         const picture = { phase: 'ask', step: 0, n, of: 20, question: hidden, done: [] as string[], waiting: people, ready: false, guesses: [] as object[], answer: null as object | null, credit: null as object | null, again: 0, total: Object.fromEntries(people.map((id, i) => [id, 1000 - i])), left: 45 as number | null };
         const view = { phase: 'ask', step: 0, n, of: 20, question: hidden, mine: null as unknown, draft: null, limit: true, left: 45 as number | null, editing: false, waiting: people, change: false, hear: false, skip: false, next: false, result: null as object | null, total: 1000, rank: 1 };
         if (c.first) { film.show({ ...picture, left: null, question: { ...q, visible: true } }, { ...view, left: null, question: { ...q, visible: true } }); await look(`${c.name}-0-look`); }

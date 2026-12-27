@@ -13,7 +13,6 @@ import { formatNumber, formatPoints, names, text as frame } from '../../../frame
 import { Faces, LEAST_ROOM, Ranking, Rules, useArrows, useRoom } from '../../../sdk/rounds/client/own';
 import { Picture } from '../../../sdk/rounds/client/picture';
 import type { OwnProps } from '../../views';
-import { DrawnPicture } from '../amounts/picture';
 import type { Drawing } from '../draw/drawing';
 import { DrawInput } from '../draw/input';
 import { Card, DrawPicture } from '../draw/show';
@@ -50,8 +49,7 @@ const whom = (list: readonly string[]): string => (list.length > 3 ? text.own.pe
 
 /** What can be tapped to see it on the whole page, null if this question has nothing (any more) */
 function pictureOf(q: QuestionView): { small: ComponentChildren; vector: boolean } | null {
-  if (q.scene) return { small: <Scene question={q} />, vector: true };
-  if (q.drawn) return { small: <DrawnPicture drawn={q.drawn} />, vector: true };
+  if (q.drawn) return { small: <Scene question={q} />, vector: true };
   if (q.kind === 'draw') return q.shape && q.visible ? { small: <DrawPicture shape={q.shape} />, vector: true } : null;
   if (q.kind === 'country') return { small: <CountryPicture show={q.show ?? 'flag'} picture={q.picture ?? ''} />, vector: true };
   return q.picture ? { small: <Photo question={q} />, vector: false } : null;

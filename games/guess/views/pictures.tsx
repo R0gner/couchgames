@@ -1,4 +1,4 @@
-import { AmountPicture } from '../amounts/picture';
+import { DrawnPicture } from '../amounts/picture';
 import type { QuestionView, ScreenView } from '../rules';
 import { hash } from '../shared';
 import { text } from '../texts/index';
@@ -68,6 +68,6 @@ export function Wonder({ question }: { question: QuestionView }) {
 
 /** The picture to count. After some seconds the server takes it away. */
 export function Scene({ question }: { question: QuestionView }) {
-  if (!question.scene) return <Wonder question={question} />;
-  return <div class="photo scene"><AmountPicture question={question.scene} /></div>;
+  if (!question.drawn) return <Wonder question={question} />;
+  return <div class="photo scene"><DrawnPicture drawn={question.drawn} /></div>;
 }

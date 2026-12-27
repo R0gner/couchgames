@@ -124,6 +124,10 @@ test('every match counts once, and only from the group', () => {
   session.result(connect().link, id, good);
   session.result(tv.link, 'another', good);
   session.result(tv.link, id, { ...good, winners: 'p1' });
+  // Somebody who is not in the game any more
+  const b = join('B');
+  say(b.member, { t: 'out', visit: id, everybody: false });
+  session.result(b.link, id, good);
   expect(session.save().won).toEqual([]);
   session.result(tv.link, id, good);
   session.result(a.link, id, good);

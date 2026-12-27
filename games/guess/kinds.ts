@@ -42,9 +42,7 @@ export interface QuestionExtra {
   picture?: string;
   /** What is to see of a country */
   show?: 'flag' | 'outline';
-  /** What amounts/ needs to draw, while it is visible */
-  scene?: AmountQuestion;
-  /** The same for a phone, without the number */
+  /** What amounts/ draws, while it is visible: the things without their number */
   drawn?: Drawn;
   /** What draw/ shows, while it is visible */
   shape?: string;
@@ -69,14 +67,14 @@ const number: Kind<NumberQuestion> = {
   off: (q, g) => Math.abs((g as number) - q.answer),
   answer: (q) => ({ value: q.answer, fact: q.fact }),
 };
+const drawnAmount = (q: AmountQuestion, visible: boolean): QuestionExtra => (visible && isScene(q.what) ? { drawn: drawnFor(q.what, q.answer, q.seed) } : {});
 const amount: Kind<AmountQuestion> = {
   check: (v) => whole(v, 1, 999_999),
   points: (q, g) => ratioPoints(q.answer, g as number),
   off: (q, g) => Math.abs((g as number) - q.answer),
   seconds: (q) => amountSeconds(q.answer),
-  // The TV has to know what it draws. The phones do not.
-  tv: (q, visible) => (visible ? { scene: q } : {}),
-  phone: (q, visible) => (visible && isScene(q.what) ? { drawn: drawnFor(q.what, q.answer, q.seed) } : {}),
+  tv: drawnAmount,
+  phone: drawnAmount,
   answer: (q) => ({ value: q.answer }),
 };
 const year: Kind<YearQuestion> = {

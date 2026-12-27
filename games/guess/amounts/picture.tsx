@@ -1,9 +1,8 @@
 /** Draws the pictures to count. Each fills its parent, and is 16 to 9 inside of it. */
 import type { ComponentChildren, JSX } from 'preact';
 import { useMemo } from 'preact/hooks';
-import type { AmountQuestion } from '../types';
 import './picture.css';
-import { type Drawn, arrange, HEIGHT, isScene, JAR, LAYERS, TIERS, TREE_X, WIDTH, type SceneName, type Thing } from './scenes';
+import { type Drawn, HEIGHT, JAR, LAYERS, TIERS, TREE_X, WIDTH, type SceneName, type Thing } from './scenes';
 
 const BRIGHT = ['#e8453c', '#ffc63f', '#2f9e5b', '#3b82e0', '#f27fb2', '#ff8a2b', '#8a4fd1'];
 const choose = <T,>(list: readonly T[], at: number): T => list[Math.floor(at * list.length)]!;
@@ -145,12 +144,7 @@ const Layer = ({ moves, n = 0, children }: { moves?: string; n?: number; childre
   <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} class={moves && `amount-${moves}`} style={moves ? { animationDelay: `${-1.3 * n}s` } : undefined} aria-hidden="true">{children}</svg>
 );
 
-export function AmountPicture({ question }: { question: Pick<AmountQuestion, 'what' | 'answer' | 'seed'> }) {
-  const { what, answer, seed } = question;
-  return useMemo(() => (isScene(what) ? <Picture what={what} things={arrange(what, answer, seed).things} /> : null), [what, answer, seed]);
-}
-
-/** The same on a phone, which only gets what is to be drawn */
+/** Every device only gets what is to be drawn */
 export function DrawnPicture({ drawn }: { drawn: Drawn }) {
   const { what, size, at } = drawn;
   return useMemo(() => <Picture what={what} things={at.map(([x, y, look, pose, layer]) => ({ x: x!, y: y!, size, look: look!, pose: pose!, layer: layer! }))} />, [at.length, what]);

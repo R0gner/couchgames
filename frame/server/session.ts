@@ -41,6 +41,8 @@ export interface Member {
   on: boolean;
   /** When the last of them was gone */
   goneAt: number;
+  /** When their phone was gone, whatever else they have */
+  phoneGoneAt: number;
   /** Since when nobody looks at the page on their phone, null while somebody does */
   hiddenAt: number | null;
   points: number;
@@ -54,7 +56,7 @@ export interface SavedSession {
   emptyAt: number;
   nextId: number;
   /** here: was connected */
-  members: (Omit<Member, 'link' | 'on' | 'hiddenAt' | 'held' | 'at' | 'named' | 'choosing'> & Partial<Pick<Member, 'held' | 'at' | 'named' | 'choosing'>> & { here: boolean })[];
+  members: (Omit<Member, 'link' | 'on' | 'hiddenAt' | 'phoneGoneAt' | 'held' | 'at' | 'named' | 'choosing'> & Partial<Pick<Member, 'held' | 'at' | 'named' | 'choosing'>> & { here: boolean })[];
   screens: number;
   play: SavedPlay;
   played: number;
@@ -83,6 +85,8 @@ const renew = (saved: SavedSession | OldSession): SavedSession => {
 
 /** A phone that sleeps for a moment is not gone yet */
 const HERE_MS = 6000;
+/** So long after a phone is gone another browser gets its seat with the same name */
+const AGAIN_MS = 10_000;
 /** Nobody presses anything on a controller that is not seen. So long, because a message on top or a wrong touch is over at once. Together with a tick it is less than two seconds. */
 const HIDDEN_MS = 1500;
 /** After that the next one is the host, until they are back, and nobody waits for them with a game */
@@ -135,7 +139,7 @@ export class Session {
   save(): SavedSession {
     return {
       code: this.code, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, nextId: this.nextId,
-      members: this.members.map(({ link, on, hiddenAt: _, ...m }) => ({ ...m, here: !!link, goneAt: on ? this.now : m.goneAt })),
+      members: this.members.map(({ link, on, hiddenAt: _, phoneGoneAt: __, ...m }) => ({ ...m, here: !!link, goneAt: on ? this.now : m.goneAt })),
       screens: this.screens.links.length, devices: this.screens.save(this.now), play: this.play.save(), played: this.played, language: this.language,
       visit: this.visit?.save() ?? null, won: this.won, old: this.old, shelf: this.shelf,
     };
@@ -163,7 +167,7 @@ export class Session {
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && (m.token.length > 0 || held.length > 0));
       check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
       check(!s.members.some((o) => o.id === m.id || (m.token && o.token === m.token) || o.color === m.color));
-      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, choosing: m.choosing === true, on: false, hiddenAt: null, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, points: m.points });
+      s.members.push({ id: m.id, token: m.token, name: cleanName(m.name), color: m.color, look: s.freeLook(m.look), link: null, held, at: typeof m.at === 'string' ? m.at : null, named: m.named !== false, watches: m.watches === true, choosing: m.choosing === true, on: false, hiddenAt: null, goneAt: m.goneAt < saved.now ? m.goneAt - gone : saved.now, phoneGoneAt: saved.now, points: m.points });
     }
     s.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     s.play = Play.restore(saved.play, games, random, sameRules, s.situation());
@@ -401,8 +405,9 @@ export class Session {
     const mine = this.phoneless.find((m) => m.id === seat), name = cleanName(wanted) || (mine?.name ?? textsIn[this.language].text.guest);
     if (mine) { mine.token = token; this.personal(mine, { t: 'name', name }, false); return this.seat(mine, link, now); }
     // Scanned again with another browser: the same name takes its own seat back
-    const own = this.members.find((m) => m.token && !m.link && m.name.toLowerCase() === name.toLowerCase());
-    if (own) return this.seat(own, link, now);
+    // The browser before has the seat no more, and for a moment nobody else gets it: it may only have lost its line
+    const own = this.members.find((m) => m.token && !m.link && this.now - m.phoneGoneAt >= AGAIN_MS && m.name.toLowerCase() === name.toLowerCase());
+    if (own) { own.token = token; return this.seat(own, link, now); }
     const member = this.add(token, look);
     if (!member) return 'full';
     member.name = this.unique(name);
@@ -424,7 +429,7 @@ export class Session {
     const colors = new Set(this.members.map((m) => m.color));
     let color = 0;
     while (colors.has(color)) color++;
-    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, choosing: false, on: false, hiddenAt: null, goneAt: 0, points: 0 };
+    const member: Member = { id: `p${this.nextId++}`, token, name: '', color, look: this.freeLook(look), link: null, held: [], at: null, named: false, watches: false, choosing: false, on: false, hiddenAt: null, goneAt: 0, phoneGoneAt: 0, points: 0 };
     this.members.push(member);
     return member;
   }
@@ -466,7 +471,7 @@ export class Session {
     this.last.delete(link);
     this.screens.close(link, this.now);
     const m = this.members.find((x) => x.link === link);
-    if (m) m.link = null;
+    if (m) { m.link = null; m.phoneGoneAt = this.now; }
     this.notice();
     if (!this.connected) this.emptyAt = this.now;
     this.changed = true;
@@ -589,14 +594,19 @@ export class Session {
     this.shelf = { ...this.shelf, wishes, chooser: chooser === m.id ? null : chooser };
   }
 
-  /** From any device of the group */
+  /** From a device that is in the game: of somebody who plays, or a screen that shows it */
   result(link: Link, visit: unknown, result: unknown): void {
-    if (!this.visit || visit !== this.visit.id || !(this.screens.of(link) || this.members.some((m) => m.link === link))) return;
+    if (!this.visit || visit !== this.visit.id || !this.plays(link)) return;
     if (problemsOfResult(result).length) return;
     const { match, winners } = result as Result, { game } = this.visit;
     if (this.won.some((w) => w.match === match && w.game === game)) return;
     this.won = [...this.won, { game, match, winners }].slice(-MOST_WON);
     this.touch();
+  }
+
+  private plays(link: Link): boolean {
+    const screen = this.screens.of(link);
+    return screen ? this.shows(screen) : this.members.some((m) => m.link === link && this.visit!.has(m.id));
   }
 
   /** About four times per second */
@@ -669,8 +679,8 @@ export class Session {
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, screen: Screen | null, view: unknown) => {
-      const seats = visit ? this.seatsAt(screen?.id ?? phoneOf(you!)) : [], main = this.visit?.main;
-      const shown = seats.length > 0 || (!!visit && !!screen && visit.mode === 'couch' && (!main || main === screen.id) && this.wanted(screen));
+      const seats = visit ? this.seatsAt(screen?.id ?? phoneOf(you!)) : [];
+      const shown = seats.length > 0 || (!!visit && !!screen && this.shows(screen));
       const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown, own: this.visit!.ownAt(screen?.id ?? phoneOf(you!)), pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
@@ -682,6 +692,12 @@ export class Session {
       for (const s of this.screens.all) if (s.link) tell(s.link, null, s, view);
     }
     for (const m of this.members) if (m.link) tell(m.link, m.id, null, play.phone(m.id, who));
+  }
+
+  /** The game is on this screen, for whoever sits at it or for all who look at it */
+  private shows(screen: Screen): boolean {
+    const { mode, main } = this.visit!;
+    return this.seatsAt(screen.id).length > 0 || (mode === 'couch' && (!main || main === screen.id) && this.wanted(screen));
   }
 
   /** Whoever sits alone at a screen and has left the game does not want its picture. Phones that look at it do. */

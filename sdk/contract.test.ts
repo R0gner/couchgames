@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { checkDescription, fromGame, fromLobby, pick, problemsOfResult } from './contract';
+import { CONTRACT, checkDescription, fromGame, fromLobby, pick, problemsOfResult } from './contract';
 import { result, ROTBOX, SECRET, start } from './examples';
 
 const without = (o: object, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
@@ -115,4 +115,14 @@ test('the buttons of a phone that is a controller', () => {
   expect(of({ rows: [[roll]], look: false }).description!.pad).toEqual({ rows: [[roll]] });
   const wrong = [null, {}, { rows: [] }, { rows: [[]] }, { rows: [[roll, roll]] }, { rows: [[roll, { ...hit, button: 17 }]] }, { rows: [[{ button: 0, name: { en: 'Roll' } }]] }, { rows: [[{ button: 0, name: { en: 'x'.repeat(15), de: 'x' } }]] }, { rows: Array.from({ length: 5 }, (_, button) => [{ button, name }]) }];
   for (const pad of wrong) { const { description, problems } = of(pad); expect(description, JSON.stringify(pad)).toBeNull(); expect(problems).toHaveLength(1); expect(problems[0]).toContain('pad.rows'); }
+});
+
+test('nobody is called like something that every object has already', () => {
+  const person = (id: string) => ({ id, name: 'A', color: '#000000', figure: 'cat', picture: 'data:image/none', here: true });
+  const group = (id: string) => ({ couchgames: CONTRACT, t: 'group', group: { revision: 1, host: id, people: [person(id)] }, seats: [] });
+  expect(fromLobby(group('p1'))).not.toBeNull();
+  for (const id of ['constructor', 'toString', 'valueOf', 'hasOwnProperty']) {
+    expect(fromLobby(group(id)), id).toBeNull();
+    expect(problemsOfResult({ match: 'm', together: false, rounds: 1, points: { [id]: 5 }, winners: [id] }), id).not.toEqual([]);
+  }
 });

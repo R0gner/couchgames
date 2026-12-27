@@ -46,6 +46,7 @@ export class Visit {
 
   save(): SavedVisit { return structuredClone(this.saved); }
   get id(): string { return this.saved.id; }
+  get mode(): Mode { return this.saved.mode ?? 'couch'; }
   get game(): string { return this.saved.game; }
 
   private secret(): string { return Array.from({ length: 32 }, () => Math.floor(this.random() * 16).toString(16)).join(''); }

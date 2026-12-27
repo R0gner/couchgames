@@ -184,19 +184,18 @@ test('no answer is in any view before it is revealed', () => {
     { ...number, answer: 424_242, fact: 'FACT' }, { ...year, year: 1377, fact: 'FACT' },
     { ...place, lat: 12.3456, lon: 65.4321, name: 'SECRET', fact: 'FACT' }, { ...amount, answer: 137, seed: 987_654 },
   ];
-  const secrets = ['424242', '1377', '12.3456', '65.4321', 'SECRET', 'FACT', 'example', 'https:'];
+  // 987654 is what the picture is made from, whoever has it has the number as well
+  const secrets = ['987654', '424242', '1377', '12.3456', '65.4321', 'SECRET', 'FACT', 'example', 'https:'];
   const { ctx, state, wait, send } = table(['A', 'B'], strange);
   let revealed = 0;
   for (let i = 0; i < 4000 && state.phase !== 'end'; i++) {
     wait(250);
     const answered = state.phase === 'show' && state.step >= 1, tv = JSON.stringify(guess.screen(state, ctx));
     const phones = ['A', 'B'].map((p) => JSON.stringify(guess.phone(state, p, ctx)));
-    // The TV draws the things to count, so it knows how many. The phones do not.
-    phones.forEach((p) => expect(p).not.toContain('987654'));
     if (answered) { revealed++; continue; }
     for (const s of secrets) { if (!(s === 'example' && state.questions[state.at]!.kind === 'amount')) expect(tv).not.toContain(s); phones.forEach((p) => expect(p).not.toContain(s)); }
-    // What a phone gets to draw are places in the picture, one of them may be 137 by chance
-    phones.forEach((p) => expect(p.replace(/"at":\[\[.*?\]\]/, '')).not.toContain('137'));
+    // What is drawn are places in the picture, one of them may be 137 by chance
+    [tv, ...phones].forEach((p) => expect(p.replace(/"at":\[\[.*?\]\]/, '')).not.toContain('137'));
     // Nobody learns what the others have guessed before everybody is done
     if (state.phase === 'ask') {
       const value = state.questions[state.at]!.kind === 'place' ? { lat: 1.111, lon: 2.222 } : 1888;
@@ -422,6 +421,7 @@ test('a phone can show what is on the TV, as long as it is there, and never lear
     expect(String(phone!.picture)).toMatch(/^[0-9a-z]+$/);
   }
   const { views, wait, state } = look({ ...amount, what: 'geese', answer: 137, seed: 987_654 }), drawn = views()[1]!.drawn as { at: number[][] };
+  expect(views()[0]!.drawn).toBe(drawn);
   expect(Object.keys(drawn).sort()).toEqual(['at', 'size', 'what']);
   expect(drawn.at).toHaveLength(137);
   while (views()[0]!.visible) { expect(views()[1]!.drawn).toBe(drawn); wait(250); }

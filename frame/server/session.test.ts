@@ -42,7 +42,7 @@ test('two people with the same name are told apart, and a name is cleaned', () =
 });
 
 test('nobody has the figure of somebody else', () => {
-  const { session, join, say, leave, connect, now } = evening();
+  const { session, join, say, leave, pass, connect, now } = evening();
   const a = join('A'), b = join('B');
   expect(a.member.look).not.toBe(b.member.look);
   say(b.member, { t: 'look', look: a.member.look });
@@ -56,6 +56,7 @@ test('nobody has the figure of somebody else', () => {
   expect(new Set(session.members.map((m) => m.look)).size).toBe(4);
   expect(d.look).not.toBe('owl');
   leave(b.link);
+  pass(10_000);
   expect(join('B').member.look).toBe('frog');
 });
 
@@ -68,7 +69,11 @@ test('whoever comes back has the same seat, with the token or with the name', ()
   expect(session.resume(again.link, 'token2', now())).toBe(b.member);
   expect(again.state().session.you).toBe(b.member.id);
   leave(again.link);
+  // Another browser with the same name gets the seat, and a token of its own: the one before is no use any more
+  pass(10_000);
   expect(join('papa').member).toBe(b.member);
+  expect(b.member.token).not.toBe('token2');
+  expect(session.resume(connect().link, 'token2', now())).toBeNull();
   expect(session.members).toHaveLength(2);
   // Opened somewhere else: the old page is told, and its end does not matter any more
   const other = connect();
@@ -77,6 +82,17 @@ test('whoever comes back has the same seat, with the token or with the name', ()
   leave(a.link);
   expect(a.member.link).toBe(other.link);
   expect(session.resume(connect().link, 'nonsense', now())).toBeNull();
+});
+
+test('right after a phone has lost its line nobody else gets the seat with the name', () => {
+  const { session, join, leave, connect, pass, now } = evening(), a = join('Max');
+  join('Papa');
+  leave(a.link);
+  pass(5000);
+  const other = join('Max');
+  expect(other.member).not.toBe(a.member);
+  expect(other.member.name).toBe('Max 2');
+  expect(session.resume(connect().link, 'token1', now())).toBe(a.member);
 });
 
 test('while the host is gone the next one is it, and only the host may start', () => {
