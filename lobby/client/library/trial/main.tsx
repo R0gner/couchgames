@@ -15,7 +15,7 @@ import { comeBack, reduce } from './reduce';
 import { words, type ViewId } from './texts';
 import './style.css';
 
-interface Chosen { view?: ViewId; group?: GroupId; games?: number }
+interface Chosen { view?: ViewId; group?: GroupId; games?: number; last?: string }
 const VIEWS: readonly ViewId[] = ['tv', 'host', 'guest', 'laptop'];
 const GROUPS_FOR: Record<ViewId, readonly GroupId[]> = {
   tv: Object.keys(GROUPS) as GroupId[], host: ['couch', 'phones', 'mixed', 'eight'], guest: ['couch', 'phones', 'mixed', 'eight'], laptop: ['mixed'],
@@ -23,7 +23,7 @@ const GROUPS_FOR: Record<ViewId, readonly GroupId[]> = {
 /** #view=tv&group=couch&games=4, so that every screen has an address */
 function read(): Chosen {
   const p = new URLSearchParams(location.hash.slice(1)), view = VIEWS.find((v) => v === p.get('view')), group = view && GROUPS_FOR[view].find((g) => g === p.get('group')), games = Number(p.get('games'));
-  return { view, group, games: group && games >= 1 && games <= 100 ? games : undefined };
+  return { view, group, games: group && games >= 1 && games <= 100 ? games : undefined, last: p.get('last') || undefined };
 }
 const to = (c: Chosen): void => { location.hash = new URLSearchParams(Object.entries(c).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)])).toString(); };
 
@@ -47,8 +47,8 @@ function Playing({ state, game, onBack }: { state: State; game: string; onBack()
   return <div class="phone centered"><div class="message"><div class="trial-picture"><Picture game={g} /></div><div class="message-words"><h1>{t.begins(nameOf(g))}</h1><Button onClick={onBack}>{t.home}</Button></div></div></div>;
 }
 
-function Scene({ view, group, games }: Required<Chosen>) {
-  const [state, set] = useState(() => stateOf(group, games)), [playing, play] = useState<string | null>(null);
+function Scene({ view, group, games, last }: { view: ViewId; group: GroupId; games: number; last?: string }) {
+  const [state, set] = useState(() => stateOf(group, games, last ?? null)), [playing, play] = useState<string | null>(null);
   const device = view === 'laptop' ? 'laptop' : 'tv';
   const send = (want: Want): void => {
     set((s) => reduce({ ...s, back: false }, want, device, words().guest));
@@ -64,8 +64,8 @@ function Scene({ view, group, games }: Required<Chosen>) {
 function Trial() {
   const [chosen, set] = useState(read), [, again] = useState(0);
   useEffect(() => { const changed = () => set(read()); window.addEventListener('hashchange', changed); return () => window.removeEventListener('hashchange', changed); }, []);
-  const { view, group, games } = chosen;
-  if (view && group && games) return <Scene key={location.hash} view={view} group={group} games={games} />;
+  const { view, group, games, last } = chosen;
+  if (view && group && games) return <Scene key={location.hash} view={view} group={group} games={games} last={last} />;
   document.documentElement.classList.remove('tv');
   return <Choose key={location.hash} chosen={chosen} onLanguage={() => { show(change()); again((n) => n + 1); }} />;
 }

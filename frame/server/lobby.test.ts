@@ -64,3 +64,18 @@ test('a session in which nobody ever sat goes soon', () => {
   pass(62_000);
   expect(part.size).toBe(0);
 });
+
+test('who only offers seats that match where the device says it is', () => {
+  const { device, tv } = engine(), screen = tv('home'), { code } = screen;
+  screen.say({ t: 'sit', with: 'controller', pad: 0 });
+  const far = device('far');
+  far.say({ t: 'watch', code, far: true, name: 'Cem' });
+  const ask = (at?: string) => {
+    const phone = device('other');
+    phone.say({ t: 'who', code, ...(at ? { at } : {}) });
+    return phone.got.find((m) => m.t === 'who') as { t: 'who'; people: { id: string }[]; screen: boolean };
+  };
+  expect(ask()).toMatchObject({ screen: true, people: [{ id: 'p1' }] });
+  expect(ask('away')).toMatchObject({ screen: true, people: [] });
+  expect(ask('s2')).toMatchObject({ screen: true, people: [{ id: 'p2' }] });
+});

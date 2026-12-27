@@ -233,17 +233,23 @@ export const wrong = (page: Pick<Page, 'evaluate'>): Promise<string[]> => page.e
   }));
   // The name of a game stands in its box completely
   document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => { if (e.getBoundingClientRect().bottom > e.parentElement!.getBoundingClientRect().bottom + 6) out.push(`falls out of its box: ${name(e)}`); });
-  document.querySelectorAll('.lb-box > b, .lb-tile > b').forEach((e) => {
+  document.querySelectorAll('.lb-box > b, .lb-tile > b, .lb-tag, .lb-flag').forEach((e) => {
+    if (!e.firstChild || e.firstChild.nodeType !== 3) return;
     let from = 0;
     for (const word of e.textContent!.split(' ')) {
-      const range = document.createRange();
-      range.setStart(e.firstChild!, from);
-      range.setEnd(e.firstChild!, from += word.length);
-      from++;
-      if (range.getClientRects().length > 1) out.push(`breaks in a word: ${name(e)}`);
+      if (word) {
+        const range = document.createRange();
+        range.setStart(e.firstChild, from);
+        range.setEnd(e.firstChild, from + word.length);
+        if (range.getClientRects().length > 1) out.push(`breaks in a word: ${name(e)}`);
+      }
+      from += word.length + 1;
     }
   });
-  document.querySelectorAll('.lb-tag, .lb-flag').forEach((e) => { if (e.getBoundingClientRect().right > e.parentElement!.getBoundingClientRect().right) out.push(`wider than its box: ${name(e)}`); });
+  document.querySelectorAll('.lb-tag, .lb-flag').forEach((e) => {
+    const r = e.getBoundingClientRect(), p = e.parentElement!.getBoundingClientRect();
+    if (r.left < p.left - 0.5 || r.right > p.right + 0.5 || r.top < p.top - 0.5 || r.bottom > p.bottom + 0.5) out.push(`outside its box: ${name(e)}`);
+  });
   document.querySelectorAll('.lb-window, .lb-pic').forEach((e) => { if (e.getBoundingClientRect().height < (tv ? Math.min(h, w * 9 / 16) * 0.05 : 40)) out.push(`no picture left: ${name(e.parentElement!)} ${e.getBoundingClientRect().height}`); });
   return out;
 });

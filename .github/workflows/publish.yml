@@ -1,6 +1,6 @@
-# Every push to main goes to https://couchgames.maxkroner.de by itself, once the tests of exactly this commit are green.
-# If they have been green on a branch already they do not run again. Otherwise they run first, and without them there is
-# nothing to fetch. If one has failed by chance: "Re-run failed jobs", then it is published after that.
+# Every push to main goes to https://couchgames.maxkroner.de by itself, once the tests of this commit are green.
+# The tests run first, and without them there is nothing to fetch. If one has failed by chance: "Re-run failed jobs", then
+# it is published after that.
 #
 # GitHub only builds. The home server has no open port and no runner for this: it looks for finished builds once a
 # minute, checks on its own which workflow made them and who started it, and fetches the files. Its list of accounts
@@ -26,37 +26,15 @@ env:
   COUCH_BUILD: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
-  # Only a push into this repository counts. The run of a pull request may come from somebody else.
-  tested:
-    name: Is it green already?
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: read
-    outputs:
-      green: ${{ steps.look.outputs.green }}
-    steps:
-      - id: look
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" \
-            --jq "[.workflow_runs[] | select(.head_sha == \"$GITHUB_SHA\" and .event == \"push\" and .conclusion == \"success\") | .html_url] | first // empty") || runs=
-          echo "green=$([ -n "$runs" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "${runs:-Not tested yet, so the tests run first.}" >> "$GITHUB_STEP_SUMMARY"
-
   test:
     name: Test
-    needs: tested
-    if: ${{ !cancelled() && needs.tested.outputs.green != 'true' }}
     uses: ./.github/workflows/test.yml
 
   build:
     name: Build
-    needs: [tested, test]
-    # Without !cancelled() it would be skipped together with the tests
+    needs: [test]
     if: >-
-      ${{ !cancelled() && (needs.tested.outputs.green == 'true' || needs.test.result == 'success')
+      ${{ !cancelled() && needs.test.result == 'success'
       && contains(fromJSON('["R0gner", "BelixRogner"]'), github.triggering_actor) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

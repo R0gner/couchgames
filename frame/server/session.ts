@@ -394,20 +394,34 @@ export class Session {
     }
   }
 
-  /** Who sits there without a phone. Whoever has the code sees them on the TV as well. */
-  get phoneless(): Member[] { return this.members.filter((m) => !m.token); }
+  /** Who sits there without a phone, at the place that this device has said: at the screen for all, at one far screen, or nowhere if it is away. */
+  phoneless(at?: unknown): Member[] {
+    if (at === AWAY) return [];
+    const screen = typeof at === 'string' && at ? this.screens.get(at) : undefined;
+    if (typeof at === 'string' && at && !screen) return [];
+    return this.members.filter((m) => !m.token && m.held.some((h) => (screen?.far ? h.screen === screen.id : !this.screens.get(h.screen)?.far)));
+  }
 
   /** seat: of somebody without a phone, who gets this one. at: the screen whose code was scanned. */
   join(link: Link, wanted: unknown, token: string, now: number, look?: unknown, language?: unknown, seat?: unknown, at?: unknown): Member | 'full' {
     this.pass(now);
     // The first one is the host, and their language that of the group
     if (!this.members.length) this.speak(language);
-    const mine = this.phoneless.find((m) => m.id === seat), name = cleanName(wanted) || (mine?.name ?? textsIn[this.language].text.guest);
-    if (mine) { mine.token = token; this.personal(mine, { t: 'name', name }, false); return this.seat(mine, link, now); }
+    const mine = this.phoneless(at).find((m) => m.id === seat), name = cleanName(wanted) || (mine?.name ?? textsIn[this.language].text.guest);
+    if (mine) {
+      mine.token = token;
+      mine.at = typeof at === 'string' && this.screens.get(at) ? at : null;
+      this.personal(mine, { t: 'name', name }, false);
+      return this.seat(mine, link, now);
+    }
     // Scanned again with another browser: the same name takes its own seat back
     // The browser before has the seat no more, and for a moment nobody else gets it: it may only have lost its line
     const own = this.members.find((m) => m.token && !m.link && this.now - m.phoneGoneAt >= AGAIN_MS && m.name.toLowerCase() === name.toLowerCase());
-    if (own) { own.token = token; return this.seat(own, link, now); }
+    if (own) {
+      own.token = token;
+      if (!own.held.length) own.at = at === AWAY || (typeof at === 'string' && this.screens.get(at)) ? at as string : null;
+      return this.seat(own, link, now);
+    }
     const member = this.add(token, look);
     if (!member) return 'full';
     member.name = this.unique(name);
@@ -501,7 +515,7 @@ export class Session {
         if (!this.personal(m, msg, false)) return;
         break;
       case 'same': {
-        const other = this.phoneless.find((x) => x.id === msg.person);
+        const other = this.phoneless(m.held[0]?.screen ?? m.at ?? undefined).find((x) => x.id === msg.person);
         if (!other || this.visit) return;
         m.held = [...m.held, ...other.held];
         this.free(other);

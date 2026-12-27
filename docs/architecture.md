@@ -82,7 +82,7 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## Publishing
 
-`publish.yml` runs for every push to `main`. If the same commit is green on a branch already it builds at once, otherwise the tests run first. Only then there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
+`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
 
 ## Before the start
 

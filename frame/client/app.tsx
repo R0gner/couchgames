@@ -126,7 +126,7 @@ export function App() {
           setSession(null);
           // The round may still be there, only this seat is not: then they are asked again who they are
           const to = placeOf(location.hash);
-          if (coming && to.at === 'phone') { setUnclaimed(null); setMine(null); connect({ t: 'who', code: to.code }, true); return; }
+          if (coming && to.at === 'phone') { setUnclaimed(null); setMine(null); connect({ t: 'who', code: to.code, at: to.screen }, true); return; }
           setError(coming ? 'gone' : 'lost');
           return;
         }
@@ -144,7 +144,7 @@ export function App() {
   useFullScreen();
   useWarm(session && !session.visit ? session.framed.join() : '');
 
-  const ask = useCallback((code: string): void => { setUnclaimed(null); setMine(null); connect({ t: 'who', code }); }, [connect]);
+  const ask = useCallback((code: string, at?: string): void => { setUnclaimed(null); setMine(null); connect({ t: 'who', code, at }); }, [connect]);
   usePads(onTv && !!session, entered, connection);
 
   /** game: open on the shelf from the start */
@@ -157,7 +157,7 @@ export function App() {
       wanted.current = to.at === 'start' ? to.play : undefined;
       switch (to.at) {
         case 'tv': connect({ t: 'watch', code: to.code, far: to.far, screen: screenSecret() }); return;
-        case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); else ask(to.code); return;
+        case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); else ask(to.code, to.screen); return;
         // Opened the page again without the code: back to the seat of this evening
         case 'start':
           if (to.play && !isPhone()) { begin(to.play); return; }
@@ -210,7 +210,7 @@ export function App() {
     if (session.visit?.shown) return <Visit key={visitKey(session.visit)} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
     const all = {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
-      onLeave: () => { c.send({ t: 'leave' }); forget('seat'); setSession(null); ask(session.code); },
+      onLeave: () => { const screen = session.phones[session.you!] ?? undefined; c.send({ t: 'leave' }); forget('seat'); setSession(null); setPlace({ at: 'phone', code: session.code, screen }); ask(session.code, screen); },
     };
     return <>{session.framed.length ? <LobbyPhone {...all} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
   }
@@ -220,9 +220,8 @@ export function App() {
     if (!seat) { save('name', name); setFresh(true); }
     connect({ t: 'join', code, name, seat, at: place.at === 'phone' ? place.screen : undefined, look: load<string>('look') ?? undefined, language: device });
   };
-  if (code && place.at === 'phone' && place.typed && looked) return <><Near onNear={(near) => setPlace({ at: 'phone', code, screen: near ? undefined : AWAY })} />{lost}</>;
-  // Whoever is away does not sit at any screen
-  if (code && unclaimed!.length && !mine && !(place.at === 'phone' && place.screen === AWAY)) return (
+  if (code && place.at === 'phone' && place.typed && looked) return <><Near onNear={(near) => { const screen = near ? undefined : AWAY; setPlace({ at: 'phone', code, screen }); ask(code, screen); }} />{lost}</>;
+  if (code && unclaimed!.length && !mine) return (
     <><WhichOne title={text.whichOne} hint={text.whichHint} people={unclaimed!} onPick={(p) => { setMine(p); if (p.named) enter(code, p.name, p.id); }} other={text.iAmNew} onOther={() => setUnclaimed([])} />{lost}</>
   );
   return (
@@ -230,7 +229,7 @@ export function App() {
       <Join
         onLanguage={changeLanguage}
         code={code} wrong={error === 'notFound'} busy={busy}
-        onCode={(code) => { setAddress(`#${code}`); setPlace({ at: 'phone', code, typed: true }); ask(code); }}
+        onCode={(code) => { setAddress(`#${code}`); setPlace({ at: 'phone', code, typed: true }); ask(code, AWAY); }}
         onJoin={(code, name) => enter(code, name, mine?.id)}
         onNew={(name) => { setFresh(true); connect({ t: 'create', name, look: load<string>('look') ?? undefined, seen: load<string[]>('seen') ?? [], language: device }); }}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}

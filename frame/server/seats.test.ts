@@ -129,7 +129,7 @@ test('nobody speaks for somebody at another screen', () => {
 test('a phone is added to somebody who sits there already, and nobody loses a seat by it', () => {
   const { watch, join, session, connect } = evening(), tv = watch();
   tv.sit(0); tv.sit(1);
-  expect(session.phoneless.map((m) => m.id)).toEqual(['p1', 'p2']);
+  expect(session.phoneless().map((m) => m.id)).toEqual(['p1', 'p2']);
   const phone = join('Ada', 'p1');
   expect(phone.state()).toMatchObject({ you: 'p1', phones: { p1: null }, held: { p1: [{ with: 'controller' }] } });
   expect(phone.names()[0]).toBe('Ada');
@@ -260,6 +260,39 @@ test('somebody far away leaves with their own screen alone, and comes in again t
   expect(far.visit().seats).toHaveLength(1);
   tv.say({ t: 'out', visit: id, everybody: true });
   expect(tv.state().visit).toBeNull();
+});
+
+test('phoneless seats are only offered to devices at the same place, and returning players still find their seat', () => {
+  const { watch, join, gone, pass, session } = evening(), tv = watch(), far1 = watch(undefined, true), far2 = watch(undefined, true);
+  tv.sit(0);
+  far1.key();
+  far2.key();
+  // At the TV: only people at non-far screens
+  expect(session.phoneless().map((m) => m.id)).toEqual(['p1']);
+  expect(session.phoneless('s1').map((m) => m.id)).toEqual(['p1']);
+  // At each far screen: only people sitting at that screen
+  expect(session.phoneless('s2').map((m) => m.id)).toEqual(['p2']);
+  expect(session.phoneless('s3').map((m) => m.id)).toEqual(['p3']);
+  // Away or unknown screen: nobody
+  expect(session.phoneless('away')).toEqual([]);
+  expect(session.phoneless('s99')).toEqual([]);
+  // Cannot claim a far seat from home or while away
+  expect(join('Ada', 'p2').state().you).toBe('p4');
+  expect(join('Ben', 'p2', 'away').state().you).toBe('p5');
+  // Can claim a far seat when scanning that far screen
+  const cem = join('Cem', 'p2', 's2');
+  expect(cem.state().you).toBe('p2');
+  expect(cem.state().phones.p2).toBe('s2');
+  // A phone at home or away cannot merge a far seat with `same`
+  const homePhone = join('Dora');
+  homePhone.say({ t: 'same', person: 'p3' });
+  expect(tv.state().players.some((p) => p.id === 'p3')).toBe(true);
+  // Somebody who leaves and comes back with a new device still finds their own place by name
+  gone(homePhone.link);
+  pass(10_000);
+  const back = join('Dora', undefined, 'away');
+  expect(back.state().you).toBe(homePhone.member.id);
+  expect(back.state().phones[homePhone.member.id]).toBe('away');
 });
 
 test('a phone that has scanned the code of a far screen is there', () => {
