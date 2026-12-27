@@ -24,6 +24,15 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
   test(`an evening in English, phones in ${what}`, async ({ browser }) => {
     // There are no texts in French, so it is English
     const tv = await page(browser, 'fr-FR'), host = await page(browser, 'en-GB', size), guest = await page(browser, 'de-DE', size);
+    // The server says which games still ask in German. Here it is always this one, however much is translated.
+    await host.routeWebSocket(/\/ws$/, (ws) => {
+      const server = ws.connectToServer();
+      server.onMessage((data) => {
+        const m = JSON.parse(String(data)) as { session?: { otherwise: string[] } };
+        if (m.session) m.session.otherwise = ['guess'];
+        ws.send(JSON.stringify(m));
+      });
+    });
     await tv.goto('/');
     await expect(tv.getByRole('button', { name: 'New game' })).toBeVisible();
     expect(await lang(tv)).toBe('en');
@@ -45,7 +54,6 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
     await measure(guest, 'lobby');
     await shot(host, `en-${what}-lobby`);
     await host.getByRole('button', { name: 'Take a Guess' }).tap();
-    // Goes with the last translated question, see games/languages.test.ts
     await expect(host.getByText('The questions are still in German.')).toBeVisible();
     await measure(host, 'ready');
     await shot(host, `en-${what}-ready`);

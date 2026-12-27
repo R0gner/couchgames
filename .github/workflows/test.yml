@@ -12,10 +12,11 @@ on:
 permissions:
   contents: read
 
-# A new commit makes the run for the one before pointless. Called by publish.yml these are its event and branch.
+# On a branch that several agents push to, a run that has begun goes on to its end: otherwise none ever gets there. Of those
+# that wait only the newest stays. In a pull request a new commit ends the run before. Called by publish.yml these are its event and branch.
 concurrency:
   group: test-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   unit:
