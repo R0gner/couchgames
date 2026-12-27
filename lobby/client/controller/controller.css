@@ -5,7 +5,7 @@
 /* The screen of the phone does not turn: turned to the right, as somebody holds it who lays it on its left side */
 .pad-face.turned { left: 100%; transform: rotate(90deg); transform-origin: 0 0; }
 .pad-field, .pad-key { position: absolute; }
-.pad-field span { position: absolute; left: 20px; bottom: 14px; font-size: 20px; opacity: .6; }
+.pad-field span { position: absolute; left: 20px; right: 12px; bottom: 14px; font-size: 20px; line-height: 1.1; overflow-wrap: anywhere; opacity: .6; }
 .pad-key { padding: 4px; display: grid; }
 .pad-key span { display: grid; place-items: center; padding: 4px; border-radius: 18px; background: #3b2c47; font-size: 22px; line-height: 1.1; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
 .pad-key.hold span { background: var(--mine); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .32); }

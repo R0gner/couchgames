@@ -171,7 +171,7 @@ What the buttons are called is said by the game. Without `pad` there are eight w
 | `button` | Its index in the standard Gamepad, 0 to 16, each only once |
 | `name` | In English and German at least, up to 14 characters. A single word of up to 10 fits on every phone. |
 | `hold` | It is held, like a shield. A thumb between two such neighbours presses both, so one thumb can hold a shield and strike. |
-| `look` | Next to `rows`: a second stick in the lower half of the right side. The buttons share what is above it, so take one or two rows. |
+| `look` | Next to `rows`: a second stick in the lower half of the right side. What it does, in English and German at least, up to 20 characters: `{ "en": "Aim and shoot", "de": "Zielen und schießen" }`. With `true` it is called "Look around". The buttons share what is above it, so take one or two rows. |
 
 **Buttons or a second stick?** For a quick fight buttons, without `look`: two sticks leave no thumb for striking, and the buttons above the second one are half as high. Whoever has no second stick looks where they walk. `look` is for games in which aiming is what one does all the time. This was decided at the table, not yet by an evening with real thumbs.
 

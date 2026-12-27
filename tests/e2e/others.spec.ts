@@ -428,7 +428,7 @@ test('a game in which one aims all the time: two sticks and the buttons above th
   const now = (person: string) => inside(tv).evaluate((id) => { const m = (window as unknown as { heard: Record<string, Heard> }).heard[id as string]; return m && [m.axes, m.buttons.flatMap((b, i) => (b ? [i] : []))]; }, person);
   for (const [phone, person, turned] of [[ada, 'p1', false], [ben, 'p2', true]] as const) {
     await expect(phone.locator('.pad-stick')).toHaveCount(2);
-    await expect(phone.locator('.pad-field')).toHaveText(['Bewegen', 'Umsehen']);
+    await expect(phone.locator('.pad-field')).toHaveText(['Bewegen', 'Zielen und schießen']);
     await expect(phone.locator('.pad-key:not(.small)')).toHaveText(['Waffe 2', 'Hilfe', 'Spezial', 'Waffe 1', 'Nachladen', 'Merken']);
     expect(await wrong(phone)).toEqual([]);
     await shot(phone, `pad-look-${turned ? 'upright' : 'lying'}`);
@@ -452,5 +452,15 @@ test('a game in which one aims all the time: two sticks and the buttons above th
     await expect.poll(() => now(person)).toEqual([[1, 0, 0, -1], [7]]);
     for (const id of [1, 2, 3]) await f.lift(id);
     await expect.poll(() => now(person)).toEqual([[0, 0, 0, 0], []]);
+  }
+  // The name of the second stick also fits on the smallest phones, in one line and inside its field
+  for (const [phone, width, height] of [[ada, 640, 320], [ben, 360, 560]] as const) {
+    await phone.setViewportSize({ width, height });
+    await expect.poll(() => phone.locator('.pad-face').evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight])).toEqual([Math.max(width, height), Math.min(width, height)]);
+    expect(await phone.locator('.pad-field >> nth=1').evaluate((field: HTMLElement) => {
+      const name = field.firstElementChild as HTMLElement;
+      return { inside: name.offsetTop >= 0 && name.offsetLeft + name.scrollWidth <= field.clientWidth, line: name.offsetHeight < 30 };
+    })).toEqual({ inside: true, line: true });
+    expect(await wrong(phone)).toEqual([]);
   }
 });

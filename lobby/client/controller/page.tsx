@@ -129,6 +129,7 @@ export function PadPage({ session, me, send, listen }: PadPageProps) {
   useEffect(() => { if (asking) { fingers.current?.letGo(); sender.current?.set(REST); paint.current(); } }, [asking]);
 
   const names = new Map(pad?.rows.flat().map((b) => [b.button, pick(b.name, language())] as const));
+  const aims = typeof pad?.look === 'object' ? pick(pad.look, language()) : text.pad.look;
   const word = (b: number): string => names.get(b) ?? text.pad.buttons[b] ?? '';
   const key = (b: Place, small = '') => <div key={b.button} class={`pad-key ${small} ${b.hold ? 'hold' : ''}`} data-button={b.button} style={at(b)}><span>{small ? text.pad.menus[b.button] : word(b.button)}</span></div>;
   const out = (everybody: boolean): void => send({ t: 'out', visit: id, everybody });
@@ -139,7 +140,7 @@ export function PadPage({ session, me, send, listen }: PadPageProps) {
         {face && box && (
           <div class={`pad-face ${box.turned ? 'turned' : ''}`} style={{ width: `${box.width}px`, height: `${box.height}px` }}>
             <div class="pad-field" style={at(face.stick)}><span>{text.pad.move}</span></div>
-            {face.look && <div class="pad-field" style={at(face.look)}><span>{text.pad.look}</span></div>}
+            {face.look && <div class="pad-field" style={at(face.look)}><span>{aims}</span></div>}
             <div class="pad-stick" data-stick="left" style={{ ...RING(face.stick), '--reach': `${REACH}px` }}><i /></div>
             {face.look && <div class="pad-stick" data-stick="right" style={{ ...RING(face.look), '--reach': `${REACH}px` }}><i /></div>}
             {face.buttons.map((b) => key(b))}
