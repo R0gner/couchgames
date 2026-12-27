@@ -117,7 +117,7 @@ export class Session {
   private nextId = 1;
   /** Last time that somebody did something */
   private acted: number;
-  private emptyAt: number;
+  emptyAt: number;
   /** After a restart: who has to come back before the clock runs again */
   private awaited: { seats: PlayerId[]; screens: number } = { seats: [], screens: 0 };
   /** Something is different from what was written down the last time */
@@ -619,7 +619,7 @@ export class Session {
 
   // ---- what everybody sees
 
-  private get connected(): boolean { return this.screens.links.length > 0 || this.members.some((m) => m.link); }
+  get connected(): boolean { return this.screens.links.length > 0 || this.members.some((m) => m.link); }
   /** A phone that only answers questions may sleep for a moment, nobody presses anything there all the time */
   private here(m: Member): boolean {
     if (m.hiddenAt !== null && this.now - m.hiddenAt >= HIDDEN_MS && this.padOf(m)) return false;

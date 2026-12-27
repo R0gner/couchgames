@@ -1,5 +1,6 @@
 /** The server for games in rounds, at /ws?rounds. A room for every visit, opened by the first page that brings it. */
 import { Keeper } from '../../server/keep';
+import { Owners } from '../../server/limits';
 import type { House, Line, Link, Part } from '../../server/part';
 import type { Language } from '../../frame/content';
 import { isLanguage } from '../../frame/texts/language';
@@ -12,28 +13,30 @@ const languageOf = (wanted: string): Language => isLanguage(wanted) ? wanted : '
 const checked = (message: unknown) => (message && typeof message === 'object' ? fromLobby({ ...message, couchgames: CONTRACT }) : null);
 
 export function roundsPart(all: AllRounds, house: House): Part {
-  const keeper = new Keeper(roomsOf(all), house.folder, house.rules), rooms = keeper.load(house.now(), house.random);
+  const keeper = new Keeper(roomsOf(all), house.folder, house.rules), rooms = keeper.load(house.now(), house.random), owners = new Owners(rooms);
 
   /** The room of this visit, a new one if there is none yet */
-  function roomFor(start: Start, game: string): Room | RoundsError {
+  function roomFor(start: Start, game: string, address: string): Room | RoundsError {
     const there = rooms.get(start.visit);
     if (there) return there.game === game ? there : 'refused';
-    if (rooms.size >= house.most) return 'busy';
+    if (!owners.room(address) || rooms.size >= house.most) return 'busy';
     const room = new Room(start.visit, all[game]!, languageOf(start.shared), house.now(), house.random);
     rooms.set(start.visit, room);
+    owners.add(address, room);
     return room;
   }
 
-  function connect(link: Link, close: () => void): Line {
+  function connect(link: Link, close: () => void, address = ''): Line {
     let room: Room | null = null;
     const fail = (code: RoundsError): void => { link.send(JSON.stringify({ t: 'error', code, build: house.build } satisfies ToPage)); close(); };
     const enter = (m: Extract<FromPage, { t: 'enter' }>): void => {
       if (m.build !== house.build) { fail('version'); return; }
       const start = checked(m.start);
       if (start?.t !== 'start' || typeof m.game !== 'string' || !Object.prototype.hasOwnProperty.call(all, m.game)) { fail('refused'); return; }
-      const found = roomFor(start, m.game);
+      const found = roomFor(start, m.game, address);
       if (typeof found === 'string') { fail(found); return; }
-      if (!found.enter(link, start, m.seen, house.now())) { fail('refused'); return; }
+      const no = found.enter(link, start, m.seen, house.now());
+      if (no) { fail(no); return; }
       room = found;
     };
     return {

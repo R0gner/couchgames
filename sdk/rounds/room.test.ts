@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -21,10 +21,10 @@ const toy: Game<{ points: Record<string, number>; over: boolean; ticks: number; 
 };
 const all = { toy: { game: toy as Game, rounds: () => 2 } }, VISIT = 'visit-0123456789abcdef';
 
-let now = 0, folder = '', rules: Record<string, string> = { toy: 'a' };
-beforeEach(() => { now = 1_800_000_000_000; folder = mkdtempSync(join(tmpdir(), 'couch-')); rules = { toy: 'a' }; });
+let now = 0, most = 3, folder = '', rules: Record<string, string> = { toy: 'a' };
+beforeEach(() => { now = 1_800_000_000_000; folder = mkdtempSync(join(tmpdir(), 'couch-')); rules = { toy: 'a' }; most = 3; });
 afterEach(() => { rmSync(folder, { recursive: true }); });
-const house = (): House => ({ build: 'b', now: () => now, random: () => 0.5, folder, rules, most: 3 });
+const house = (): House => ({ build: 'b', now: () => now, random: () => 0.5, folder, rules, most });
 
 const person = (id: string, name: string, n: number): Person => ({ id, name, color: COLORS[n]!, figure: ['owl', 'cat', 'frog', 'dog', 'bear'][n]!, picture: 'data:image/none', here: true });
 const ADA = person('p1', 'Ada', 0), BEN = person('p2', 'Ben', 1), CEM = person('p3', 'Cem', 2);
@@ -34,10 +34,10 @@ const start = (role: Role, g: Group, seats: Seat[] = [], more: Partial<Start> = 
 
 function engine() {
   const part = roundsPart(all, house());
-  const device = () => {
+  const device = (address?: string) => {
     const got: ToPage[] = [];
     let closed = false;
-    const line: Line = part.connect({ send: (m) => { got.push(JSON.parse(m) as ToPage); } }, () => { closed = true; });
+    const line: Line = part.connect({ send: (m) => { got.push(JSON.parse(m) as ToPage); } }, () => { closed = true; }, address);
     const say = (m: Omit<FromPage, 'build'> & object) => line.message({ build: 'b', ...m });
     return {
       got, line, say, get closed() { return closed; }, get error() { return got.map((m) => (m.t === 'error' ? m.code : null)).pop() ?? null; },
@@ -108,18 +108,21 @@ test('people come and go in the middle, and an old list changes nothing', () => 
   const { device, tv, ada, ben } = visit(), cem = device();
   ada.say({ t: 'start' });
   cem.enter(start('phone', group(3, ADA, BEN, CEM), [seat('p3')]));
+  // Cem is new, so the list waits for somebody who was here before
+  expect(tv.state.session.players).toHaveLength(2);
+  ada.say({ t: 'group', group: group(3, ADA, BEN, CEM), seats: [seat('p1')] } as FromPage);
   cem.move('p3', 70);
   ben.say({ t: 'group', group: group(2, ADA, BEN), seats: [seat('p2')] } as FromPage);
   expect(tv.state).toMatchObject({ screen: { all: { p3: 70 } }, session: { players: [{}, {}, { name: 'Cem' }] } });
   // Ada goes, so Ben is the host
-  tv.say({ t: 'group', group: group(4, BEN, CEM), seats: [] } as FromPage);
+  ben.say({ t: 'group', group: group(4, BEN, CEM), seats: [seat('p2')] } as FromPage);
   expect(tv.state.session).toMatchObject({ host: 'p2', game: 'toy', players: [{ id: 'p2', color: 1 }, { id: 'p3', color: 2 }] });
   ada.move('p1', 'end');
   ada.say({ t: 'menu' });
   expect(tv.state.session).toMatchObject({ game: 'toy', over: false });
   expect(ada.state.phones).toEqual({});
   // Alone it does not go on
-  tv.say({ t: 'group', group: group(5, CEM), seats: [] } as FromPage);
+  cem.say({ t: 'group', group: group(5, CEM), seats: [seat('p3')] } as FromPage);
   expect(tv.state.session.game).toBeNull();
   cem.say({ t: 'start' });
   expect(tv.state.session.game).toBeNull();
@@ -152,6 +155,7 @@ test('several screens, and somebody far away who has the picture and their own v
   const { device, tv, ada } = visit(), laptop = device(), far = device();
   laptop.enter(start('screen', group(2, ADA, BEN, CEM)));
   far.enter(start('own', group(2, ADA, BEN, CEM), [{ ...seat('p3'), input: 'touch' }], { mode: 'own' }));
+  ada.say({ t: 'group', group: group(2, ADA, BEN, CEM), seats: [seat('p1')] } as FromPage);
   ada.say({ t: 'start' });
   far.move('p3', 40);
   expect(far.state).toMatchObject({ screen: { all: { p3: 40 } }, phones: { p3: { mine: 40 } } });
@@ -229,4 +233,98 @@ test('a visit that everybody has left is gone after a while, also from the disk'
   expect(part.size).toBe(0);
   part.save(false);
   expect(readFileSync(join(folder, 'rooms.json'), 'utf8')).not.toContain('Ada');
+});
+
+const names = (d: { state: State }) => d.state.session.players.map((p) => p.name);
+const list = (d: { say(m: FromPage): void }, g: Group, ...seats: Seat[]) => d.say({ t: 'group', group: g, seats } as FromPage);
+test('a newer list counts from somebody who was here before, not from a device without a seat', () => {
+  const { device, tv, ada } = visit(), other = device();
+  list(tv, group(9, CEM));
+  other.enter(start('phone', group(99, CEM), [seat('p3')]));
+  expect(names(tv)).toEqual(['Ada', 'Ben']);
+  other.say({ t: 'start' });
+  expect(tv.state.session.game).toBeNull();
+  expect(other.state.phones).toEqual({});
+  list(ada, group(100, ADA, BEN, CEM), seat('p1'));
+  expect(names(tv)).toEqual(['Ada', 'Ben', 'Cem']);
+});
+
+test('with nobody there who has a seat, the list of the TV counts', () => {
+  const { tv, ada, ben, device } = visit(), cem = device();
+  list(tv, group(2, ADA, CEM));
+  cem.enter(start('phone', group(2, ADA, CEM), [seat('p3')]));
+  ada.line.closed();
+  expect(names(tv)).toEqual(['Ada', 'Ben']);
+  ben.line.closed();
+  expect(names(tv)).toEqual(['Ada', 'Cem']);
+  cem.move('p3', 1);
+  expect(tv.state.session.players[1]!.here).toBe(true);
+});
+
+test('whoever has left does not come back with an older list, and their id stays theirs', () => {
+  const { tv, ada, ben, device } = visit(), again = device(), other = device();
+  list(ada, group(2, ADA), seat('p1'));
+  expect(names(tv)).toEqual(['Ada']);
+  list(ben, group(1, ADA, BEN), seat('p2'));
+  again.enter(start('phone', group(3, ADA, BEN), [seat('p2')]));
+  expect(names(tv)).toEqual(['Ada']);
+  other.enter(start('phone', group(2, ADA), [seat('p2', 'another-key-0123456789')]));
+  expect(other.error).toBe('refused');
+  list(ada, group(4, ADA, BEN), seat('p1'));
+  expect(names(tv)).toEqual(['Ada', 'Ben']);
+  expect(again.state.phones).toHaveProperty('p2');
+});
+
+test('the keys of those who have left are kept over a restart, also from a file that has them with the people', () => {
+  const { part, ada } = visit(), file = join(folder, 'rooms.json');
+  list(ada, group(2, ADA), seat('p1'));
+  part.save(true);
+  const refused = (id: string) => { const d = engine().device(); d.enter(start('phone', group(2, ADA), [seat(id, 'another-key-0123456789')])); return d.error; };
+  expect(refused('p2')).toBe('refused');
+  const text = readFileSync(file, 'utf8'), old = JSON.parse(text, (_, v) => {
+    if (!v?.keys || !Array.isArray(v.members)) return v;
+    const { keys, ...rest } = v;
+    return { ...rest, members: v.members.map((m: { id: string }) => ({ ...m, key: keys[m.id] ?? null })) };
+  });
+  expect(JSON.stringify(old)).not.toContain('"keys"');
+  writeFileSync(file, JSON.stringify(old));
+  expect(refused('p1')).toBe('refused');
+});
+
+test('a visit takes a limited number of different people', () => {
+  const { ada, device } = visit();
+  let error: string | null = null, n = 2;
+  for (; n < 100 && !error; n++) {
+    list(ada, group(n, ADA, person(`x${n}`, 'X', 2)), seat('p1'));
+    const d = device();
+    d.enter(start('phone', group(n, ADA, person(`x${n}`, 'X', 2)), [seat(`x${n}`)]));
+    error = d.error;
+    d.line.closed();
+  }
+  expect([error, n]).toEqual(['busy', 65]);
+});
+
+test('a room where nobody has played goes soon, one with a standing stays', () => {
+  const { part, tv, ada, ben, pass } = visit(), leave = (...all: { line: Line }[]) => all.forEach((d) => d.line.closed());
+  leave(tv, ada, ben);
+  pass(50_000);
+  expect(part.size).toBe(1);
+  pass(20_000);
+  expect(part.size).toBe(0);
+  const next = visit();
+  next.ada.say({ t: 'start' }); next.ada.move('p1', 'end');
+  leave(next.tv, next.ada, next.ben);
+  next.pass(40 * 60_000);
+  expect(next.part.size).toBe(1);
+});
+
+test('one address has a limited number of rooms, the one left longest ago makes room', () => {
+  most = 50;
+  const { device, part } = engine(), open = (n: number, address: string) => { const d = device(address); d.enter(start('screen', group(1, ADA, BEN), [], { visit: `${VISIT}-${n}` })); return d; };
+  const mine = [1, 2, 3, 4, 5].map((n) => open(n, 'a'));
+  expect(open(6, 'a').error).toBe('busy');
+  expect(open(1, 'a').error).toBeNull();
+  expect(open(7, 'b').error).toBeNull();
+  mine[2]!.line.closed();
+  expect([open(8, 'a').error, open(9, 'a').error, part.size]).toEqual([null, 'busy', 6]);
 });

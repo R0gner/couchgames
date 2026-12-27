@@ -7,7 +7,8 @@ export interface Line {
   closed(): void;
 }
 export interface Part {
-  connect(link: Link, close: () => void): Line;
+  /** address: of the household. Empty for whoever has no limits. */
+  connect(link: Link, close: () => void, address?: string): Line;
   /** About four times per second */
   tick(): void;
   /** stopping: whoever is here now is expected back */

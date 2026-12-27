@@ -7,7 +7,7 @@ import { lobbyPart } from '../frame/server/lobby';
 import { frames, games, rounds } from '../games/index';
 import { elsewhere, list } from '../lobby/list';
 import { roundsPart } from '../sdk/rounds/server';
-import { Talk } from './limits';
+import { Talk, household, limited } from './limits';
 import type { House, Link } from './part';
 
 declare const __BUILD__: string;
@@ -54,12 +54,12 @@ const alive = new WeakSet<WebSocket>();
 
 wss.on('connection', (ws, req) => {
   // Caddy replaces this header with the real address, clients cannot fake it there
-  const address = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress).split(',')[0]!.trim();
+  const address = household(String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress).split(',')[0]!.trim());
   const open = (perAddress.get(address) ?? 0) + 1;
   perAddress.set(address, open);
 
   const link: Link = { send: (d) => { if (ws.readyState === ws.OPEN) ws.send(d); } };
-  const line = (/\?rounds$/.test(req.url ?? '') ? engine : lobby).connect(link, () => ws.close());
+  const line = (/\?rounds$/.test(req.url ?? '') ? engine : lobby).connect(link, () => ws.close(), limited(address));
   const talk = new Talk(Date.now());
 
   ws.on('close', () => {

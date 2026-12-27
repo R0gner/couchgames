@@ -92,6 +92,8 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
 
   // Opa comes in the middle, and gets the same thing to paint
   const four = group(2, 0, 1, 2, 3), opa = await device(browser, 'painter', visit, four, 3);
+  // The lobby tells everybody
+  for (const [i, d] of all.entries()) await d.group(four, [seat(i)]);
   await opa.frame().locator('.mw-easel').waitFor();
   await expect(tv.frame().locator('[data-player]')).toHaveCount(4);
   // Papa goes. The lobby takes his page away and tells the others.
@@ -101,6 +103,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await papa.page.close();
   const left = group(3, 0, 1, 3), here = [max, ute, opa];
   await tv.group(left, []);
+  for (const [d, who] of [[max, 0], [ute, 1], [opa, 3]] as const) await d.group(left, [seat(who)]);
   await expect(tv.frame().locator('[data-player]')).toHaveCount(3);
   await paint(max);
   await paint(opa);

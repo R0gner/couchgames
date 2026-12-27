@@ -1,6 +1,7 @@
 /** The server of the lobby, at /ws: sessions with a code of four letters. Until the games have moved (#26) it plays them as well. */
 import { randomBytes, randomInt } from 'node:crypto';
 import { Keeper } from '../../server/keep';
+import { Owners, WrongCodes } from '../../server/limits';
 import type { House, Line, Link, Part } from '../../server/part';
 import type { Description } from '../../sdk/contract';
 import type { Games } from '../../sdk/rounds/play';
@@ -10,6 +11,7 @@ import { Session, sessionsOf, type Member } from './session';
 /** frames: the games that are played in a frame, by id. all: every game that stands in the library. */
 export function lobbyPart(games: Games, frames: readonly string[], all: readonly Description[], house: House): Part {
   const keeper = new Keeper(sessionsOf(games, frames, all), house.folder, house.rules), sessions = keeper.load(house.now(), house.random);
+  const owners = new Owners(sessions), wrong = new WrongCodes();
 
   function newCode(): string {
     for (;;) {
@@ -23,7 +25,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
   /** In a new session there is always room */
   const seated = (m: Member | 'full'): Member | null => (m === 'full' ? null : m);
 
-  function connect(link: Link, close: () => void): Line {
+  function connect(link: Link, close: () => void, address = ''): Line {
     let session: Session | null = null, member: Member | null = null, misses = 0;
     const fail = (code: ErrorCode) => link.send(JSON.stringify({ t: 'error', code, build: house.build }));
 
@@ -32,11 +34,12 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
       if (msg.build !== house.build) { fail('version'); return; }
       switch (msg.t) {
         case 'create': {
-          if (sessions.size >= house.most) { fail('busy'); return; }
+          if (!owners.room(address) || sessions.size >= house.most) { fail('busy'); return; }
           const code = newCode();
           session = new Session(code, games, now, house.random, frames, all);
           if (msg.old === true) session.inTheOldWay();
           sessions.set(code, session);
+          owners.add(address, session);
           session.remember(msg.seen);
           session.speak(msg.language);
           if (msg.name) member = seated(session.join(link, msg.name, newToken(), now, msg.look, msg.language)); else session.watch(link, now, false, msg.screen);
@@ -48,8 +51,9 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           return;
         }
         default: {
-          const target = sessions.get(normalizeCode(String(msg.code)));
-          if (!target) { fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
+          if (wrong.tooMany(address, now)) { fail('busy'); return; }
+          const code = normalizeCode(String(msg.code)), target = sessions.get(code);
+          if (!target) { wrong.add(address, code, now); fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
           if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless.map(({ id, name, color, look, named }) => ({ id, name, color, look, named })), screen: target.lookedAt } satisfies ServerMessage)); return; }
           if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name); return; }
           const joined = target.join(link, msg.name, newToken(), now, msg.look, msg.language, msg.seat, msg.at);
@@ -79,6 +83,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
     connect,
     tick() {
       const now = house.now();
+      wrong.tidy(now);
       for (const [code, session] of sessions) {
         try { session.tick(now); } catch (e) { console.error('a session failed', e); }
         if (session.dead) sessions.delete(code);

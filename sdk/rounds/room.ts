@@ -23,9 +23,12 @@ export interface Rounds {
 }
 export type AllRounds = Readonly<Record<string, Rounds>>;
 
-interface Member { id: PlayerId; name: string; color: number; look: FigureId; key: string | null; goneAt: number }
-/** screen: shows the picture for all. seats: who sits here. Nothing says that a device has only one of the two. */
-interface Device { screen: boolean; seats: PlayerId[] }
+interface Member { id: PlayerId; name: string; color: number; look: FigureId; goneAt: number }
+/**
+ * screen: shows the picture for all. brought: what the lobby has told it last. seats: who of those there sits here, as far as they are
+ * in the newest list. Nothing says that a device has only one of screen and seats.
+ */
+interface Device { screen: boolean; brought: { group: Group; seats: readonly Seat[] }; seats: PlayerId[] }
 
 export interface SavedRoom {
   visit: string;
@@ -36,7 +39,10 @@ export interface SavedRoom {
   emptyAt: number;
   revision: number;
   host: PlayerId;
-  members: (Member & { here: boolean })[];
+  /** key: only in files from before `keys` */
+  members: (Member & { here: boolean; key?: string | null })[];
+  /** Of everybody who was ever here */
+  keys?: Record<PlayerId, string>;
   screens: number;
   /** Points over all matches, also of those who have left */
   standing: Record<PlayerId, number>;
@@ -47,11 +53,17 @@ export interface SavedRoom {
 
 /** A phone that sleeps for a moment is not gone yet, and a new one needs a moment to load */
 const HERE_MS = 6000;
+/** A room where nobody has played yet has nothing to lose: whoever comes back opens it again */
+const UNUSED_MS = 60_000;
+/** So many different people in one visit. Their keys count for as long as the room is there. */
+const MOST_KNOWN = 64;
 const EMPTY_MS = 45 * 60_000, IDLE_MS = 12 * 3600_000, PLAYING_MS = 20 * 60_000;
 const check = (right: boolean): void => { if (!right) throw new Error('not a room'); };
 
 export class Room {
   private members: Member[] = [];
+  /** Of everybody who ever sat here: an id belongs to the first key that came with it */
+  private readonly keys = new Map<PlayerId, string>();
   private readonly devices = new Map<Link, Device>();
   private readonly last = new Map<Link, string>();
   private clock: Clock;
@@ -62,7 +74,7 @@ export class Room {
   private played = 0;
   private result: Result | null = null;
   private acted: number;
-  private emptyAt: number;
+  emptyAt: number;
   /** After a restart: who has to come back before the clock runs again */
   private awaited: { seats: PlayerId[]; screens: number } = { seats: [], screens: 0 };
   changed = true;
@@ -73,15 +85,15 @@ export class Room {
     this.acted = this.emptyAt = now;
   }
   private get now(): number { return this.clock.now; }
+  get connected(): boolean { return this.devices.size > 0; }
   get game(): string { return this.rounds.game.id; }
 
   // ---- over a restart of the server
 
   save(): SavedRoom {
-    const connected = this.devices.size > 0;
     return {
-      visit: this.visit, game: this.game, language: this.language, now: this.now, acted: this.acted, emptyAt: connected ? this.now : this.emptyAt, revision: this.revision, host: this.host,
-      members: this.members.map((m) => ({ ...m, here: this.at(m.id), goneAt: this.at(m.id) ? this.now : m.goneAt })),
+      visit: this.visit, game: this.game, language: this.language, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, revision: this.revision, host: this.host,
+      members: this.members.map((m) => ({ ...m, here: this.at(m.id), goneAt: this.at(m.id) ? this.now : m.goneAt })), keys: Object.fromEntries(this.keys),
       screens: this.screens, standing: this.standing, played: this.played, result: this.result, play: this.play.save(),
     };
   }
@@ -96,9 +108,12 @@ export class Room {
     room.acted = saved.acted - gone;
     room.emptyAt = saved.emptyAt - gone;
     for (const m of saved.members) {
-      check(!!m && typeof m.id === 'string' && cleanName(m.name) !== '' && Number.isInteger(m.color) && isFigure(m.look) && (m.key === null || typeof m.key === 'string') && Number.isFinite(m.goneAt));
-      room.members.push({ id: m.id, name: m.name, color: m.color, look: m.look, key: m.key, goneAt: m.here ? saved.now : m.goneAt - gone });
+      check(!!m && typeof m.id === 'string' && cleanName(m.name) !== '' && Number.isInteger(m.color) && isFigure(m.look) && (m.key == null || typeof m.key === 'string') && Number.isFinite(m.goneAt));
+      room.members.push({ id: m.id, name: m.name, color: m.color, look: m.look, goneAt: m.here ? saved.now : m.goneAt - gone });
     }
+    const keys = Object.entries(saved.keys ?? Object.fromEntries(saved.members.flatMap((m) => (m.key ? [[m.id, m.key]] : []))));
+    check(keys.every(([, key]) => typeof key === 'string'));
+    for (const [id, key] of keys) room.keys.set(id, key as string);
     Object.assign(room, { revision: saved.revision, host: saved.host, standing: { ...saved.standing }, played: saved.played });
     room.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     room.play = Play.restore(saved.play, { [saved.game]: all[saved.game]!.game }, random, sameRules, room.situation());
@@ -113,25 +128,55 @@ export class Room {
 
   // ---- who is there
 
-  /** A device brings what the lobby has told it. False if somebody claims a seat that belongs to somebody else. */
-  enter(link: Link, start: Start, seen: unknown, now: number): boolean {
+  /** A device brings what the lobby has told it. Null if it is in, otherwise why not: somebody claims a seat that belongs to somebody else. */
+  enter(link: Link, start: Start, seen: unknown, now: number): 'refused' | 'busy' | null {
     this.pass(now);
-    this.bring(start.group);
-    const seats = this.claim(start.seats);
-    if (!seats) return false;
+    const no = this.against(start.seats);
+    if (no) return no;
     // `own`: somebody without the common screen in front of them needs both, the picture for all and their own view
     const screen = start.role !== 'phone';
     if (screen) this.play.remember(seen);
-    this.devices.set(link, { screen, seats });
+    this.devices.set(link, { screen, brought: { group: start.group, seats: start.seats }, seats: [] });
+    this.settle();
     // Only now: they may be the last one that everything is standing still for
     this.pass(now);
     this.touch();
-    return true;
+    return null;
+  }
+  private against(seats: readonly Seat[]): 'refused' | 'busy' | null {
+    if (seats.some((s) => (this.keys.get(s.person) ?? s.key) !== s.key)) return 'refused';
+    return this.keys.size + seats.filter((s) => !this.keys.has(s.person)).length > MOST_KNOWN ? 'busy' : null;
   }
 
-  /** Every device brings the list, at different times. The highest revision is right. */
+  /**
+   * Which list counts, and who sits where. A newer list only counts from a device of somebody who was here before and is in the one
+   * before it, as long as there is one. Everything else waits: whoever is new sits down as soon as such a list has them, and
+   * whoever has left does not come back with an old one.
+   */
+  private settle(): void {
+    const before = this.members.filter((m) => this.at(m.id));
+    const known = ({ brought }: Device): boolean => brought.seats.some((s) => this.keys.get(s.person) === s.key && this.members.some((m) => m.id === s.person));
+    for (;;) {
+      const all = Array.from(this.devices.values()), trusted = all.filter(known);
+      const next = (trusted.length ? trusted : all).sort((a, b) => b.brought.group.revision - a.brought.group.revision)[0];
+      if (!next || next.brought.group.revision <= this.revision) break;
+      this.bring(next.brought.group);
+      this.sit();
+    }
+    this.sit();
+    for (const { id } of before) { const m = this.members.find((x) => x.id === id); if (m && !this.at(id)) m.goneAt = this.now; }
+  }
+  /** The first key that comes with a person is theirs for the whole visit */
+  private sit(): void {
+    for (const device of this.devices.values()) {
+      device.seats = device.brought.seats.filter((s) => this.members.some((m) => m.id === s.person) && (this.keys.get(s.person) ?? s.key) === s.key).map((s) => {
+        this.keys.set(s.person, s.key);
+        return s.person;
+      });
+    }
+  }
+
   private bring({ revision, host, people }: Group): void {
-    if (revision <= this.revision) return;
     this.revision = revision;
     this.host = host;
     const before = this.members;
@@ -141,7 +186,7 @@ export class Room {
     people.forEach((p, i) => {
       const was = before.find((m) => m.id === p.id);
       const color = this.free(colors[i]!, colors, COLORS.map((_, n) => n), (m) => m.color), look = this.free(looks[i] as FigureId, looks, FIGURES, (m) => m.look);
-      this.members.push({ id: p.id, name: cleanName(p.name) || p.id, color, look, key: was?.key ?? null, goneAt: was?.goneAt ?? this.now });
+      this.members.push({ id: p.id, name: cleanName(p.name) || p.id, color, look, goneAt: was?.goneAt ?? this.now });
     });
     // With too few the match cannot go on
     if (this.play.id && !this.play.over && people.length < this.rounds.game.players.min) this.play.end();
@@ -154,14 +199,6 @@ export class Room {
     return all.find((x) => !taken.includes(x) && !others.includes(x)) ?? all.find((x) => !taken.includes(x)) ?? all[0]!;
   }
 
-  /** The first key that comes with a person is theirs for the whole visit */
-  private claim(seats: readonly Seat[]): PlayerId[] | null {
-    const mine = seats.map((s) => ({ s, m: this.members.find((m) => m.id === s.person) })).filter((x) => x.m);
-    if (mine.some(({ s, m }) => m!.key !== null && m!.key !== s.key)) return null;
-    for (const { s, m } of mine) m!.key = s.key;
-    return mine.map(({ m }) => m!.id);
-  }
-
   disconnect(link: Link, now: number): void {
     this.pass(now);
     const device = this.devices.get(link);
@@ -169,6 +206,8 @@ export class Room {
     this.devices.delete(link);
     this.last.delete(link);
     for (const m of this.members) if (device.seats.includes(m.id) && !this.at(m.id)) m.goneAt = this.now;
+    // Somebody else may be the one whose list counts now
+    this.settle();
     if (!this.devices.size) this.emptyAt = this.now;
     this.changed = true;
     this.update();
@@ -182,13 +221,11 @@ export class Room {
     if (!device) return;
     const host = device.seats.includes(this.host);
     switch (message.t) {
-      case 'group': {
-        this.bring(message.group);
-        const seats = this.claim(message.seats), before = device.seats;
-        if (seats) device.seats = seats;
-        for (const m of this.members) if (before.includes(m.id) && !this.at(m.id)) m.goneAt = this.now;
+      case 'group':
+        if (this.against(message.seats)) return;
+        device.brought = { group: message.group, seats: message.seats };
+        this.settle();
         break;
-      }
       case 'start':
         if (!host || !this.play.start(this.game, message.option, this.situation())) return;
         this.result = null;
@@ -228,7 +265,7 @@ export class Room {
   private at(id: PlayerId): boolean { return Array.from(this.devices.values()).some((d) => d.seats.includes(id)); }
   private here(m: Member): boolean { return this.at(m.id) || this.now - m.goneAt < HERE_MS; }
   get playing(): boolean { return this.devices.size > 0 && this.members.length > 0 && this.now - this.acted < PLAYING_MS; }
-  get dead(): boolean { return this.now - this.acted > IDLE_MS || (!this.devices.size && this.now - this.emptyAt > EMPTY_MS); }
+  get dead(): boolean { return this.now - this.acted > IDLE_MS || (!this.connected && this.now - this.emptyAt > (this.play.id || this.played ? EMPTY_MS : UNUSED_MS)); }
 
   private situation(): Situation {
     return { now: this.now, host: this.host, language: this.language, players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m) })) };
