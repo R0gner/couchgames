@@ -40,6 +40,8 @@ export interface State {
   address: string;
   /** What is in the QR code */
   link: string;
+  /** For somebody who is somewhere else */
+  awayLink: string;
 }
 
 export type Want =

@@ -166,7 +166,7 @@ test('near or away can be changed, and a link can say it', async ({ browser }) =
   await page.getByRole('button', { name: 'Mitspielen' }).tap();
   await page.locator('.figures .mine').tap();
   await expect(tv.locator('.lb-room')).toHaveCount(2);
-  await page.getByRole('button', { name: 'Figur, Name, Sprache' }).tap();
+  await page.getByRole('button', { name: 'Über mich' }).tap();
   expect(await wrong(page)).toEqual([]);
   await shot(page, 'own-myself');
   await page.getByRole('button', { name: 'Ich sehe den Bildschirm' }).tap();
@@ -236,3 +236,45 @@ for (const [width, height, name] of [[360, 560, 'upright'], [640, 320, 'lying'],
     expect(problems).toEqual([]);
   });
 }
+
+test('the link for somebody far away: shared by a phone, copied on a TV, and opened on a laptop and on a phone', async ({ browser }) => {
+  const tvContext = await browser.newContext({ viewport: { width: 1280, height: 720 }, permissions: ['clipboard-read', 'clipboard-write'] }), tv = listen(await tvContext.newPage());
+  await tv.goto('/');
+  await tv.getByRole('button', { name: 'Neue Runde' }).click();
+  const code = (await tv.locator('.lb-code').first().textContent())!, link = `${new URL(tv.url()).origin}/#${code}.away`;
+  // Nobody is there yet
+  await tv.locator('.lb-more').first().click();
+  await tv.getByRole('button', { name: 'Link an jemand weit weg schicken' }).click();
+  await expect(tv.getByRole('button', { name: 'Link ist kopiert' })).toBeVisible();
+  expect(await tv.evaluate(() => navigator.clipboard.readText())).toBe(`Du bist zu Couchgames eingeladen. Öffne den Link und spiel mit:\n${link}`);
+  expect(await wrong(tv)).toEqual([]);
+  await shot(tv, 'link-tv');
+
+  for (const [name, width, height] of [['Ada', 360, 560], ['Ben', 640, 320]] as const) {
+    const phone = await join(browser, code, name, width, height);
+    await phone.evaluate(() => { const w = window as unknown as { shared: unknown[] }; w.shared = []; Object.defineProperty(navigator, 'share', { configurable: true, value: async (what: unknown) => { w.shared.push(what); } }); });
+    if (name === 'Ada') { await phone.getByRole('button', { name: 'Einladen' }).tap(); await expect(phone.locator('.lb-invite')).toBeVisible(); }
+    expect(await wrong(phone)).toEqual([]);
+    await shot(phone, `link-${name}`);
+    await phone.getByRole('button', { name: /^Link .*schicken$/ }).tap();
+    await expect.poll(() => phone.evaluate(() => (window as unknown as { shared: unknown[] }).shared)).toEqual([{ text: `${name} lädt dich zu Couchgames ein. Öffne den Link und spiel mit:`, url: link }]);
+    // Without it, and without a clipboard, the code is left
+    await phone.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined }); Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.execCommand = () => false; });
+    await phone.getByRole('button', { name: /^Link .*schicken$/ }).tap();
+    await expect(phone.getByRole('button', { name: `Sag den Code: ${code}` })).toBeVisible();
+    expect(await wrong(phone)).toEqual([]);
+  }
+
+  const laptop = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
+  await laptop.goto(link);
+  await laptop.getByRole('button', { name: 'Nur mit diesem Computer' }).click();
+  await laptop.locator('#name').fill('Cem');
+  await laptop.keyboard.press('Enter');
+  await expect(tv.locator('.lb-seat', { hasText: 'Cem' })).toBeVisible();
+  const phone = listen(await (await phoneContext(browser, 360, 560)).newPage());
+  await phone.goto(link);
+  await phone.locator('#name').fill('Dora');
+  await phone.getByRole('button', { name: 'Mitspielen' }).tap();
+  await expect(tv.locator('.lb-seat', { hasText: 'Dora' })).toBeVisible();
+  expect(problems).toEqual([]);
+});

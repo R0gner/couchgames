@@ -25,13 +25,17 @@ import { Backdrop, StartTv, Tv } from './tv';
 import { Visit } from './visit';
 import { useWarm } from './warm';
 
-type Place = { at: 'start'; /** The game whose page has sent them here */ play?: string } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string; /** The screen whose code was scanned, if it is not the one for all, or AWAY */ screen?: string; /** Not scanned, so nobody knows where they are */ typed?: boolean };
+type Place = { at: 'start'; /** The game whose page has sent them here */ play?: string; /** The code of a link for somebody far away, opened on a laptop */ invited?: string } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string; /** The screen whose code was scanned, if it is not the one for all, or AWAY */ screen?: string; /** Not scanned, so nobody knows where they are */ typed?: boolean };
+
+/** By fingers, so there is no keyboard to play with */
+const isHeld = () => !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
 const placeOf = (address: string): Place => {
   if (/^#\/?test\/?$/i.test(address)) return { at: 'test' };
   const play = /^#play=([a-z0-9-]+)$/.exec(address)?.[1];
   if (play) return { at: 'start', play: gameOf(play) && play };
   const scanned = /^#([a-z]{4})\.(s\d+|away)$/i.exec(address);
+  if (scanned && scanned[2]!.toLowerCase() === AWAY && !isHeld()) return { at: 'start', invited: normalizeCode(scanned[1]!) };
   if (scanned) return { at: 'phone', code: normalizeCode(scanned[1]!), screen: scanned[2]!.toLowerCase() };
   const kind = /^#(tv|far)-/i.exec(address)?.[1]?.toLowerCase(), code = normalizeCode(address.replace(/^#((tv|far)-)?/i, ''));
   if (code.length !== 4) return { at: 'start' };
@@ -42,7 +46,7 @@ const visitKey = ({ id, own }: VisitView): string => `${id}${own}`;
 const setAddress = (hash: string) => history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
 
 /** A phone or a tablet that is held, no TV and no laptop */
-const isPhone = () => Math.min(screen.width, screen.height) < 700 && !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+const isPhone = () => Math.min(screen.width, screen.height) < 700 && isHeld();
 
 /** Trying out what games are made of, without a session. Nothing links here. */
 function TrialPage() {
@@ -195,7 +199,7 @@ export function App() {
   const c = connection.current;
   if (onTv) {
     if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
-    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={begin}
+    if (place.at === 'start') return <StartTv busy={busy} invited={place.invited} onLanguage={changeLanguage} onNew={begin}
       onFar={(code, name) => connect({ t: 'watch', code, far: true, screen: screenSecret(), name })} onPhone={() => setPhone(true)} />;
     if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
     if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;

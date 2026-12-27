@@ -7,6 +7,7 @@ import { placesOf, type Held, type Member, type Send, type State } from './data'
 import type { Fit } from '../../fits';
 import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
 import { nextFigure } from './figures';
+import { useInvite } from './invite';
 import { First } from './first';
 import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
 import { Facts, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen } from './parts';
@@ -65,6 +66,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const [dialog, setDialog] = useState<(Dialog & { on: number }) | null>(null), typing = useRef<Typing>(null);
   /** Those who have just sat down and choose their figure, several at once if they like */
   const [choosing, setChoosing] = useState<readonly string[]>([]), sat = useRef(new Set<string>()), known = useRef<readonly string[]>([]);
+  const invite = useInvite(state), sendLink = (by?: Member): Answer => ({ name: invite.words ?? text.sendLink, stays: true, does: () => invite.send(by?.name) });
   const [nudge, setNudge] = useState(0), [shake, setShake] = useState(0);
 
   const pages = grid(arranged.pages), order = seatOrder(state, here);
@@ -119,7 +121,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   /** null: nothing to ask any more, somebody has left or was quicker */
   const questionOf = (d: Dialog): Question | null => {
     const quit: Answer = { name: text.close, does: () => undefined, quiet: true };
-    if (d.what === 'settings') return { title: text.settings, answers: [...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
+    if (d.what === 'settings') return { title: text.settings, answers: [sendLink(host), ...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
     const p = company.people.find((x) => x.id === d.person);
     if (!p) return null;
     const letChoose = { name: text.letChoose(p.name), does: () => handOver(p.id) }, free = { name: text.free, does: () => send({ t: 'free', person: p.id }) };
@@ -132,6 +134,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
           { name: text.changeLook, stays: true, does: () => send({ t: 'look', person: p.id, figure: nextFigure(company.people, p, 1) }) },
           { name: text.changeName, stays: true, does: () => show({ what: 'name', person: p.id }) },
           ...(has(p, 'phone') ? [] : [{ name: text.addPhone, stays: true, does: () => show({ what: 'phone', person: p.id }) }]),
+          ...(p === host ? [] : [sendLink(p)]),
           { name: has(p, 'phone') ? (has(p, 'controller') ? text.putAway : text.putKeysAway) : text.free, does: () => send({ t: 'leave', person: p.id }) },
           quit,
         ],

@@ -107,8 +107,15 @@ export const text = {
   whatToPlay: (name: string) => `Was spielen wir, ${name}?`,
   invite: 'Einladen',
   inviteTitle: 'Wer soll noch mitspielen?',
-  showCode: 'Zeig das Muster. Wer mitspielen will, hält die Kamera vom Handy darauf.',
-  farAway: 'Von weit weg:',
+  showCode: 'Andere halten die Kamera vom Handy auf das Muster.',
+  /** On a button */
+  sendLink: 'Link an jemand weit weg schicken',
+  sendLinkShort: 'Link schicken',
+  copied: 'Link ist kopiert',
+  /** If the device lets nobody copy anything */
+  sayCode: (code: string) => `Sag den Code: ${code}`,
+  /** Sent with the link. null: nobody is there yet */
+  invitation: (name: string | null) => (name ? `${name} lädt dich zu Couchgames ein. Öffne den Link und spiel mit:` : 'Du bist zu Couchgames eingeladen. Öffne den Link und spiel mit:'),
   toTheShelf: 'Zurück zum Regal',
   back: 'Zurück',
   everybodyBack: 'Alle sind wieder da',
@@ -121,6 +128,5 @@ export const text = {
   /** On the box, next to the figure of the host: a long name has no room there */
   looks: (host: string) => (host.length > 6 ? 'schaut' : `${host} schaut`),
   yourWish: 'Dein Wunsch',
-  myself: 'Figur, Name, Sprache',
   myselfShort: 'Über mich',
 };

@@ -1,7 +1,7 @@
 /** What the session knows, in the words of the library, and what the library wants, as messages to the server. */
 import { useMemo } from 'preact/hooks';
 import type { ClientMessage, LobbyView, Personal } from '../../frame/protocol';
-import { companyOf } from '../company';
+import { AWAY, companyOf } from '../company';
 import { RULES } from '../fits';
 import { list } from '../list';
 import type { LibraryGame, State, Want } from './library/data';
@@ -28,7 +28,7 @@ export function useLibrary(session: LobbyView): State {
   // The server sends everything anew after every change, but most of it stays the same
   const who = JSON.stringify([players, host, screens, held, phones, watching]);
   const company = useMemo(() => companyOf(session), [who]);
-  return { games: library, company, focus, last, back, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined) };
+  return { games: library, company, focus, last, back, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined), awayLink: joinLink(code, AWAY) };
 }
 
 /** null: nothing for the server. from: a screen speaks for whoever sits at it, a phone only for its owner. */

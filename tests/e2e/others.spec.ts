@@ -181,7 +181,7 @@ test('whoever does not want a controller only wishes, and can come in later', as
   await tv.goto('/#play=mygame');
   const code = (await tv.locator('.lb-code').textContent())!;
   const [ada, ben, cem] = [await join(browser, code, 'Ada'), await join(browser, code, 'Ben'), await join(browser, code, 'Cem')];
-  await cem!.getByRole('button', { name: 'Figur, Name, Sprache' }).tap();
+  await cem!.getByRole('button', { name: 'Über mich' }).tap();
   await cem!.getByRole('button', { name: 'Handy nicht als Controller' }).tap();
   await expect(cem!.getByRole('button', { name: 'Handy als Controller' })).toBeVisible();
   expect(await wrong(cem!)).toEqual([]);

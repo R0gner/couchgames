@@ -6,6 +6,7 @@ import { useBack } from '../../../frame/client/back';
 import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
 import { modeOf, modeWords } from './big';
+import { useInvite } from './invite';
 import { type LibraryGame, type Member, type Send, type State } from './data';
 import type { Fit } from '../../fits';
 import { Facts, Person, Picture, Reasons, Wishes, aboutOf, codeHelps, hostOf, nameOf, needsScreen, say, tagOf, wishesFor } from './parts';
@@ -125,6 +126,7 @@ type At = { at: 'shelf' } | { at: 'game'; id: string } | { at: 'invite' } | { at
 function HostPhone({ state, you, send, opens, onOpened }: PhoneProps) {
   const size = useWindow(), list = useMemo(() => shelves(state), [state.games, state.company, state.last, state.phonePads]);
   const [at, go] = useState<At>(opens ? { at: 'game', id: opens } : { at: 'shelf' }), [turned, turn] = useState(0), [settled, settle] = useState(false);
+  const invite = useInvite(state);
   useEffect(() => { onOpened?.(); }, []);
   useEffect(() => { if (state.back && !opens) { settle(false); go({ at: 'shelf' }); } }, [state.back, state.last]);
   const entries = list.flatMap((s) => s.entries), me = state.company.people.find((p) => p.id === you)!;
@@ -140,7 +142,8 @@ function HostPhone({ state, you, send, opens, onOpened }: PhoneProps) {
     <div class="phone lb-invite">
       <div class="lb-qr"><QrCode address={state.link} /></div>
       <div class="lb-about">
-        <h1>{text.inviteTitle}</h1><p>{text.showCode}</p><p>{text.farAway} {state.address} <b class="lb-code">{state.code}</b></p>
+        <h1>{text.inviteTitle}</h1><p class="lb-show">{text.showCode}</p><p class="lb-type">{state.address} <b class="lb-code">{state.code}</b></p>
+        <Button kind="second" onClick={() => invite.send(me.name)}>{invite.words ?? text.sendLink}</Button>
         {state.company.people.length > 1 && <Button kind="second" onClick={() => go({ at: 'whom' })}>{state.company.people.some((p) => p !== me && p.here) ? text.someoneElse : text.free}</Button>}
         <div class="pair"><Button kind="quiet" onClick={toShelf}>{text.back}</Button><Button kind="quiet" onClick={() => send({ t: 'myself' })}>{text.myselfShort}</Button></div>
       </div>
@@ -191,6 +194,7 @@ function HostPhone({ state, you, send, opens, onOpened }: PhoneProps) {
 
 function GuestPhone({ state, you, send }: PhoneProps) {
   const size = useWindow(), list = useMemo((): Shelf[] => { const entries = shelves(state).flatMap((s) => s.entries); return [{ reason: null, entries }]; }, [state.games, state.company, state.last, state.phonePads]);
+  const invite = useInvite(state);
   const [turned, turn] = useState(0), host = hostOf(state), wish = state.wishes[you], entries = list[0]!.entries;
   const looks = entries.find((e) => e.id === state.focus) ?? entries[0], me = state.company.people.find((p) => p.id === you)!;
   const all = divide(list, size, size.height <= 640 ? 182 : 210, false), page = Math.min(turned, all.length - 1);
@@ -199,6 +203,7 @@ function GuestPhone({ state, you, send }: PhoneProps) {
       <div class="lb-lead">
         <div><h1>{wish ? text.hostSees(host?.name ?? '') : text.whatWouldYouLike}</h1><p>{wish && looks ? text.hostLooks(host?.name ?? '', nameOf(looks.game)) : text.tapOne(host?.name ?? '')}</p></div>
         {size.lying && <button type="button" class="lb-crew" onClick={() => send({ t: 'myself' })}><span><Person of={me} /></span>{text.myselfShort}</button>}
+        {size.lying && <button type="button" class="lb-crew lb-send" onClick={() => invite.send(me.name)}>{invite.words ?? text.sendLinkShort}</button>}
         {size.lying && <Pager page={page} of={all.length} left={0} lying onTurn={turn} />}
       </div>
       <Tiles page={all[page] ?? []} size={size} state={state} headings={false} tile={(e) => {
@@ -207,7 +212,7 @@ function GuestPhone({ state, you, send }: PhoneProps) {
           sits={[...(chosen && host ? [host] : []), ...wishesFor(state, e.id)]} onTap={() => send({ t: 'wish', person: you, game: mine ? null : e.id })} />;
       }} />
       {!size.lying && <Pager page={page} of={all.length} left={gamesIn(all.slice(page + 1))} lying={false} onTurn={turn} />}
-      {!size.lying && <Button kind="quiet" onClick={() => send({ t: 'myself' })}>{text.myself}</Button>}
+      {!size.lying && <div class="pair"><Button kind="quiet" onClick={() => send({ t: 'myself' })}>{text.myselfShort}</Button><Button kind="quiet" onClick={() => invite.send(me.name)}>{invite.words ?? text.sendLinkShort}</Button></div>}
     </div>
   );
 }

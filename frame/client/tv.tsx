@@ -37,8 +37,8 @@ const ART: Readonly<Record<string, ComponentChildren>> = {
 const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
 /** For whoever is far away: the picture of the others next to their own phone, or everything on this computer */
-function Far({ onFar }: { onFar(code: string, name?: string): void }) {
-  const [open, setOpen] = useState(false), [typed, setTyped] = useState(''), [step, setStep] = useState<'code' | 'with' | 'name'>('code'), [name, setName] = useState(() => load<string>('name') ?? '');
+function Far({ code = '', onFar }: { /** From a link that somebody has sent */ code?: string; onFar(code: string, name?: string): void }) {
+  const [open, setOpen] = useState(!!code), [typed, setTyped] = useState(code), [step, setStep] = useState<'code' | 'with' | 'name'>(code ? 'with' : 'code'), [name, setName] = useState(() => load<string>('name') ?? '');
   const good = typed.length === CODE_LENGTH, clean = cleanName(name);
   if (!open) return <Button kind="quiet" onClick={() => setOpen(true)}>{text.farPicture}</Button>;
   if (step === 'with') return (
@@ -68,7 +68,7 @@ function Far({ onFar }: { onFar(code: string, name?: string): void }) {
 /** Where to go for whoever comes in the middle of a game */
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
-export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boolean; onNew(): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
+export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; onNew(): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   return (
     <div class="screen start">
       <Backdrop />
@@ -77,7 +77,7 @@ export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boo
         <h1>{text.title}</h1>
         <p>{text.claim}</p>
         <Button disabled={busy} onClick={() => { allowSound(); onNew(); }}>{text.newRound}</Button>
-        <Far onFar={onFar} />
+        <Far key={invited} code={invited} onFar={onFar} />
       </div>
       <div class="start-games">
         {entries.map((e) => {
