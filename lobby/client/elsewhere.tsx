@@ -52,7 +52,7 @@ export function ScreenOutside({ session, send }: OutsideProps) {
       {asking
         ? <Message key="asks" title={text.stopForAll}><Button onClick={() => ask(false)}>{text.goOn}</Button><Button kind="second" onClick={() => send({ t: 'out', visit: id, everybody: true })}>{text.yesStop}</Button></Message>
         : (
-          <Message key="says" title={mode === 'own' ? text.ownDevices(nameOf(game)) : text.otherScreen(nameOf(game))}>
+          <Message key="says" title={mode === 'own' ? text.ownDevices(nameOf(game)) : (here.length ? text.othersPlay : text.otherScreen)(nameOf(game))}>
             {here[0] && <In session={session} person={here[0]} send={send} />}
             {!isFar(session) && <Button kind="second" onClick={() => ask(true)}>{text.otherGames}</Button>}
           </Message>

@@ -26,7 +26,7 @@ export type Input = (typeof INPUTS)[number];
 /** couch: everybody looks at one screen. own: the whole game is on every device. */
 export type Mode = 'couch' | 'own';
 
-/** What a device shows. A phone that is a controller is not in here: the lobby draws it, the game is not loaded there. */
+/** What a device shows. In the mode `couch` there is `own` only for games that say `mixed`. A phone that is a controller is not in here: the lobby draws it, the game is not loaded there. */
 export type Role = 'screen' | 'phone' | 'own';
 
 /** A button on a phone that is a controller */
@@ -63,7 +63,15 @@ export interface Description {
   modes: {
     couch?: { inputs: Input[] };
     /** perDevice: so many people can share one device, 1 if it is left out */
-    own?: { inputs: Input[]; perDevice: number };
+    own?: {
+      inputs: Input[];
+      perDevice: number;
+      /**
+       * Both at once: in the mode `couch` whoever has no picture for all in front of them gets the role `own`, with everything on
+       * one page, while the others have `screen` and `phone`. Needs `couch`, and a server. Then nobody is asked for the mode.
+       */
+      mixed?: boolean;
+    };
   };
   /** How long one match usually takes */
   minutes: number;
@@ -227,7 +235,7 @@ function situation(v: Fields): { group: Group; seats: Seat[] } | null {
 
 function start(v: Fields): Start | null {
   const now = situation(v), { visit, enter, mode, role, language, shared } = v;
-  if (!now || !isLike(visit, SECRET) || !isOne(enter, ENTER) || !isOne(mode, ['couch', 'own']) || !isOne(role, mode === 'own' ? ['own'] : ['screen', 'phone'])) return null;
+  if (!now || !isLike(visit, SECRET) || !isOne(enter, ENTER) || !isOne(mode, ['couch', 'own']) || !isOne(role, mode === 'own' ? ['own'] : ['screen', 'phone', 'own'])) return null;
   if (!isLike(language, LANGUAGE) || !isLike(shared, LANGUAGE)) return null;
   return { t: 'start', visit, enter, mode, role, ...now, language, shared };
 }
@@ -341,7 +349,10 @@ export function checkDescription(json: unknown): { description: Description | nu
   }
   if ('own' in given) {
     const perDevice = isObject(given.own) && given.own.perDevice !== undefined ? given.own.perDevice : 1;
-    modes.own = { inputs: inputs('own', given.own), perDevice: perDevice as number };
+    const mixed = isObject(given.own) ? given.own.mixed : undefined;
+    modes.own = { inputs: inputs('own', given.own), perDevice: perDevice as number, ...(mixed === true ? { mixed } : {}) };
+    need(mixed === undefined || typeof mixed === 'boolean', 'modes.own.mixed has to be true or false');
+    need(mixed !== true || !!modes.couch, 'modes.own.mixed needs modes.couch as well: some look at one screen, others have everything on their own device');
     need(isWhole(perDevice, 1, MOST_PEOPLE), 'modes.own.perDevice has to be a whole number from 1 on');
     need(!modes.own.inputs.includes('phone'), 'modes.own cannot have phone: it is a view next to the screen for all. Use touch.');
   }

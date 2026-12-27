@@ -56,9 +56,11 @@ export function placesOf(company: Company, here?: string): { place: string; peop
 }
 
 const HOME = 'home';
+/** Where a phone says it is that is not near the screen for all. Instead of the id of a screen. */
+export const AWAY = 'away';
 /**
  * The same for the server and for every page. Everybody is at home, in front of the same TV. Only a screen that somebody has for
- * themselves is a place of its own, with whoever sits at it or has joined there with a phone.
+ * themselves is a place of its own, with whoever sits at it or has joined there with a phone, and so is a phone that is away.
  */
 export function companyOf({ players, host, screens, held, phones, watching = [] }: Pick<LobbyView, 'players' | 'host' | 'screens' | 'held' | 'phones'> & Partial<Pick<LobbyView, 'watching'>>): Company {
   const phone = (id: string): string => `phone-${id}`, far = new Set(screens.filter((s) => s.far).map((s) => s.id));
@@ -72,7 +74,7 @@ export function companyOf({ players, host, screens, held, phones, watching = [] 
     devices: [
       ...screens.map((s): Device => ({ id: s.id, place: placeAt(s.id), screen: true })),
       // With a controller at a screen, the phone is where the screen is
-      ...players.filter((p) => p.id in phones).map((p): Device => ({ id: phone(p.id), place: placeAt(held[p.id]?.[0]?.screen ?? phones[p.id]), screen: false })),
+      ...players.filter((p) => p.id in phones).map((p): Device => ({ id: phone(p.id), place: !held[p.id]?.length && phones[p.id] === AWAY ? phone(p.id) : placeAt(held[p.id]?.[0]?.screen ?? phones[p.id]), screen: false })),
     ],
   };
 }

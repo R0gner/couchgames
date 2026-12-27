@@ -12,14 +12,16 @@ import { text } from '../texts/index';
 
 type Props = ScreenProps<ScreenView>;
 
-const seats = (players: readonly Seat[], ids: readonly string[] = []): Seat[] => players.filter((p) => ids.includes(p.id));
-const namesOf = (players: readonly Seat[], ids: readonly string[] = []): string[] => seats(players, ids).map((p) => p.name);
+export const seats = (players: readonly Seat[], ids: readonly string[] = []): Seat[] => players.filter((p) => ids.includes(p.id));
+export const namesOf = (players: readonly Seat[], ids: readonly string[] = []): string[] => seats(players, ids).map((p) => p.name);
 
 /** The sentence, with a gap that is easy to see. Once it is known, the truth is in it. */
-function Sentence({ sentence, truth }: { sentence: string; truth?: string }) {
+export function Sentence({ sentence, truth }: { sentence: string; truth?: string }) {
   const [before, after] = sentence.split('...');
   return <h1 class={sentence.length > 60 ? 'long' : ''}>{before}{truth ? <b>{truth}</b> : <i class="bluff-gap" />}{after}</h1>;
 }
+
+export const Tick = () => <svg class="bluff-tick" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#16834a" /><path d="M10 21l7 7 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>;
 
 /** Everybody at the bottom: who is done, and how many points they have */
 function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
@@ -39,7 +41,7 @@ function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
               <b style={{ color: COLORS[p.color] }}>{p.name}</b>
               {(view.phase === 'reveal' || view.n > 1) && <span>{many && scored && got > 0 ? null : formatNumber(view.total[p.id] ?? 0)}{scored && got > 0 && <em>+{got}</em>}</span>}
             </div>
-            {done && <svg class="bluff-tick" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#16834a" /><path d="M10 21l7 7 13-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+            {done && <Tick />}
           </div>
         );
       })}
@@ -118,12 +120,17 @@ function lineOf(view: ScreenView, players: Seat[]): string {
   return view.done.length ? text.waiting(names(namesOf(players, view.waiting))) : asked;
 }
 
-export function Screen({ session, view }: Props) {
-  const { phase, stage, now, n, done, options } = view, players = session.players;
+/** What happens on the picture can be heard as well */
+export function useSounds({ phase, stage, now, n, done }: ScreenView): void {
   const count = useRef(done.length);
   useEffect(() => { if (phase === 'write' || phase === 'choose') play('question'); }, [phase, n]);
   useEffect(() => { if (done.length > count.current) play('done'); count.current = done.length; }, [done.length]);
   useEffect(() => { const sound = stage && SOUNDS[stage]; if (sound) play(sound); }, [stage, now, n]);
+}
+
+export function Screen({ session, view }: Props) {
+  const { phase, stage, now, n, done, options } = view, players = session.players;
+  useSounds(view);
 
   if (phase === 'intro') return <Intro />;
   if (phase === 'end') return <End session={session} view={view} />;

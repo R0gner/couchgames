@@ -2,13 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { Figure } from './figures';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { entries } from '../../games/views';
-import { CODE_LENGTH, normalizeCode, type LobbyView, type SessionView } from '../protocol';
+import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type LobbyView, type SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
 import { useCast, useFull } from './cast';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
+import { load, save } from './store';
 
 const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
 
@@ -35,16 +36,31 @@ const ART: Readonly<Record<string, ComponentChildren>> = {
 };
 const GameArt = ({ id }: { id: string }) => <>{ART[id]}</>;
 
-/** For whoever is far away and has no TV in front of them: the picture of the others, next to their own phone */
-function Far({ onFar }: { onFar(code: string): void }) {
-  const [open, setOpen] = useState(false), [typed, setTyped] = useState('');
+/** For whoever is far away: the picture of the others next to their own phone, or everything on this computer */
+function Far({ onFar }: { onFar(code: string, name?: string): void }) {
+  const [open, setOpen] = useState(false), [typed, setTyped] = useState(''), [step, setStep] = useState<'code' | 'with' | 'name'>('code'), [name, setName] = useState(() => load<string>('name') ?? '');
+  const good = typed.length === CODE_LENGTH, clean = cleanName(name);
   if (!open) return <Button kind="quiet" onClick={() => setOpen(true)}>{text.farPicture}</Button>;
+  if (step === 'with') return (
+    <div class="far far-with">
+      <p>{text.farWith}</p>
+      <Button ref={(e: HTMLButtonElement | null) => { e?.focus(); }} onClick={() => setStep('name')}>{text.farOnlyThis}</Button>
+      <Button kind="second" onClick={() => onFar(typed)}>{text.farPhoneToo}</Button>
+    </div>
+  );
+  if (step === 'name') return (
+    <form class="far" onSubmit={(e) => { e.preventDefault(); if (clean) { allowSound(); save('name', clean); onFar(typed, clean); } }}>
+      <label for="name">{text.askName}</label>
+      <input id="name" class="far-name" ref={(e) => { e?.focus(); }} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocorrect="off" spellcheck={false} onInput={(e) => setName(e.currentTarget.value)} />
+      <Button type="submit" disabled={!clean}>{text.next}</Button>
+    </form>
+  );
   return (
-    <form class="far" onSubmit={(e) => { e.preventDefault(); if (typed.length === CODE_LENGTH) { allowSound(); onFar(typed); } }}>
+    <form class="far" onSubmit={(e) => { e.preventDefault(); if (good) { allowSound(); setStep('with'); } }}>
       <label for="far">{text.farCode}</label>
       <input id="far" ref={(e) => { e?.focus(); }} value={typed} placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false}
         onInput={(e) => { const v = normalizeCode(e.currentTarget.value); e.currentTarget.value = v; setTyped(v); }} />
-      <Button type="submit" disabled={typed.length !== CODE_LENGTH}>{text.next}</Button>
+      <Button type="submit" disabled={!good}>{text.next}</Button>
     </form>
   );
 }
@@ -52,7 +68,7 @@ function Far({ onFar }: { onFar(code: string): void }) {
 /** Where to go for whoever comes in the middle of a game */
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
-export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boolean; onNew(): void; onFar(code: string): void; onPhone(): void; onLanguage(): void }) {
+export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boolean; onNew(): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   return (
     <div class="screen start">
       <Backdrop />

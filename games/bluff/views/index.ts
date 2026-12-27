@@ -1,5 +1,7 @@
+import { Own } from './own';
 import { Phone } from './phone';
 import { Screen } from './screen';
 import './bluff.css';
+import './own.css';
 
-export const views = { Screen, Phone };
+export const views = { Screen, Phone, Own };

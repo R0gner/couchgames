@@ -29,16 +29,18 @@ export type Personal =
   /** What somebody would like to play. null: nothing any more. */
   | { t: 'wish'; game: string | null }
   /** Whether their phone may be a controller. If not they only wish and watch. */
-  | { t: 'controller'; on: boolean };
+  | { t: 'controller'; on: boolean }
+  /** Whether their phone is far from the screen for all */
+  | { t: 'away'; on: boolean };
 
 export type ClientMessage =
   /** A TV that begins a new evening */
-  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean }
+  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean; /** A phone without any TV: whoever holds it sits there at once */ name?: string; look?: string }
   /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
-  | { t: 'watch'; code: string; far?: boolean; screen?: string; build: string }
+  | { t: 'watch'; code: string; far?: boolean; screen?: string; /** Somebody plays on this one alone, with its keyboard and mouse, and is called that */ name?: string; build: string }
   /** Before joining: who sits there without a phone? */
   | { t: 'who'; code: string; build: string }
-  /** seat: the phone belongs to somebody who sits there already. at: the screen whose code was scanned. */
+  /** seat: the phone belongs to somebody who sits there already. at: the screen whose code was scanned, or AWAY. */
   | { t: 'join'; code: string; name: string; seat?: PlayerId; at?: string; look?: string; language?: Language; build: string }
   | { t: 'resume'; token: string; build: string }
   | Personal
@@ -104,6 +106,8 @@ export interface VisitView {
   seats: VisitSeat[];
   /** This device shows the game: the picture for all, or whatever its people play with */
   shown: boolean;
+  /** Everything is on this device, while others look at a picture for all */
+  own: boolean;
   /** This phone is a controller for a screen */
   pad: boolean;
 }
@@ -144,7 +148,7 @@ export interface LobbyView extends SessionView {
   screen: string | null;
   /** By person: controllers and keyboards. Nobody is in it who has neither. */
   held: Record<PlayerId, Hold[]>;
-  /** Everybody who has a phone, and the screen whose code it has scanned */
+  /** Everybody who has a phone, and the screen whose code it has scanned, or AWAY */
   phones: Record<PlayerId, string | null>;
   /** Whose phones shall not be controllers */
   watching: PlayerId[];
@@ -165,7 +169,7 @@ export type Unclaimed = Pick<Seat, 'id' | 'name' | 'color' | 'look'> & { named: 
 export type ServerMessage =
   | { t: 'joined'; code: string; token: string | null }
   /** named: they have said what they are called */
-  | { t: 'who'; people: Unclaimed[] }
+  | { t: 'who'; people: Unclaimed[]; /** There is a screen for all, so a phone may be near it or not */ screen: boolean }
   | { t: 'state'; session: LobbyView; view: unknown }
   /** For the TV to keep: questions this household has seen */
   | { t: 'seen'; ids: string[] }

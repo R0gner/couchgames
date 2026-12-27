@@ -1,7 +1,7 @@
 /** The page of a game in rounds: connects lobby, server and the views of the game. */
 import { render } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { GameEntry } from '../../../games/views';
+import type { GameEntry, PhoneProps } from '../../../games/views';
 import { bar } from '../../../frame/client/bar';
 import { useGame } from '../../../frame/client/game';
 import { show } from '../../../frame/client/language';
@@ -56,17 +56,22 @@ function Phone({ lobby, entry, state, send }: { lobby: Lobby; entry: GameEntry; 
   const ended = !session.game || session.over, inside = useRef<HTMLDivElement>(null), strip = ended ? '' : place;
   useLayoutEffect(() => { bar.height = strip === 'top' ? BAR : 0; }, [strip]);
   useEffect(() => { if (ended) setStopping(false); }, [ended]);
+  // Nobody else makes the sounds for somebody who has everything on one page
+  useEffect(() => (lobby.start.role === 'own' ? keepSound() : undefined), []);
   const out = (): void => lobby.leave(), menu = (): void => send({ t: 'menu' }), again = (): void => send({ t: 'start' });
   // Not in the list any more: the lobby is about to take this page away
   if (!session.players.some((p) => p.id === you)) return <div class="phone" />;
   if (!session.game) return <PhoneMenu entry={entry} session={session} you={you} onStart={(option) => send({ t: 'start', option })} onOut={out} />;
   if (!views || !view) return <div class="phone" />;
+  const all: PhoneProps = {
+    session: { ...session, you }, view, you, isHost, move: (move) => send({ t: 'move', person: you, move }), again, lobby: menu,
+    after: <After session={session} isHost={isHost} onAgain={again} onMenu={menu} onOut={out} />,
+  };
   return (
     <>
       {strip && !stopping && <button type="button" class={`rounds-bar ${strip}`} onClick={() => setStopping(true)}><i aria-hidden="true" /><span>{text.out}</span></button>}
       <div ref={inside} class={`rounds-inside ${strip}`}>
-        <views.Phone session={{ ...session, you }} view={view} you={you} isHost={isHost} move={(move) => send({ t: 'move', person: you, move })} again={again} lobby={menu}
-          after={<After session={session} isHost={isHost} onAgain={again} onMenu={menu} onOut={out} />} />
+        {views.Own && lobby.start.role === 'own' ? <views.Own {...all} picture={state.screen} /> : <views.Phone {...all} />}
       </div>
       {stopping && <Stop isHost={isHost} alone={session.players.length < 2} onNo={() => setStopping(false)} onMenu={menu} onOut={(who) => { setStopping(false); lobby.leave(who); }} />}
     </>
@@ -92,7 +97,7 @@ function Rounds({ lobby, entry }: { lobby: Lobby; entry: GameEntry }) {
 
   useEffect(() => {
     const l = new Line<FromPage, ToPage>('/ws?rounds', {
-      hello: () => ({ t: 'enter', game: entry.id, start: { ...lobby.start, group: plain(lobby.group), seats: lobby.seats }, ...(role === 'screen' ? { seen: load<string[]>('seen') ?? [] } : {}) }),
+      hello: () => ({ t: 'enter', game: entry.id, start: { ...lobby.start, group: plain(lobby.group), seats: lobby.seats }, ...(role !== 'phone' ? { seen: load<string[]>('seen') ?? [] } : {}) }),
       lost: () => setOnline(false),
       message: (m) => {
         switch (m.t) {

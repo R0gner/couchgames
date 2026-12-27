@@ -13,7 +13,10 @@ export interface PhoneProps<V = unknown> extends ScreenProps<V> {
   /** What comes after the end, instead of the buttons for these two: in the engine for rounds */
   after?: ComponentChildren;
 }
-export interface GameViews { Screen: ComponentType<ScreenProps>; Phone: ComponentType<PhoneProps> }
+/** Everything on one page, for whoever has no picture for all in front of them (#33): a phone, upright or lying, or a computer */
+export interface OwnProps<P = unknown, S = unknown> extends PhoneProps<P> { /** What the others see on the TV */ picture: S }
+/** Own: only of games that say `mixed` in their couchgame.json */
+export interface GameViews { Screen: ComponentType<ScreenProps>; Phone: ComponentType<PhoneProps>; Own?: ComponentType<OwnProps> }
 
 /** One thing the host decides before the start */
 export interface Choice {

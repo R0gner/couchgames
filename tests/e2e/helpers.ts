@@ -1,4 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import WebSocket from 'ws';
+import { COLORS } from '../../frame/colors';
+import type { LobbyView } from '../../frame/protocol';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
 export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
@@ -129,6 +132,30 @@ export async function answer(page: View, number = '450', sent = true): Promise<v
   await expect(page.getByRole('heading', { name: 'Abgeschickt' })).toBeVisible();
 }
 
+export interface Bot { view: null | { phase: string; options: { id: number }[] }; move(m: unknown): void; close(): void }
+/** People without a browser: they sit in the lobby, and go into the game with the others */
+export function bots(count: number, code: string, address: string): Bot[] {
+  return Array.from({ length: count }, (_, i) => {
+    const url = `${address.replace('http', 'ws')}/ws`, lobby = new WebSocket(url);
+    let game: WebSocket | null = null, you = '';
+    const bot: Bot = { view: null, move: (move) => game!.send(JSON.stringify({ t: 'move', person: you, move })), close: () => { lobby.close(); game?.close(); } };
+    const goIn = ({ players, visit }: LobbyView): void => {
+      const { id, mode, revision, host, people, seats, shared } = visit!, ws = game = new WebSocket(`${url}?rounds`);
+      const group = { revision, host, people: players.filter((p) => people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color], figure: p.look, picture: 'data:image/none', here: true })) };
+      ws.on('open', () => ws.send(JSON.stringify({ t: 'enter', build: 'e2e', game: visit!.game, start: { t: 'start', visit: id, enter: 'menu', mode, role: 'phone', group, seats, language: 'de', shared } })));
+      ws.on('message', (data) => { const m = JSON.parse(String(data)) as { t: string; phones: Record<string, Bot['view']> }; if (m.t === 'state') bot.view = m.phones[you] ?? null; });
+    };
+    lobby.on('open', () => lobby.send(JSON.stringify({ t: 'join', code, name: `Anneliese ${i}W`, build: 'e2e' })));
+    lobby.on('message', (data) => {
+      const m = JSON.parse(String(data)) as { t: string; session: LobbyView };
+      if (m.t !== 'state') return;
+      you = m.session.you!;
+      if (m.session.visit && !game) goIn(m.session);
+    });
+    return bot;
+  });
+}
+
 /** Nothing cut off, nothing to scroll, everything to tap is large enough */
 export async function measure(page: View, what: string): Promise<void> {
   const wrong = await page.evaluate(() => {
@@ -157,7 +184,7 @@ export async function measure(page: View, what: string): Promise<void> {
  * What is wrong with what can be seen: cut off, covered, too small. tv: letters from 3 % of the height, otherwise from 20 pixels.
  * Whatever can be tapped is at least 64 pixels in both directions; on the TV only what fingers and the mouse need as well.
  */
-export const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
+export const wrong = (page: Pick<Page, 'evaluate'>): Promise<string[]> => page.evaluate(() => {
   const out: string[] = [], w = innerWidth, h = innerHeight, tv = document.documentElement.classList.contains('tv'), root = document.scrollingElement!;
   const smallest = tv ? Math.min(h, w * 9 / 16) * 0.03 : 20, target = tv ? Math.min(h, w * 9 / 16) * 64 / 720 : 64;
   const name = (e: Element) => `${e.tagName}.${e.getAttribute('class') ?? ''} "${(e.textContent ?? '').slice(0, 30)}"`;
@@ -171,7 +198,7 @@ export const wrong = (page: Page): Promise<string[]> => page.evaluate(() => {
     const r = range.getBoundingClientRect(), box = e.getBoundingClientRect(), hidden = getComputedStyle(e).textOverflow === 'ellipsis';
     if (hidden ? false : r.left < box.left - 1 || r.right > box.right + 1) out.push(`too wide: ${name(e)}`);
     // Only names of people may be shortened
-    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name')) out.push(`shortened: ${name(e)}`);
+    if (hidden && e.scrollWidth > e.clientWidth + 1 && !e.closest('.lb-name, .bluff-answer em, .bluff-place')) out.push(`shortened: ${name(e)}`);
     if (!hidden && (r.left < -0.5 || r.top < -0.5 || r.right > w + 0.5 || r.bottom > h + 0.5)) out.push(`cut off: ${name(e)}`);
   }
   const buttons = Array.from(document.querySelectorAll('#app button, #app .qr')).filter(seen);

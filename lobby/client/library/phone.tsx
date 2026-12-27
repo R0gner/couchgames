@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useBack } from '../../../frame/client/back';
 import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
-import { modeOf } from './big';
-import { placesOf, type LibraryGame, type Member, type Send, type State } from './data';
+import { modeOf, modeWords } from './big';
+import { type LibraryGame, type Member, type Send, type State } from './data';
 import type { Fit } from '../../fits';
 import { Facts, Person, Picture, Reasons, Wishes, aboutOf, codeHelps, hostOf, nameOf, needsScreen, say, tagOf, wishesFor } from './parts';
 import { inOneRow, pages, shelves, type Page, type Shelf } from './shelves';
@@ -98,7 +98,7 @@ const Crew = ({ state, onTap }: { state: State; onTap(): void }) => (
 function OpenGame({ state, game, fit, send, onBack }: { state: State; game: LibraryGame; fit: Fit; send: Send; onBack(): void }) {
   const id = game.description.id, mode = modeOf(state, id, fit.fits), helps = codeHelps(fit);
   const toShelf = <Button kind="quiet" onClick={onBack}>{text.toTheShelf}</Button>;
-  const words = mode && (mode === 'couch' ? (placesOf(state.company).length > 1 ? text.modes.couchApart : text.modes.couchFromPhone) : text.modes.own);
+  const words = mode && modeWords(state, mode, fit, true);
   return (
     <div class={`phone lb-open ${helps ? 'lb-helps' : ''}`}>
       <div class={`lb-cover ${helps ? 'small' : ''}`}><Picture game={game} /></div>

@@ -34,7 +34,7 @@ const groupOf = ({ players, visit }: LobbyView): Group => ({
 });
 const seatsOf = ({ visit }: LobbyView): Seat[] => visit!.seats;
 /** A picture that everybody looks at, or the whole game for whoever is at this device */
-const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' ? 'own' : you ? 'phone' : 'screen');
+const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' || visit!.own ? 'own' : you ? 'phone' : 'screen');
 
 /** Somebody comes in the middle of the game, with a controller that belongs to nobody yet */
 function useNewcomers(session: LobbyView, send: (m: ClientMessage) => void): void {
@@ -75,7 +75,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   now.current = session;
   const phone = kind === 'phone', mine = visit.seats.map((s) => s.person);
   // Whoever has a device for themselves leaves alone, the picture for all takes everybody along
-  const single = phone || (kind === 'far' && mine.length > 0), decides = single && mine.includes(visit.host) && visit.people.length > mine.length;
+  const single = phone || visit.own || (kind === 'far' && mine.length > 0), decides = single && mine.includes(visit.host) && visit.people.length > mine.length;
   useNewcomers(session, send);
 
   const out = (everybody: boolean): void => {
@@ -141,7 +141,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     <>
       <iframe key={turn} ref={frame} class="visit" title={nameOf(visit.game)} src={pageOf(visit.game)} allow={ALLOW} sandbox={SANDBOX} />
       {!ready && !over && <Curtain tv={!phone} game={visit.game} />}
-      {!phone && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
+      {!phone && !visit.own && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
       {!phone && ready && <SoundOffer />}
       {stuck && !asking && (
         <Curtain tv={!phone} game={visit.game}>

@@ -53,6 +53,18 @@ export const text = {
   next: 'Nächste Runde',
   toEnd: 'Zum Ergebnis',
 
+  /** Everything on one page, for whoever has no TV in front of them */
+  own: {
+    choose: 'Was stimmt wirklich? Tippe es an.',
+    people: (n: number) => `${n} Leute`,
+    yours: 'Deins',
+    you: 'Du',
+    soon: 'Gleich kommt der erste Satz.',
+    believes: (others: readonly string[]) => (others.length ? `${names([...others, 'du'])} glaubt das` : 'Das glaubst du'),
+    liar: (others: readonly string[]) => (others.length ? `Geflunkert! Das wart ihr: ${names([...others, 'du'])}.` : 'Geflunkert! Das warst du.'),
+    drum: (others: readonly string[]) => (others.length ? `Bleibt noch eins, und das glaubt ${names([...others, 'du'])}` : 'Bleibt noch eins, und das glaubst du'),
+  },
+
   result: 'So ist es ausgegangen',
   rank: (n: number, of: number) => {
     if (of < 2) return 'Geschafft!';

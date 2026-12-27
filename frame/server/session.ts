@@ -4,7 +4,7 @@ import { Play, type Games, type SavedPlay, type Situation } from '../../sdk/roun
 import type { Kind } from '../../server/keep';
 import type { Link } from '../../server/part';
 import type { Language } from '../content';
-import { companyOf, phoneOf, type Company } from '../../lobby/company';
+import { AWAY, companyOf, phoneOf, type Company } from '../../lobby/company';
 import { fit } from '../../lobby/fits';
 import { problemsOfResult, type Description, type Mode, type Result } from '../../sdk/contract';
 import { ROUND_POINTS, type PlayerId } from '../game';
@@ -188,12 +188,21 @@ export class Session {
 
   // ---- coming and going
 
-  /** far: away from the others. As long as there are no others with a picture, it is the one for all. */
-  watch(link: Link, now: number, far = false, secret?: unknown): void {
-    const old = this.screens.open(link, secret, far && this.around(...this.screens.all).some((s) => !s.far), (id) => this.members.some((m) => m.held.some((h) => h.screen === id)));
+  /** There is a picture for all */
+  get lookedAt(): boolean { return this.around(...this.screens.all).some((s) => !s.far); }
+
+  /** far: away from the others. Where the screen for all is gone it takes its place, where there never was one (only phones) it does not. name: of somebody who plays on it alone. */
+  watch(link: Link, now: number, far = false, secret?: unknown, name?: unknown): void {
+    const old = this.screens.open(link, secret, far && (this.lookedAt || !!cleanName(name) || (this.members.length > 0 && !this.screens.all.some((s) => !s.far))), (id) => this.members.some((m) => m.held.some((h) => h.screen === id)));
     if (old) { this.send(old, { t: 'error', code: 'elsewhere' }); this.last.delete(old); }
     this.pass(now);
     this.notice();
+    const screen = this.screens.of(link)!;
+    if (cleanName(name) && this.sit(screen, { t: 'sit', with: 'keyboard' })) {
+      const m = this.members.find((x) => this.sitsAt(x, screen))!;
+      this.personal(m, { t: 'name', name: cleanName(name) }, true);
+      this.acted = this.now;
+    }
     this.send(link, { t: 'joined', code: this.code, token: null });
     this.update();
   }
@@ -236,7 +245,7 @@ export class Session {
         if (!this.visit || msg.visit !== this.visit.id) return;
         const there = this.members.filter((m) => this.sitsAt(m, screen)), inside = this.members.filter((m) => this.visit!.has(m.id));
         if (msg.t === 'in') for (const m of there) this.visit.enter(m.id);
-        else if (!screen.far || (msg.everybody && there.some((m) => m.id === this.hostOf(inside)))) this.end();
+        else if ((!screen.far && !this.visit.ownAt(screen.id)) || (msg.everybody && there.some((m) => m.id === this.hostOf(inside)))) this.end();
         else for (const m of there) this.visit.leave(m.id);
         this.touch();
         return;
@@ -304,6 +313,10 @@ export class Session {
         return true;
       }
       case 'controller': m.watches = msg.on === false; return true;
+      case 'away':
+        if (here || this.visit) return false;
+        m.at = msg.on === true ? AWAY : null;
+        return true;
       case 'leave':
         if (here) { m.held = []; if (!m.token) this.free(m); } else { this.unplug(m); if (!m.held.length) this.free(m); }
         this.notice();
@@ -378,7 +391,7 @@ export class Session {
     if (!member) return 'full';
     member.name = this.unique(name);
     member.named = true;
-    member.at = typeof at === 'string' && this.screens.get(at) ? at : null;
+    member.at = at === AWAY || (typeof at === 'string' && this.screens.get(at)) ? at as string : null;
     this.visit?.enter(member.id);
     return this.seat(member, link, now);
   }
@@ -451,7 +464,7 @@ export class Session {
         if (!this.play.id) return;
         this.play.move(m.id, msg.move, this.situation());
         break;
-      case 'look': case 'name': case 'wish': case 'controller': case 'leave':
+      case 'look': case 'name': case 'wish': case 'controller': case 'away': case 'leave':
         if (!this.personal(m, msg, false)) return;
         break;
       case 'same': {
@@ -621,8 +634,8 @@ export class Session {
     };
     const tell = (link: Link, you: PlayerId | null, screen: Screen | null, view: unknown) => {
       const seats = visit ? this.seatsAt(screen?.id ?? phoneOf(you!)) : [], main = this.visit?.main;
-      const shown = seats.length > 0 || (!!visit && !!screen && visit.mode === 'couch' && (!main || main === screen.id));
-      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown, pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
+      const shown = seats.length > 0 || (!!visit && !!screen && visit.mode === 'couch' && (!main || main === screen.id) && this.wanted(screen));
+      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown, own: this.visit!.ownAt(screen?.id ?? phoneOf(you!)), pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
       this.changed = true;
@@ -633,6 +646,13 @@ export class Session {
       for (const s of this.screens.all) if (s.link) tell(s.link, null, s, view);
     }
     for (const m of this.members) if (m.link) tell(m.link, m.id, null, play.phone(m.id, who));
+  }
+
+  /** Whoever sits alone at a screen and has left the game does not want its picture. Phones that look at it do. */
+  private wanted(screen: Screen): boolean {
+    if (!this.members.some((m) => this.sitsAt(m, screen))) return true;
+    const { devices } = this.company(true), place = (id: string) => devices.find((d) => d.id === id)?.place;
+    return this.members.some((m) => { const use = this.visit!.useOf(m.id); return !!use && !use.own && place(use.device) === place(screen.id); });
   }
 
   /** Everybody who plays at this device, with their secret: nobody else gets it */

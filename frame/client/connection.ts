@@ -14,7 +14,7 @@ export interface Handlers {
   joined(code: string, token: string | null): void;
   state(session: LobbyView, view: unknown): void;
   /** The answer to `who`: everybody who sits there without a phone */
-  who(people: Unclaimed[]): void;
+  who(people: Unclaimed[], screen: boolean): void;
   seen(ids: string[]): void;
   online(yes: boolean): void;
   error(code: ErrorCode, build?: string): void;
@@ -38,7 +38,7 @@ export class Connection {
         this.on.online(true);
         this.on.joined(m.code, m.token);
         return;
-      case 'who': this.on.online(true); this.on.who(m.people); return;
+      case 'who': this.on.online(true); this.on.who(m.people, m.screen); return;
       case 'state': this.on.state(m.session, m.view); return;
       case 'seen': this.on.seen(m.ids); return;
       case 'error': this.close(); this.on.error(m.code, m.build); return;

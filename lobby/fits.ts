@@ -3,7 +3,7 @@
  * What they are called is in texts/. The rules are those of docs/platform.md, "The description".
  */
 import type { Description, Input, Mode } from '../sdk/contract';
-import { placesOf, type Company, type Member } from './company';
+import { placeOf, placesOf, type Company, type Member } from './company';
 
 export type Reason =
   /** Only at one screen, and these are somewhere else */
@@ -18,7 +18,7 @@ export type Reason =
   | { why: 'many'; max: number; are: number };
 
 /** What somebody plays with, and at which device the game is shown for it. A phone that is a controller has `phone` as well. */
-export interface Use { input: Input; device: string; phone?: string }
+export interface Use { input: Input; device: string; phone?: string; /** Everything on one page, while others look at the picture for all */ own?: true }
 export interface Check { reasons: Reason[]; uses: Record<string, Use> }
 export interface Fit {
   /** Only the modes the game has */
@@ -66,6 +66,42 @@ function mainOf(inputs: Input[], company: Company, rules: Rules): string | null 
 }
 const couchWays = (p: Member, company: Company, inputs: Input[], rules: Rules, main: string | null): Use[] => ways(p, company, 'couch', inputs, rules).filter((w) => w.input === 'phone' || w.device === main);
 
+type Own = NonNullable<Description['modes']['own']>;
+/** Only for a game where some have everything on their own device while the others look at the picture for all */
+const mixedOf = ({ modes }: Pick<Description, 'modes'>): Own | null => (modes.couch && modes.own?.mixed ? modes.own : null);
+/** Everything on one page. A controller that is a phone needs a picture, so it does not count. */
+const ownWays = (p: Member, company: Company, own: Own): Use[] => ways(p, company, 'own', own.inputs, { phonePads: false }).map((w) => ({ ...w, own: true }));
+
+/**
+ * Whoever has a picture for all in front of them plays with that. Everybody else gets everything on their own device: phones without
+ * a screen near them, and whoever sits at a computer that nobody else has to look at. uses: who has something already, the rest is added.
+ */
+function mix(people: readonly Member[], company: Company, own: Own, couchOf: (p: Member) => Use[], uses: Record<string, Use>): void {
+  const devices = new Map(company.devices.map((d) => [d.id, d])), at = (p: Member): string => placeOf(company, p);
+  const count = (device: string): number => Object.values(uses).filter((u) => u.device === device).length;
+  /** Screens in this room that still show the picture for all */
+  const pictures = (place: string, but?: string): boolean => company.devices.some((d) => d.screen && d.place === place && d.id !== but && !Object.values(uses).some((u) => u.own && u.device === d.id));
+  const may = (p: Member, w: Use): boolean => {
+    if (count(w.device) >= own.perDevice) return false;
+    const { screen, place } = devices.get(w.device)!;
+    return !screen || pictures(place, w.device) || !company.people.some((o) => o !== p && at(o) === place && !uses[o.id]?.own);
+  };
+  // First those who take a screen for themselves, because the phones next to it then have none
+  for (const p of people) { const way = !uses[p.id] && !couchOf(p).length && ownWays(p, company, own).find((w) => may(p, w)); if (way) uses[p.id] = way; }
+  for (const p of people) {
+    if (uses[p.id]) continue;
+    const way = couchOf(p).find((w) => w.input !== 'phone' || pictures(at(p))) ?? ownWays(p, company, own).find((w) => may(p, w));
+    if (way) uses[p.id] = way;
+  }
+}
+
+function mixed(inputs: Input[], own: Own, company: Company, rules: Rules): Check {
+  const uses: Record<string, Use> = {}, main = mainOf(inputs, company, rules);
+  mix(company.people, company, own, (p) => couchWays(p, company, inputs, rules, main), uses);
+  const without = company.people.filter((p) => !uses[p.id]);
+  return { reasons: without.length ? [{ why: 'input', people: ids(without), needs: inputs }] : [], uses };
+}
+
 function couch(inputs: Input[], company: Company, rules: Rules): Check {
   const places = placesOf(company), reasons: Reason[] = [], uses: Record<string, Use> = {}, screens = new Set(company.devices.filter((d) => d.screen).map((d) => d.place));
   const several = places.length > 1;
@@ -110,11 +146,16 @@ function own(inputs: Input[], most: number, company: Company, rules: Rules): Che
  * not in the answer has no place in it. company: only those who are in the game or want to be.
  */
 export function assign({ players, modes }: Description, mode: Mode, company: Company, kept: Readonly<Record<string, Use>>, rules: Rules): Record<string, Use> {
-  const inputs = modes[mode]?.inputs ?? [], most = modes.own?.perDevice ?? 1, uses: Record<string, Use> = {};
-  const main = Object.values(kept).find((u) => u.input !== 'phone')?.device ?? mainOf(inputs, company, rules);
+  const both = mode === 'couch' ? mixedOf({ modes }) : null, inputs = modes[mode]?.inputs ?? [], most = modes.own?.perDevice ?? 1, uses: Record<string, Use> = {};
+  const main = Object.values(kept).find((u) => u.input !== 'phone' && !u.own)?.device ?? mainOf(inputs, company, rules);
   const waysOf = (p: Member): Use[] => (mode === 'own' ? ways(p, company, 'own', inputs, rules) : couchWays(p, company, inputs, rules, main));
-  const same = (a: Use, b: Use): boolean => a.input === b.input && a.device === b.device && a.phone === b.phone;
-  for (const p of company.people) { const was = kept[p.id], way = was && waysOf(p).find((w) => same(w, was)); if (way) uses[p.id] = way; }
+  const same = (a: Use, b: Use): boolean => a.input === b.input && a.device === b.device && a.phone === b.phone && a.own === b.own;
+  for (const p of company.people) { const was = kept[p.id], way = was && [...waysOf(p), ...(both ? ownWays(p, company, both) : [])].find((w) => same(w, was)); if (way) uses[p.id] = way; }
+  if (both) {
+    const room = Math.max(0, players.max - Object.keys(uses).length);
+    mix(company.people.filter((p) => !uses[p.id]).slice(0, room), company, both, waysOf, uses);
+    return uses;
+  }
   for (const p of company.people) {
     if (uses[p.id] || Object.keys(uses).length >= players.max) continue;
     const way = waysOf(p).find((w) => mode === 'couch' || Object.values(uses).filter((u) => u.device === w.device).length < most);
@@ -132,9 +173,10 @@ export function fit({ players, modes }: Description, company: Company, rules: Ru
     if (are > players.max) number.push({ why: 'many', max: players.max, are });
     return { reasons: [...reasons, ...number], uses };
   };
-  const checks: Partial<Record<Mode, Check>> = {};
-  if (modes.couch) { const { inputs } = modes.couch; checks.couch = check('couch', inputs, (who) => couch(inputs, who, rules)); }
-  if (modes.own) { const { inputs, perDevice } = modes.own; checks.own = check('own', inputs, (who) => own(inputs, perDevice, who, rules)); }
+  const checks: Partial<Record<Mode, Check>> = {}, both = mixedOf({ modes });
+  if (modes.couch) { const { inputs } = modes.couch; checks.couch = check('couch', inputs, (who) => (both ? mixed(inputs, both, who, rules) : couch(inputs, who, rules))); }
+  // Where both can be mixed there is nothing to choose, everybody gets what they need
+  if (modes.own && !both) { const { inputs, perDevice } = modes.own; checks.own = check('own', inputs, (who) => own(inputs, perDevice, who, rules)); }
   // Together in one room there is one picture for all, otherwise everybody has their own
   const order: Mode[] = placesOf(company).length > 1 ? ['own', 'couch'] : ['couch', 'own'];
   const there = order.filter((m) => checks[m]), fits = there.filter((m) => !checks[m]!.reasons.length);

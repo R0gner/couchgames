@@ -14,6 +14,15 @@ Nobody waits for ever: whoever is gone has 45 seconds to come back, the host may
 
 No message says which answer is true or whose one is before its turn. `rules.test.ts` looks at all of them.
 
+## Everything on one page
+
+For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of what the TV and what the phone is told, the rules do not know about it.
+
+- The sentence is there once. All answers are on cards, the own one pale and marked "Deins", and it cannot be tapped. The solution appears on the same cards in the same places: who has believed it, whose it was, the truth in green and in the sentence.
+- A tap chooses, another tap on another card changes it, as long as somebody is still thinking.
+- **Nothing scrolls.** The page measures itself and is drawn closer together until everything fits (`useRoom`): first without the figures, then with smaller distances, but never with letters below 20 px. With eight people on a small phone the solution shows one card after the other, and at the end only those that are about whoever holds the phone.
+- On a computer the field has the cursor at once, Enter sends, and the arrows go through the cards.
+
 ## Points
 
 80 for finding the truth, 40 for everybody who believes the own answer (60 if only two play, there is only one who can), at most 100. Nothing for prepared answers. `balance.test.ts` plays it with the real rules, `BALANCE=1 npx vitest run games/bluff/balance.test.ts` prints this table: average points per round if everybody finds the truth that often and otherwise believes any other answer.

@@ -47,7 +47,10 @@ A person is not a device. Somebody can have a phone, a controller, or both, and 
 - **Adding a phone**: scan the code as always. If somebody sits there without a phone, the phone asks first whether it is one of them. Whoever joined with the phone first and took a controller later says so on the phone, "About me".
 - **A seat stays** when a controller is unplugged, a screen is loaded anew or its browser was closed. The next button that is pressed there on a controller without an owner gets the seat back that was lost last, whatever number the browser gives the controller now. Seats of people far away are not given to anybody else.
 - **Freeing a seat**: everybody their own. The host those of people who are gone or have no phone, never one whose phone is there.
-- **Places**: a screen that somebody has for themselves is a place of its own, with everybody who sits at it or has scanned the code on it. Everybody else is at home.
+- **Places**: a screen that somebody has for themselves is a place of its own, with everybody who sits at it or has scanned the code on it. So is a phone that is away. Everybody else is at home.
+- **Where a phone is**: scanned means near the screen. Whoever types the code is asked "Can you see the screen of the others?", because that is done on the couch and anywhere else. A link that ends in `.away` says it without a question. It can be changed in "About me" until a game begins.
+- **"I am somewhere else"** on the start page of a laptop asks for the code and what they play with: only this computer, then their name, and they sit at its keyboard. Or with their phone as well, then the laptop is their picture for all.
+- **Without a TV**: a phone can begin a round. Everybody who joins has everything on their own phone. A laptop that joins it from somewhere else is not the screen for all.
 - **One screen or own devices** is asked only where both fit. Together in one room the screen for all is proposed, with somebody far away their own devices.
 - **A game starts only if it fits**, the server checks it once more. Whoever comes later is in it if there is room and they have what it needs, otherwise their phone says why not. Who is in it keeps what they play with, as long as they have it.
 - **With controllers a game runs on one screen**, the one where most of them are. Every other screen and the phones of those people say where to look.
@@ -92,6 +95,7 @@ It lies next to the page of the game.
 | `players` | From how many people on there is something to play, and how many there is room for |
 | `modes.couch` | Everybody looks at one screen |
 | `modes.own` | The whole game is on every device, people may be far away. `perDevice`: how many can share one device, 1 if left out. |
+| `modes.own.mixed` | `true`: both at once, see "Some at one screen, others with everything on their own device". Needs `modes.couch` and a server. |
 | `inputs` | What one person can play with. **Each of them alone is enough** for the whole game. |
 | `minutes` | How long one match usually takes |
 | `pad` | Optional: what a phone looks like that is a controller, see "Phones as controllers" |
@@ -115,9 +119,19 @@ The lobby keeps a checked copy of the description and the icon in its list. So t
 |---|---|---|
 | `screen` | couch: the TV or laptop everybody looks at | The picture for all, and nothing that somebody may not know |
 | `phone` | couch: the phone of somebody who plays with `phone` | What only they may see and do |
-| `own` | own: every device | The whole game for the people at it |
+| `own` | own: every device. couch: only with `mixed`, whoever has no picture for all in front of them | The whole game for the people at it |
 
 A phone that is a controller has no role: the lobby draws it, the game is not loaded there. The role of a page never changes. If somebody goes on with a `controller` instead of their `phone`, its page is gone, and the `screen` gets a new list of `seats`.
+
+### Some at one screen, others with everything on their own device
+
+Two sit on the couch, somebody else has nothing but a phone and is far away (#33). A game that says `"mixed": true` in `modes.own` can be played by all of them together. Its `mode` is always `couch`, and nobody is asked for one: whoever has the picture for all in front of them gets `screen` and `phone` as ever, and everybody else gets the role `own`, with everything on one page. The lobby decides it for each person when they come in, and it stays as long as they are in the game:
+
+1. Somebody with a `phone`, near a screen that shows the picture for all: `phone`.
+2. Somebody at the keyboard of a computer that nobody else has to look at, because they are alone there or there is a second screen in the room: `own`, on the computer. With their phone next to it they play like at home. A screen that others look at is never taken away from them, there the phone is what is missing.
+3. A phone without any screen near it: `own`, on the phone. So a group can play with nothing but phones, and somebody alone with one phone or one laptop.
+
+A page with `own` is not two pictures next to each other, but one page made for it. It has to work on a phone upright (360 x 560), lying (640 x 320), and on a laptop, and it makes the sounds that the `screen` makes. In its own language there is only what the device says, whatever others have written is in `shared`.
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 

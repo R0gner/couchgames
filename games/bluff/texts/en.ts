@@ -53,6 +53,17 @@ export const text: typeof german = {
   next: 'Next round',
   toEnd: 'See the result',
 
+  own: {
+    choose: 'What is really true? Tap it.',
+    people: (n: number) => `${n} people`,
+    yours: 'Yours',
+    you: 'You',
+    soon: 'The first sentence is coming up.',
+    believes: (others: readonly string[]) => `${others.length ? names([...others, 'you']) : 'You'} believe this`,
+    liar: (others: readonly string[]) => `A fib! That was ${names([...others, 'you'])}.`,
+    drum: (others: readonly string[]) => `One is left, and ${names([...others, 'you'])} believe it`,
+  },
+
   result: 'This is how it ended',
   rank: (n: number, of: number) => {
     if (of < 2) return 'You did it!';

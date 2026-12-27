@@ -19,6 +19,10 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
     }
   }
 
+  const newToken = (): string => randomBytes(16).toString('hex');
+  /** In a new session there is always room */
+  const seated = (m: Member | 'full'): Member | null => (m === 'full' ? null : m);
+
   function connect(link: Link, close: () => void): Line {
     let session: Session | null = null, member: Member | null = null, misses = 0;
     const fail = (code: ErrorCode) => link.send(JSON.stringify({ t: 'error', code, build: house.build }));
@@ -35,7 +39,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           sessions.set(code, session);
           session.remember(msg.seen);
           session.speak(msg.language);
-          session.watch(link, now, false, msg.screen);
+          if (msg.name) member = seated(session.join(link, msg.name, newToken(), now, msg.look, msg.language)); else session.watch(link, now, false, msg.screen);
           return;
         }
         case 'resume': {
@@ -46,9 +50,9 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
         default: {
           const target = sessions.get(normalizeCode(String(msg.code)));
           if (!target) { fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
-          if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless.map(({ id, name, color, look, named }) => ({ id, name, color, look, named })) } satisfies ServerMessage)); return; }
-          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen); return; }
-          const joined = target.join(link, msg.name, randomBytes(16).toString('hex'), now, msg.look, msg.language, msg.seat, msg.at);
+          if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless.map(({ id, name, color, look, named }) => ({ id, name, color, look, named })), screen: target.lookedAt } satisfies ServerMessage)); return; }
+          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name); return; }
+          const joined = target.join(link, msg.name, newToken(), now, msg.look, msg.language, msg.seat, msg.at);
           if (joined === 'full') { fail('full'); return; }
           session = target;
           member = joined;

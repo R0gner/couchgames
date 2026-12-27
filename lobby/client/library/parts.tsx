@@ -31,7 +31,9 @@ const WORD_OF: Record<Input, keyof typeof text.inputs> = { controller: 'controll
 
 /** The inputs of whichever mode counts, and phones where they can be controllers */
 export function inputsOf({ description: { modes } }: LibraryGame, fit: Fit, phonePads: boolean): { sign: SignId; words: string } {
-  const all = Array.from(new Set((Object.keys(modes) as (keyof typeof modes)[]).filter((m) => !fit.fits.length || fit.fits.includes(m)).flatMap((m) => modes[m]!.inputs)));
+  // Everything on one page is only for those who need it, usually it is a game for phones
+  const both = !!modes.own?.mixed && !Object.values(fit.couch?.uses ?? {}).some((u) => u.input === 'keyboard');
+  const all = both ? modes.couch!.inputs : Array.from(new Set((Object.keys(modes) as (keyof typeof modes)[]).filter((m) => !fit.fits.length || modes.own?.mixed || fit.fits.includes(m)).flatMap((m) => modes[m]!.inputs)));
   if (all.length === 1 && all[0] === 'phone') return { sign: 'phone', words: text.onlyPhone };
   const words = new Set(all.map((i) => text.inputs[WORD_OF[i]]));
   if (phonePads && all.includes('controller')) words.add(text.inputs.phone);

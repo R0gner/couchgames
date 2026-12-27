@@ -1,0 +1,169 @@
+/* Everything on one page, in pixels: a phone in the hand, or a computer in front of somebody. Closer together from room-0 to room-3. */
+.bluff-own { grid-template-columns: minmax(0, 1fr); grid-gap: 10px; font-size: 20px; line-height: 1.2; background: #9fd8c0; }
+.bluff-own > main, .bluff-own > ol { min-width: 0; min-height: 0; }
+.bluff-own header, .bluff-own footer { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: 8px; justify-items: center; text-align: center; }
+.phone.bluff-own h1 { font-size: 24px; line-height: 1.14; text-align: center; }
+.bluff-own header h1 b { color: var(--green); }
+.bluff-own .bluff-gap { width: 3.6em; height: 4px; }
+.bluff-own h2 { margin: 0; font-size: 28px; line-height: 1.12; font-weight: 800; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
+.bluff-own footer p { font-weight: 600; }
+.bluff-own .time { min-width: 220px; }
+.bluff-own .sure { width: 100%; max-width: 440px; }
+.bluff-own footer > .button { max-width: 440px; font-size: 21px; min-height: 64px; }
+
+.bluff-faces { display: flex; justify-content: center; }
+.bluff-faces span { position: relative; width: 40px; margin: 0 6px; opacity: .7; text-align: center; }
+.bluff-faces .done { opacity: 1; }
+.bluff-faces .cushion, .bluff-faces .figure { width: 100%; }
+.bluff-faces.many span { width: 34px; margin: 0 3px; }
+.bluff-faces b { display: block; margin: 0 -8px; white-space: nowrap; }
+.bluff-faces .bluff-tick { width: 20px; right: -7px; top: -4px; }
+
+/* ---- inventing ---- */
+.phone.bluff-inventing, .phone.bluff-sent { background: #ffb870; }
+.bluff-inventing footer { margin-top: 14px; }
+.bluff-sent { grid-template-rows: auto minmax(0, 1fr) auto; }
+.bluff-sent main { display: grid; grid-template-columns: minmax(0, 440px); grid-gap: 12px; align-content: center; justify-content: center; text-align: center; }
+
+/* ---- the cards ---- */
+.bluff-cards-own { grid-template-rows: auto minmax(0, 1fr) auto; }
+.bluff-cards-own main { display: grid; grid-template-columns: minmax(0, 520px); grid-auto-rows: minmax(64px, 104px); grid-gap: 9px; align-content: center; justify-content: center; }
+.bluff-cards-own main.many { grid-template-columns: repeat(2, minmax(0, 360px)); }
+.bluff-cards-own footer { min-height: 72px; align-content: center; }
+.bluff-answer { min-width: 0; min-height: 64px; padding: 4px 10px; border-radius: 22px; background: #fff; font-size: 21px; font-weight: 800; line-height: 1.08; text-align: center; box-shadow: 0 4px 0 rgba(55, 18, 63, .18); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background-color .4s, box-shadow .3s; }
+.bluff-answer:disabled { cursor: default; }
+.bluff-answer > span { max-width: 100%; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
+.bluff-answer small { font-size: 20px; font-weight: 600; }
+.bluff-answer.mine { background: rgba(255, 255, 255, .45); box-shadow: none; }
+.bluff-answer.chosen { background: #fff3d2; box-shadow: inset 0 0 0 5px var(--ink); }
+.bluff-answer.lie { background: #e9dfee; }
+.bluff-answer.now { box-shadow: 0 0 0 5px var(--ink); }
+.bluff-answer.truth { background: #d8f5dc; box-shadow: 0 0 0 5px var(--green); }
+.bluff-answer:focus-visible, .bluff-own .button:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
+.bluff-answer em { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: 100%; margin-top: 3px; font-style: normal; }
+.bluff-answer em i { width: 26px; margin: 0 1px; animation: bluff-land .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
+.bluff-answer em .cushion, .bluff-answer em .figure { width: 100%; }
+.bluff-answer em b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 4px; padding: 1px 9px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 20px; line-height: 24px; }
+.bluff-answer.truth em b { background: var(--green); }
+.bluff-says { animation: bluff-appear .4s both; }
+
+.bluff-result { width: 100%; max-width: 620px; display: grid; grid-template-columns: 54px minmax(0, 1fr); grid-gap: 6px 11px; align-items: center; text-align: left; }
+.bluff-result > svg { width: 54px; }
+.bluff-result h2 { font-size: 24px; }
+.bluff-result > .button, .bluff-result > .soft { grid-column: 1 / 3; text-align: center; }
+.button.bluff-next { background: var(--green); min-height: 64px; font-size: 23px; }
+
+.room-1 .bluff-faces, .room-2 .bluff-faces, .room-3 .bluff-faces { display: none; }
+.bluff-cards-own.room-1, .bluff-cards-own.room-2, .bluff-cards-own.room-3 { grid-gap: 7px; }
+.bluff-cards-own.room-1 footer, .bluff-cards-own.room-2 footer, .bluff-cards-own.room-3 footer { min-height: 24px; grid-gap: 5px; }
+.bluff-cards-own.room-1 main, .bluff-cards-own.room-2 main, .bluff-cards-own.room-3 main { grid-gap: 7px; }
+.room-1 .bluff-answer, .room-2 .bluff-answer { font-size: 20px; padding: 3px 7px; }
+.phone.bluff-own.room-2, .phone.bluff-own.room-3 { padding: 6px calc(8px + env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); }
+.phone.bluff-own.room-2 h1, .phone.bluff-own.room-3 h1 { font-size: 20px; }
+.bluff-cards-own.room-2 main, .bluff-cards-own.room-3 main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 5px; }
+.room-2 .bluff-answer, .room-3 .bluff-answer { padding: 1px 4px; border-radius: 18px; line-height: 1; font-size: 20px; }
+/* It is pale and cannot be tapped, that has to be enough */
+.room-3 .bluff-answer small { display: none; }
+.room-2 .bluff-answer em, .room-3 .bluff-answer em { margin-top: 0; }
+.room-2 .bluff-answer em i { width: 22px; }
+.bluff-own.one main:not(.many) { grid-template-columns: minmax(0, 520px); grid-auto-rows: minmax(64px, 150px); }
+.bluff-own.one main:not(.many) .bluff-answer { font-size: 23px; padding: 6px 14px; line-height: 1.1; }
+
+/* ---- the rules ---- */
+.bluff-rules { grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; background: #c8b6ff; }
+.phone.bluff-rules h1 { font-size: 30px; }
+.bluff-rules ol { list-style: none; align-self: center; max-width: 560px; }
+.bluff-rules li { display: flex; align-items: center; margin: 12px 0; font-size: 22px; font-weight: 700; }
+.bluff-rules li b { flex: none; width: 44px; line-height: 44px; margin-right: 12px; border-radius: 50%; background: var(--ink); color: #fff; text-align: center; }
+.bluff-rules .button { max-width: 440px; }
+.bluff-rules.room-1 li, .bluff-rules.room-2 li { margin: 5px 0; font-size: 20px; }
+
+/* ---- the end ---- */
+.bluff-over { grid-template-rows: auto minmax(0, 1fr) auto; background: #f4b6c8; }
+.phone.bluff-over h1 { font-size: 28px; }
+.bluff-over main { display: grid; grid-template-columns: minmax(0, 620px); grid-gap: 9px; align-content: center; justify-content: center; }
+.bluff-place { display: flex; align-items: center; animation: bluff-appear .6s var(--delay) both; }
+.bluff-place > svg { flex: none; width: 44px; margin-right: 9px; }
+.bluff-place > div { width: calc(214px + (100% - 267px) * var(--share)); height: 48px; border-radius: 24px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; color: #fff; font-size: 21px; white-space: nowrap; }
+.bluff-place b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bluff-place span { margin-left: 12px; font-weight: 700; }
+.bluff-place.first > div { height: 56px; border-radius: 28px; font-size: 24px; }
+.bluff-over main.many { grid-gap: 5px; }
+.many .bluff-place > svg { width: 36px; margin-right: 8px; }
+.many .bluff-place > div, .many .bluff-place.first > div { height: 38px; border-radius: 19px; font-size: 20px; }
+.bluff-over.room-1 main, .bluff-over.room-2 main, .bluff-over.room-3 main { grid-gap: 2px; }
+.bluff-over.room-2 .many .bluff-place > svg, .bluff-over.room-3 .many .bluff-place > svg { width: 30px; }
+.bluff-over.room-2 .many .bluff-place > div, .bluff-over.room-3 .many .bluff-place > div { height: 34px; }
+.bluff-over footer { width: 100%; max-width: 440px; margin: 0 auto; }
+.bluff-over footer .button { font-size: 22px; min-height: 64px; }
+.bluff-over footer .pair { width: 100%; }
+.bluff-over footer .pair .button { font-size: 20px; }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .phone.bluff-own h1 { font-size: 21px; }
+  .bluff-own { grid-gap: 7px; }
+  .bluff-own header { grid-template-columns: minmax(0, 1fr); }
+  .bluff-cards-own main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bluff-cards-own main.of-5, .bluff-cards-own main.many, .bluff-cards-own.room-1 main, .bluff-cards-own.room-2 main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bluff-cards-own.room-3 main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bluff-own.one main:not(.many) { grid-template-columns: minmax(0, 520px); }
+  .bluff-own.one main.of-4, .bluff-own.one main.of-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(64px, 88px); }
+  .bluff-own.one main.of-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bluff-own.one main.of-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bluff-own footer { grid-gap: 4px; min-height: 24px; }
+  /* Next to each other: the figure, what it brought, the button */
+  .bluff-result { max-width: none; grid-template-columns: 46px minmax(0, 1fr) 190px; }
+  .bluff-result > svg { width: 46px; }
+  .bluff-result > .button, .bluff-result > .soft { grid-column: 3; }
+  .button.bluff-next { padding: 4px 8px; font-size: 21px; }
+  .bluff-sent main { grid-template-columns: minmax(0, 1fr) 190px; align-items: center; grid-gap: 4px 16px; }
+  .bluff-sent main p { grid-column: 1; }
+  .bluff-sent main h2 { grid-column: 1; }
+  .bluff-sent main .button { grid-column: 2; grid-row: 1 / 3; }
+  .bluff-rules ol { max-width: none; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 0 18px; }
+  .bluff-over { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-gap: 8px 18px; }
+  .bluff-over main { grid-row: 1 / 3; grid-column: 1; grid-template-columns: minmax(0, 1fr); }
+  .bluff-over h1 { grid-column: 2; grid-row: 1; align-self: end; }
+  .bluff-over footer { grid-column: 2; grid-row: 2; align-content: start; }
+}
+
+/* ---- a computer ---- */
+@media (min-width: 900px) and (min-height: 600px) {
+  .phone.bluff-own { font-size: 25px; padding: 30px 48px 26px; grid-gap: 22px; }
+  .phone.bluff-own h1 { font-size: 42px; }
+  .phone.bluff-own.room-2 h1, .phone.bluff-own.room-3 h1 { font-size: 34px; }
+  .bluff-own .time { font-size: 25px; height: 38px; line-height: 38px; border-radius: 19px; min-width: 280px; }
+  .bluff-own h2 { font-size: 42px; }
+  .bluff-faces span { width: 66px; margin: 0 10px; }
+  .bluff-faces .bluff-tick { width: 30px; }
+  .bluff-own footer { grid-gap: 14px; }
+  .bluff-cards-own main, .bluff-cards-own main.many { grid-template-columns: repeat(3, minmax(0, 380px)); grid-auto-rows: minmax(80px, 128px); grid-gap: 18px; }
+  .bluff-cards-own main.of-4 { grid-template-columns: repeat(2, minmax(0, 460px)); }
+  .bluff-cards-own.room-1 main, .bluff-cards-own.room-2 main { grid-gap: 11px; }
+  .bluff-answer, .room-1 .bluff-answer { font-size: 28px; padding: 6px 14px; border-radius: 30px; }
+  .room-1 .bluff-answer { font-size: 25px; }
+  .bluff-answer small { font-size: 23px; }
+  .bluff-answer em i { width: 38px; }
+  .bluff-answer em b { font-size: 23px; line-height: 32px; padding: 1px 14px; border-radius: 17px; }
+  .bluff-result { max-width: 900px; grid-template-columns: 84px minmax(0, 1fr) 260px; grid-gap: 6px 22px; }
+  .bluff-result > svg { width: 84px; }
+  .bluff-result h2 { font-size: 34px; }
+  .bluff-result > .button, .bluff-result > .soft { grid-column: 3; }
+  .button.bluff-next { font-size: 26px; }
+  .bluff-inventing .bluff-write { grid-template-columns: minmax(0, 720px); grid-gap: 18px; padding-top: 60px; }
+  .phone .bluff-inventing .bluff-write h1, .phone.bluff-own .bluff-write h1 { font-size: 40px; }
+  .bluff-inventing .bluff-write p { font-size: 26px; }
+  .bluff-inventing .bluff-line input { font-size: 30px; height: 80px; border-radius: 40px; }
+  .bluff-sent main { grid-template-columns: minmax(0, 620px); }
+  .phone.bluff-rules h1 { font-size: 60px; }
+  .bluff-rules ol { max-width: 900px; }
+  .bluff-rules li, .bluff-rules.room-1 li { font-size: 32px; margin: 18px 0; }
+  .bluff-rules li b { width: 60px; line-height: 60px; margin-right: 20px; }
+  .bluff-over main { grid-template-columns: minmax(0, 820px); grid-gap: 14px; }
+  .bluff-place > svg, .many .bluff-place > svg { width: 58px; margin-right: 14px; }
+  .bluff-place > div { width: calc(340px + (100% - 412px) * var(--share)); height: 60px; border-radius: 30px; font-size: 28px; }
+  .bluff-place.first > div { height: 70px; border-radius: 35px; font-size: 32px; }
+  .bluff-over main.many { grid-gap: 8px; }
+  .many .bluff-place > svg { width: 40px; }
+  .many .bluff-place > div, .many .bluff-place.first > div { height: 42px; border-radius: 21px; font-size: 25px; }
+}

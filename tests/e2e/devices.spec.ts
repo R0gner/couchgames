@@ -191,6 +191,7 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   await far.getByRole('button', { name: 'Ich bin woanders' }).click();
   await far.locator('#far').fill(code);
   await far.getByRole('button', { name: 'Weiter' }).click();
+  await far.getByRole('button', { name: 'Mit meinem Handy dazu' }).click();
   await expect(seats(far)).toHaveCount(1);
   await far.keyboard.press('Enter');
   await expect(tv.locator('.lb-room')).toHaveCount(2);

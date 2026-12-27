@@ -20,6 +20,11 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     await measure(blank, 'wrong code');
     await blank.locator('#code').fill(code.toLowerCase());
     await blank.getByRole('button', { name: 'Weiter' }).tap();
+    // Typed, so nobody knows whether it is done on the couch
+    const near = blank.getByRole('button', { name: 'Ja, ich sehe ihn' });
+    await near.waitFor();
+    await measure(blank, 'near or away');
+    await near.tap();
     await blank.locator('#name').fill('Erna');
     await measure(blank, 'name');
     await shot(blank, `${size}-2-name`);

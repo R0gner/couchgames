@@ -11,11 +11,11 @@ import { Write } from './write';
 
 type Props = PhoneProps<PhoneView>;
 
-const withGap = (question: string): string => question.replace('...', text.gap);
+export const withGap = (question: string): string => question.replace('...', text.gap);
 const namesOf = ({ session }: Props, ids: readonly string[]): string[] => session.players.filter((p) => ids.includes(p.id)).map((p) => p.name);
 
 /** Goes on without the others, asked twice: nobody shall lose their turn by a wrong tap */
-function Skip({ who, onYes }: { who: string; onYes(): void }) {
+export function Skip({ who, onYes }: { who: string; onYes(): void }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <Button kind="second" onClick={() => setSure(true)}>{text.skip(who)}</Button>;
   return (

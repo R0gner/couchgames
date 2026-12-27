@@ -165,6 +165,7 @@ test('somebody far away has the picture for themselves, and turns it off without
   expect(next!.x + next!.width).toBeLessThan(games!.x);
   expect(form!.y + form!.height).toBeLessThan(link!.y);
   await far.getByRole('button', { name: 'Weiter' }).click();
+  await far.getByRole('button', { name: 'Mit meinem Handy dazu' }).click();
   await expect(far.locator('.lb-seat')).toHaveCount(1);
   await choose(max, 'Schätz mal');
   await inGame(tv, far, max);

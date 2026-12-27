@@ -31,11 +31,16 @@ export interface WriteProps {
   onSend(text: string): void;
   onDraft(text: string): void;
   onNoIdea(): void;
+  /** Below everything, as long as the keyboard leaves room for it */
+  foot?: ComponentChildren;
+  /** At a computer: they can type at once */
+  focus?: boolean;
 }
 
-export function Write({ question, start, close, time, onSend, onDraft, onNoIdea }: WriteProps) {
+export function Write({ question, start, close, time, onSend, onDraft, onNoIdea, foot, focus }: WriteProps) {
   const [typed, setTyped] = useState(start), room = useRoom(), field = useRef<HTMLInputElement>(null);
   const good = /[\p{L}\p{N}]/u.test(typed), flat = room.height < FLAT, tight = room.height < (close ? TIGHT_CLOSE : TIGHT);
+  useEffect(() => { if (focus) field.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => { if (close) field.current?.select(); }, [close]);
   return (
     <form class={`bluff-write ${flat ? 'flat' : ''} ${tight ? 'tight' : ''} ${time ? 'with-time' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
@@ -49,6 +54,7 @@ export function Write({ question, start, close, time, onSend, onDraft, onNoIdea 
         <Button type="submit" class="bluff-send" disabled={!good}>{text.send}</Button>
       </div>
       {!tight && <Button kind="second" onClick={onNoIdea}>{text.noIdea}</Button>}
+      {!flat && foot}
     </form>
   );
 }

@@ -1,8 +1,5 @@
 import { expect, test } from '@playwright/test';
-import WebSocket from 'ws';
-import { COLORS } from '../../frame/colors';
-import type { LobbyView } from '../../frame/protocol';
-import { change, enter, join, measure, newTv, problems, shot, type View } from './helpers';
+import { bots, change, enter, join, measure, newTv, problems, shot, type View } from './helpers';
 
 const invent = '.bluff-write input', card = '.bluff-options button';
 
@@ -16,30 +13,6 @@ async function begin(host: View, length: RegExp, limit = /So viel jeder braucht/
 async function write(page: View, lie: string): Promise<void> {
   await page.locator(invent).fill(lie);
   await page.getByRole('button', { name: 'Fertig' }).tap();
-}
-
-interface Bot { view: null | { phase: string; options: { id: number }[] }; move(m: unknown): void; close(): void }
-/** People without a browser: they sit in the lobby, and go into the game with the others */
-function bots(count: number, code: string, address: string): Bot[] {
-  return Array.from({ length: count }, (_, i) => {
-    const url = `${address.replace('http', 'ws')}/ws`, lobby = new WebSocket(url);
-    let game: WebSocket | null = null, you = '';
-    const bot: Bot = { view: null, move: (move) => game!.send(JSON.stringify({ t: 'move', person: you, move })), close: () => { lobby.close(); game?.close(); } };
-    const goIn = ({ players, visit }: LobbyView): void => {
-      const { id, mode, revision, host, people, seats, shared } = visit!, ws = game = new WebSocket(`${url}?rounds`);
-      const group = { revision, host, people: players.filter((p) => people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color], figure: p.look, picture: 'data:image/none', here: true })) };
-      ws.on('open', () => ws.send(JSON.stringify({ t: 'enter', build: 'e2e', game: visit!.game, start: { t: 'start', visit: id, enter: 'menu', mode, role: 'phone', group, seats, language: 'de', shared } })));
-      ws.on('message', (data) => { const m = JSON.parse(String(data)) as { t: string; phones: Record<string, Bot['view']> }; if (m.t === 'state') bot.view = m.phones[you] ?? null; });
-    };
-    lobby.on('open', () => lobby.send(JSON.stringify({ t: 'join', code, name: `Anneliese ${i}W`, build: 'e2e' })));
-    lobby.on('message', (data) => {
-      const m = JSON.parse(String(data)) as { t: string; session: LobbyView };
-      if (m.t !== 'state') return;
-      you = m.session.you!;
-      if (m.session.visit && !game) goIn(m.session);
-    });
-    return bot;
-  });
 }
 
 /** All answers can be read to the end */

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { QrCode } from '../../../frame/client/qr';
 import type { Mode } from '../../../sdk/contract';
 import { placesOf, type Held, type Member, type Send, type State } from './data';
+import type { Fit } from '../../fits';
 import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
 import { nextFigure } from './figures';
 import { First } from './first';
@@ -40,7 +41,12 @@ const padAt = (person: Member | undefined, device: string): number | null => { c
 
 const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
 
-const modeWords = (state: State, mode: Mode): string => (mode === 'couch' && placesOf(state.company).length > 1 ? text.modes.couchApart : text.modes[mode]);
+export const modeWords = (state: State, mode: Mode, fit: Fit, onPhone = false): string => {
+  const uses = Object.values(fit[mode]?.uses ?? {});
+  if (mode === 'own' || uses.every((u) => u.own)) return text.modes.own;
+  if (placesOf(state.company).length > 1 || uses.some((u) => u.own)) return text.modes.couchApart;
+  return onPhone ? text.modes.couchFromPhone : text.modes.couch;
+};
 /** The one that was chosen, as long as it is possible */
 export const modeOf = (state: State, game: string, fits: readonly Mode[]): Mode | undefined => fits.find((m) => m === state.modes[game]) ?? fits[0];
 
@@ -266,8 +272,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
             {!mode && <Reasons state={state} fit={fit} />}
             {game.link && mode && <p>{text.ownPage(game.link)}</p>}
             {mode && !game.link && (fit.fits.length > 1
-              ? <button type="button" tabIndex={-1} class={`lb-mode ${at('mode')}`} onClick={byHand(change)}><Sign id={mode} /><span>{modeWords(state, mode)}</span><u>{text.change}</u>{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
-              : <div class="lb-mode"><Sign id={mode} /><span>{modeWords(state, mode)}</span></div>)}
+              ? <button type="button" tabIndex={-1} class={`lb-mode ${at('mode')}`} onClick={byHand(change)}><Sign id={mode} /><span>{modeWords(state, mode, fit)}</span><u>{text.change}</u>{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
+              : <div class="lb-mode"><Sign id={mode} /><span>{modeWords(state, mode, fit)}</span></div>)}
             {mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
             {helps && (
               <div class="lb-code-large">

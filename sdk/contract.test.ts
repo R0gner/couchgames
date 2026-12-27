@@ -30,6 +30,7 @@ test.each<[string, object]>([
   ['a newer contract', { contract: 2 }], ['no German', { name: { en: 'Rotbox' } }], ['a long sentence', { about: { en: 'x'.repeat(81), de: 'x' } }],
   ['an icon from elsewhere', { icon: 'https://example.com/a.svg' }], ['an icon outside', { icon: 'a/../../b.svg' }], ['more at least than at most', { players: { min: 5, max: 4 } }],
   ['no mode', { modes: {} }], ['touch on the couch', { modes: { couch: { inputs: ['touch', 'phone'] } } }], ['phone on their own', { modes: { own: { inputs: ['phone', 'touch'] } } }],
+  ['mixed without a couch', { modes: { own: { inputs: ['touch'], mixed: true } } }], ['mixed that is a word', { modes: { couch: { inputs: ['phone'] }, own: { inputs: ['touch'], mixed: 'yes' } } }],
   ['half a person per device', { modes: { own: { inputs: ['touch'], perDevice: 0.5 } } }], ['an id with spaces', { id: 'my game' }],
 ])('refuses %s', (_, change) => {
   expect(checkDescription({ ...ROTBOX, ...change })).toMatchObject({ description: null, problems: [expect.any(String)] });
@@ -47,7 +48,7 @@ test('start and group come through, without what nobody knows', () => {
 });
 
 test.each<[string, object]>([
-  ['a short id of the visit', { visit: 'abc' }], ['a way in that this version does not know', { enter: 'play' }], ['a role of the other mode', { role: 'own' }], ['somebody at the device who is not in the group', { seats: [{ person: 'p9', key: SECRET, input: 'phone' }] }],
+  ['a short id of the visit', { visit: 'abc' }], ['a way in that this version does not know', { enter: 'play' }], ['a role of the other mode', { mode: 'own', role: 'screen' }], ['somebody at the device who is not in the group', { seats: [{ person: 'p9', key: SECRET, input: 'phone' }] }],
   ['a short key', { seats: [{ person: 'p1', key: 'x', input: 'phone' }] }], ['a controller that nobody can find', { seats: [{ person: 'p1', key: SECRET, input: 'controller' }] }],
   ['a host who is not there', { group: { ...start().group, host: 'p9' } }], ['nobody', { group: { revision: 1, host: 'p1', people: [] } }],
   ['the same person twice', { group: { ...start().group, people: [start().group.people[0], start().group.people[0]] } }],
