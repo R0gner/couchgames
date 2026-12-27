@@ -22,6 +22,14 @@
           "controller",
           "keyboard"
         ]
+      },
+      "own": {
+        "inputs": [
+          "controller",
+          "keyboard",
+          "touch"
+        ],
+        "perDevice": 4
       }
     },
     "minutes": 15,
@@ -74,7 +82,10 @@
           }
         ]
       ],
-      "look": true
+      "look": {
+        "en": "Aim and shoot",
+        "de": "Zielen und schießen"
+      }
     }
   }
 }
