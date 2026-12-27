@@ -14,7 +14,7 @@ import { text } from './texts/index';
 const ROOM = 39.3, HEADING = 2.3, BETWEEN = 1.35, PLANK = 2.6;
 interface Size { columns: number; height: number; letters: number }
 /** From roomy to dense: the first one in which everything can be seen at once */
-const SIZES: readonly Size[] = [{ columns: 3, height: 12.3, letters: 2.3 }, { columns: 3, height: 10.4, letters: 2.1 }, { columns: 4, height: 10.4, letters: 1.8 }, { columns: 4, height: 8.4, letters: 1.72 }, { columns: 4, height: 7.2, letters: 1.72 }];
+const SIZES: readonly Size[] = [{ columns: 3, height: 12.3, letters: 2.3 }, { columns: 3, height: 10.4, letters: 2.1 }, { columns: 4, height: 10.4, letters: 1.8 }, { columns: 4, height: 8.4, letters: 1.72 }];
 const USUAL = SIZES[3]!;
 
 export interface Arranged { pages: Page[]; size: Size }
