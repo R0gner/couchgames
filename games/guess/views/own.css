@@ -20,11 +20,11 @@
 .own-pic .scene { padding: 0; }
 .own-hint { font-size: 22px; font-weight: 700; text-align: center; }
 .phone.guess-own.kind-sound.seen.answers, .phone.guess-own.kind-sound.seen { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-.kind-sound > .own-pic { display: grid; grid-template-columns: 84px minmax(0, 300px); grid-gap: 4px 14px; align-items: center; justify-content: center; }
-.kind-sound .listen { display: contents; }
-.kind-sound .listen svg { width: 84px; }
-.kind-sound .tiles { display: none; }
-.kind-sound .silent { order: 1; font-size: 20px; }
+.guess-own.kind-sound > .own-pic { display: grid; grid-template-columns: 84px minmax(0, 300px); grid-gap: 4px 14px; align-items: center; justify-content: center; }
+.guess-own.kind-sound .listen { display: contents; }
+.guess-own.kind-sound .listen svg { width: 84px; }
+.guess-own.kind-sound .tiles { display: none; }
+.guess-own.kind-sound .silent { order: 1; font-size: 20px; }
 
 /* ---- answering ---- */
 .own-send.button { background: var(--green); min-height: 64px; }
@@ -57,7 +57,7 @@
 
 /* ---- the solution ---- */
 .own-one { display: flex; align-items: center; min-width: 0; height: 100%; padding: 0 12px 0 4px; border-radius: 24px; background: var(--color); color: #fff; font-size: 20px; line-height: 1.1; animation: own-appear .5s var(--delay) both; }
-.own-one svg { flex: none; width: 28px; margin-right: 7px; padding: 1px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
+.own-one svg { flex: none; width: 28px; max-height: 100%; margin-right: 7px; padding: 1px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
 .own-one span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 .own-one b { flex: none; margin-left: 9px; font-weight: 800; }
 .own-one em { flex: none; min-width: 48px; margin-left: 9px; font-style: normal; font-weight: 700; text-align: right; }
