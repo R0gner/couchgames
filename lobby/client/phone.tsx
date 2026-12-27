@@ -25,8 +25,11 @@ interface LobbyPhoneProps {
   onLanguage(): void;
   send(m: ClientMessage): void;
   onLeave(): void;
+  /** From the page of this game */
+  opens?: string;
+  onOpened(): void;
 }
-export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave }: LobbyPhoneProps) {
+export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, opens, onOpened }: LobbyPhoneProps) {
   useAwake(true);
   const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which'>(choose ? 'figures' : 'library');
   /** Tapped, and the server has not answered yet */
@@ -67,5 +70,5 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
     if (want.t === 'start') setOpening(want.game);
     if (m) send(m);
   };
-  return <PhoneLibrary state={state} you={me.id} send={wants} />;
+  return <PhoneLibrary state={state} you={me.id} send={wants} opens={opens} onOpened={onOpened} />;
 }

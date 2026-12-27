@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { fingerprints } from './tools/rules';
 
@@ -28,11 +28,18 @@ const descriptions = (): Plugin => ({
   },
 });
 
+/** The browser tests bring a game from another address, in a folder like lobby/others. Nothing of it gets into a real build. */
+const more = process.env.COUCH_OTHERS;
+const others = (): Plugin => ({
+  name: 'others', enforce: 'pre',
+  transform(code, id) { return more && /\/lobby\/(list|client\/state)\.ts$/.test(id) ? code.replace(/'\.\.?\/others\//g, `'${relative(dirname(id), more)}/`) : null; },
+});
+
 const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
 
 export default defineConfig(({ isSsrBuild }) => ({
   define: { __BUILD__: JSON.stringify(build), ...(isSsrBuild ? { __RULES__: JSON.stringify(fingerprints(import.meta.dirname)) } : {}) },
-  plugins: [versionFile(), descriptions()],
+  plugins: [versionFile(), descriptions(), others()],
   server: { proxy },
   preview: { proxy },
   // The server becomes one single file without node_modules

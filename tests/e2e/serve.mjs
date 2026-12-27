@@ -1,6 +1,6 @@
 // Builds everything for the browser tests and serves it with the same Content Security Policy as the real address.
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -22,11 +22,34 @@ const vite = (env, ...args) => new Promise((done, failed) => {
 });
 /** Two builds from the same source are two versions. They lie next to each other, one of them is online. */
 async function build() {
-  const env = { COUCH_BUILD: version };
+  const env = { COUCH_BUILD: version, ...(/others/.test(version) ? { COUCH_OTHERS: await foreign() } : {}) };
   await vite(env, '--outDir', join(OUT, `web-${version}`));
   await vite(env, '--ssr', 'server/index.ts', '--outDir', join(OUT, `server-${version}`));
 }
+/**
+ * A game from another address, as somebody else writes it: the template of the SDK. It is on a port of its own and in the list of
+ * a version whose name has "others" in it. Gives the folder with what `couchgames-lobby --check --into` writes.
+ */
+async function foreign() {
+  const list = await mkdtemp(join(tmpdir(), 'couch-others-')), dir = join(OUT, 'foreign');
+  await vite({}, join(ROOT, 'template'), '--config', join(ROOT, 'tests/e2e/foreign.config.ts'), '--outDir', dir);
+  const server = createServer(async (req, res) => {
+    const path = normalize(new URL(req.url, 'http://x').pathname), file = path.endsWith('/') ? `${path}index.html` : path;
+    try {
+      const data = await readFile(join(dir, file));
+      res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'content-security-policy': `frame-ancestors 'self' http://127.0.0.1:${web}` }).end(data);
+    } catch { res.writeHead(404).end(); }
+  });
+  await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
+  elsewhere = `http://127.0.0.1:${server.address().port}`;
+  const description = JSON.parse(await readFile(join(dir, 'couchgame.json'), 'utf8'));
+  await writeFile(join(list, `${description.id}.json`), JSON.stringify({ address: `${elsewhere}/`, description }));
+  await copyFile(join(dir, description.icon), join(list, `${description.id}${extname(description.icon)}`));
+  return list;
+}
 const SESSIONS = await mkdtemp(join(tmpdir(), 'couch-e2e-'));
+/** Where the game from somewhere else is, once there is one */
+let elsewhere = '';
 /** This name also switches some things on for the tests */
 let version = 'e2e', online = version, server = null;
 const start = () => {
@@ -80,7 +103,7 @@ const pages = createServer(async (req, res) => {
     // Kept and packed like at the real address, otherwise it says nothing about how quick something is
     const packed = /text|json|svg/.test(type) && /gzip/.test(req.headers['accept-encoding'] ?? '');
     res.writeHead(200, {
-      'content-type': type, 'content-security-policy': CSP, 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(packed ? { 'content-encoding': 'gzip' } : {}),
+      'content-type': type, 'content-security-policy': CSP.replace('https://*.maxkroner.de', `$& ${elsewhere}`), 'cache-control': path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(packed ? { 'content-encoding': 'gzip' } : {}),
     }).end(packed ? gzipSync(data) : data);
   } catch { res.writeHead(404).end(); }
 });

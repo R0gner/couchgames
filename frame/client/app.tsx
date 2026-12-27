@@ -3,7 +3,7 @@ import type { ComponentType } from 'preact';
 import { entries } from '../../games/views';
 import { ScreenOutside } from '../../lobby/client/elsewhere';
 import { LobbyPhone } from '../../lobby/client/phone';
-import { isFar } from '../../lobby/client/state';
+import { isFar, gameOf } from '../../lobby/client/state';
 import { LobbyTv } from '../../lobby/client/tv';
 import { WhichOne } from '../../lobby/client/unclaimed';
 import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView, type Unclaimed } from '../protocol';
@@ -20,14 +20,16 @@ import { Phone } from './phone';
 import { reloadFor } from './reload';
 import { usePads } from './pads';
 import { forget, load, save, screenSecret, type SavedSeat } from './store';
-import { StartTv, Tv } from './tv';
+import { Backdrop, StartTv, Tv } from './tv';
 import { Visit } from './visit';
 import { useWarm } from './warm';
 
-type Place = { at: 'start' } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string; /** The screen whose code was scanned, if it is not the one for all */ screen?: string };
+type Place = { at: 'start'; /** The game whose page has sent them here */ play?: string } | { at: 'test' } | { at: 'tv'; code: string; far: boolean } | { at: 'phone'; code: string; /** The screen whose code was scanned, if it is not the one for all */ screen?: string };
 
 const placeOf = (address: string): Place => {
   if (/^#\/?test\/?$/i.test(address)) return { at: 'test' };
+  const play = /^#play=([a-z0-9-]+)$/.exec(address)?.[1];
+  if (play) return { at: 'start', play: gameOf(play) && play };
   const scanned = /^#([a-z]{4})\.(s\d+)$/i.exec(address);
   if (scanned) return { at: 'phone', code: normalizeCode(scanned[1]!), screen: scanned[2]!.toLowerCase() };
   const kind = /^#(tv|far)-/i.exec(address)?.[1]?.toLowerCase(), code = normalizeCode(address.replace(/^#((tv|far)-)?/i, ''));
@@ -66,6 +68,10 @@ export function App() {
   const [entered, setEntered] = useState(0);
   const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
+  /** From the page of a game: it is looked at as soon as this device is in a round */
+  const wanted = useRef<string | undefined>(undefined);
+  /** The same, until the phone of the host shows it */
+  const [opens, setOpens] = useState<string | undefined>(undefined);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
 
   // Everybody reads the TV, so it speaks like the group and not like the laptop below it
@@ -93,6 +99,10 @@ export function App() {
         setEntered((n) => n + 1);
         if (token) { save('seat', { code, token, at: Date.now() } satisfies SavedSeat); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }
         else { const far = hello.t === 'watch' && !!hello.far; setAddress(`#${far ? 'far' : 'tv'}-${code}`); setPlace({ at: 'tv', code, far }); }
+        // The server listens to a TV and to the host
+        if (wanted.current) connection.current?.send({ t: 'focus', game: wanted.current });
+        setOpens(wanted.current);
+        wanted.current = undefined;
         guardBack();
       },
       state: (s, v) => { setSession(s); setView(v); },
@@ -128,16 +138,20 @@ export function App() {
   const ask = useCallback((code: string): void => { setUnclaimed(null); setMine(null); connect({ t: 'who', code }); }, [connect]);
   usePads(onTv && !!session, entered, connection);
 
+  const begin = (): void => connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) });
   useEffect(() => {
     const go = (): void => {
       const to = placeOf(location.hash);
       setPlace(to);
       const seat = load<SavedSeat>('seat');
+      wanted.current = to.at === 'start' ? to.play : undefined;
       switch (to.at) {
         case 'tv': connect({ t: 'watch', code: to.code, far: to.far, screen: screenSecret() }); return;
         case 'phone': if (seat && seat.code === to.code) connect({ t: 'resume', token: seat.token }); else ask(to.code); return;
         // Opened the page again without the code: back to the seat of this evening
-        case 'start': if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
+        case 'start':
+          if (to.play && !isPhone()) { begin(); return; }
+          if (isPhone() && seat && Date.now() - seat.at < 6 * 3600_000) connect({ t: 'resume', token: seat.token });
       }
     };
     go();
@@ -175,7 +189,8 @@ export function App() {
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   const c = connection.current;
   if (onTv) {
-    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={() => connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) })}
+    if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
+    if (place.at === 'start') return <StartTv busy={busy} onLanguage={changeLanguage} onNew={begin}
       onFar={(code) => connect({ t: 'watch', code, far: true, screen: screenSecret() })} onPhone={() => setPhone(true)} />;
     if (session?.visit && c) return session.visit.shown ? <Visit key={session.visit.id} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
     if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
@@ -187,7 +202,7 @@ export function App() {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
       onLeave: () => { c.send({ t: 'leave' }); forget('seat'); setSession(null); ask(session.code); },
     };
-    return <>{session.framed.length ? <LobbyPhone {...all} /> : <Phone {...all} view={view} />}{lost}</>;
+    return <>{session.framed.length ? <LobbyPhone {...all} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
   }
   const code = place.at === 'phone' && error !== 'notFound' ? place.code : '';
   if (code && !unclaimed) return <div class="phone">{lost}</div>;

@@ -1,4 +1,5 @@
 /** The side of the lobby: talks to the page of a game in its frame, as docs/platform.md says. The other side is sdk/connect.ts. */
+import { PATIENCE } from '../../sdk/frame';
 import { CONTRACT, fromGame, type Group, type Leaving, type LobbyMessage, type Result, type Seat, type Sent, type Start } from '../../sdk/contract';
 
 /** What is needed of the window of the lobby and of the frame, so that tests can bring their own */
@@ -17,7 +18,7 @@ export interface FrameHandlers {
   stuck(yes: boolean): void;
 }
 
-const HELLO_S = 15, READY_S = 30, PONG_S = 15, PING_S = 5;
+const PING_S = 5;
 
 export class GameFrame {
   private at: 'loading' | 'started' | 'ready' = 'loading';
@@ -73,7 +74,7 @@ export class GameFrame {
     if (slept) { this.waited = 0; return; }
     this.waited++;
     if (this.at === 'ready' && this.waited % PING_S === 0) this.send({ t: 'ping' });
-    if (this.waited >= { loading: HELLO_S, started: READY_S, ready: PONG_S }[this.at]) this.stuck(true);
+    if (this.waited >= { loading: PATIENCE.hello, started: PATIENCE.ready, ready: PATIENCE.pong }[this.at]) this.stuck(true);
   }
 
   group(group: Group, seats: Seat[]): void { if (this.at !== 'loading') this.send({ t: 'group', group, seats }); }

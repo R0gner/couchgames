@@ -50,7 +50,7 @@ function Far({ onFar }: { onFar(code: string): void }) {
 }
 
 /** Where to go for whoever comes in the middle of a game */
-export const Late = ({ code }: { code: string }) => <div class="late"><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
+export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
 export function StartTv({ busy, onNew, onFar, onPhone, onLanguage }: { busy: boolean; onNew(): void; onFar(code: string): void; onPhone(): void; onLanguage(): void }) {
   return (

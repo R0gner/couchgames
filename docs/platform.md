@@ -104,7 +104,9 @@ It lies next to the page of the game.
 
 **A game fits** if it can take that many people and each of them has one of its inputs, with no more than `perDevice` at one device in `own`. Otherwise the lobby says what is missing.
 
-The lobby keeps a checked copy of the description and the icon in its list. So the start page asks no other server for anything, and a change in a description counts once the list is updated.
+The lobby keeps a checked copy of the description and the icon in its list. So the start page asks no other server for anything, and a change in a description counts once the list is updated. For a game with an address of its own that is `lobby/others/<id>.json` and `<id>.svg` or `.png`, written by `couchgames-lobby --check <address> --into lobby/others`, and nothing else has to be changed. The address has to be below `https://*.maxkroner.de` until the lobby may show others. A wide picture for the shelf is optional: `lobby/client/library/pictures/<id>.svg`.
+
+`/#play=<id>` is for the page of a game that somebody has opened directly. A TV or a laptop begins a new round with this game open, a phone goes back to its round, and if its owner chooses, the game is open there and on the TV. Any other phone, and an id that is not in the list, sees the start page.
 
 ## Roles
 

@@ -1,5 +1,6 @@
-/** While people sit in the lobby it fetches the small files that the pages of the games begin with, so that a game is there soon after the tap. */
+/** While people sit in the lobby it fetches the small files that the pages of our games begin with, so that a game is there soon after the tap. */
 import { useEffect } from 'preact/hooks';
+import { elsewhere } from '../../lobby/list';
 
 const done = new Set<string>();
 
@@ -14,7 +15,7 @@ async function warm(game: string): Promise<void> {
 export function useWarm(games: string): void {
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      for (const game of games.split(',').filter((g) => g && !done.has(g))) {
+      for (const game of games.split(',').filter((g) => g && !done.has(g) && !elsewhere.includes(g))) {
         done.add(game);
         warm(game).catch(() => done.delete(game));
       }

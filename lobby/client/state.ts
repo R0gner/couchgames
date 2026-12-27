@@ -7,10 +7,13 @@ import { list } from '../list';
 import type { LibraryGame, State, Want } from './library/data';
 
 const pictures = import.meta.glob<string>('./library/pictures/*.svg', { query: '?url', import: 'default', eager: true });
+/** A game from another address brings its icon, a square one */
+const icons = import.meta.glob<string>('../others/*.{svg,png}', { query: '?url', import: 'default', eager: true });
+const iconOf = (id: string): string => Object.entries(icons).find(([file]) => file.replace(/^.*\/|\.\w+$/g, '') === id)?.[1] ?? '';
 const COLORS: Readonly<Record<string, string>> = { guess: '#ff9d84', bluff: '#9fd8c0', painter: '#f4b6c8', rotbox: '#2f3441' };
 export const library: readonly LibraryGame[] = list.map(({ description, link }) => {
-  const picture = pictures[`./library/pictures/${description.id}.svg`]!;
-  return { description, icon: picture, picture, color: COLORS[description.id] ?? '#fff', link };
+  const picture = pictures[`./library/pictures/${description.id}.svg`];
+  return { description, icon: picture ?? iconOf(description.id), picture, color: COLORS[description.id] ?? '#cdb9ea', link };
 });
 export const gameOf = (id: string): LibraryGame | undefined => library.find((g) => g.description.id === id);
 /** Phones cannot be controllers yet (#30) */

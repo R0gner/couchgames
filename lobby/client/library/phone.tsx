@@ -14,7 +14,7 @@ import { Decor, Sign } from './signs';
 import { text } from './texts/index';
 import './library.css';
 
-export interface PhoneProps { state: State; /** Whose phone it is */ you: string; send: Send }
+export interface PhoneProps { state: State; /** Whose phone it is */ you: string; send: Send; /** The game that the host has come for: it is open from the beginning, once */ opens?: string; onOpened?(): void }
 
 /** Lying on its side and low, like in style.css of the site */
 interface Size { width: number; height: number; lying: boolean }
@@ -122,10 +122,11 @@ function OpenGame({ state, game, fit, send, onBack }: { state: State; game: Libr
 
 type At = { at: 'shelf' } | { at: 'game'; id: string } | { at: 'invite' } | { at: 'whom' } | { at: 'sure'; person: string };
 
-function HostPhone({ state, you, send }: PhoneProps) {
+function HostPhone({ state, you, send, opens, onOpened }: PhoneProps) {
   const size = useWindow(), list = useMemo(() => shelves(state), [state.games, state.company, state.last, state.phonePads]);
-  const [at, go] = useState<At>({ at: 'shelf' }), [turned, turn] = useState(0), [settled, settle] = useState(false);
-  useEffect(() => { if (state.back) { settle(false); go({ at: 'shelf' }); } }, [state.back, state.last]);
+  const [at, go] = useState<At>(opens ? { at: 'game', id: opens } : { at: 'shelf' }), [turned, turn] = useState(0), [settled, settle] = useState(false);
+  useEffect(() => { onOpened?.(); }, []);
+  useEffect(() => { if (state.back && !opens) { settle(false); go({ at: 'shelf' }); } }, [state.back, state.last]);
   const entries = list.flatMap((s) => s.entries), me = state.company.people.find((p) => p.id === you)!;
   const open = (id: string): void => { go({ at: 'game', id }); if (id !== state.focus) send({ t: 'focus', game: id }); };
   const toShelf = () => go({ at: 'shelf' });

@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { lobbyPart } from '../frame/server/lobby';
 import { frames, games, rounds } from '../games/index';
-import { list } from '../lobby/list';
+import { elsewhere, list } from '../lobby/list';
 import { roundsPart } from '../sdk/rounds/server';
 import type { House, Link } from './part';
 
@@ -33,7 +33,7 @@ const house: House = {
   now: () => started + (Date.now() - started) * SPEED,
   random: () => randomInt(2 ** 32) / 2 ** 32,
 };
-const lobby = lobbyPart(games, frames, list.map((g) => g.description), house), engine = roundsPart(rounds, house), parts = [lobby, engine];
+const lobby = lobbyPart(games, [...frames, ...elsewhere], list.map((g) => g.description), house), engine = roundsPart(rounds, house), parts = [lobby, engine];
 let stopping = false;
 
 const http = createServer((req, res) => {

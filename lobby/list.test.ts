@@ -14,11 +14,14 @@ const shelf = (n: number, watched = true) => shelves({ ...stateOf('nobody', 4), 
   .map((s) => [s.reason?.why ?? 'fits', ...s.entries.map((e) => e.id)].join(' '));
 
 test('every description is right, and every game is either played in a frame or only opened', () => {
-  for (const { description, link } of list) {
+  expect(new Set(list.map((g) => g.description.id)).size).toBe(list.length);
+  for (const { description, link, address } of list) {
     expect(checkDescription(description).problems, description.id).toEqual([]);
-    expect(frames.includes(description.id), description.id).toBe(!link);
+    expect(frames.includes(description.id), description.id).toBe(!link && !address);
+    // The page of the lobby is allowed to show nothing else
+    if (address) expect(address).toMatch(/^https:\/\/[a-z0-9-]+\.maxkroner\.de\//);
   }
-  for (const g of library) expect(g.picture, g.description.id).toBeTruthy();
+  for (const g of library) expect(g.icon, g.description.id).toBeTruthy();
 });
 
 test('what fits with a TV and phones', () => {

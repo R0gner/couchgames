@@ -74,6 +74,7 @@ The server writes its sessions down when it stops and every five seconds while s
 - **On the server** (`frame/server/visit.ts`) a session has a `Visit`: the game, who is in it, a key for each of them, and the `revision` that goes up with every change of the group. All of it survives a restart, with a jump of the revision, because the devices may have been told more than was written down.
 - **In the page** `frame/client/visit.tsx` shows the frame and what the lobby lays over it, `gameframe.ts` talks to it, `back.ts` keeps the back gesture on the page, `full.ts` brings full screen back, `warm.ts` fetches the small files of the games while people are still in the lobby.
 - **Screens:** `/#tv-ABCD` is the picture for all, `/#far-ABCD` the one that somebody far away has for themselves.
+- **Games from other addresses** are in `lobby/others/` (docs/platform.md). `pageOf()` in `lobby/list.ts` says where the page of a game is. `warm.ts` leaves them out, the lobby may not fetch from them. The code in the corner has a plate of its own over them, and the frame gets the focus before the game is ready, because a page from another address may only move the focus once it has it. `tests/e2e/others.spec.ts` plays the template of the SDK like this.
 - **Points** of the evening are gone from the lobby. It only remembers who has won what (`won`), nobody is shown that yet.
 - A new version loads the page of the lobby again, and the game with it. That the lobby waits until the group is back is part of step 6.
 

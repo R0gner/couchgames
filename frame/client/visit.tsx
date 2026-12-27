@@ -1,10 +1,10 @@
 /** A game in a frame that fills the window, and what the lobby lays over it: the curtain, the way out, the code for those who come late. */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { entries } from '../../games/views';
 import { watchPads } from '../../lobby/client/library/pads';
-import { list } from '../../lobby/list';
-import type { Group, Leaving, Role, Seat, Start } from '../../sdk/contract';
+import { elsewhere, list, pageOf } from '../../lobby/list';
+import { pick, type Group, type Leaving, type Role, type Seat, type Start } from '../../sdk/contract';
+import { ALLOW, SANDBOX } from '../../sdk/frame';
 import { COLORS } from '../colors';
 import type { ClientMessage, LobbyView } from '../protocol';
 import { text } from '../texts/index';
@@ -23,7 +23,7 @@ import './visit.css';
 export type Kind = 'phone' | 'tv' | 'far';
 interface VisitProps { session: LobbyView; kind: Kind; send(m: ClientMessage): void; /** Only this screen goes */ onGone(): void }
 
-export const nameOf = (game: string): string => entries.find((e) => e.id === game)?.name ?? '';
+export const nameOf = (game: string): string => { const found = list.find((g) => g.description.id === game); return found ? pick(found.description.name, language()) : ''; };
 
 const groupOf = ({ players, visit }: LobbyView): Group => ({
   revision: visit!.revision, host: visit!.host,
@@ -91,7 +91,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       const s = now.current, v = s.visit!;
       return { t: 'start', visit: v.id, enter: 'menu', mode: v.mode, role: roleOf(s), group: groupOf(s), seats: seatsOf(s), language: roleOf(s) === 'screen' ? v.shared : language(), shared: v.shared };
     };
-    const t = new GameFrame(() => frame.current?.contentWindow ?? null, location.origin, {
+    const t = new GameFrame(() => frame.current?.contentWindow ?? null, new URL(pageOf(visit.game), location.href).origin, {
       start, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
     });
@@ -104,15 +104,16 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
   useButtons(asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
   useEffect(() => {
     talk.current?.pause(asking);
-    // Keys belong to the game, unless something lies over it
-    if (ready && !over) frame.current?.focus({ preventScroll: true });
+    // Keys belong to the game, unless something lies over it. Already before it is ready: a page from another address may only
+    // choose what has the focus in it while the frame has it.
+    if (!over) frame.current?.focus({ preventScroll: true });
   }, [asking, ready, over]);
 
   return (
     <>
-      <iframe key={turn} ref={frame} class="visit" title={nameOf(visit.game)} src={`/games/${visit.game}/`} allow="autoplay; gamepad" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" />
+      <iframe key={turn} ref={frame} class="visit" title={nameOf(visit.game)} src={pageOf(visit.game)} allow={ALLOW} sandbox={SANDBOX} />
       {!ready && !over && <Curtain tv={!phone} game={visit.game} />}
-      {!phone && <Late code={session.code} />}
+      {!phone && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
       {!phone && ready && <SoundOffer />}
       {stuck && !asking && (
         <Curtain tv={!phone} game={visit.game}>

@@ -137,4 +137,4 @@ After a change of `couchgame.json` it has to be made again. A new version of the
 
 **The way back:** somebody who opens the address of your game directly has no group. Your page needs no rooms, codes and phones as controllers for that: `lobbyLink('mygame')` leads into the lobby with your game in front.
 
-**State:** the lobby does not have either yet, neither games from other addresses in its list nor `#play=` ([#29](https://github.com/R0gner/couchgames/issues/29)). Until then the link leads to its start page.
+On a TV or a laptop the link begins a new round at once, with your game open in the library. On a phone it leads back into the round it is in, and if its owner chooses, the others see your game as well.
