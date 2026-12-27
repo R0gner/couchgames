@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { answer, asked, join, measure, newRound, phoneContext, problems, shot, start } from './helpers';
+import { answer, asked, enter, inGame, inside, join, measure, newTv, phoneContext, problems, shot, start } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`every screen of the phone fits on ${width} x ${height}`, async ({ browser }) => {
     const size = `${width}x${height}`;
-    const { tv, code } = await newRound(browser);
+    const { tv: screen, code } = await newTv(browser);
     const blank = await (await phoneContext(browser, width, height)).newPage();
     await blank.goto('/');
     // What an earlier version has remembered is deleted
@@ -15,17 +15,20 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     await shot(blank, `${size}-1-code`);
     await blank.locator('#code').fill('zzzz');
     await blank.getByRole('button', { name: 'Weiter' }).tap();
+    // Told at once, before anybody types a name
+    await expect(blank.getByText('Diese Runde gibt es nicht')).toBeVisible();
+    await measure(blank, 'wrong code');
+    await blank.locator('#code').fill(code.toLowerCase());
+    await blank.getByRole('button', { name: 'Weiter' }).tap();
     await blank.locator('#name').fill('Erna');
     await measure(blank, 'name');
     await shot(blank, `${size}-2-name`);
-    await blank.getByRole('button', { name: 'Mitspielen' }).tap();
-    await expect(blank.getByText('Diese Runde gibt es nicht')).toBeVisible();
-    await measure(blank, 'wrong code');
+    await blank.close();
 
     // The longest names there can be
-    const host = await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), guest = await join(browser, code, 'Wolfgangus12', width, height);
-    await measure(host, 'lobby of the host');
-    await measure(guest, 'lobby');
+    const phones = [await join(browser, code, 'Maximiliane1', width, height, async (page) => { await measure(page, 'figures'); await shot(page, `${size}-2-figures`); }), await join(browser, code, 'Wolfgangus12', width, height)] as const;
+    const [tv, host, guest] = await enter('Schätz mal', phones[0], screen, ...phones);
+    await measure(guest, 'waiting in the menu');
     await start(host, 'Lang', async (page, what) => { await measure(page, what); await shot(page, `${size}-2-${what}`); });
     await host.getByRole('button', { name: 'Verstanden' }).waitFor();
     await measure(host, 'intro');
@@ -43,13 +46,14 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
       if (!known) await measure(host, `${kind}: sent`);
       if (n === 1) {
         // The other phone is gone: the host may go on without it, asked twice
-        await guest.goto('about:blank');
+        await phones[1].goto('about:blank');
         await host.getByRole('button', { name: 'Ohne Wolfgangus12 weiter' }).tap();
         await measure(host, 'go on without somebody');
         await shot(host, `${size}-4-skip`);
         await host.getByRole('button', { name: 'Nein, warten' }).tap();
         // And it is back in the same seat by itself
-        await guest.goto(`/#${code}`);
+        await phones[1].goto(`/#${code}`);
+        await inGame(phones[1]);
         await asked(guest);
         await expect(tv.locator('.row-seat')).toHaveCount(2);
       }
@@ -74,23 +78,25 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
 }
 
 test('one person alone can play, and a phone whose round is gone is told so', async ({ browser }) => {
-  const { tv, code } = await newRound(browser);
-  const phone = await join(browser, code, 'Papa');
+  const { tv, code } = await newTv(browser), page = await join(browser, code, 'Papa');
+  const [screen, phone] = await enter('Schätz mal', page, tv, page);
   await start(phone);
   await phone.getByRole('button', { name: 'Verstanden' }).tap();
   await answer(phone);
-  await expect(tv.locator('.showing.step-0')).toBeVisible();
-  // As if the server had forgotten everything
-  await phone.evaluate(() => {
-    const seat = JSON.parse(localStorage.getItem('couch.seat')!);
-    localStorage.setItem('couch.seat', JSON.stringify({ ...seat, token: 'gone' }));
-  });
-  await phone.reload();
-  await expect(phone.getByText('zu Ende gegangen')).toBeVisible();
-  await measure(phone, 'the round is gone');
-  await phone.getByRole('button', { name: 'Neu anfangen' }).tap();
-  await expect(phone.getByText('Welcher Code')).toBeVisible();
+  await expect(screen.locator('.showing.step-0')).toBeVisible();
   // The TV comes back by itself after loading again
   await tv.reload();
-  await expect(tv.locator('.guess')).toBeVisible();
+  await inGame(tv);
+  await expect(inside(tv).locator('.guess')).toBeVisible();
+  // As if the server had forgotten everything
+  await page.evaluate(() => {
+    const seat = JSON.parse(localStorage.getItem('couch.seat')!);
+    localStorage.setItem('couch.seat', JSON.stringify({ ...seat, code: 'ZZZZ', token: 'gone' }));
+    history.replaceState(null, '', '#ZZZZ');
+  });
+  await page.reload();
+  await expect(page.getByText('zu Ende gegangen')).toBeVisible();
+  await measure(page, 'the round is gone');
+  await page.getByRole('button', { name: 'Neu anfangen' }).tap();
+  await expect(page.getByText('Welcher Code')).toBeVisible();
 });

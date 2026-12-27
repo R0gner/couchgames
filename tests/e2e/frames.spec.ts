@@ -1,12 +1,7 @@
 /** The real lobby with the games in frames: into a game together, out of it, and everything that can happen in between (#26). */
-import { expect, test, type Browser, type Frame, type Page } from '@playwright/test';
-import { asked, choose, join, listen, newTv, phoneContext, problems, shot } from './helpers';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { asked, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot } from './helpers';
 
-const inside = (page: Page): Frame => page.frames().find((f) => f.url().includes('/games/'))!;
-/** In the game, with the curtain gone */
-async function inGame(...pages: Page[]): Promise<void> {
-  for (const page of pages) { await page.locator('iframe.visit').waitFor(); await expect(page.locator('.curtain')).toHaveCount(0, { timeout: 15_000 }); }
-}
 const tap = (page: Page, name: string | RegExp) => inside(page).getByRole('button', { name }).tap();
 /** In the middle of a game: only the name is asked, and the game is there */
 async function joinLate(browser: Browser, code: string, name: string): Promise<Page> {
@@ -34,7 +29,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await shot(tv, 'frames-menu-tv');
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
-  await asked(inside(ute) as unknown as Page);
+  await asked(inside(ute));
   await shot(tv, 'frames-game-tv');
   await shot(max, 'frames-game-phone');
 

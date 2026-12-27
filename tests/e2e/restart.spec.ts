@@ -1,17 +1,17 @@
-import { expect, test, type Page } from '@playwright/test';
-import { answer, asked, join, measure, newRound, problems, shot, start } from './helpers';
+import { expect, test } from '@playwright/test';
+import { answer, asked, enter, join, measure, newTv, problems, shot, start, type View } from './helpers';
 
 /** Does not survive loading the page again */
-const mark = (page: Page) => page.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
-const marked = (page: Page) => page.evaluate(() => !!(window as unknown as { old?: boolean }).old);
+const mark = (page: View) => page.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
+const marked = (page: View) => page.evaluate(() => !!(window as unknown as { old?: boolean }).old);
 
 // The other tests need the usual version
 test.afterEach(async ({ request }) => { await request.post('/restart?version=e2e', { timeout: 120_000 }); });
 
 test('a restart of the server in the middle of a game: everybody goes on in their seat', async ({ browser }) => {
-  const { tv, code } = await newRound(browser);
-  const max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute', 640, 320), all = [tv, max, ute];
-  const restart = async (how = '') => expect((await max.request.post(`/restart?${how}`, { timeout: 120_000 })).ok()).toBe(true);
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Ute', 640, 320)] as const;
+  const restart = async (how = '') => expect((await screen.request.post(`/restart?${how}`, { timeout: 120_000 })).ok()).toBe(true);
+  const [tv, max, ute] = await enter('Schätz mal', phones[0], screen, ...phones), all = [tv, max, ute];
   await start(max);
   await max.getByRole('button', { name: 'Verstanden' }).tap();
   await answer(max, '300');
@@ -40,12 +40,12 @@ test('a restart of the server in the middle of a game: everybody goes on in thei
   await answer(ute, '1200');
   await expect(tv.locator('.showing')).toBeVisible();
 
-  // Other rules: the same people choose again
+  // Other rules: the same people are in the menu again
   await restart('rules');
   const told = 'Das Spiel ist gerade neu geworden';
   for (const page of all) await expect(page.getByText(told)).toBeVisible();
   await expect(tv.locator('.couch-seat')).toHaveCount(2);
-  await expect(tv.locator('.invite-code b')).toHaveText(code);
+  await expect(screen.locator('.late')).toContainText(code);
   const line = (await tv.locator('.lobby-next').boundingBox())!, couch = (await tv.locator('.couch-seats').boundingBox())!;
   expect(line.y).toBeGreaterThanOrEqual(couch.y + couch.height - 1);
   expect(line.y + line.height).toBeLessThanOrEqual(720);

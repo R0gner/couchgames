@@ -1,39 +1,54 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import WebSocket from 'ws';
-import { change, join, measure, newRound, problems, shot } from './helpers';
+import { COLORS } from '../../frame/colors';
+import type { LobbyView } from '../../frame/protocol';
+import { change, enter, join, measure, newTv, problems, shot, type View } from './helpers';
 
 const invent = '.bluff-write input', card = '.bluff-options button';
 
-/** The host starts "Wer flunkert?" with so many rounds and this time limit */
-async function begin(host: Page, length: RegExp, limit = /So viel jeder braucht/): Promise<void> {
-  await host.getByRole('button', { name: 'Wer flunkert?' }).tap();
+/** In the menu of the game: the host starts it with so many rounds and this time limit */
+async function begin(host: View, length: RegExp, limit = /So viel jeder braucht/): Promise<void> {
   await change(host, 'Runden', length);
   await change(host, 'Zeit', limit);
   await host.getByRole('button', { name: 'Los geht' }).tap();
   await host.getByRole('button', { name: 'Verstanden' }).waitFor();
 }
-async function write(page: Page, lie: string): Promise<void> {
+async function write(page: View, lie: string): Promise<void> {
   await page.locator(invent).fill(lie);
   await page.getByRole('button', { name: 'Fertig' }).tap();
 }
 
-/** People without a browser */
-function bots(count: number, code: string, address: string) {
+interface Bot { view: null | { phase: string; options: { id: number }[] }; move(m: unknown): void; close(): void }
+/** People without a browser: they sit in the lobby, and go into the game with the others */
+function bots(count: number, code: string, address: string): Bot[] {
   return Array.from({ length: count }, (_, i) => {
-    const ws = new WebSocket(`${address.replace('http', 'ws')}/ws`), state = { ws, view: null as null | { phase: string; options: { id: number }[]; mine: unknown } };
-    ws.on('open', () => ws.send(JSON.stringify({ t: 'join', code, name: `Anneliese ${i}W`, build: 'e2e' })));
-    ws.on('message', (data) => { const m = JSON.parse(String(data)) as { t: string; view: typeof state.view }; if (m.t === 'state') state.view = m.view; });
-    return state;
+    const url = `${address.replace('http', 'ws')}/ws`, lobby = new WebSocket(url);
+    let game: WebSocket | null = null, you = '';
+    const bot: Bot = { view: null, move: (move) => game!.send(JSON.stringify({ t: 'move', person: you, move })), close: () => { lobby.close(); game?.close(); } };
+    const goIn = ({ players, visit }: LobbyView): void => {
+      const { id, mode, revision, host, people, seats, shared } = visit!, ws = game = new WebSocket(`${url}?rounds`);
+      const group = { revision, host, people: players.filter((p) => people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color], figure: p.look, picture: 'data:image/none', here: true })) };
+      ws.on('open', () => ws.send(JSON.stringify({ t: 'enter', build: 'e2e', game: visit!.game, start: { t: 'start', visit: id, enter: 'menu', mode, role: 'phone', group, seats, language: 'de', shared } })));
+      ws.on('message', (data) => { const m = JSON.parse(String(data)) as { t: string; phones: Record<string, Bot['view']> }; if (m.t === 'state') bot.view = m.phones[you] ?? null; });
+    };
+    lobby.on('open', () => lobby.send(JSON.stringify({ t: 'join', code, name: `Anneliese ${i}W`, build: 'e2e' })));
+    lobby.on('message', (data) => {
+      const m = JSON.parse(String(data)) as { t: string; session: LobbyView };
+      if (m.t !== 'state') return;
+      you = m.session.you!;
+      if (m.session.visit && !game) goIn(m.session);
+    });
+    return bot;
   });
 }
 
 /** All answers can be read to the end */
-async function measureCards(page: Page, what: string): Promise<void> {
+async function measureCards(page: View, what: string): Promise<void> {
   expect(await page.locator(card).evaluateAll((all) => all.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent)), what).toEqual([]);
 }
 
 /** Everything on the TV is in the picture, nothing is cut off, and nothing lies on something else */
-async function measureTv(tv: Page, what: string): Promise<void> {
+async function measureTv(tv: View, what: string): Promise<void> {
   const wrong = await tv.evaluate(() => {
     const out: string[] = [], least = innerHeight * 0.0295, all = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
     if (document.scrollingElement!.scrollHeight > innerHeight || document.scrollingElement!.scrollWidth > innerWidth) out.push('scrolls');
@@ -53,9 +68,9 @@ async function measureTv(tv: Page, what: string): Promise<void> {
 }
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
-  const { tv, code } = await newRound(browser);
-  const max = await join(browser, code, 'Max'), papa = await join(browser, code, 'Papa'), ute = await join(browser, code, 'Ute');
-  await shot(max, 'bluff-0-lobby');
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute')] as const;
+  const [tv, max, papa, ute] = await enter('Wer flunkert', phones[0], screen, ...phones);
+  await shot(max, 'bluff-0-menu');
   await begin(max, /5 Runden/);
   await shot(tv, 'bluff-1-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
@@ -100,19 +115,20 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await expect(ute.getByText('Max entscheidet')).toBeVisible();
   await tv.waitForTimeout(4500);
   await shot(tv, 'bluff-6-end');
-  await max.getByRole('button', { name: 'Anderes Spiel' }).tap();
+  await max.getByRole('button', { name: 'Einstellungen' }).tap();
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 
 test('every screen fits with eight people, their longest names and the longest answers', async ({ browser, baseURL }) => {
-  const { tv, code } = await newRound(browser);
-  const host = await join(browser, code, 'Maximiliane1'), flat = await join(browser, code, 'Wolfgangus12', 640, 360);
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Maximiliane1'), await join(browser, code, 'Wolfgangus12', 640, 360)] as const;
   const LONG = 'Siebenundneunzig karierte Regenschirme xx', texts = 'abcdefgh'.split('').map((c) => `${c.repeat(4)}${LONG}`.slice(0, 40));
   const others = bots(6, code, baseURL!);
-  const move = (i: number, m: unknown) => others[i]!.ws.send(JSON.stringify({ t: 'move', move: m }));
+  const move = (i: number, m: unknown) => others[i]!.move(m);
+  await expect(screen.locator('.lb-seat')).toHaveCount(8);
+  const [tv, host, flat] = await enter('Wer flunkert', phones[0], screen, ...phones);
   await expect(tv.locator('.couch-seat')).toHaveCount(8);
-  await measure(host, 'lobby with several games');
+  await measure(host, 'menu');
   await begin(host, /5 Runden/);
   await measure(host, 'intro');
   await tv.waitForTimeout(1500);
@@ -182,18 +198,18 @@ test('every screen fits with eight people, their longest names and the longest a
   await everySize('end');
   await both('end');
   await shot(tv, 'bluff-6-end-8');
-  others.forEach((o) => o.ws.close());
+  others.forEach((o) => o.close());
   expect(problems).toEqual([]);
 });
 
 test('with a time limit everybody sees it, and what is typed by then counts', async ({ browser, baseURL }) => {
-  const { tv, code } = await newRound(browser);
-  const host = await join(browser, code, 'Maximiliane1'), flat = await join(browser, code, 'Wolfgangus12', 640, 360), others = bots(6, code, baseURL!);
-  await expect(tv.locator('.couch-seat')).toHaveCount(8);
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Maximiliane1'), await join(browser, code, 'Wolfgangus12', 640, 360)] as const, others = bots(6, code, baseURL!);
+  await expect(screen.locator('.lb-seat')).toHaveCount(8);
+  const [tv, host, flat] = await enter('Wer flunkert', phones[0], screen, ...phones);
   await begin(host, /5 Runden/, /60 Sekunden/);
   await host.getByRole('button', { name: 'Verstanden' }).tap();
   for (const p of [host, flat]) { await p.locator(invent).waitFor(); await expect(p.locator('.time')).toBeVisible(); }
-  others.forEach((o, i) => o.ws.send(JSON.stringify({ t: 'move', move: { t: 'lie', text: `${'abcdef'[i]!.repeat(5)} karierte Regenschirme aus Fulda` } })));
+  others.forEach((o, i) => o.move({ t: 'lie', text: `${'abcdef'[i]!.repeat(5)} karierte Regenschirme aus Fulda` }));
   await host.locator(invent).fill('ein halber Satz');
   await measure(host, 'write with a time limit 360x560');
   await measure(flat, 'write with a time limit 640x360');
@@ -207,6 +223,6 @@ test('with a time limit everybody sees it, and what is typed by then counts', as
   await shot(host, 'bluff-time-high');
   await shot(flat, 'bluff-time-flat');
   await expect(tv.locator('.stage-points')).toBeVisible({ timeout: 25_000 });
-  others.forEach((o) => o.ws.close());
+  others.forEach((o) => o.close());
   expect(problems).toEqual([]);
 });

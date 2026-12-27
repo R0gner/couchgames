@@ -1,4 +1,4 @@
-/** The three games as pages of their own, in the frame of a pretended lobby. Nobody is led there yet (#26). */
+/** The three games as pages of their own, in the frame of a pretended lobby.  */
 import { expect, test, type Browser, type Frame, type Page } from '@playwright/test';
 import type { Group, Person, Seat } from '../../sdk/contract';
 import { COLORS } from '../../frame/colors';

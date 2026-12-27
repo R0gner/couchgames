@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { answer, asked, join, measure, newRound, problems, shot, start } from './helpers';
+import { answer, asked, enter, join, measure, newTv, problems, shot, start } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`with a time limit what is typed counts when it is over, ${width} x ${height}`, async ({ browser }) => {
-    const { tv, code } = await newRound(browser), size = `${width}x${height}`;
-    const host = await join(browser, code, 'Max', width, height), guest = await join(browser, code, 'Papa', width, height);
+    const { tv: screen, code } = await newTv(browser), size = `${width}x${height}`;
+    const phones = [await join(browser, code, 'Max', width, height), await join(browser, code, 'Papa', width, height)] as const;
+    const [tv, host, guest] = await enter('Schätz mal', phones[0], screen, ...phones);
     await start(host, 'Kurz', undefined, '90 Sekunden');
     await host.getByRole('button', { name: 'Verstanden' }).tap();
     // The first question is a number, a year or a place, so the time runs at once

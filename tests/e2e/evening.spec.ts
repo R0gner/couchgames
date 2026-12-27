@@ -1,18 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { KINDS, answer, asked, join, newRound, problems, shot, start } from './helpers';
+import { KINDS, answer, asked, enter, join, newTv, problems, shot, start } from './helpers';
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
-  const { tv, code } = await newRound(browser);
-  await shot(tv, 'tv-1-lobby-empty');
-  const max = await join(browser, code, 'Max'), papa = await join(browser, code, 'Papa'), ute = await join(browser, code, 'Ute');
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute')] as const;
+  await expect(screen.locator('.lb-seat')).toHaveCount(3);
+  const [tv, max, papa, ute] = await enter('Schätz mal', phones[0], screen, ...phones);
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
-  const qr = (await tv.locator('.qr').boundingBox())!;
-  expect(qr.height).toBeGreaterThan(720 * 0.3);
   await tv.waitForTimeout(800);
-  await shot(tv, 'tv-2-lobby');
+  await shot(tv, 'tv-2-menu');
   await shot(max, 'phone-1-host');
   await shot(papa, 'phone-1-waiting');
-  await expect(papa.getByText('Max startet gleich')).toBeVisible();
+  await expect(papa.getByText('Max sucht aus')).toBeVisible();
   await expect(papa.getByRole('button', { name: 'Los geht' })).toHaveCount(0);
   await start(max, 'Lang');
   await expect(tv.getByRole('heading', { name: 'Schätz mal' })).toBeVisible();
@@ -66,7 +64,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await shot(tv, 'tv-7-end');
   await shot(max, 'phone-6-end-host');
   await shot(papa, 'phone-6-end');
-  await max.getByRole('button', { name: 'Anderes Spiel' }).tap();
+  await max.getByRole('button', { name: 'Einstellungen' }).tap();
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
   await start(max);
   await expect(papa.getByText('Schau jetzt auf den Fernseher')).toBeVisible();

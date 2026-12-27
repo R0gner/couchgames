@@ -1,6 +1,6 @@
 /** The device decides about the language, one tap changes it, and what everybody reads together is in that of the group. */
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { asked, listen, measure, problems, shot } from './helpers';
+import { asked, enter, listen, measure, problems, shot, wrong } from './helpers';
 
 const page = async (browser: Browser, locale: string, phone?: { width: number; height: number }): Promise<Page> =>
   listen(await (await browser.newContext(phone ? { locale, viewport: phone, screen: phone, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { locale, viewport: { width: 1280, height: 720 } })).newPage());
@@ -13,9 +13,15 @@ async function join(p: Page, code: string, name: string, what = ''): Promise<voi
   if (what) { await measure(p, `${what}: name`); await shot(p, `${what}-name`); }
   await p.locator('.form .button').first().tap();
   await p.locator('.figures .mine').tap();
-  await expect(p.getByRole('heading')).toContainText(name);
+  await expect(p.locator('.figures')).toHaveCount(0);
 }
-const fits = (tv: Page) => tv.evaluate(() => Array.from(document.querySelectorAll('.extras, .start-main, .game-card, .corner-link, .invite, .couch, .lobby-next')).filter((e) => {
+/** A new round on this TV, and its code */
+async function begin(tv: Page): Promise<string> {
+  await tv.goto('/');
+  await tv.getByRole('button', { name: 'New game' }).click();
+  return (await tv.locator('.lb-code').textContent())!;
+}
+const fits = (tv: Page) => tv.evaluate(() => Array.from(document.querySelectorAll('.extras, .start-main, .game-card, .corner-link')).filter((e) => {
   const r = e.getBoundingClientRect();
   return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
 }).map((e) => e.className));
@@ -23,9 +29,9 @@ const fits = (tv: Page) => tv.evaluate(() => Array.from(document.querySelectorAl
 for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as const) {
   test(`an evening in English, phones in ${what}`, async ({ browser }) => {
     // There are no texts in French, so it is English
-    const tv = await page(browser, 'fr-FR'), host = await page(browser, 'en-GB', size), guest = await page(browser, 'de-DE', size);
+    const screen = await page(browser, 'fr-FR'), phones = [await page(browser, 'en-GB', size), await page(browser, 'de-DE', size)] as const;
     // The server says which games still ask in German. Here it is always this one, however much is translated.
-    await host.routeWebSocket(/\/ws$/, (ws) => {
+    await phones[0].routeWebSocket(/\/ws\?rounds$/, (ws) => {
       const server = ws.connectToServer();
       server.onMessage((data) => {
         const m = JSON.parse(String(data)) as { session?: { otherwise: string[] } };
@@ -33,27 +39,25 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
         ws.send(JSON.stringify(m));
       });
     });
-    await tv.goto('/?old');
-    await expect(tv.getByRole('button', { name: 'New game' })).toBeVisible();
-    expect(await lang(tv)).toBe('en');
-    expect(await fits(tv)).toEqual([]);
-    await shot(tv, 'en-tv-start');
-    await tv.getByRole('button', { name: 'New game' }).click();
-    const code = (await tv.locator('.invite-code b').textContent())!;
-    await host.goto('/');
-    await measure(host, 'code');
-    await shot(host, `en-${what}-code`);
-    await join(host, code, 'Maximiliane1', `en-${what}`);
-    await join(guest, code, 'Ute');
-    await expect(tv.getByText('Maximiliane1 starts on the phone')).toBeVisible();
-    expect(await fits(tv)).toEqual([]);
-    await shot(tv, 'en-tv-lobby');
+    await screen.goto('/');
+    await expect(screen.getByRole('button', { name: 'New game' })).toBeVisible();
+    expect(await lang(screen)).toBe('en');
+    expect(await fits(screen)).toEqual([]);
+    await shot(screen, 'en-tv-start');
+    const code = await begin(screen);
+    await phones[0].goto('/');
+    await measure(phones[0], 'code');
+    await shot(phones[0], `en-${what}-code`);
+    await join(phones[0], code, 'Maximiliane1', `en-${what}`);
+    await join(phones[1], code, 'Ute');
     // Everybody has their own language on the phone
-    await expect(guest.getByText('startet gleich das Spiel')).toBeVisible();
-    await measure(host, 'lobby of the host');
-    await measure(guest, 'lobby');
-    await shot(host, `en-${what}-lobby`);
-    await host.getByRole('button', { name: 'Take a Guess' }).tap();
+    await expect(phones[0].getByRole('heading', { name: 'Ready for you' })).toBeVisible();
+    await expect(phones[1].getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
+    for (const p of [screen, ...phones]) expect(await wrong(p)).toEqual([]);
+    const [tv, host, guest] = await enter('Take a Guess', phones[0], screen, ...phones);
+    await expect(tv.getByText('Maximiliane1 is choosing what you play.')).toBeVisible();
+    await expect(guest.getByText('Maximiliane1 sucht aus')).toBeVisible();
+    await measure(guest, 'waiting in the menu');
     await expect(host.getByText('The questions are still in German.')).toBeVisible();
     await measure(host, 'ready');
     await shot(host, `en-${what}-ready`);
@@ -73,45 +77,47 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
     await expect(tv.locator('.count')).toHaveText('Question 1 of 10');
     await asked(host);
     await measure(host, 'question');
-    await expect(host.locator('.language')).toHaveCount(0);
     expect(problems).toEqual([]);
   });
 }
 
 test('an English laptop shows German to a German group, one tap changes it, and the device remembers', async ({ browser }) => {
   const tv = await page(browser, 'en-US'), host = await page(browser, 'de-DE', PORTRAIT), guest = await page(browser, 'de-DE', PORTRAIT);
-  await tv.goto('/?old');
-  await tv.getByRole('button', { name: 'New game' }).click();
-  await expect(tv.getByText('Who is playing?')).toBeVisible();
-  const code = (await tv.locator('.invite-code b').textContent())!;
+  const code = await begin(tv);
+  await expect(tv.getByRole('heading', { name: 'Who is playing?' })).toBeVisible();
   await join(host, code, 'Papa');
-  await expect(tv.getByText('Papa startet am Handy')).toBeVisible();
+  await expect(tv.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
   expect(await lang(tv)).toBe('de');
   await join(guest, code, 'Ute');
+  const other = async (p: Page, name: string) => { await p.getByRole('button', { name }).tap(); await p.getByRole('button', { name: 'English' }).tap(); await p.getByRole('button', { name: 'Back' }).tap(); };
   // Only the host decides for all
-  await guest.getByRole('button', { name: 'English' }).tap();
-  await expect(guest.getByText('Papa is about to start the game.')).toBeVisible();
-  await expect(tv.getByText('Papa startet am Handy')).toBeVisible();
-  await host.getByRole('button', { name: 'English' }).tap();
-  await expect(tv.getByText('Papa starts on the phone')).toBeVisible();
-  await expect(host.getByRole('button', { name: 'Masterpiece' })).toBeVisible();
+  await other(guest, 'Figur, Name, Sprache');
+  await expect(guest.getByRole('heading', { name: 'What would you like?' })).toBeVisible();
+  await expect(tv.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
+  await host.locator('.lb-crew').tap();
+  await other(host, 'Über mich');
+  await expect(tv.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
   await host.reload();
-  await expect(host.getByRole('button', { name: 'Masterpiece' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
   expect(await lang(host)).toBe('en');
   // And with the mouse at the laptop, for everybody but the phones
+  await tv.getByRole('button', { name: 'Settings' }).click();
   await tv.getByRole('button', { name: 'Deutsch' }).click();
-  await expect(tv.getByText('Papa startet am Handy')).toBeVisible();
-  await expect(host.getByRole('button', { name: 'Masterpiece' })).toBeVisible();
+  await expect(tv.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
   expect(problems).toEqual([]);
 });
 
 test('the other two games fit in English as well', async ({ browser }) => {
-  const tv = await page(browser, 'en-US'), host = await page(browser, 'en-US', PORTRAIT), wide = await page(browser, 'en-US', LANDSCAPE), guest = await page(browser, 'en-US', PORTRAIT);
-  const all = [host, wide, guest];
-  await tv.goto('/?old');
-  await tv.getByRole('button', { name: 'New game' }).click();
-  const code = (await tv.locator('.invite-code b').textContent())!;
-  for (const [i, p] of all.entries()) await join(p, code, ['Maximiliane1', 'Wilhelmina 2', 'Bartholomew3'][i]!);
+  const screen = await page(browser, 'en-US'), sizes = [PORTRAIT, LANDSCAPE, PORTRAIT];
+  /** A new evening for every game */
+  const evening = async (game: RegExp) => {
+    const phones: Page[] = [], code = await begin(screen);
+    for (const [i, size] of sizes.entries()) { phones.push(await page(browser, 'en-US', size)); await join(phones[i]!, code, ['Maximiliane1', 'Wilhelmina 2', 'Bartholomew3'][i]!); }
+    const [tv, ...all] = await enter(game, phones[0]!, screen, ...phones);
+    return { tv: tv!, all };
+  };
+  let { tv, all } = await evening(/Fibbing/);
   const look = async (what: string) => {
     for (const [i, p] of all.entries()) { await measure(p, `${what} ${i}`); await shot(p, `en-${what}-${i}`); }
     // Every text on the TV is in the picture, once it has stopped moving
@@ -123,32 +129,24 @@ test('the other two games fit in English as well', async ({ browser }) => {
     }).map((e) => e.textContent)), what).toEqual([]);
   };
 
-  await host.getByRole('button', { name: 'Who’s Fibbing?' }).tap();
-  await host.getByRole('button', { name: 'Let’s go' }).tap();
+  await all[0]!.getByRole('button', { name: 'Let’s go' }).tap();
   await expect(tv.getByText('Then everybody looks for the truth.')).toBeVisible();
   await look('bluff-intro');
-  await host.getByRole('button', { name: 'Got it' }).tap();
-  await host.locator('.bluff-write input').waitFor();
+  await all[0]!.getByRole('button', { name: 'Got it' }).tap();
+  await all[0]!.locator('.bluff-write input').waitFor();
   await look('bluff-write');
   for (const [i, p] of all.entries()) { await p.locator('.bluff-write input').fill(`some old hat ${'abc'[i]}`); await p.getByRole('button', { name: 'Done' }).tap(); }
-  await wide.locator('.bluff-options button').first().waitFor();
+  await all[1]!.locator('.bluff-options button').first().waitFor();
   await look('bluff-choose');
   for (const p of all) await p.locator('.bluff-options button').first().tap();
-  await host.getByRole('button', { name: /Next round|See the result/ }).waitFor({ timeout: 40_000 });
+  await all[0]!.getByRole('button', { name: /Next round|See the result/ }).waitFor({ timeout: 40_000 });
   await look('bluff-truth');
 
-  // A new evening, because a game is played to its end
-  const second = [await page(browser, 'en-US', PORTRAIT), await page(browser, 'en-US', LANDSCAPE), await page(browser, 'en-US', PORTRAIT)];
-  all.splice(0, 3, ...second);
-  await tv.goto('/?old');
-  await tv.getByRole('button', { name: 'New game' }).click();
-  const next = (await tv.locator('.invite-code b').textContent())!;
-  for (const [i, p] of all.entries()) await join(p, next, ['Maximiliane1', 'Wilhelmina 2', 'Bartholomew3'][i]!);
-  await second[0]!.getByRole('button', { name: 'Masterpiece' }).tap();
-  await second[0]!.getByRole('button', { name: 'Let’s go' }).tap();
+  ({ tv, all } = await evening(/Masterpiece/));
+  await all[0]!.getByRole('button', { name: 'Let’s go' }).tap();
   await expect(tv.getByText('Then you see every picture')).toBeVisible();
   await look('painter-intro');
-  await second[0]!.getByRole('button', { name: 'Got it' }).tap();
+  await all[0]!.getByRole('button', { name: 'Got it' }).tap();
   for (const p of all) {
     const box = (await p.locator('.mw-sheet').boundingBox())!;
     await p.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);

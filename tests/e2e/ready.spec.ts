@@ -1,19 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { asked, change, join, measure, newRound, problems, shot } from './helpers';
+import { asked, change, enter, inGame, join, measure, newTv, problems, shot } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`what will be played can be changed before the start, ${width} x ${height}`, async ({ browser }) => {
-    const { tv, code } = await newRound(browser), size = `${width}x${height}`;
-    const host = await join(browser, code, 'Max', width, height);
+    const { tv: screen, code } = await newTv(browser), size = `${width}x${height}`, phone = await join(browser, code, 'Max', width, height);
+    const [tv, host] = await enter('Schätz mal', phone, screen, phone);
     const go = host.getByRole('button', { name: 'Los geht' }), choices = host.locator('.ready-choices button');
-    await host.getByRole('button', { name: 'Schätz mal' }).tap();
     await expect(choices).toContainText(['15 Fragen', 'Ohne Zeitlimit', 'Alle Arten']);
     await measure(host, 'what will be played');
     await shot(host, `${size}-ready`);
     // The large button is the first and the largest thing to tap
     expect((await go.boundingBox())!.height).toBeGreaterThan(90);
-    await host.getByRole('button', { name: 'Zurück' }).tap();
-    await host.getByRole('button', { name: 'Schätz mal' }).tap();
     await change(host, 'Fragen', 'Lang', () => measure(host, 'how many'));
     await change(host, 'Zeitlimit', '90 Sekunden', () => measure(host, 'how much time'));
 
@@ -33,7 +30,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     await expect(choices).toContainText(['20 Fragen', '90 Sekunden Zeit', 'Nur eine Art']);
     // The phone remembers it
     await host.reload();
-    await host.getByRole('button', { name: 'Schätz mal' }).tap();
+    await inGame(phone);
     await expect(choices).toContainText(['20 Fragen', '90 Sekunden Zeit', 'Nur eine Art']);
     await measure(host, 'what will be played, changed');
     await go.tap();

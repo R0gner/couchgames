@@ -4,7 +4,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
 
 /** With SHOTS=<folder> the tests save what every screen looks like */
-export const shot = async (page: Page, name: string): Promise<void> => {
+export const shot = async (page: Pick<Page, 'screenshot'>, name: string): Promise<void> => {
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 };
 
@@ -20,16 +20,6 @@ export function listen(page: Page): Page {
   page.on('pageerror', (e) => problems.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket/.test(m.text())) problems.push(m.text()); });
   return page;
-}
-
-/** In the old way, without frames: these tests are about the views of the games and are at home there until it goes (#26). frames.spec.ts plays in the new way. */
-export async function newRound(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
-  const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
-  await tv.goto('/?old');
-  await shot(tv, 'tv-0-start');
-  await tv.getByRole('button', { name: 'Neue Runde' }).click();
-  const code = (await tv.locator('.invite-code b').textContent())!;
-  return { tv, code };
 }
 
 export const phoneContext = (browser: Browser, width = 360, height = 560): Promise<BrowserContext> =>
@@ -48,30 +38,53 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
-/** In the new way: the library, and games in frames */
-export async function newTv(browser: Browser): Promise<{ tv: Page; code: string }> {
-  const tv = listen(await (await browser.newContext()).newPage());
+/** A TV with the library, and nobody there yet */
+export async function newTv(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {
+  const tv = listen(await (await browser.newContext({ viewport: size })).newPage());
   await tv.goto('/');
   await tv.getByRole('button', { name: 'Neue Runde' }).click();
   return { tv, code: (await tv.locator('.lb-code').textContent())! };
 }
 /** On the phone of the host: the box on the shelf, and the large button */
-export async function choose(host: Page, game: string): Promise<void> {
+export async function choose(host: Page, game: string | RegExp): Promise<void> {
   await host.locator('.lb-tile', { hasText: game }).tap();
-  await host.getByRole('button', { name: /^(Los geht|Noch einmal)/ }).tap();
+  await host.getByRole('button', { name: /^(Los geht|Noch einmal|Let’s go)/ }).tap();
+}
+
+/** What is looked at and tapped: a page of the lobby, or the game in its frame. The mouse, the size and pictures are always those of the whole page. */
+export type View = Pick<Page, 'locator' | 'getByRole' | 'getByText' | 'evaluate' | 'addStyleTag' | 'mouse' | 'waitForTimeout' | 'setViewportSize' | 'viewportSize' | 'screenshot' | 'reload'>;
+/** The game on this device. It stays the same when the page or the frame is loaded again. */
+export function inside(page: Page): View {
+  const at = page.frameLocator('iframe.visit');
+  const frame = async () => (await (await page.locator('iframe.visit').elementHandle())!.contentFrame())!;
+  return {
+    locator: (...a) => at.locator(...a), getByRole: (...a) => at.getByRole(...a), getByText: (...a) => at.getByText(...a),
+    evaluate: async (does: never, arg?: never) => (await frame()).evaluate(does, arg), addStyleTag: async (style) => (await frame()).addStyleTag(style),
+    mouse: page.mouse, waitForTimeout: (ms) => page.waitForTimeout(ms), setViewportSize: (size) => page.setViewportSize(size), viewportSize: () => page.viewportSize(),
+    screenshot: (options) => page.screenshot(options), reload: (options) => page.reload(options),
+  };
+}
+/** In the game, with the curtain gone */
+export async function inGame(...pages: Page[]): Promise<void> {
+  for (const page of pages) { await page.locator('iframe.visit').waitFor(); await expect(page.locator('.curtain')).toHaveCount(0, { timeout: 15_000 }); }
+}
+/** Everybody goes into a game together, and is in its menu. Then the same devices again, as they show the game. */
+export async function enter<All extends Page[]>(game: string | RegExp, host: Page, ...pages: All): Promise<{ [K in keyof All]: View }> {
+  await choose(host, game);
+  await inGame(...pages);
+  return pages.map(inside) as { [K in keyof All]: View };
 }
 
 /** What was chosen before the start is changed from the screen that says what will be played. what: a part of what stands there now. */
-export async function change(host: Page, what: string | RegExp, to: string | RegExp, before?: () => Promise<void>): Promise<void> {
+export async function change(host: View, what: string | RegExp, to: string | RegExp, before?: () => Promise<void>): Promise<void> {
   await host.locator('.ready-choices button', { hasText: what }).tap();
   if (before) await before();
   await host.getByRole('button', { name: to }).tap();
   await expect(host.locator('.ready')).toBeVisible();
 }
 
-/** The host starts a game of this length, usually without a time limit */
-export async function start(host: Page, length = 'Kurz', before?: (page: Page, what: string) => Promise<void>, limit = ''): Promise<void> {
-  await host.getByRole('button', { name: 'Schätz mal' }).tap();
+/** In the menu of "Schätz mal": the host starts a game of this length, usually without a time limit */
+export async function start(host: View, length = 'Kurz', before?: (page: View, what: string) => Promise<void>, limit = ''): Promise<void> {
   await expect(host.getByRole('heading')).toHaveText('Schätz mal');
   if (before) await before(host, 'ready');
   await change(host, 'Fragen', length, () => before?.(host, 'length') ?? Promise.resolve());
@@ -81,10 +94,10 @@ export async function start(host: Page, length = 'Kurz', before?: (page: Page, w
 
 /** What people answer with: whichever of these is on the phone */
 const INPUTS = '.ask, .seconds, form.word';
-export const asked = (page: Page): Promise<void> => page.locator(INPUTS).first().waitFor();
+export const asked = (page: View): Promise<void> => page.locator(INPUTS).first().waitFor();
 
 /** Answers whatever is asked, and sends it. sent: false leaves it there without sending, where that is possible. */
-export async function answer(page: Page, number = '450', sent = true): Promise<void> {
+export async function answer(page: View, number = '450', sent = true): Promise<void> {
   await asked(page);
   const send = page.locator('.send'), there = async (selector: string) => (await page.locator(selector).count()) > 0;
   const input = async (): Promise<void> => {
@@ -117,7 +130,7 @@ export async function answer(page: Page, number = '450', sent = true): Promise<v
 }
 
 /** Nothing cut off, nothing to scroll, everything to tap is large enough */
-export async function measure(page: Page, what: string): Promise<void> {
+export async function measure(page: View, what: string): Promise<void> {
   const wrong = await page.evaluate(() => {
     const out: string[] = [], w = innerWidth, h = innerHeight;
     const root = document.scrollingElement!;
