@@ -51,8 +51,10 @@ const allowed = (length: number): number => {
   if (length < 5) return 0;
   return length < 10 ? 1 : 2;
 };
-const same = (wanted: string, typed: string): boolean =>
-  wanted === typed || bare(wanted) === bare(typed) || mistakes(wanted, typed) <= allowed(wanted.length);
+/** So many letters more or less are at least as many mistakes. Asked first, because counting them is slow. */
+const near = (wanted: string, typed: string): boolean =>
+  Math.abs(wanted.length - typed.length) <= allowed(wanted.length) && allowed(wanted.length) > 0 && mistakes(wanted, typed) <= allowed(wanted.length);
+const same = (wanted: string, typed: string): boolean => wanted === typed || near(wanted, typed) || bare(wanted) === bare(typed);
 
 const withoutArticle = (words: string[], { articles }: Small): string[] => (words.length > 1 && articles.has(words[0]!) ? words.slice(1) : words);
 
