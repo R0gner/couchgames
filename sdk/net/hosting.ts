@@ -130,6 +130,8 @@ export class Hosting {
   private faults = 0;
   /** After a silence so many states have to come until one is surely new: the first one may have been on its way for all that time */
   private behind = 0;
+  /** Before that silence nobody could reach the server, so the page that computes may have gone on for long */
+  private out = false;
   /** All numbers that were ever given out. One that was refused is never used again. */
   private counted = 1;
   /** Goes up whenever somebody else computes. Whatever comes from before is ignored. */
@@ -221,12 +223,12 @@ export class Hosting {
   }
   private hear(d: Device, now: number): void {
     const outage = d.hidden ? this.numbers.dozing : this.numbers.outage, was = d.cut || now - d.heard > outage;
-    if (d.id === this.computes && now - d.heard > this.numbers.ask * 2) this.behind = 2;
+    if (d.id === this.computes && now - d.heard > this.numbers.ask * 2) { this.behind = 2; this.out = Array.from(this.devices.values()).some((o) => o.after?.outage); }
     d.heard = now;
     const host = this.computes === null ? undefined : this.devices.get(this.computes);
     if (d === host) this.listenAnew();
     if (!host || d === host) return;
-    if (!d.after || was) d.after = { at: now, outage: was || this.behind > 0 || now - host.heard > outage };
+    if (!d.after || was) d.after = { at: now, outage: was || (this.out && this.behind > 0) || now - host.heard > outage };
     d.cut = false;
   }
   private listenAnew(): void { for (const d of this.devices.values()) { d.after = null; d.cut = false; } }
@@ -252,7 +254,7 @@ export class Hosting {
       case 'down': {
         const host = this.devices.get(phase.host);
         // Its line has ended before a new state was here: it is back in a moment, and is asked again then, or it is silent soon
-        if (host && !host.here && this.behind > 0) { this.phase = { t: 'page', host: phase.host, since: phase.began }; return; }
+        if (host && !host.here && this.out && this.behind > 0) { this.phase = { t: 'page', host: phase.host, since: phase.began }; return; }
         if (!host?.here || now - phase.since >= (phase.longer ? numbers.askLonger : numbers.ask)) this.take(phase.why, now, actions);
         return;
       }

@@ -177,6 +177,7 @@ describe('rules for a change', () => {
     t.answers = false;
     t.mute.add(1).add(2);
     t.pass(5000);
+    t.on({ t: 'heard', id: 2 }); // it is back first
     t.on({ t: 'join', id: 3, about: PC });
     t.on({ t: 'heard', id: 1 });
     expect(t.last).toEqual({ do: 'ask', from: 1 });
