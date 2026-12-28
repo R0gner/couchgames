@@ -27,20 +27,25 @@ export class Counting implements Game {
   /** By page */
   counts: Record<string, number> = {};
   faults: string[] = [];
-  constructor(private readonly out: Out, private readonly broken: () => boolean = () => false, private readonly size = 0) {}
-  join(place: number): boolean { this.places.push(place); return true; }
+  /** Ticks, set by a test */
+  idle = 0;
+  constructor(private readonly out: Out, private readonly broken: () => boolean = () => false, private readonly size = 0, private readonly spoiled: () => boolean = () => false) {}
+  join(place: number, hello: unknown): boolean | string { if (hello === 'unwelcome') return 'not you'; this.places.push(place); return true; }
   here(place: number): void { this.out.send(place, `here ${this.time}`); }
   away(): void { /* it keeps its place */ }
   leave(place: number): void { this.places = this.places.filter((p) => p !== place); }
   message(place: number, data: string | Uint8Array, quick: boolean): void {
     if (quick) return;
     const [page = '', n] = String(data).split(':'), before = this.counts[page] ?? 0;
-    if (Number(n) !== before + 1) this.faults.push(`place ${place} page ${page}: ${n} after ${before}`);
+    // After a state that nobody could load some are lost, but none may come twice
+    if (this.lossy ? Number(n) <= before : Number(n) !== before + 1) this.faults.push(`place ${place} page ${page}: ${n} after ${before}`);
     this.counts[page] = Number(n);
   }
+  /** Set by a test that spoils states */
+  lossy = false;
   tick(): void { this.time++; for (const p of this.places) this.out.send(p, String(this.time), true); }
-  save(): Uint8Array { const { time, places, counts, faults } = this; 
-    const text = new TextEncoder().encode(JSON.stringify({ time, places, counts, faults })), out = new Uint8Array(Math.max(this.size, text.length + 1));
+  save(): Uint8Array {
+    const { time, places, counts, faults, lossy, idle } = this, text = new TextEncoder().encode(this.spoiled() ? 'spoiled' : JSON.stringify({ time, places, counts, faults, lossy, idle })), out = new Uint8Array(Math.max(this.size, text.length + 1));
     out.set(text);
     return out;
   }
@@ -54,7 +59,7 @@ export class Counting implements Game {
   get playing(): boolean { return this.places.length > 0; }
 }
 /** size: bytes that the state has at least */
-export const rulesOf = (broken?: () => boolean, size = 0): Rules => ({ make: (out) => new Counting(out, broken, size), step: STEP, places: 8 });
+export const rulesOf = (broken?: () => boolean, size = 0, spoiled?: () => boolean): Rules => ({ make: (out) => new Counting(out, broken, size, spoiled), step: STEP, places: 8 });
 
 /** A device with a page on it, sometimes */
 export class Device {
@@ -65,6 +70,11 @@ export class Device {
   hidden = false;
   /** Its page cannot do anything with a state */
   unable = false;
+  /** Nobody can do anything with the states of its page */
+  spoils = false;
+  /** The game does not want it */
+  unwelcome = false;
+  words: string | undefined = undefined;
   frozenUntil = 0;
   cutUntil = 0;
   /** One way to the server, in milliseconds */
@@ -85,7 +95,7 @@ interface Pair { a: Device; b: Device; state: 'open' | 'silent' | 'closed'; way:
 
 export class World {
   now = 0;
-  readonly rooms: Rooms;
+  rooms: Rooms;
   readonly devices: Device[] = [];
   readonly random: () => number;
   code = '';
@@ -96,10 +106,23 @@ export class World {
   private pages = 0;
   private readonly calls = new Map<number, { from: Device; open(other: End): void }>();
 
-  constructor(seed: number, numbers = {}, readonly size = 0) {
+  constructor(seed: number, private readonly numbers = {}, readonly size = 0) {
     this.random = chance(seed);
-    this.rooms = new Rooms(rulesOf(undefined, size), { build: 'x', random: this.random, numbers });
+    this.rooms = this.server();
   }
+  private server(): Rooms { return new Rooms(rulesOf(() => this.crash(), this.size), { build: 'x', random: this.random, numbers: this.numbers, digest: (token) => `of ${token}` }); }
+  /** The server begins anew and knows nothing */
+  restart(): void {
+    for (const d of this.devices) this.dropLine(d);
+    this.rooms = this.server();
+    this.begunAt = this.now;
+  }
+  /** Every state ends the server */
+  crashes = false;
+  crashed = 0;
+  private crash(): boolean { if (this.crashes) { this.crashed++; this.at(this.now, () => this.restart()); } return false; }
+  /** When the server has begun */
+  begunAt = 0;
   get room(): Room | undefined { return this.rooms.find(this.code); }
 
   at(time: number, what: () => void): void {
@@ -135,8 +158,8 @@ export class World {
     d.ended = '';
     d.hidden = false;
     d.session = new Session(this.outside(d, d.page), {
-      build: 'x', into: d.token ? { token: d.token } : this.code ? { code: this.code } : { create: true }, rules: rulesOf(() => d.unable, this.size), score: d.score,
-    }, { message: () => undefined, ended: (why) => { d.ended = why; } });
+      build: 'x', into: d.token ? { token: d.token } : this.code ? { code: this.code } : { create: true }, rules: rulesOf(() => d.unable, this.size, () => d.spoils), score: d.score, hello: d.unwelcome ? 'unwelcome' : undefined,
+    }, { message: () => undefined, ended: (why, words) => { d.ended = why; d.words = words; } });
   }
   /** With a goodbye, or as if the plug was pulled */
   shut(d: Device, bye: boolean): void {
@@ -161,9 +184,11 @@ export class World {
     // The line is taken for as long as it needs for all the bytes before
     const through = (before: number, size: number, speed: number): number => Math.max(before, this.now, d.cutUntil) + size / speed;
     const closeHere = (): void => { if (cut) return; up = false; cut = true; this.hearts.delete(heart); this.at(this.now + d.way, () => { connection.closed(this.now); this.to(d, page, () => events.closed()); }); };
-    const connection = this.rooms.connect({
-      send: (data) => { if (up) { busyBack = through(busyBack, data.length, d.upload * 5); this.at(Math.max(arrives(here), here.arrival(busyBack)), () => this.to(d, page, () => { if (up) events.message(data); })); } },
-      close: closeHere, backlog: 0,
+    // What the server has said before it closes still arrives
+    const ends = (): void => { if (!up) return; up = false; this.hearts.delete(heart); this.at(Math.max(arrives(here), here.arrival(busyBack)), () => { if (cut) return; cut = true; connection.closed(this.now); this.to(d, page, () => events.closed()); }); };
+    const { rooms } = this, connection = rooms.connect({
+      send: (data) => { if (up) { busyBack = through(busyBack, data.length, d.upload * 5); this.at(Math.max(arrives(here), here.arrival(busyBack)), () => this.to(d, page, () => { if (!cut) events.message(data); })); } },
+      close: ends, backlog: 0,
     }, '', this.now);
     // Whoever is not there any more is noticed after a while
     const heart = (): void => {
@@ -172,9 +197,9 @@ export class World {
     };
     this.hearts.add(heart);
     this.wires.set(d, closeHere);
-    this.at(arrives(there) + d.way, () => { if (up) this.to(d, page, () => events.open()); });
+    this.at(arrives(there) + d.way, () => { if (up && this.rooms === rooms) this.to(d, page, () => events.open()); });
     return {
-      send: (data) => { if (!up) return; d.uploaded += data.length; busy = through(busy, data.length, d.upload); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (!cut && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
+      send: (data) => { if (!up) return; d.uploaded += data.length; busy = through(busy, data.length, d.upload); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (!cut && this.rooms === rooms && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
       // Whatever was sent before still arrives
       close: () => { if (!up) return; up = false; this.hearts.delete(heart); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (!cut) { cut = true; connection.closed(this.now); } }); },
       // What the system has taken already is not seen

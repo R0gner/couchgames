@@ -91,6 +91,8 @@ interface Device extends About {
   line: number | null;
   /** It has only just come and had no line so far */
   fresh: boolean;
+  /** It is back, but has not heard who computes since it was gone. It hears it as soon as the server does, so until then its line does not count. */
+  behind: boolean;
   /** It has to be told to open a line, for the first time or again */
   untold: boolean;
   /** When it was heard last */
@@ -151,6 +153,9 @@ export class Hosting {
     return !!host && now - host.heard > this.numbers.silent;
   }
 
+  /** The game was in a room before this one: whatever comes from there is older than this */
+  goOnFrom(change: number): void { this.change = this.counted = change; }
+
   on(what: Happening, now: number): Action[] {
     const actions: Action[] = [];
     this.note(what, now, actions);
@@ -163,7 +168,7 @@ export class Hosting {
       case 'time': return;
       case 'quiet': this.quiet = what.on; return;
       case 'join':
-        this.devices.set(what.id, { ...what.about, id: what.id, here: true, slow: false, late: 0, way: null, line: null, fresh: true, untold: true, heard: now, after: null, cut: false });
+        this.devices.set(what.id, { ...what.about, id: what.id, here: true, slow: false, late: 0, way: null, line: null, fresh: true, behind: false, untold: true, heard: now, after: null, cut: false });
         this.anew();
         return;
     }
@@ -174,6 +179,7 @@ export class Hosting {
       case 'back':
         // Its direct line lives on without the server, but not in a page that was loaded again
         if (what.change !== this.change || this.computes === null) { d.line = null; d.untold = true; }
+        d.behind = this.computes !== null && what.change !== this.change;
         Object.assign(d, what.about);
         d.here = true;
         this.hear(d, now);
@@ -194,7 +200,7 @@ export class Hosting {
       case 'switch': d.direct = what.on; this.anew(); return;
       case 'way': d.way = what.ms; return;
       case 'line':
-        if (what.to !== this.host || d.id === this.host) return;
+        if (what.to !== this.host || d.id === this.host || d.behind) return;
         // It stood until now: worth another try
         if (what.ms === null && d.line !== null) { d.untold = true; this.triedSince = now; }
         if (what.ms !== null) d.fresh = false;
@@ -345,6 +351,7 @@ export class Hosting {
     this.triedSince = now;
     this.listenAnew();
     for (const d of this.devices.values()) {
+      d.behind = false;
       if (!d.here) d.line = null;
       if (d.line === null) d.untold = true;
     }

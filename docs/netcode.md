@@ -9,7 +9,7 @@ The server, **unless every other device has a direct line to one page** that is 
 - Every room begins on the server. It goes to a page only in a quiet moment, after the lines were good for three seconds, and after every fault it takes longer until the next try.
 - It is back on the server at once if somebody without a direct line comes in, a line breaks or gets worse than the server, the page is hidden, closed, too slow or silent for a second, or somebody turns the switch off.
 - Phones and tablets never compute for others.
-- If nobody can reach the server, whoever plays in the network goes on. Nobody comes in until it is back.
+- If nobody can reach the server, whoever plays in the network goes on. Nobody comes in until it is back. The room waits for an hour then. If it is gone after that, or the server has begun anew, the page that computes brings the game along into a new room under the same code, and everybody gets their place back. It tries that three times at most: a game that ends the server does not do so for ever. Only if the server is from another `build` by then it is over. Not so if the server computed when the lines were lost: then the room is gone after three minutes.
 
 Only the server decides (`sdk/net/hosting.ts`), and it counts the changes: whatever comes from before the last one is ignored.
 
@@ -23,9 +23,9 @@ import type { Game, Out, Rules } from 'couchgames-sdk/net';
 export const rules: Rules = { make: (out: Out) => new MyGame(out), step: 1000 / 60, places: 8, state: 500_000 };
 
 class MyGame implements Game {
-  join(place, hello) {}        // a new device; false: there is no room for it
+  join(place, hello) {}        // a new device; true, false: there is no room for it, or a text: why not
   here(place) {}               // it hears from now on: send it everything it needs
-  away(place) {}               // its line has ended, the place is kept for 90 seconds
+  away(place) {}               // its line has ended, the place is kept for a while
   leave(place) {}              // gone for good
   message(place, data, quick) {}
   tick() {}                    // one step of time
@@ -33,13 +33,17 @@ class MyGame implements Game {
   load(state) {}               // into a new game; throws if something is wrong with it
   get quiet() {}               // nobody would notice half a second now: menu, shop, between two rounds
   get playing() {}             // somebody would lose something if the server began anew
+  get idle() {}                // may be missing: for how many ticks nobody has done anything
 }
 ```
 
 - A **place** is a device, however many people play there. Its number is never used again, so the game keeps its own list of who sits where, inside its state.
 - `here()` is also called for everybody after a change of who computes. What was sent before may be lost, so it sends the whole state of things, not only what is new.
-- `message()` gets things that nobody has checked. A state may come from a page as well: `load()` has to check it like any other message.
-- `load()` and `save()` are all that moves the game. Random numbers, timers and queues belong into the state, otherwise it goes on differently.
+- A place whose line has ended is kept for 90 seconds, or as `numbers.keep` of `serve()` says. That time only runs while the server computes: with a page somebody may still be playing without the server.
+- `message()` gets things that nobody has checked. A state may come from a page as well: `load()` has to check it like any other message, and throw. Then the game goes on from the last state that could be loaded, at most about a minute older, and the room only ends if that fails as well.
+- **Checking a state means that the game can go on with it**, not only that its numbers are numbers. No loop may depend on something in a state being possible: give every search a limit. An error costs one room, a loop that does not end stands still for all of them.
+- `load()` and `save()` are all that moves the game. Whatever is not in the state begins anew with every change of who computes: random numbers, timers, queues, the plans of computer players. Nothing checks that for you, so compare in a test: save, load, and go on with both for a while.
+- `idle`: after 30 minutes without anybody doing anything the room is closed, and the pages end with `'idle'`. Only the game can know it, because a page sends inputs also if nobody touches it. It belongs into the state. Without it a room is there for as long as a page is open somewhere.
 - `out.send(place, data, quick)`: what is quick may be lost and is left out if a line does not keep up.
 
 ## In the page
@@ -49,7 +53,7 @@ const net = open({ url: 'wss://…/ws', build, rules, into: { create: true }, he
   message(data, quick) {},     // from whoever computes, also if that is this page
   changed() {},                // status, computes, reachable
   anew() {},                   // somebody else computes: here() is about to say everything again
-  ended(why) {},               // 'version' 'notFound' 'full' 'busy' 'lost' 'moved' 'broken'
+  ended(why, words) {},        // 'version' 'notFound' 'full' 'busy' 'lost' 'moved' 'broken' 'idle', or 'refused' with the words of join()
 });
 net.send(data);                // arrives exactly once and in order, whoever computes
 net.send(data, 'quick');       // at once or not at all
@@ -61,7 +65,7 @@ net.allowDirect(false);        // the switch in the menu
 net.leave();
 ```
 
-`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. If the server has begun anew, a page ends with `'lost'`: `{ code, again: true }` opens the room again under the code it had, so everybody who was in it meets there. The game itself begins from the start. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
+`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. If the server has begun anew while it computed itself, a page ends with `'lost'`: `{ code, again: true }` opens the room again under the code it had, so everybody who was in it meets there. The game itself begins from the start. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
 
 ## On the server
 
@@ -71,13 +75,19 @@ import { maxPayload, serve } from 'couchgames-sdk/net/server';
 
 const serving = serve(rules, { build, rooms: 20, origins: ['https://…'] });
 new WebSocketServer({ server: http, path: '/ws', maxPayload, perMessageDeflate: false }).on('connection', serving.connect);
-serving.health();              // { playing, rooms, connections, tickMs } for /healthz
+serving.health();              // { playing, rooms, hosted, connections, tickMs } for /healthz; hosted: rooms that a page computes
 serving.stop();
 ```
 
 `serve()` lets a connection go that is in no room for ten to twenty seconds, so connect only when somebody wants to play online.
 
-The game brings `ws`, the SDK has no dependencies. Codes, tokens, limits by address, the size and number of messages are taken care of. A state is only taken from the page that computes right now. A game that throws loses its own room and no other. The address of a device is read from `x-forwarded-for`, so the proxy in front has to replace that header.
+The game brings `ws`, the SDK has no dependencies. Codes, tokens, limits by address, the size and number of messages are taken care of. A state is only taken from the page that computes right now. A game that throws loses its own room and no other.
+
+**A loop that does not end** stops everything, also `/healthz`. So a second thread watches: if the main loop has not turned for 5 seconds it says one line to stderr and ends the process hard, and whatever keeps the server running has to start it again. It does nothing while the process starts or somebody debugs it. In a container the server must not be process 1, which cannot be ended like that: use `docker run --init` or `init: true`. `watchdog: false` switches it off, for tests.
+
+`playing` counts the rooms for which a new version should wait. What a page says about it counts as long as new states come from it, and no room counts for more than four hours at a stretch.
+
+The address of a device is read from `x-forwarded-for`, so the proxy in front has to replace that header.
 
 ## How large a state may be
 
@@ -133,7 +143,7 @@ They know nothing about any game, and nothing about each other:
 
 Morituri was the first one of this kind (`src/net/room.ts` and `src/net/client.ts` there). Three games are about to do the same, so this is what could come into the SDK once a second one has it, in this order:
 
-1. **Nobody forgets what somebody has seen.** After a change the new one begins with a state that may be a third of a second old, and the devices know more than it does. So before it goes on it asks everybody (`have`): the last tick they are sure of, the orders of the last second and a half, and their own inputs that nobody has said anything about. It takes the longest row of orders, does them, and sends everybody exactly those that they miss. It waits 300 ms at most for the answers. That way every device sees every tick once, whoever computes: no death is taken back and no blow is lost.
+1. **Nobody forgets what somebody has seen.** After a change the new one begins with a state that may be a third of a second old, and the devices know more than it does. So before it goes on it asks everybody (`have`): the last tick they are sure of, the orders of the last second and a half, and their own inputs that nobody has said anything about. It takes the longest row of orders, does them, and sends everybody exactly those that they miss. It waits half a second at most for the answers. That way every device sees every tick once, whoever computes: no death is taken back and no blow is lost.
 2. **The time that went by is made up for.** The inputs that the devices have sent along say how far they are. The new one does as many ticks at once, so nobody's time jumps.
 3. **The order of the inputs:** for each tick which ones count, what happens with those that come too late (a tap still counts, only later), and telling every device how early its inputs come.
 4. **Guessing ahead and going back**, with a copy of the state that is sure and one that is ahead.
@@ -155,8 +165,9 @@ As an example, Rotbox from the hit until gone, before and after it took the part
 ## How it is tested
 
 - `sdk/net/hosting.test.ts`: every line of both tables of #60.
-- `sdk/net/evenings-*.test.ts`: evenings by chance with the real rooms and the real sessions, only the lines are pretended. After every step: one computes, it is the server if somebody is not directly connected, everybody has their place, nothing is lost or done twice, the time does not go back more than half a second. `EVENINGS=20000` for more, `SEED=5` for the one that has failed.
+- `sdk/net/evenings-*.test.ts`: evenings by chance with the real rooms and the real sessions, only the lines are pretended. After every step: one computes, it is the server if somebody is not directly connected, everybody has their place, nothing is lost or done twice, the time does not go back more than half a second. In some of them the server is away for longer than a room waits or begins anew, a page says states that nobody can load, and the game refuses somebody. `EVENINGS=20000` for more, `SEED=5` for the one that has failed.
+- `sdk/net/watchdog.test.ts`: servers as a single file that hang, or are only slow.
 - `sdk/net/limits.test.ts`: what one connection, one address and one room may ask for.
 - `tests/e2e/net.spec.ts`: real browsers: alone, two in one network, a third one from outside who leaves again, a host that closes, hides or reloads its page, and the switch in the menu.
 
-How much may be lost: half a second while others are there, and about two and a half seconds if the page of somebody who is alone ends without a goodbye, more with a large state on a slow line. Otherwise more only if nobody could reach the server and the page that went on does not come back either.
+How much may be lost: half a second while others are there, and about two and a half seconds if the page of somebody who is alone ends without a goodbye, more with a large state on a slow line. More is lost if nobody could reach the server and the page that went on does not come back either, or if a page says states that cannot be loaded: then up to about a minute.

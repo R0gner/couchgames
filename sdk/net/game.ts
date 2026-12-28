@@ -16,8 +16,10 @@ export interface Out {
  * on that nobody else gets later.
  */
 export interface Game {
-  /** A new device. hello: what its page says about itself, nobody has checked it. false: there is no room for it. */
-  join(place: number, hello: unknown): boolean;
+  /**
+   * A new device. hello: what its page says about itself, nobody has checked it. false: there is no room for it. A text: why not, in
+   * words of the game, at most 100 letters. Its page gets it in `ended`. */
+  join(place: number, hello: unknown): boolean | string;
   /**
    * It can hear from now on: it has just come, is back, or somebody else computes since a moment ago. Send it everything it needs,
    * what was sent before may be lost.
@@ -39,6 +41,12 @@ export interface Game {
   readonly quiet: boolean;
   /** Somebody would lose something if the server began anew now. A page that was only forgotten does not count. */
   readonly playing: boolean;
+  /**
+   * For how many ticks nobody has done anything, from whichever device. After 30 minutes the room is closed, so that pages that were
+   * only forgotten do not take the place of others. Only the game can know it: a page sends inputs also if nobody touches it. It
+   * belongs into the state. Without it a room stays open as long as somebody is connected.
+   */
+  readonly idle?: number;
 }
 
 export interface Rules {

@@ -88,13 +88,15 @@ export interface Wrapped {
   /** In ticks */
   time: number;
   playing: boolean;
+  /** Ticks without anybody doing anything, see Game.idle */
+  idle: number;
   /** By place: the number of the last reliable message that is in the state */
   done: Map<number, number>;
   game: Bytes;
 }
 const MOST_HEAD = 4096;
-export function wrap({ time, playing, done }: Omit<Wrapped, 'game'>, game: Uint8Array): Bytes {
-  const head = encoder.encode(JSON.stringify([time, playing, Array.from(done)])), out = new Uint8Array(4 + head.length + game.length);
+export function wrap({ time, playing, idle, done }: Omit<Wrapped, 'game'>, game: Uint8Array): Bytes {
+  const head = encoder.encode(JSON.stringify([time, playing, Array.from(done), idle])), out = new Uint8Array(4 + head.length + game.length);
   new DataView(out.buffer).setUint32(0, head.length);
   out.set(head, 4);
   out.set(game, 4 + head.length);
@@ -107,10 +109,10 @@ export function unwrap(bytes: Bytes): Wrapped | null {
   const length = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0);
   if (length > MOST_HEAD || 4 + length > bytes.length) return null;
   try {
-    const [time, playing, done] = JSON.parse(decoder.decode(bytes.subarray(4, 4 + length))) as unknown[];
-    if (!isCount(time) || typeof playing !== 'boolean' || !Array.isArray(done)) return null;
+    const [time, playing, done, idle = 0] = JSON.parse(decoder.decode(bytes.subarray(4, 4 + length))) as unknown[];
+    if (!isCount(time) || !isCount(idle) || typeof playing !== 'boolean' || !Array.isArray(done)) return null;
     if (!done.every((d) => Array.isArray(d) && d.length === 2 && d.every(isCount))) return null;
-    return { time, playing, done: new Map(done as [number, number][]), game: bytes.slice(4 + length) };
+    return { time, playing, idle, done: new Map(done as [number, number][]), game: bytes.slice(4 + length) };
   } catch { return null; }
 }
 
@@ -120,10 +122,18 @@ export function unwrap(bytes: Bytes): Wrapped | null {
  */
 export type Into = { create: true } | { code: string; again?: boolean } | { name: string };
 
+/** Which page it is, and its how many-th line. What comes over an old one may arrive after what comes over a new one. */
+export interface By { page: string; line: number }
+
 export type ToServer =
-  | { t: 'enter'; build: string; into: Into; hello: unknown; about: About }
+  | { t: 'enter'; build: string; into: Into; hello: unknown; about: About; by: By }
   /** After a lost line, or a page that was loaded again. change: in which one it takes part, 0 for a new page. */
-  | { t: 'back'; build: string; token: string; about: About; change: number }
+  | { t: 'back'; build: string; token: string; about: About; change: number; by: By }
+  /**
+   * The room is not there any more, but this page has gone on without the server: it brings the game along, as a state behind this
+   * message. room and places are as the server has said them, change is the one of the state.
+   */
+  | { t: 'bring'; build: string; token: string; about: About; room: string; places: [number, string][]; change: number; by: By }
   | { t: 'ping'; at: number; way: number | null }
   | { t: 'hidden' | 'switch'; on: boolean }
   | { t: 'slow' }
@@ -136,8 +146,9 @@ export type ToServer =
 /**
  * version: the page is from another build than the server, load it again. lost: the room or the place is not there any more. moved: another
  * page has taken this place. broken: the game has failed. away: whoever computes is not heard right now, so nobody can come in for a moment.
+ * refused: the game did not want this device, and says why. idle: nobody has done anything for a long time, so the room was closed.
  */
-export type NetError = 'version' | 'notFound' | 'full' | 'busy' | 'lost' | 'moved' | 'broken' | 'away';
+export type NetError = 'version' | 'notFound' | 'full' | 'busy' | 'lost' | 'moved' | 'broken' | 'away' | 'refused' | 'idle';
 
 export type ToDevice =
   | { t: 'welcome'; code: string; token: string; place: number }
@@ -151,7 +162,10 @@ export type ToDevice =
   | { t: 'ask'; change: number }
   /** For the page that computes: somebody has left */
   | { t: 'left'; place: number }
-  | { t: 'error'; code: NetError };
+  /** For the page that computes: what it needs to bring the game along if the room is gone one day. By place a digest of its token. */
+  | { t: 'places'; room: string; places: [number, string][] }
+  /** why: in words of the game, if it is refused */
+  | { t: 'error'; code: NetError; why?: string };
 
 /** Between two pages */
 export type Direct = { t: 'ping'; at: number; server: boolean } | { t: 'pong'; at: number };

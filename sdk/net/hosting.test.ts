@@ -193,6 +193,16 @@ describe('rules for a change', () => {
     t.on({ t: 'state', id: 1, change: t.hosting.change, last: true });
     expect([t.host, t.why()]).toEqual([null, 'joined']);
   });
+  test('back without knowing who computes now, with a direct line that still stands: the server computes, so that it hears it', () => {
+    const t = lan();
+    t.on({ t: 'lost', id: 2 });
+    t.on({ t: 'back', id: 2, about: PHONE, change: t.hosting.change - 1 });
+    t.on({ t: 'line', id: 2, to: 1, ms: 3 });
+    expect([t.host, t.why()]).toEqual([null, 'line']);
+    // The line counts again
+    t.on({ t: 'line', id: 2, to: 1, ms: 3 });
+    expect(t.pass(60_000).host).toBe(1);
+  });
   test('it does not swing: after every fault it takes longer', () => {
     const t = lan(), waits: number[] = [];
     for (let i = 0; i < 6; i++) {

@@ -6,20 +6,22 @@ import type { Session } from '../session';
 import { Counting, Device, STEP, TURN, World, chance } from './world';
 
 /** What nobody outside is meant to use, but a test may look at */
-interface Inside { runner: Runner | null; offline: boolean; state: unknown; places: Map<number, unknown>; peers: Map<number, { open: boolean; ended: boolean; server: boolean }> }
+interface Inside { runner: Runner | null; offline: boolean; brings: unknown; brought: unknown; state: unknown; places: Map<number, unknown>; peers: Map<number, { open: boolean; ended: boolean; server: boolean }> }
 const into = (one: Session | Room): Inside => one as unknown as Inside;
 const heardBy = (room: Room, id: number): number => (room as unknown as { hosting: { devices: Map<number, { heard: number }> } }).hosting.devices.get(id)?.heard ?? 0;
-const NUMBERS = { keep: 30_000, longest: 8000, wait: 2000 };
+const NUMBERS = { keep: 30_000, longest: 8000, wait: 2000, proven: 5000 };
+/** In every fourth evening nobody waits long for those who are gone, so that rooms are gone as well */
+const SHORT = { ...NUMBERS, empty: 4000, away: 9000 };
 /** Time that may be lost, and one step because the steps do not fit into each other */
 const MOST_BACK = 500 + STEP, MOST_BACK_ALONE = 2500 + STEP;
 
-export interface Told { changes: number; pages: number; sent: number }
+export interface Told { changes: number; pages: number; sent: number; /** Rooms that a page has brought along, and states nobody could load */ brought: number; spoiled: number }
 
 export function evening(seed: number): Told {
   // In every fifth one the state is large, and not everybody has a good line
   const heavy = seed % 5 === 0 ? chance(seed + 1e6) : null, size = heavy ? (heavy() < 0.7 ? 150_000 : 400_000) : 0;
-  const world = new World(seed, NUMBERS, size), { random, devices } = world, pick = <T>(all: readonly T[]): T | undefined => all[Math.floor(random() * all.length)];
-  const between = (a: number, b: number): number => a + random() * (b - a), told: Told = { changes: 0, pages: 0, sent: 0 };
+  const gone = seed % 4 === 1 ? chance(seed + 3e6) : null, world = new World(seed, gone ? SHORT : NUMBERS, size), { random, devices } = world, pick = <T>(all: readonly T[]): T | undefined => all[Math.floor(random() * all.length)];
+  const between = (a: number, b: number): number => a + random() * (b - a), told: Told = { changes: 0, pages: 0, sent: 0, brought: 0, spoiled: 0 };
   // In half of all evenings everybody is in the same network
   const family = random() < 0.5 ? 1 : 0.6;
   const newDevice = (): Device => {
@@ -48,11 +50,39 @@ export function evening(seed: number): Told {
   };
   /** In the game although their place is gone, and since when */
   const strays = new Map<number, number>();
+  /** Since when somebody has said such a state, if it may still be the last one */
+  let spoiltAt = -Infinity, nowhere = false;
+  const computed = new Set<Device>();
   let host: Device | null = null, change = 0, hostTime = 0, offline = false, free = false, wasAlone = false, state: unknown = null, handover = 0, phaseWas = '', fullAt = 0, heardAt = 0;
   const check = (): void => {
     watch();
     const { room } = world;
-    if (!room) { if (world.code) fail('the room is gone'); return; }
+    for (const d of devices) {
+      if (d.spoils) spoiltAt = world.now;
+      if (!d.session || d.ended) continue;
+      if (into(d.session).runner || into(d.session).brought) computed.add(d); else computed.delete(d);
+    }
+    // The state that somebody brings is still on its way
+    if (room && into(room).brings) return;
+    if (!room) {
+      if (world.code && !gone && present().length) fail('the room is gone');
+      nowhere = !!world.code;
+      // Whoever computes brings the game along, if anybody can do something with it
+      for (const d of present()) {
+        if ((d.ended === 'lost' && (!computed.has(d) || world.now - spoiltAt < 1000)) || (d.ended === 'notFound' && !d.token)) { d.gone = true; d.session = null; }
+        if (d.ended) { if (d.session) fail(`${d.name} has computed and is out: ${d.ended}`); }
+      }
+      return;
+    }
+    if (nowhere) {
+      nowhere = false;
+      told.brought++;
+      host = null;
+      ({ change } = room);
+      hostTime = 0;
+      strays.clear();
+      offline = free = false;
+    }
     const server = into(room).runner, computing = devices.filter((d) => d.session && into(d.session).runner && d.session.change === room.change);
     // Exactly one: the server or the page that the server has decided on
     if (room.host === 0 && (!server || computing.length)) fail(`the server computes, and ${computing.map((d) => d.name).join() || 'nobody'} does`);
@@ -66,7 +96,10 @@ export function evening(seed: number): Told {
     if (handover > (phase.longer ? 2100 : 600)) fail('nobody decides who computes');
     if (room.change !== change) {
       told.changes++;
-      if (host && !room.host) {
+      // From a state that could be loaded, which may be older
+      const spoiled = world.now - spoiltAt < 20_000;
+      if (spoiled && server) { told.spoiled++; server.game instanceof Counting && (server.game.lossy = true); }
+      if (host && !room.host && !spoiled) {
         const back = (hostTime - server!.time) * STEP;
         // Nobody could reach the server, and then the page that went on did not come back either: the only case in which more is lost
         const alive = !!host.session && into(host.session).offline, // Of a hidden page nobody knows for sure how well it is heard
@@ -120,6 +153,10 @@ export function evening(seed: number): Told {
       // The places of those who are gone are kept for a while
       if (d.ended === 'full' && world.now - fullAt < 1000) { d.gone = true; d.session = null; continue; }
       if (d.ended === 'lost' && outFor.get(d)! >= NUMBERS.keep) { d.gone = true; d.session = null; continue; }
+      if (d.ended === 'refused' && d.unwelcome && d.words === 'not you') { d.gone = true; d.session = null; continue; }
+      // The room was gone, and it had no line to whoever has brought it back
+      if (d.ended === 'notFound' && gone && !d.token) { d.gone = true; d.session = null; continue; }
+      if (d.ended === 'lost' && gone && (outFor.get(d)! >= SHORT.empty || world.now - outFor.get(d)! <= world.begunAt + 500)) { d.gone = true; d.session = null; continue; }
       if (d.ended) fail(`${d.name} is out: ${d.ended}`);
       if (game && d.session!.status === 'on' && d.session!.change === room.change && !game.places.includes(d.session!.place)) fail(`${d.name} has no place`);
     }
@@ -148,6 +185,12 @@ export function evening(seed: number): Told {
     [1, (d) => { d.session!.allowDirect(false); world.at(world.now + between(500, 8000), () => d.session?.allowDirect(true)); }],
     [1, (d) => { d.unable = !d.unable; }],
   ];
+  // The game does not want everybody
+  happenings.push([1, () => { if (present().length < 7 && world.code && world.room) { const d = newDevice(); d.unwelcome = true; world.add(d); } }]);
+  // Its page says states that nobody can load
+  happenings.push([1, (d) => { d.spoils = true; for (const o of devices) { const game = o.session && into(o.session).runner?.game; if (game) (game as Counting).lossy = true; } world.at(world.now + between(200, 9000), () => { d.spoils = false; }); }]);
+  // Nobody reaches the server for longer than it waits, or it begins anew
+  if (gone) happenings.push([3, () => { const until = world.now + between(5000, 25_000); for (const d of devices) { d.cutUntil = until; world.dropLine(d); } }], [2, () => { if (world.code) world.restart(); }]);
   const all = happenings.flatMap(([weight, what]) => Array.from({ length: weight }, () => what));
 
   // Often something happens in the very moment in which somebody else takes over, or right after it. With numbers of its own.
@@ -173,12 +216,19 @@ export function evening(seed: number): Told {
 
   // Nothing happens any more, and everything works
   over = true;
+  for (const d of devices) d.spoils = false;
   world.run(12_100, check);
   for (const d of devices) { d.cutUntil = d.frozenUntil = 0; d.unable = false; d.session?.allowDirect(true); }
   for (const [, p] of Array.from(world.pairs)) { p.way = TURN; if (p.state === 'silent') world.closePair(p); }
+  // What was lost with a spoiled state shows in the next message
+  world.run(12_000, check);
+  if (told.spoiled) for (const d of present()) if (d.session!.status !== 'ended') world.send(d);
   const settled = (): string => {
-    const room = world.room!, there = present(), hosting = (room as unknown as { hosting: { devices: Map<number, { slow: boolean }> } }).hosting.devices;
+    const there = present();
     if (!there.length) return ''; // everybody has gone, and the places wait for them
+    const { room } = world;
+    if (!room || into(room).brings) return 'the game has no room';
+    const hosting = (room as unknown as { hosting: { devices: Map<number, { slow: boolean }> } }).hosting.devices;
     if (hosting.size !== there.length) return `${there.length} are there, ${hosting.size} have a place`;
     const can = (there.length === 1 || there.every((d) => d.inside)) && there.some((d) => d.score && !hosting.get(d.session!.place)?.slow);
     if (room.handover || !!room.host !== can) return can ? 'a page should compute' : 'the server should compute';
