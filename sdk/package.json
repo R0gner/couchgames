@@ -1,6 +1,6 @@
 {
   "name": "couchgames-sdk",
-  "version": "1.0.0-beta.11",
+  "version": "1.0.0-beta.12",
   "description": "For games that are played with the lobby of couchgames.maxkroner.de: the contract, the connection, controllers and a test lobby",
   "license": "MIT",
   "repository": {
