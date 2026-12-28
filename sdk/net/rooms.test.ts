@@ -482,8 +482,8 @@ test('four local devices: when one loses its direct line mid-game it continues s
   const world = new World(2);
   const a = world.add(new Device('a', true, 50, 20));
   world.run(500);
-  const b = world.add(new Device('b', true, 0, 20));
-  const c = world.add(new Device('c', true, 0, 20));
+  world.add(new Device('b', true, 0, 20));
+  world.add(new Device('c', true, 0, 20));
   const d = world.add(new Device('d', true, 0, 20));
   world.run(NUMBERS.good + 4000);
   expect([a.session!.computes, d.session!.computes, d.session!.relayed]).toEqual(['me', 'page', false]);
