@@ -2,8 +2,9 @@
  * Who computes a room: the server, or the page of one of the devices in it. One of these for every room, on the server, and nobody
  * else decides. It knows neither lines nor clocks: what happens comes in with its time, what has to be done comes out.
  *
- * The rule: a page computes exactly as long as every other device has a direct line to it that is clearly shorter than its way over
- * the server. A device alone is the simplest case of that. In every other case the server does, and always in doubt.
+ * The rule: a page computes as long as it clearly lowers the group's round-trip time over the server, either with direct lines
+ * to every other device or with a subset of peers relayed through the server within the fairness caps. A device alone is the
+ * simplest case of that. In every other case the server does, and always in doubt.
  */
 
 /** Milliseconds, unless it says something else */
@@ -30,10 +31,14 @@ export interface Numbers {
   /** After a change back because of a fault, and twice as long after each further one, but never longer than `longest` */
   wait: number;
   longest: number;
-  /** A direct line is clearly shorter if it takes at most this part of the way over the server */
+  /** A direct line (or the group average) is clearly shorter if it takes at most this part of the way over the server */
   clearly: number;
+  /** Maximum round-trip time tolerated for a peer relayed through the server. 0: never relay. */
+  fairCap: number;
+  /** Maximum extra round-trip time a relayed peer may pay above its own way to the server (the host's way to the server). */
+  fairExtra: number;
 }
-export const NUMBERS: Numbers = { good: 3000, confirm: 500, ask: 300, askLonger: 2000, silent: 1000, closed: 300, outage: 900, dozing: 1900, back: 5000, tried: 6000, wait: 5000, longest: 60_000, clearly: 0.6 };
+export const NUMBERS: Numbers = { good: 3000, confirm: 500, ask: 300, askLonger: 2000, silent: 1000, closed: 300, outage: 900, dozing: 1900, back: 5000, tried: 6000, wait: 5000, longest: 60_000, clearly: 0.6, fairCap: 120, fairExtra: 60 };
 
 /** What a device says about itself */
 export interface About {
@@ -147,6 +152,8 @@ export class Hosting {
   get trying(): number | null { return this.host; }
   /** Between two of them */
   get handover(): boolean { return this.phase.t === 'up' || this.phase.t === 'down'; }
+  /** Measured way to the server of a device, if known */
+  wayOf(id: number): number | null { return this.devices.get(id)?.way ?? null; }
   /** The page that computes is not heard, so nobody can come in now: soon it is back, or the server computes */
   cutOff(now: number): boolean {
     const host = this.computes === null ? undefined : this.devices.get(this.computes);
@@ -213,10 +220,11 @@ export class Hosting {
         if (what.last) this.take(this.phase.t === 'down' ? this.phase.why : 'ended', now, actions);
         return;
       case 'confirm':
-        if (this.phase.t !== 'up' || this.phase.change !== what.change || this.phase.to !== d.id || !this.ready(d)) return;
+        if (this.phase.t !== 'up' || this.phase.change !== what.change || this.phase.to !== d.id || !this.ready(d, now)) return;
         this.phase = { t: 'page', host: d.id, since: now };
         this.behind = 0;
         this.change = what.change;
+        for (const o of this.devices.values()) o.fresh = false;
         this.listenAnew();
         actions.push({ do: 'change', host: d.id, change: this.change, why: null });
         return;
@@ -267,7 +275,7 @@ export class Hosting {
       case 'up': {
         const to = this.devices.get(phase.to);
         const able = !!to && this.able(to), late = now - phase.since >= numbers.confirm;
-        if (able && !late && this.ready(to)) return;
+        if (able && !late && this.ready(to, now)) return;
         this.phase = { t: 'server' };
         if (late || !able) this.later(now);
         // Its line is too slow for a state of this size
@@ -283,8 +291,9 @@ export class Hosting {
   /** The server computes: is there a page that could? */
   private prepare(now: number, actions: Action[]): void {
     const { numbers } = this;
-    if (this.host !== null && !this.standsWith(this.host) && now - this.triedSince >= numbers.tried) { this.failed.add(this.host); this.failedAt = now; }
-    if (this.failed.size && now - this.failedAt >= numbers.longest) this.failed.clear();
+    const current = this.host === null ? undefined : this.devices.get(this.host);
+    if (this.host !== null && !(current && this.ready(current, now)) && now - this.triedSince >= numbers.tried) { this.failed.add(this.host); this.failedAt = now; }
+    if (this.failed.size && this.readySince === null && now - this.failedAt >= numbers.longest) this.failed.clear();
     const best = this.best();
     if (best !== this.host) {
       this.host = best;
@@ -298,7 +307,7 @@ export class Hosting {
       actions.push({ do: 'try', host: best });
     }
     const host = best === null ? undefined : this.devices.get(best);
-    if (!host || !this.ready(host)) { this.readySince = null; return; }
+    if (!host || !this.ready(host, now)) { this.readySince = null; return; }
     this.readySince ??= now;
     if (!this.quiet || now < this.notBefore || now - this.readySince < numbers.good) return;
     this.phase = { t: 'up', to: host.id, change: ++this.counted, since: now };
@@ -315,9 +324,37 @@ export class Hosting {
   }
   private able(d: Device): boolean { return d.here && d.score > 0 && !d.hidden && !d.slow; }
   private others(host: number): Device[] { return Array.from(this.devices.values()).filter((d) => d.id !== host); }
-  private standsWith(host: number): boolean { return this.others(host).every((d) => d.line !== null); }
-  private ready(host: Device): boolean {
-    return this.able(host) && host.direct && this.others(host.id).every((d) => d.here && d.direct && d.line !== null && d.way !== null && d.line <= d.way * this.numbers.clearly);
+  private ready(host: Device, now: number): boolean {
+    if (!this.able(host) || !host.direct) return false;
+    const others = this.others(host.id);
+    if (!others.length) return true;
+    if (others.some((d) => !d.here || !d.direct || d.behind || d.untold)) return false;
+    if (others.some((d) => d.line === null) && now - this.triedSince < this.numbers.tried) return false;
+    return this.fair(host, others, true);
+  }
+  /** Whether hosting on this page clearly improves group latency without hurting any relayed peer beyond the fairness caps. */
+  private fair(host: Device, others: readonly Device[], strict: boolean): boolean {
+    const direct = others.filter((d) => d.line !== null), relayed = others.filter((d) => d.line === null);
+    if (!relayed.length) {
+      if (!strict) return !direct.some((d) => d.way !== null && d.line! > d.way);
+      if (direct.every((d) => d.way !== null && d.line! <= d.way * this.numbers.clearly)) return true;
+      if (others.length === 1 || host.way === null || direct.some((d) => d.way === null || d.line! > d.way)) return false;
+      if (!direct.some((d) => d.line! <= d.way! * this.numbers.clearly)) return false;
+      const serverTotal = host.way + direct.reduce((sum, d) => sum + d.way!, 0);
+      const hostTotal = direct.reduce((sum, d) => sum + d.line!, 0);
+      return hostTotal <= serverTotal * this.numbers.clearly;
+    }
+    if (this.numbers.fairCap <= 0 || direct.length < 2 || host.way === null) return false;
+    if (direct.some((d) => (d.way === null ? strict : d.line! > d.way))) return false;
+    const margin = strict ? 1 : 1.15;
+    if (host.way > this.numbers.fairExtra * margin) return false;
+    const activeRelayed = strict ? relayed : relayed.filter((d) => d.here);
+    if (activeRelayed.some((d) => d.way === null || d.way + host.way! > this.numbers.fairCap * margin)) return false;
+    const active = [...direct.filter((d) => d.way !== null), ...activeRelayed];
+    const serverTotal = host.way + active.reduce((sum, d) => sum + d.way!, 0);
+    const hostTotal = active.reduce((sum, d) => sum + (d.line !== null ? d.line : d.way! + host.way!), 0);
+    const ratio = strict ? Math.min(0.78, this.numbers.clearly + 0.18) : Math.min(0.9, this.numbers.clearly + 0.3);
+    return hostTotal <= serverTotal * ratio;
   }
 
   /** Why this page may not go on computing, null: it may. Somebody without a line to the server does not matter: they play in the network. */
@@ -329,9 +366,13 @@ export class Hosting {
     if (host.hidden) return 'hidden';
     if (host.slow) return 'slow';
     if (!host.direct || others.some((d) => !d.direct)) return 'switch';
+    if (!others.length) return null;
     const without = others.filter((d) => d.line === null);
-    if (without.length) return without.every((d) => d.fresh) ? 'joined' : 'line';
-    return others.some((d) => d.way !== null && d.line! > d.way) ? 'worse' : null;
+    if (without.some((d) => d.fresh)) return 'joined';
+    if (without.some((d) => d.behind)) return 'line';
+    if (others.some((d) => d.line !== null && d.way !== null && d.line > d.way)) return 'worse';
+    if (!without.length) return null;
+    return this.fair(host, others, false) ? null : 'line';
   }
   /** Not heard, although others are, and more than once. If nobody was, it is the way to the server, and they go on playing without it. */
   private silent(host: Device, others: readonly Device[], now: number): boolean {

@@ -1,5 +1,5 @@
 /** All rooms of a server: codes, tokens, limits, and who is behind which connection. No network and no clock in here. */
-import { MOST_AT_ONCE, MOST_STATE, parsed, type By, type Into, type NetError, type ToServer } from './frames';
+import { MOST_AT_ONCE, MOST_STATE, parsed, type By, type IceServer, type Into, type NetError, type ToServer } from './frames';
 import type { Rules } from './game';
 import type { About } from './hosting';
 import { Owners, WrongCodes } from './limits';
@@ -19,6 +19,8 @@ export interface RoomsOptions {
   /** Of a token, so that nobody can work the token out of it. serve() brings one. */
   digest?(token: string): string;
   numbers?: Partial<RoomNumbers>;
+  /** Optional ICE servers (e.g. a self-hosted STUN server) advertised to joining clients */
+  iceServers?: readonly IceServer[];
 }
 /** One connection, from its first message to its end */
 export interface Connection {
@@ -140,7 +142,7 @@ export class Rooms {
   }
   private open(key: string, shown: boolean, address: string, now: number): Room | NetError {
     if (!this.mayOpen(address, now) || !this.owners.room(address) || !this.space(now)) return 'busy';
-    const room = new Room(key, shown, this.rules, now, this.numbers);
+    const room = new Room(key, shown, this.rules, now, this.numbers, this.options.iceServers);
     this.rooms.set(key, room);
     this.owners.add(address, room);
     return room;

@@ -33,7 +33,7 @@ test.beforeAll(async () => {
 });
 test.afterAll(async () => { serving.stop(); http.closeAllConnections(); http.close(); await vite.close(); });
 
-interface Look { computes: string; status: string; way: number | null; code: string; heard: string; here: string; ended: string; sent: number; page: string }
+interface Look { computes: string; relayed: boolean; status: string; way: number | null; code: string; heard: string; here: string; ended: string; sent: number; page: string }
 interface Tools { look(): Look; press(): void; net: { leave(): void; place: number } }
 const look = (page: Page): Promise<Look> => page.evaluate(() => (window as unknown as Tools).look());
 const computes = (page: Page, who: string): Promise<void> => expect.poll(async () => (await look(page)).computes, { timeout: 25_000 }).toBe(who);
@@ -106,6 +106,15 @@ const cases: Record<string, (browser: Browser) => Promise<void>> = {
     await Promise.all([a, b].map(press));
     await counted(code, await look(a), 15);
     await counted(code, await look(b), 15);
+  },
+  'three local and one from outside: couch page computes and relays the outside one': async (browser) => {
+    const a = await join(browser), { code } = await look(a);
+    const [b, c, d] = await Promise.all([join(browser, { code, score: '0' }), join(browser, { code, score: '0' }), join(browser, { code, score: '0', outside: '1' })]);
+    await Promise.all([computes(a, 'me'), computes(b, 'page'), computes(c, 'page'), computes(d, 'page')]);
+    expect([(await look(b)).relayed, (await look(c)).relayed, (await look(d)).relayed, (await look(d)).status]).toEqual([false, false, true, 'on']);
+    expect((await look(b)).way!).toBeLessThan(ONE_WAY);
+    await Promise.all([a, b, c, d].map(press));
+    for (const page of [a, b, c, d]) await counted(code, await look(page), 5);
   },
   'the one who computes hides the page': async (browser) => {
     const { a, b, code } = await lan(browser), hide = (hidden: boolean): Promise<void> => a.evaluate((on) => {

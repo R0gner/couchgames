@@ -1,5 +1,6 @@
 /** One evening by chance: what may happen, and what has to be true after every step of it. */
 import { unwrap, type Bytes } from '../frames';
+import { NUMBERS as HOST_NUMBERS } from '../hosting';
 import type { Room } from '../room';
 import type { Runner } from '../runner';
 import type { Session } from '../session';
@@ -136,8 +137,18 @@ export function evening(seed: number): Told {
       wasAlone = runner.done.size === 1;
     }
     if (room.host) heardAt = heardBy(room, room.host);
-    // Only a page to which everybody who is there has a direct line
-    if (host && !room.handover && well.get(host)! > 1000) for (const d of present()) if (d !== host && d.session!.place && d.session!.reachable && !d.inside && d.session!.change === room.change) fail(`${d.name} is not in the network, and a page computes`);
+    const devMap = (room as unknown as { hosting: { devices: Map<number, { way: number | null; line: number | null; slow: boolean; here: boolean }> } }).hosting.devices;
+    // If a page computes with somebody outside the network, there must be at least one direct peer and the relayed peer must be within the fairness caps
+    if (host && !room.handover && well.get(host)! > 1000) {
+      const hostInfo = devMap.get(host.session!.place);
+      for (const d of present()) {
+        if (d === host || !d.session!.place || !d.session!.reachable || d.inside || d.session!.change !== room.change || well.get(d)! <= 1000) continue;
+        const dInfo = devMap.get(d.session!.place);
+        const directCount = Array.from(devMap.entries()).filter(([id, info]) => id !== host!.session!.place && info.line !== null).length;
+        const withinCap = hostInfo?.way != null && dInfo?.way != null && hostInfo.way <= HOST_NUMBERS.fairExtra * 1.15 + 1 && dInfo.way + hostInfo.way <= HOST_NUMBERS.fairCap * 1.15 + 1;
+        if (directCount < 2 || !withinCap) fail(`${d.name} is outside the fairness cap, and a page computes`);
+      }
+    }
     // Whoever is not heard any more does not compute any more, if others were there all the time
     if (host && ill.get(host)! > 3000 && world.now - heardAt > 3000 && present().some((d) => well.get(d)! > ill.get(host!)! + 1000)) fail(`${host.name} is silent and still computes`);
     const game = (server ?? runner)?.game as Counting | undefined;
@@ -228,10 +239,31 @@ export function evening(seed: number): Told {
     if (!there.length) return ''; // everybody has gone, and the places wait for them
     const { room } = world;
     if (!room || into(room).brings) return 'the game has no room';
-    const hosting = (room as unknown as { hosting: { devices: Map<number, { slow: boolean }> } }).hosting.devices;
+    const hosting = (room as unknown as { hosting: { devices: Map<number, { slow: boolean; way: number | null }> } }).hosting.devices;
     if (hosting.size !== there.length) return `${there.length} are there, ${hosting.size} have a place`;
-    const can = (there.length === 1 || there.every((d) => d.inside)) && there.some((d) => d.score && !hosting.get(d.session!.place)?.slow);
-    if (room.handover || !!room.host !== can) return can ? 'a page should compute' : 'the server should compute';
+    const checkHost = (h: Device, strict: boolean): boolean => {
+      if (!h.score || hosting.get(h.session!.place)?.slow) return false;
+      const others = there.filter((d) => d !== h);
+      if (!others.length) return true;
+      const hw = hosting.get(h.session!.place)?.way ?? null;
+      const direct = h.inside ? others.filter((d) => d.inside) : [];
+      const relayed = h.inside ? others.filter((d) => !d.inside) : others;
+      if (!relayed.length) {
+        if (!strict) return true;
+        return direct.every((d) => { const w = hosting.get(d.session!.place)?.way; return w != null && 2 * TURN <= w * HOST_NUMBERS.clearly; });
+      }
+      if (direct.length < 2 || hw === null) return false;
+      const margin = strict ? 1 : 1.15;
+      if (hw > HOST_NUMBERS.fairExtra * margin) return false;
+      if (others.some((d) => hosting.get(d.session!.place)?.way == null)) return false;
+      if (relayed.some((d) => hosting.get(d.session!.place)!.way! + hw > HOST_NUMBERS.fairCap * margin)) return false;
+      const serverTotal = hw + others.reduce((sum, d) => sum + hosting.get(d.session!.place)!.way!, 0);
+      const hostTotal = direct.length * (2 * TURN) + relayed.reduce((sum, d) => sum + hosting.get(d.session!.place)!.way! + hw, 0);
+      const ratio = strict ? Math.min(0.78, HOST_NUMBERS.clearly + 0.18) : Math.min(0.9, HOST_NUMBERS.clearly + 0.3);
+      return hostTotal <= serverTotal * ratio;
+    };
+    const must = there.some((d) => checkHost(d, true)), may = there.some((d) => checkHost(d, false));
+    if (room.handover || (must && !room.host) || (!may && !!room.host)) return must ? 'a page should compute' : 'the server should compute';
     const game = (into(room).runner ?? into(there.find((d) => d.session!.place === room.host)!.session!).runner)?.game as Counting | undefined;
     for (const d of there) {
       if (d.session!.status !== 'on') return `${d.name} is ${d.session!.status}`;

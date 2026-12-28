@@ -10,4 +10,4 @@ const net: Net = open({
   url: asked.get('url')!, build: 'test', rules: rulesOf(undefined, size), into: token ? { token } : code ? { code } : { create: true }, score: Number(asked.get('score') ?? 100), direct: asked.get('direct') !== '0',
 }, { message: (data) => { heard = String(data); if (heard.startsWith('here')) here = heard; }, changed: () => { if (net.token) sessionStorage.setItem('token', net.token); }, ended: (why) => { ended = why; } });
 const page = Math.random().toString(36).slice(2);
-Object.assign(window, { net, look: () => ({ computes: net.computes, status: net.status, way: net.way, code: net.code, ended, heard, here, sent, page }), press: () => net.send(`${page}:${++sent}`) });
+Object.assign(window, { net, look: () => ({ computes: net.computes, relayed: net.relayed, status: net.status, way: net.way, code: net.code, ended, heard, here, sent, page }), press: () => net.send(`${page}:${++sent}`) });

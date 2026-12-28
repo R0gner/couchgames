@@ -219,3 +219,52 @@ describe('rules for a change', () => {
     expect(t.pass(30_000).done.flatMap((a) => (a.do === 'try' ? [a.host] : []))).toEqual(expect.arrayContaining([2, 1]));
   });
 });
+
+describe('hybrid relay and cross-subnet direct', () => {
+  test('three local and one outside within fairness cap: couch desktop hosts and relays the outside peer', () => {
+    const t = new Table().join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE, false);
+    expect(t.pass(12_000).host).toBe(1);
+  });
+  test('one local and one outside: stays on the server (no direct peer)', () => {
+    const t = new Table().join(1).join(2, PHONE, false);
+    expect(t.pass(60_000).host).toBe(null);
+  });
+  test('three local and one far outside exceeding fairCap: stays on the server', () => {
+    const t = new Table().join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE, false);
+    t.on({ t: 'way', id: 4, ms: 90 });
+    expect(t.pass(60_000).host).toBe(null);
+  });
+  test('three local with a slow host way exceeding fairExtra: stays on the server', () => {
+    const t = new Table().join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE, false);
+    t.on({ t: 'way', id: 1, ms: 70 });
+    expect(t.pass(60_000).host).toBe(null);
+  });
+  test('two local and one remote with a direct STUN line: couch desktop hosts', () => {
+    const t = new Table().join(1).join(2, PHONE);
+    t.near.set(3, 25);
+    t.here.add(3);
+    t.on({ t: 'join', id: 3, about: PHONE });
+    t.on({ t: 'way', id: 3, ms: 40 });
+    expect(t.pass(5000).host).toBe(1);
+  });
+  test('one direct line breaks in a four-device room within fairness cap: keeps computing via relay', () => {
+    const t = new Table().join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE).pass(5000);
+    expect(t.host).toBe(1);
+    t.on({ t: 'line', id: 4, to: 1, ms: null });
+    expect(t.host).toBe(1);
+    expect(t.pass(5000).host).toBe(1);
+  });
+  test('one direct line breaks and relayed peer exceeds fairCap: falls back to server', () => {
+    const t = new Table().join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE).pass(5000);
+    expect(t.host).toBe(1);
+    t.on({ t: 'way', id: 4, ms: 110 });
+    t.on({ t: 'line', id: 4, to: 1, ms: null });
+    expect([t.host, t.why()]).toEqual([null, 'line']);
+  });
+  test('fairCap 0 disables hybrid relay', () => {
+    const t = new Table();
+    (t as unknown as { hosting: Hosting }).hosting = new Hosting({ ...NUMBERS, fairCap: 0 });
+    t.join(1).join(2, PHONE).join(3, PHONE).join(4, PHONE, false);
+    expect(t.pass(60_000).host).toBe(null);
+  });
+});

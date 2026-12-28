@@ -1,14 +1,14 @@
 /** couchgames-sdk/net/server: all rooms of a game behind the `ws` package. The game brings `ws` and its own http server. */
 import { createHash, randomInt } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
-import { MOST_AT_ONCE } from './frames';
+import { MOST_AT_ONCE, type IceServer } from './frames';
 import type { Rules } from './game';
 import { household, limited } from './limits';
 import type { Line, RoomNumbers } from './room';
 import { Rooms, type Connection } from './rooms';
 import { watchdog } from './watchdog';
 
-export { LONGEST, MOST_AT_ONCE, type NetError } from './frames';
+export { LONGEST, MOST_AT_ONCE, type IceServer, type NetError } from './frames';
 export type { Data, Game, Out, Rules } from './game';
 export { Owners, WrongCodes, household, limited, type Owned } from './limits';
 export type { Line, RoomNumbers } from './room';
@@ -41,6 +41,8 @@ export interface ServeOptions {
    * it again. false: not, for tests.
    */
   watchdog?: boolean;
+  /** Optional ICE servers (e.g. a self-hosted STUN server) sent to joining clients. Empty by default: LAN-only mDNS. */
+  iceServers?: readonly IceServer[];
   /** Mostly for tests */
   numbers?: Partial<RoomNumbers>;
 }
@@ -61,8 +63,8 @@ const MOST_WAITING = 8_000_000;
 /** For the options of the WebSocketServer: nothing longer ever comes from our pages */
 export const maxPayload = MOST_AT_ONCE;
 
-export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], watchdog: watched = true, numbers }: ServeOptions): Serving {
-  const rooms = new Rooms(rules, { build, most, numbers, random: () => randomInt(2 ** 32) / 2 ** 32, digest: (token) => createHash('sha256').update(token).digest('hex').slice(0, 32) });
+export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], watchdog: watched = true, iceServers, numbers }: ServeOptions): Serving {
+  const rooms = new Rooms(rules, { build, most, iceServers, numbers, random: () => randomInt(2 ** 32) / 2 ** 32, digest: (token) => createHash('sha256').update(token).digest('hex').slice(0, 32) });
   const all = new Map<Ws, { alive: boolean; outside: number; connection: Connection }>(), from = new Map<string, number>(), now = (): number => performance.now();
   let load = 0;
   const dog = watched ? watchdog(HANGS) : null;

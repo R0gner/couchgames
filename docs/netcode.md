@@ -4,12 +4,13 @@
 
 ## Who computes
 
-The server, **unless every other device has a direct line to one page** that is tried, measured and clearly shorter than its way over the server. A device alone is the simplest case of that. Nobody plays through somebody else, and there is no mixed form.
+The server, **unless one page clearly lowers the group's round-trip time over the server** — either because every other device has a direct line to it, or because most devices have direct lines and the remaining peers can be relayed through the server within the fairness caps (`fairCap`: 120 ms total round-trip, `fairExtra`: 60 ms added by the host's way to the server). A device alone is the simplest case of that.
 
 - Every room begins on the server. It goes to a page only in a quiet moment, after the lines were good for three seconds, and after every fault it takes longer until the next try.
-- It is back on the server at once if somebody without a direct line comes in, a line breaks or gets worse than the server, the page is hidden, closed, too slow or silent for a second, or somebody turns the switch off.
+- It is back on the server at once if somebody new joins (so the server can admit them), all direct lines break or a direct line gets worse than the server, a relayed peer exceeds the fairness caps, the page is hidden, closed, too slow or silent for a second, or somebody turns the switch off. If one peer in a larger local group loses its direct line mid-game and stays within the fairness caps, it falls back to server relay without interrupting the host.
 - Phones and tablets never compute for others.
-- If nobody can reach the server, whoever plays in the network goes on. Nobody comes in until it is back. The room waits for an hour then. If it is gone after that, or the server has begun anew, the page that computes brings the game along into a new room under the same code, and everybody gets their place back. It tries that three times at most: a game that ends the server does not do so for ever. Only if the server is from another `build` by then it is over. Not so if the server computed when the lines were lost: then the room is gone after three minutes.
+- Without `iceServers`, WebRTC uses no external servers and connects directly only within the same local network. A game server can optionally configure a self-hosted STUN server via `serve(rules, { build, iceServers: [{ urls: 'stun:…' }] })` (or client-side via `open({ ..., iceServers })`) so devices across subnets or routers can connect directly too.
+- If nobody can reach the server, whoever plays directly in the network goes on (when no peer is relayed). Nobody comes in until it is back. The room waits for an hour then. If it is gone after that, or the server has begun anew, the page that computes brings the game along into a new room under the same code, and everybody gets their place back. It tries that three times at most: a game that ends the server does not do so for ever. Only if the server is from another `build` by then it is over. Not so if the server computed when the lines were lost: then the room is gone after three minutes.
 
 Only the server decides (`sdk/net/hosting.ts`), and it counts the changes: whatever comes from before the last one is ignored.
 
@@ -58,6 +59,7 @@ const net = open({ url: 'wss://…/ws', build, rules, into: { create: true }, he
 net.send(data);                // arrives exactly once and in order, whoever computes
 net.send(data, 'quick');       // at once or not at all
 net.computes                   // 'server' 'page' 'me'
+net.relayed                    // true if traffic to the computing page is currently relayed via the server
 net.way                        // milliseconds there and back to whoever computes, null: not measured yet
 net.status                     // 'connecting' 'on' 'away' 'ended'
 net.reachable                  // the server can be reached, so others can come in
@@ -73,7 +75,7 @@ net.leave();
 import { WebSocketServer } from 'ws';
 import { maxPayload, serve } from 'couchgames-sdk/net/server';
 
-const serving = serve(rules, { build, rooms: 20, origins: ['https://…'] });
+const serving = serve(rules, { build, rooms: 20, origins: ['https://…'], iceServers: [{ urls: 'stun:…' }] });
 new WebSocketServer({ server: http, path: '/ws', maxPayload, perMessageDeflate: false }).on('connection', serving.connect);
 serving.health();              // { playing, rooms, hosted, connections, tickMs } for /healthz; hosted: rooms that a page computes
 serving.stop();
