@@ -281,7 +281,11 @@ export class Session {
         return;
       case 'change': this.changeTo(m.change, m.host, m.done); return;
       case 'pong': this.wayServer = smooth(this.wayServer, this.world.now() - m.at); return;
-      case 'saved': this.saved(m.n); this.arrived(m.time); return;
+      case 'saved':
+        // A page that was loaded again does not count behind the one before it yet: this is about messages of that one
+        if (this.status !== 'connecting') this.saved(m.n);
+        this.arrived(m.time);
+        return;
       case 'try': this.tryTo(m.host); return;
       case 'signal': this.signalled(m.from, m.data); return;
       case 'ask': if (m.change === this.change) this.stop(); return;

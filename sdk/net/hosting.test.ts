@@ -172,6 +172,27 @@ describe('rules for a change', () => {
     expect([t.last?.do, t.host]).toEqual(['ask', 1]);
     expect(t.pass(NUMBERS.ask).host).toBe(null);
   });
+  test('back after an outage its line ends once more, before a new state is here: the old one does not count', () => {
+    const t = lan();
+    t.answers = false;
+    t.mute.add(1).add(2);
+    t.pass(5000);
+    t.on({ t: 'heard', id: 2 }); // it is back first
+    t.on({ t: 'join', id: 3, about: PC });
+    t.on({ t: 'heard', id: 1 });
+    expect(t.last).toEqual({ do: 'ask', from: 1 });
+    t.on({ t: 'state', id: 1, change: t.hosting.change, last: false });
+    t.on({ t: 'lost', id: 1 });
+    expect(t.host).toBe(1);
+    t.mute.delete(2);
+    t.pass(1000);
+    expect([t.host, t.last]).toEqual([1, { do: 'keep' }]);
+    // It is asked again, and has the last word
+    t.on({ t: 'back', id: 1, about: PC, change: t.hosting.change });
+    expect(t.last).toEqual({ do: 'ask', from: 1 });
+    t.on({ t: 'state', id: 1, change: t.hosting.change, last: true });
+    expect([t.host, t.why()]).toEqual([null, 'joined']);
+  });
   test('it does not swing: after every fault it takes longer', () => {
     const t = lan(), waits: number[] = [];
     for (let i = 0; i < 6; i++) {

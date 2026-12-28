@@ -194,3 +194,72 @@ test('two in one network: the page computes within seconds, and the way gets sho
   expect([a.session!.computes, b.session!.computes, a.session!.way]).toEqual(['me', 'page', 0]);
   expect(b.session!.way!).toBeLessThanOrEqual(30);
 });
+
+/** Three in one network. Stops in the moment in which the server has given its state to the page of the first one, or right after a page computes. */
+function three(until: 'given' | 'computed'): { world: World; a: Device; b: Device; c: Device; places(): number[] } {
+  const world = new World(1), [a, b, c] = [new Device('a', true, 50, 30), new Device('b', true, 0, 30), new Device('c', true, 0, 40)] as const;
+  world.add(a);
+  world.run(500);
+  world.add(b);
+  world.add(c);
+  for (let i = 0; i < 2000 && !(world.room && world.devices.every((d) => d.session?.place) && (until === 'given' ? world.room.handover : world.room.host)); i++) world.step();
+  expect([world.room!.handover, !!world.room!.host]).toEqual([until === 'given', until === 'computed']);
+  const placesOf = (one: unknown): number[] | undefined => (one as { runner: { game: Counting } | null } | null)?.runner?.game.places;
+  return { world, a, b, c, places: () => (placesOf(world.room) ?? placesOf(a.session) ?? []).slice().sort() };
+}
+const moments = Array.from({ length: 13 }, (_, i) => i * 10);
+
+test('whoever leaves in the very moment in which a page takes over is not in its game', () => {
+  for (const ms of moments) {
+    const { world, a, b, c, places } = three('given'), staying = [a.session!.place, b.session!.place];
+    world.run(ms);
+    c.session!.leave();
+    c.session = null;
+    world.run(1500);
+    expect([ms, places()]).toEqual([ms, staying]);
+  }
+});
+
+test('whoever comes in, hides or switches direct lines off in this moment is in the game, and one computes', () => {
+  const happens: Record<string, (d: Device, world: World) => void> = {
+    comes: (_, world) => { world.add(new Device('d', false, 0, 20)); },
+    hides: (d) => { d.hidden = true; d.session!.setHidden(true); },
+    switches: (d) => d.session!.allowDirect(false),
+  };
+  for (const [what, happen] of Object.entries(happens)) for (const who of ['a', 'c'] as const) for (const ms of moments) {
+    const all = three('given'), { world, places } = all;
+    world.run(ms);
+    happen(all[who], world);
+    world.run(1500);
+    const there = world.devices.map((d) => d.session!), all4 = there.map((s) => s.place).sort();
+    // Only a device in the background that does not compute itself leaves everything as it is
+    expect([what, who, ms, places(), !!world.room!.host, there.map((s) => s.status)]).toEqual([what, who, ms, all4, what === 'hides' && who === 'c', there.map(() => 'on')]);
+  }
+});
+
+test('whoever leaves while the page that computes has no line to the server is not in its game any more when it is back', () => {
+  const { world, a, b, c, places } = three('computed');
+  world.run(1000);
+  world.dropLine(a);
+  world.run(50);
+  for (const d of [b, c]) { d.session!.leave(); d.session = null; }
+  world.run(3000);
+  expect([a.session!.computes, places()]).toEqual(['me', [a.session!.place]]);
+});
+
+test('whatever a page that was loaded again says at once arrives, although a page computes and is asked first', () => {
+  for (const ms of moments) {
+    const { world, a, c } = three('computed'), others = new Set(world.devices.map((d) => d.page));
+    world.run(1000 + ms * 3);
+    // On their way when the page is loaded again
+    for (let i = 0; i < 5; i++) world.send(c);
+    world.run(20);
+    world.shut(c, false);
+    world.open(c);
+    for (let i = 0; i < 3; i++) world.send(c);
+    world.run(4000);
+    const { counts } = ((world.room as unknown as { runner: { game: Counting } | null }).runner ?? (a.session as unknown as { runner: { game: Counting } }).runner).game;
+    expect(others.has(c.page)).toBe(false);
+    expect([ms, counts[c.page]]).toEqual([ms, 3]);
+  }
+});

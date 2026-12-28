@@ -116,6 +116,7 @@ export class Room {
     // only the last state of the page says which of its messages are dealt with.
     if (this.host && change !== this.change) return place.id;
     this.tellChange(place);
+    if (this.host === place.id) this.tellLeft();
     this.safely(() => this.runner?.game.here(place.id));
     return place.id;
   }
@@ -195,9 +196,8 @@ export class Room {
     this.places.delete(place.id);
     if (!this.connected) this.emptyAt = now;
     if (this.runner && place.in) this.safely(() => this.runner!.leave(place.id));
-    const host = this.places.get(this.hosting.computes ?? 0);
     this.on({ t: 'leave', id: place.id }, now);
-    if (host?.line) tell(host.line, { t: 'left', place: place.id });
+    this.tellLeft();
   }
 
   /** As often as the game has a step, or more often */
@@ -259,12 +259,19 @@ export class Room {
   }
   /** A page computes from now on, with the state it was given */
   private give(): void {
-    const left = Array.from(this.runner?.done.keys() ?? []).filter((id) => !this.places.has(id)), line = this.places.get(this.host)?.line;
     this.claims = this.runner?.game.playing ?? false;
     this.runner = null;
     this.held = null; // they send it again, to the page
     for (const p of this.places.values()) this.tellChange(p);
-    if (line) for (const place of left) tell(line, { t: 'left', place });
+    this.tellLeft();
+  }
+  /**
+   * The page that computes hears who has left. Not only at that moment: it may just have been given a state in which they still are,
+   * or have had no line. To hear it twice does nothing.
+   */
+  private tellLeft(): void {
+    const line = this.places.get(this.host)?.line, state = line && this.state && unwrap(this.state);
+    if (state) for (const place of state.done.keys()) if (!this.places.has(place)) tell(line, { t: 'left', place });
   }
   /** The server computes from the state that counts */
   private take(now: number): void {
