@@ -37,21 +37,24 @@ export function open(options: OpenOptions, events: SessionEvents): Net {
     now: () => performance.now(),
     server: (e) => socket(url, e),
     direct: typeof RTCPeerConnection === 'undefined' ? null : direct,
-  }, { ...rest, score: options.score ?? scoreOf() }, { ...events, ended: (why) => { over(); events.ended?.(why); } });
+  }, { ...rest, score: options.score ?? scoreOf() }, { ...events, ended: (why, words) => { over(); events.ended?.(why, words); } });
 
-  let frame = 0;
-  const draw = (): void => { session.turn(); frame = requestAnimationFrame(draw); };
+  let frame = 0, done = false;
+  // The game may leave while it is called
+  const draw = (): void => { session.turn(); if (!done) frame = requestAnimationFrame(draw); };
   const beat = setInterval(() => session.turn(), BEAT);
   const look = (): void => { session.setHidden(document.hidden); if (!document.hidden) session.wake(); };
   const online = (): void => session.wake(), hide = (): void => session.bye();
   // A page that the browser has kept comes back as it was, but its session has said goodbye
   const show = (e: PageTransitionEvent): void => { if (e.persisted) location.reload(); };
   function over(): void {
+    done = true;
     clearInterval(beat);
     cancelAnimationFrame(frame);
     document.removeEventListener('visibilitychange', look);
     removeEventListener('online', online);
     removeEventListener('pagehide', hide);
+    removeEventListener('pageshow', show);
   }
   draw();
   look();
@@ -71,7 +74,7 @@ export function open(options: OpenOptions, events: SessionEvents): Net {
     get directAllowed() { return session.directAllowed; },
     send: (data, how) => session.send(data, how === 'quick'),
     allowDirect: (on) => session.allowDirect(on),
-    leave: () => { session.leave(); over(); removeEventListener('pageshow', show); },
+    leave: () => { session.leave(); over(); },
   };
 }
 

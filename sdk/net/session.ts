@@ -2,8 +2,9 @@
  * The side of a device: one object for the game, whoever computes. It keeps the line to the server, the direct lines, and the game
  * itself while this page computes. No browser and no clock in here, both come in through World.
  */
-import { MOST_STATE, Puzzle, asLast, frame, parsed, pieces, read, unwrap, type Bytes, type Direct as Said, type Into, type NetError, type ToDevice, type ToServer } from './frames';
+import { MOST_STATE, Puzzle, asLast, frame, parsed, pieces, read, unwrap, type By, type Bytes, type Direct as Said, type Into, type NetError, type ToDevice, type ToServer } from './frames';
 import type { Data, Rules } from './game';
+import type { About } from './hosting';
 import { Runner } from './runner';
 
 export interface Wire { send(data: string | Bytes): void; close(): void; readonly backlog: number }
@@ -43,8 +44,8 @@ export interface SessionEvents {
   changed?(): void;
   /** Somebody else computes: whatever was known is said again by the game, so what is there can be thrown away or go on */
   anew?(): void;
-  /** It is over for this page */
-  ended?(why: NetError): void;
+  /** It is over for this page. words: what the game has said, if it is 'refused'. */
+  ended?(why: NetError, words?: string): void;
 }
 /** connecting: not in a room yet. away: whoever computes cannot be reached, it is being tried. */
 export type Status = 'connecting' | 'on' | 'away' | 'ended';
@@ -73,6 +74,8 @@ const TOO_SMALL = 3;
 const ROOM = 32_768;
 /** Bytes on their way: then nothing quick goes behind them */
 const MOST_ON_THE_WAY = 65_536;
+/** So often in a row a game is brought along. If the server ends every time, it may be because of this game. */
+const MOST_BROUGHT = 3;
 const MOST_EARLY = 1000, MEASURED = 3;
 
 interface Peer {
@@ -101,6 +104,8 @@ export class Session {
   host = 0;
   private readonly rules: Rules | null;
   private readonly score: number;
+  private readonly page = Math.random().toString(36).slice(2);
+  private lines = 0;
   private wire: Wire | null = null;
   private wireOpen = false;
   private retryAt = 0;
@@ -118,6 +123,11 @@ export class Session {
   private trying = 0;
   private readonly peers = new Map<number, Peer>();
   private runner: Runner | null = null;
+  /** What it needs to bring the game along if the room is gone */
+  private known: { room: string; places: [number, string][] } | null = null;
+  /** It has just brought it along, and does not compute until it hears of it. If it does not, it goes on. */
+  private brought: Runner | null = null;
+  private bringing = 0;
   private offered: { change: number; runner: Runner } | null = null;
   private readonly puzzle: Puzzle;
   private stateAt = 0;
@@ -205,14 +215,14 @@ export class Session {
     this.status = status;
     this.tell('changed');
   }
-  private end(why: NetError): void {
+  private end(why: NetError, words?: string): void {
     if (this.status === 'ended') return;
     this.close();
-    this.jobs.push(() => this.events.ended?.(why));
+    this.jobs.push(() => this.events.ended?.(why, words));
   }
   private close(): void {
     this.setStatus('ended');
-    this.runner = this.offered = null;
+    this.runner = this.offered = this.brought = null;
     for (const p of this.peers.values()) p.wire.close();
     this.peers.clear();
     const { wire } = this;
@@ -226,6 +236,7 @@ export class Session {
   private say(message: ToServer): void { if (this.wire && this.wireOpen) this.wire.send(JSON.stringify(message)); }
   private connect(now: number): void {
     this.heard = now;
+    this.lines++;
     this.wireOpen = false;
     const mine = (job: () => void) => () => this.do(() => { if (this.wire === wire) job(); });
     const wire: Wire = this.world.server({
@@ -241,9 +252,9 @@ export class Session {
     this.wire = wire;
   }
   private introduce(): void {
-    const { build, into, hello } = this.options, about = { score: this.score, hidden: this.hidden, direct: this.direct };
-    if (this.token) { this.say({ t: 'back', build, token: this.token, about, change: this.playsOn() ? this.change : 0 }); return; }
-    if (!('token' in into)) this.say({ t: 'enter', build, into, hello: hello ?? null, about });
+    const { build, into, hello } = this.options, { about, by } = this;
+    if (this.token) { this.say({ t: 'back', build, token: this.token, about, change: this.playsOn() ? this.change : 0, by }); return; }
+    if (!('token' in into)) this.say({ t: 'enter', build, into, hello: hello ?? null, about, by });
   }
   /** Without the server: it computes itself, or has a direct line to whoever does */
   private playsOn(): boolean { return !!this.runner || !!this.hostPeer(); }
@@ -258,6 +269,7 @@ export class Session {
     this.wire = null;
     this.inside = this.wireOpen = false;
     this.offered = this.sending = null;
+    if (this.brought) { this.runner = this.brought; this.runner.rest(); this.brought = null; }
     wire?.close();
     this.retryAt = this.world.now() + Math.min(LONGEST_RETRY, RETRY * 2 ** this.tries++);
     this.look();
@@ -290,15 +302,29 @@ export class Session {
       case 'signal': this.signalled(m.from, m.data); return;
       case 'ask': if (m.change === this.change) this.stop(); return;
       case 'left': this.runner?.leave(m.place); return;
-      case 'error': this.refused(m.code); return;
+      case 'places': this.known = { room: m.room, places: m.places }; this.bringing = 0; return;
+      case 'error': this.refused(m.code, m.why); return;
     }
   }
-  private refused(code: NetError): void {
+  private refused(code: NetError, words?: string): void {
+    // The room is gone, but not the game. Whoever computes brings it along, and the others come back as soon as it is there.
+    if (code === 'lost' && this.runner && this.known && this.bringing < MOST_BROUGHT) { this.bring(this.runner, this.known); return; }
+    if (code === 'lost' && this.hostPeer()) { this.tries = 1; this.hangUp(); return; }
     // Too many are there right now: no reason to lose a place that this page has already
-    if (code !== 'away' && !(code === 'busy' && this.token)) { this.end(code); return; }
+    if (code !== 'away' && !(code === 'busy' && this.token)) { this.end(code, words); return; }
     this.tries = 1;
     this.hangUp();
   }
+  private bring(runner: Runner, { room, places }: { room: string; places: [number, string][] }): void {
+    this.say({ t: 'bring', build: this.options.build, token: this.token, about: this.about, room, places, change: this.change, by: this.by });
+    for (const piece of pieces(this.change, runner.save(), true)) this.wire?.send(piece);
+    this.runner = this.sending = null;
+    this.brought = runner;
+    this.bringing++;
+    this.look();
+  }
+  private get by(): By { return { page: this.page, line: this.lines }; }
+  private get about(): About { return { score: this.score, hidden: this.hidden, direct: this.direct }; }
   private saved(n: number): void { while (this.waiting.length && this.waiting[0]!.n <= n) this.waiting.shift(); }
 
   private changeTo(change: number, host: number, done: number): void {
@@ -310,7 +336,7 @@ export class Session {
     if (!same) {
       this.change = change;
       this.host = host;
-      this.offered = null;
+      this.offered = this.brought = null;
       this.runner = null;
       this.jobs.push(() => this.events.anew?.());
       if (host && host === this.place && offered?.change === change) this.start(offered.runner);

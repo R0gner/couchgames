@@ -3,7 +3,7 @@ import { MOST_AT_ONCE, Puzzle, frame, pieces, read, unwrap, wrap, type Bytes, ty
 import { NUMBERS } from './hosting';
 import type { Line } from './room';
 import { Rooms, type Connection } from './rooms';
-import { Counting, Device, World, rulesOf } from './testing/world';
+import { Counting, Device, STEP, World, rulesOf } from './testing/world';
 
 const about = { score: 50, hidden: false, direct: true };
 class Page implements Line {
@@ -93,7 +93,7 @@ function computing(broken?: () => boolean): { all: Rooms; a: Page; change: numbe
 const stateOf = (time: number, done: [number, number][] = [[1, 0]], playing = true) => {
   const game = new Counting({ send: () => undefined, backlog: () => 0 });
   Object.assign(game, { time, places: done.map(([p]) => p) });
-  return wrap({ time, playing, done: new Map(done) }, game.save());
+  return wrap({ time, playing, idle: 0, done: new Map(done) }, game.save());
 };
 const give = (p: Page, change: number, state: Bytes, last: boolean, now: number): void => { for (const piece of pieces(change, state, last)) p.connection.message(piece, now); };
 
@@ -126,7 +126,10 @@ test('a page that computes says whether somebody plays, but not for ever', () =>
   give(a, change, stateOf(40, [[1, 0]], false), false, 300);
   expect(all.playing(300)).toBe(0);
   give(a, change, stateOf(50), false, 700);
-  expect([all.playing(700), all.playing(13 * 3_600_000)]).toEqual([1, 0]);
+  // Only as long as new states come, and not for longer than an evening
+  expect([all.playing(700), all.playing(29_000), all.playing(31_000)]).toEqual([1, 1, 0]);
+  give(a, change, stateOf(60), false, 5 * 3_600_000);
+  expect(all.playing(5 * 3_600_000)).toBe(0);
 });
 test('a page that was loaded again is told only by the server which of its messages are dealt with', () => {
   const { all, a, change } = computing(), { code } = a.last('welcome')!, b = new Page(all, '', 200).enter({ code });
@@ -179,8 +182,8 @@ test('what goes over the lines comes out as it went in', () => {
   expect(parts.slice(1).map((p) => (p.t === 'state' ? puzzle.add(p) : 0))).toEqual([null, null, null]);
 });
 test('a state without a proper head is none', () => {
-  const good = wrap({ time: 5, playing: true, done: new Map([[1, 2]]) }, new Uint8Array([9]));
-  expect(unwrap(good)).toEqual({ time: 5, playing: true, done: new Map([[1, 2]]), game: new Uint8Array([9]) });
+  const good = wrap({ time: 5, playing: true, idle: 0, done: new Map([[1, 2]]) }, new Uint8Array([9]));
+  expect(unwrap(good)).toEqual({ time: 5, playing: true, idle: 0, done: new Map([[1, 2]]), game: new Uint8Array([9]) });
   const head = (text: string): Bytes => { const b = new TextEncoder().encode(text), out = new Uint8Array(4 + b.length); out[3] = b.length; out.set(b, 4); return out; };
   for (const bad of ['', '5', 'null', '[1,true]', '[-1,true,[]]', '[1,1,[]]', '[1,true,[[1]]]', '[1,true,[["a",1]]]']) expect([bad, unwrap(head(bad))]).toEqual([bad, null]);
   expect(unwrap(new Uint8Array([255, 255, 255, 255, 1]))).toBe(null);
@@ -262,4 +265,186 @@ test('whatever a page that was loaded again says at once arrives, although a pag
     expect(others.has(c.page)).toBe(false);
     expect([ms, counts[c.page]]).toEqual([ms, 3]);
   }
+});
+
+const inside = (one: unknown) => one as { runner: { game: Counting; time: number } | null; good: Uint8Array | null };
+/** Two in one network, nobody reaches the server for so long */
+function outage(ms: number, numbers = {}): { world: World; a: Device; b: Device; code: string; before: number } {
+  const world = new World(3, numbers), a = new Device('a', true, 50, 30), b = new Device('b', true, 0, 30);
+  world.add(a);
+  world.run(500);
+  world.add(b);
+  for (let i = 0; i < 2000 && a.session!.computes !== 'me'; i++) world.step();
+  expect(a.session!.computes).toBe('me');
+  world.run(1000);
+  const { code } = world;
+  for (const d of [a, b]) { d.cutUntil = world.now + ms; world.dropLine(d); }
+  world.run(ms - 100);
+  expect([a.session!.status, b.session!.status]).toEqual(['on', 'on']);
+  world.send(b);
+  return { world, a, b, code, before: inside(a.session).runner!.time };
+}
+const gameOf = (world: World, a: Device): { game: Counting; time: number } => inside(world.room).runner ?? inside(a.session).runner!;
+
+test('a page goes on without the server for most of an hour, and the room is still there', () => {
+  const { world, a, b, before } = outage(50 * 60_000);
+  expect(world.room).toBeDefined();
+  world.run(10_000);
+  expect([a.ended, b.ended, a.session!.status, b.session!.status]).toEqual(['', '', 'on', 'on']);
+  expect(gameOf(world, a).time).toBeGreaterThan(before);
+  expect(gameOf(world, a).game.counts[b.page]).toBe(1);
+}, 60_000);
+
+test('if the room is gone the page brings the game along: the same code, the same places, nothing is lost', () => {
+  for (const again of [false, true]) {
+    const { world, a, b, code, before } = outage(20_000, { empty: 1000, away: 5000 }), places = [a.session!.place, b.session!.place];
+    expect(world.room).toBeUndefined();
+    if (again) world.restart();
+    // Whoever is back before the page that computes waits for it
+    a.cutUntil = world.now + 1500;
+    world.run(10_000);
+    expect([a.ended, b.ended, a.session!.status, b.session!.status, world.code]).toEqual(['', '', 'on', 'on', code]);
+    expect([a.session!.place, b.session!.place]).toEqual(places);
+    const { time, game } = gameOf(world, a);
+    expect(time).toBeGreaterThan(before);
+    expect([game.places, game.counts[b.page], game.faults]).toEqual([places, 1, []]);
+    // Somebody new gets a number of their own, and the page computes again some time
+    const c = world.add(new Device('c', true, 0, 30));
+    world.run(20_000);
+    expect([places.includes(c.session!.place), a.session!.computes]).toEqual([false, 'me']);
+  }
+});
+
+test('what somebody brings is checked: the place has to be theirs, the room must not be there, the state has to be one', () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined), all = rooms();
+  const bring = (more: object) => {
+    const page = new Page(all);
+    page.say({ t: 'bring', build: 'x', token: 'mine', about, room: 'ABCD', places: [[3, 'mine'], [5, 'other']], change: 7, ...more });
+    return page;
+  };
+  const state = (change: number, done: [number, number][], text = JSON.stringify({ time: 9, places: done.map(([p]) => p), counts: {}, faults: [] })) =>
+    pieces(change, wrap({ time: 9, playing: true, idle: 0, done: new Map(done) }, new TextEncoder().encode(`${text}\0`)), true);
+  const wrong = [{ token: 'nobody' }, { room: 'AB' }, { room: 'abcd' }, { room: 'name short' }, { room: 5 }, { places: 'x' }, { places: [[3, 'mine'], [3, 'other']] }, { places: [[3, 'mine'], [4, 'mine']] }, { places: [[-1, 'mine']] }, { places: Array.from({ length: 9 }, (_, i) => [i + 1, i ? `p${i}` : 'mine']) }, { change: 0 }, { change: 1e12 }];
+  for (const one of wrong) expect([one, bring(one).last('error')?.code]).toEqual([one, 'lost']);
+  all.turn(1);
+  expect(bring({ build: 'y' }).last('error')!.code).toBe('version');
+  // Until the state is here nobody can come in
+  const page = bring({}), other = new Page(all).enter({ code: 'ABCD' });
+  expect([page.last('welcome'), other.last('error')!.code, bring({}).last('error')!.code]).toEqual([undefined, 'away', 'lost']);
+  for (const piece of state(7, [[3, 4], [5, 0]])) page.connection.message(piece, 2);
+  expect([page.last('welcome')!.place, page.last('change')]).toEqual([3, { t: 'change', change: 107, host: 0, done: 4 }]);
+  const back = new Page(all);
+  back.say({ t: 'back', build: 'x', token: 'other', about, change: 7 });
+  expect([back.last('welcome')!.place, new Page(all).enter({ code: 'ABCD' }).last('welcome')!.place]).toEqual([5, 6]);
+  // A state that cannot be loaded, one without the own place, and none at all
+  for (const [room, all4] of [['BCDE', state(7, [[3, 0]], 'nonsense')], ['CDEF', state(7, [[5, 0]])], ['DEFG', []]] as const) {
+    const bad = bring({ room });
+    for (const piece of all4) bad.connection.message(piece, 2);
+    all.turn(40_000);
+    all.turn(40_001);
+    expect([room, bad.last('error')?.code, all.find(room)]).toEqual([room, 'lost', undefined]);
+  }
+  quiet.mockRestore();
+});
+
+test('a state that nobody can load costs what came after the last good one, but not the room, and what is said then counts', () => {
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined), { world, a, b } = (() => {
+    const w = new World(5, { proven: 2000 }), one = new Device('a', true, 50, 30), two = new Device('b', true, 0, 30);
+    w.add(one); w.run(500); w.add(two);
+    for (let i = 0; i < 2000 && one.session!.computes !== 'me'; i++) w.step();
+    return { world: w, a: one, b: two };
+  })();
+  world.run(6000);
+  const { game } = inside(a.session).runner!, fine = game.time;
+  game.lossy = true;
+  a.spoils = true;
+  for (let i = 0; i < 3; i++) { world.send(b); world.run(500); }
+  a.hidden = true;
+  a.session!.setHidden(true);
+  world.run(1000);
+  a.spoils = false;
+  const now = inside(world.room).runner!;
+  expect([a.ended, b.ended, world.room!.host]).toEqual(['', '', 0]);
+  // Not from the state at the beginning, two seconds have been proven since
+  expect(now.time).toBeGreaterThan(fine - 3000 / 50);
+  now.game.lossy = true;
+  world.send(b);
+  world.run(500);
+  expect([now.game.counts[b.page], now.game.faults]).toEqual([4, []]);
+  quiet.mockRestore();
+});
+
+test('the game may say no with words of its own', () => {
+  const world = new World(1), a = world.add(new Device('a', true, 0, 30)), b = new Device('b', true, 0, 30);
+  world.run(500);
+  b.unwelcome = true;
+  world.add(b);
+  world.run(500);
+  expect([a.ended, b.ended, b.words]).toEqual(['', 'refused', 'not you']);
+});
+
+test('a room in which nobody does anything is closed, whoever computes, but not one that says nothing about it', () => {
+  for (const alone of [false, true]) {
+    const world = new World(1, { idle: 60_000 }), a = world.add(new Device('a', true, alone ? 50 : 0, 30));
+    world.run(8000);
+    expect(a.session!.computes).toBe(alone ? 'me' : 'server');
+    const { game } = gameOf(world, a);
+    game.idle = 59_000 / STEP;
+    world.run(3000);
+    expect(a.ended).toBe('');
+    game.idle = 61_000 / STEP;
+    world.run(5000);
+    expect([a.ended, world.room]).toEqual(['idle', undefined]);
+  }
+});
+
+test('if all rooms are taken, one that only waits for its page makes room, and no other', () => {
+  const all = new Rooms(rulesOf(), { build: 'x', most: 2, random: () => (count = (count * 7 + 3) % 1009) / 1009, numbers: { good: 0 } });
+  const one = new Page(all).enter({ create: true }), two = new Page(all).enter({ create: true });
+  one.say({ t: 'ping', at: 0, way: 40 });
+  all.turn(100);
+  one.say({ t: 'confirm', change: read(one.frames[one.frames.length - 1]!)!.change }, 150);
+  expect([one.last('change')!.host, all.hosted]).toEqual([1, 1]);
+  one.connection.closed(200);
+  all.turn(100_000);
+  expect(new Page(all, '', 100_000).enter({ create: true }).last('error')!.code).toBe('busy');
+  all.turn(200_000);
+  expect(all.size).toBe(2);
+  expect(new Page(all, '', 200_000).enter({ create: true }).last('welcome')).toBeDefined();
+  expect([all.size, all.find(two.last('welcome')!.code) !== undefined, all.find(one.last('welcome')!.code)]).toEqual([2, true, undefined]);
+});
+
+test('four hours at a stretch are the most that counts, and after a break it begins anew', () => {
+  const world = new World(1), a = world.add(new Device('a', true, 0, 30)), hour = 3_600_000, { rooms: all } = world;
+  world.run(500);
+  const { game } = gameOf(world, a), plays = vi.spyOn(game, 'playing', 'get');
+  // Only the rooms go on, one look a minute is enough
+  const pass = (from: number, to: number): void => { for (let t = from; t <= to; t += 60_000) all.turn(t); };
+  pass(1000, 3.9 * hour);
+  expect(all.playing(3.9 * hour)).toBe(1);
+  pass(3.9 * hour, 4.1 * hour);
+  expect(all.playing(4.1 * hour)).toBe(0);
+  plays.mockReturnValue(false);
+  pass(4.1 * hour, 4.4 * hour);
+  plays.mockReturnValue(true);
+  pass(4.4 * hour, 4.5 * hour);
+  expect(all.playing(4.5 * hour)).toBe(1);
+});
+
+test('a game that ends the server every time is not brought again and again', () => {
+  const { world, a } = outage(20_000, { empty: 1000, away: 5000 });
+  world.crashes = true;
+  world.run(60_000);
+  expect([world.crashed, a.ended]).toEqual([3, 'lost']);
+});
+
+test('what a page has said over an old line may arrive after its new one, and does not send it away', () => {
+  const all = rooms(), first = new Page(all).enter({ create: true }), { token, place } = first.last('welcome')!;
+  const back = (page: string, line: number): Page => { const p = new Page(all); p.say({ t: 'back', build: 'x', token, about, change: 0, by: { page, line } }); return p; };
+  first.connection.closed(1);
+  const now = back('one', 3), old = back('one', 2);
+  expect([now.last('error'), old.last('error')!.code, now.last('welcome')!.place]).toEqual([undefined, 'moved', place]);
+  // A second page does
+  const other = back('two', 1);
+  expect([now.last('error')!.code, now.over, other.last('welcome')!.place]).toEqual(['moved', true, place]);
 });

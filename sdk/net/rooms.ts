@@ -1,9 +1,9 @@
 /** All rooms of a server: codes, tokens, limits, and who is behind which connection. No network and no clock in here. */
-import { MOST_AT_ONCE, MOST_STATE, parsed, type Into, type NetError, type ToServer } from './frames';
+import { MOST_AT_ONCE, MOST_STATE, parsed, type By, type Into, type NetError, type ToServer } from './frames';
 import type { Rules } from './game';
 import type { About } from './hosting';
 import { Owners, WrongCodes } from './limits';
-import { ROOM_NUMBERS, Room, tell, type Line, type RoomNumbers } from './room';
+import { ROOM_NUMBERS, Room, tell, type Key, type Line, type RoomNumbers } from './room';
 
 /** No letters that look like others */
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ', CODE_LENGTH = 4;
@@ -16,6 +16,8 @@ export interface RoomsOptions {
   most?: number;
   /** 0 up to below 1, so that nobody can guess what comes next */
   random(): number;
+  /** Of a token, so that nobody can work the token out of it. serve() brings one. */
+  digest?(token: string): string;
   numbers?: Partial<RoomNumbers>;
 }
 /** One connection, from its first message to its end */
@@ -36,6 +38,9 @@ const STATES_PER_MS = 4000, BYTES_PER_MS = 100;
 const SIGNALS = 300, SIGNALS_PER_MS = 0.01;
 /** Rooms that one address opens at once, and one more after so many milliseconds */
 const MOST_OPENED = 20, OPENED_MS = 5000;
+/** No code has a space in it */
+const NAMED = 'name ';
+const MOST_DIGEST = 100, MOST_CHANGE = 2 ** 31;
 const MOST_HELLO = 8192, SCORE = 1000, NAME = { least: 16, most: 100 };
 
 export class Rooms {
@@ -52,6 +57,8 @@ export class Rooms {
   get size(): number { return this.rooms.size; }
   /** So many would lose something now */
   playing(now: number): number { return Array.from(this.rooms.values()).filter((r) => r.playing(now)).length; }
+  /** So many are computed by the page of somebody */
+  get hosted(): number { return Array.from(this.rooms.values()).filter((r) => r.host).length; }
   /** For tests */
   find(code: string): Room | undefined { return this.rooms.get(code); }
 
@@ -67,7 +74,7 @@ export class Rooms {
       return messages >= 0 && bytes >= 0;
     };
     const first = (m: ToServer, t: number): boolean => {
-      if (m.t !== 'enter' && m.t !== 'back') return true;
+      if (m.t !== 'enter' && m.t !== 'back' && m.t !== 'bring') return true;
       const found = this.into(m, line, address, t);
       if (typeof found === 'string') tell(line, { t: 'error', code: found }); else at = found;
       return true;
@@ -86,19 +93,34 @@ export class Rooms {
     };
   }
 
-  private into(m: Extract<ToServer, { t: 'enter' | 'back' }>, line: Line, address: string, now: number): { room: Room; id: number } | NetError {
+  private into(m: Extract<ToServer, { t: 'enter' | 'back' | 'bring' }>, line: Line, address: string, now: number): { room: Room; id: number } | NetError {
     if (m.build !== this.options.build) return 'version';
     const about = checked(m.about);
+    const by = byOf(m.by);
+    if (m.t === 'bring') return this.bring(m, by, line, about, address, now);
     if (m.t === 'back') {
-      const token = String(m.token), room = Array.from(this.rooms.values()).find((r) => r.has(token));
+      const key = this.keyOf(String(m.token)), room = Array.from(this.rooms.values()).find((r) => r.has(key.digest));
       if (!room) return 'lost';
-      const id = room.back(line, token, about, Number(m.change), now);
+      const id = room.back(line, key, by, about, Number(m.change), now);
       return typeof id === 'string' ? id : { room, id };
     }
     if (JSON.stringify(m.hello ?? null).length > MOST_HELLO) return 'full';
     const room = this.room(m.into, address, now);
     if (typeof room === 'string') return room;
-    const id = room.enter(line, this.token(), m.hello, about, now);
+    const id = room.enter(line, this.keyOf(this.token()), by, m.hello, about, now);
+    return typeof id === 'string' ? id : { room, id };
+  }
+  private keyOf(token: string): Key { return { token, digest: this.options.digest?.(token) ?? token }; }
+  /** A page brings the game of a room that is not there any more. It is opened again under the same code, with the same places. */
+  private bring(m: Extract<ToServer, { t: 'bring' }>, by: By, line: Line, about: About, address: string, now: number): { room: Room; id: number } | NetError {
+    const { room: key, places, change } = m;
+    if (!isKey(key) || this.rooms.has(key) || !arePlaces(places, this.rules.places) || !(Number.isInteger(change) && change > 0 && change < MOST_CHANGE)) return 'lost';
+    if (this.wrong.tooMany(address, now)) return 'busy';
+    const shown = !key.startsWith(NAMED);
+    if (shown) this.wrong.add(address, key, now);
+    const room = this.open(key, shown, address, now);
+    if (typeof room === 'string') return room;
+    const id = room.bring(line, this.keyOf(String(m.token)), by, about, places, change, now);
     return typeof id === 'string' ? id : { room, id };
   }
   private room(into: Into | undefined, address: string, now: number): Room | NetError {
@@ -108,7 +130,7 @@ export class Rooms {
       const { name } = into;
       if (typeof name !== 'string' || name.length < NAME.least || name.length > NAME.most) return 'notFound';
       // No code has a space in it, so nobody can type one of these
-      return this.rooms.get(`name ${name}`) ?? this.open(`name ${name}`, false, address, now);
+      return this.rooms.get(NAMED + name) ?? this.open(NAMED + name, false, address, now);
     }
     if (this.wrong.tooMany(address, now)) return 'busy';
     const code = normalizeCode(String(into.code)), room = this.rooms.get(code);
@@ -117,11 +139,17 @@ export class Rooms {
     return into.again === true && code.length === CODE_LENGTH ? this.open(code, true, address, now) : 'notFound';
   }
   private open(key: string, shown: boolean, address: string, now: number): Room | NetError {
-    if (!this.mayOpen(address, now) || !this.owners.room(address) || this.rooms.size >= (this.options.most ?? MOST_ROOMS)) return 'busy';
-    const room = new Room(shown ? key : '', this.rules, now, this.numbers);
+    if (!this.mayOpen(address, now) || !this.owners.room(address) || !this.space(now)) return 'busy';
+    const room = new Room(key, shown, this.rules, now, this.numbers);
     this.rooms.set(key, room);
     this.owners.add(address, room);
     return room;
+  }
+  /** If all are taken, the one makes room that has waited the longest for a page to come back */
+  private space(now: number): boolean {
+    if (this.rooms.size < (this.options.most ?? MOST_ROOMS)) return true;
+    const [oldest] = Array.from(this.rooms).filter(([, r]) => r.mayGo(now)).sort(([, a], [, b]) => a.emptyAt - b.emptyAt);
+    return !!oldest && this.rooms.delete(oldest[0]);
   }
   private mayOpen(address: string, now: number): boolean {
     if (!address) return true;
@@ -155,3 +183,15 @@ function checked(about: Partial<About> | undefined): About {
   const score = Number(about?.score);
   return { score: score > 0 ? Math.min(SCORE, score) : 0, hidden: about?.hidden === true, direct: about?.direct !== false };
 }
+function isKey(key: unknown): key is string {
+  if (typeof key !== 'string') return false;
+  if (!key.startsWith(NAMED)) return key.length === CODE_LENGTH && normalizeCode(key) === key;
+  const { length } = key.slice(NAMED.length);
+  return length >= NAME.least && length <= NAME.most;
+}
+function arePlaces(places: unknown, most: number): places is [number, string][] {
+  if (!Array.isArray(places) || places.length > most) return false;
+  const fine = places.every((p) => Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && p[0] > 0 && p[0] < MOST_CHANGE && typeof p[1] === 'string' && p[1].length > 0 && p[1].length <= MOST_DIGEST);
+  return fine && [0, 1].every((i) => new Set(places.map((p: unknown[]) => p[i])).size === places.length);
+}
+const byOf = (by: Partial<By> | undefined): By => ({ page: typeof by?.page === 'string' ? by.page.slice(0, 20) : '', line: Number(by?.line) || 0 });

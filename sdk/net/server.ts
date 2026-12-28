@@ -1,11 +1,12 @@
 /** couchgames-sdk/net/server: all rooms of a game behind the `ws` package. The game brings `ws` and its own http server. */
-import { randomInt } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import { MOST_AT_ONCE } from './frames';
 import type { Rules } from './game';
 import { household, limited } from './limits';
 import type { Line, RoomNumbers } from './room';
 import { Rooms, type Connection } from './rooms';
+import { watchdog } from './watchdog';
 
 export { LONGEST, MOST_AT_ONCE, type NetError } from './frames';
 export type { Data, Game, Out, Rules } from './game';
@@ -35,6 +36,11 @@ export interface ServeOptions {
   perAddress?: number;
   /** Pages of these origins may connect. Empty or left out: all, for development. */
   origins?: readonly string[];
+  /**
+   * If the main loop of the process has not turned for 5 seconds the process is ended hard, so that whatever keeps it running starts
+   * it again. false: not, for tests.
+   */
+  watchdog?: boolean;
   /** Mostly for tests */
   numbers?: Partial<RoomNumbers>;
 }
@@ -43,10 +49,11 @@ export interface Serving {
   /** Give every new WebSocket to this one */
   connect(ws: Ws, req: IncomingMessage): void;
   /** For /healthz: a new version waits until playing is 0 */
-  health(): { playing: number; rooms: number; connections: number; tickMs: number };
+  health(): { playing: number; rooms: number; /** Of these a page computes so many */ hosted: number; connections: number; tickMs: number };
   stop(): void;
 }
 
+const HANGS = 5000;
 const OPEN = 1, ALIVE = 10_000, BEAT = 4;
 /** Bytes that a device does not take: it is let go, and gets everything anew when it is back */
 const MOST_WAITING = 8_000_000;
@@ -54,13 +61,15 @@ const MOST_WAITING = 8_000_000;
 /** For the options of the WebSocketServer: nothing longer ever comes from our pages */
 export const maxPayload = MOST_AT_ONCE;
 
-export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], numbers }: ServeOptions): Serving {
-  const rooms = new Rooms(rules, { build, most, numbers, random: () => randomInt(2 ** 32) / 2 ** 32 });
+export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], watchdog: watched = true, numbers }: ServeOptions): Serving {
+  const rooms = new Rooms(rules, { build, most, numbers, random: () => randomInt(2 ** 32) / 2 ** 32, digest: (token) => createHash('sha256').update(token).digest('hex').slice(0, 32) });
   const all = new Map<Ws, { alive: boolean; outside: number; connection: Connection }>(), from = new Map<string, number>(), now = (): number => performance.now();
   let load = 0;
+  const dog = watched ? watchdog(HANGS) : null;
 
   const beat = setInterval(() => {
     const t = now();
+    dog?.alive();
     rooms.turn(t);
     load += (now() - t - load) * 0.02;
   }, BEAT);
@@ -105,10 +114,11 @@ export function serve(rules: Rules, { build, rooms: most, connections = 200, per
         connection.closed(now());
       });
     },
-    health: () => ({ playing: rooms.playing(now()), rooms: rooms.size, connections: all.size, tickMs: Number(load.toFixed(2)) }),
+    health: () => ({ playing: rooms.playing(now()), rooms: rooms.size, hosted: rooms.hosted, connections: all.size, tickMs: Number(load.toFixed(2)) }),
     stop() {
       clearInterval(beat);
       clearInterval(heart);
+      dog?.stop();
       for (const ws of all.keys()) ws.close(1001);
     },
   };

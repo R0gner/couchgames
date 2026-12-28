@@ -26,7 +26,7 @@ const farther = (ws: WebSocket): Ws => {
 test.beforeAll(async () => {
   vite = await createServer({ configFile: false, root: new URL('../../sdk/net', import.meta.url).pathname, server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
   await vite.listen();
-  serving = serve(rulesOf(), { build: 'test' });
+  serving = serve(rulesOf(), { build: 'test', watchdog: false });
   http = createHttp();
   new WebSocketServer({ server: http, maxPayload }).on('connection', (ws, req) => serving.connect(farther(ws), req));
   await new Promise<void>((done) => { http.listen(0, '127.0.0.1', done); });
@@ -54,8 +54,8 @@ async function lan(browser: Browser): Promise<{ a: Page; b: Page; code: string }
   return { a, b, code };
 }
 /** Everything this page has ever sent is in the game, and nothing twice. The server knows it, whoever computes. */
-async function counted(code: string, { page, sent }: Look, wanted: number): Promise<void> {
-  const room = serving.rooms.find(code)! as unknown as { runner: { game: Counting } | null; state: Bytes };
+async function counted(code: string, { page, sent }: Look, wanted: number, at = serving): Promise<void> {
+  const room = at.rooms.find(code)! as unknown as { runner: { game: Counting } | null; state: Bytes };
   const game = (): Counting => {
     if (room.runner) return room.runner.game;
     const known = new Counting({ send: () => undefined, backlog: () => 0 });
@@ -135,4 +135,30 @@ const cases: Record<string, (browser: Browser) => Promise<void>> = {
 };
 test('one connection, whoever computes: nothing is lost and nothing comes twice', async ({ browser }) => {
   await Promise.all(Object.entries(cases).map(([name, play]) => test.step(name, () => play(browser))));
+});
+
+test('the server begins anew while a page computes: the game goes on in the same room, and everybody has their place', async ({ browser }) => {
+  // One of its own, the others do not want to notice
+  const start = (): Serving => serve(rulesOf(), { build: 'test', watchdog: false }), own = createHttp(), place = (page: Page): Promise<number> => page.evaluate(() => (window as unknown as Tools).net.place);
+  let now = start();
+  new WebSocketServer({ server: own, maxPayload }).on('connection', (ws, req) => now.connect(farther(ws), req));
+  await new Promise<void>((done) => { own.listen(0, '127.0.0.1', done); });
+  try {
+    const url = `ws://127.0.0.1:${(own.address() as AddressInfo).port}`, a = await join(browser, { url }), { code } = await look(a), b = await join(browser, { url, code, score: '0' });
+    await Promise.all([computes(a, 'me'), computes(b, 'page')]);
+    await Promise.all([a, b].map(press));
+    const places = [await place(a), await place(b)], time = Number((await look(a)).heard) || 0;
+    now.stop();
+    now = start();
+    expect(now.rooms.size).toBe(0);
+    await Promise.all([a, b].map(press));
+    await expect.poll(() => now.rooms.find(code)?.connected).toBe(true);
+    await Promise.all([on(a), on(b)]);
+    await Promise.all([a, b].map(press));
+    await counted(code, await look(a), 15, now);
+    await counted(code, await look(b), 15, now);
+    expect([await place(a), await place(b), (await look(a)).ended, (await look(b)).ended]).toEqual([...places, '', '']);
+    await expect.poll(async () => Number((await look(a)).heard)).toBeGreaterThan(time);
+    await Promise.all([computes(a, 'me'), computes(b, 'page')]);
+  } finally { now.stop(); own.closeAllConnections(); own.close(); }
 });

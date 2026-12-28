@@ -27,12 +27,14 @@ export class Runner {
     for (const [place, n] of wrapped.done) runner.done.set(place, n);
     return runner;
   }
-  save(): Bytes { return wrap({ time: this.time, playing: this.game.playing, done: this.done }, this.game.save()); }
+  save(): Bytes { return wrap({ time: this.time, playing: this.game.playing, idle: this.idle, done: this.done }, this.game.save()); }
 
-  join(place: number, hello: unknown): boolean {
-    if (!this.game.join(place, hello)) return false;
-    this.done.set(place, 0);
-    return true;
+  get idle(): number { return Math.max(0, Math.floor(this.game.idle ?? 0)) || 0; }
+
+  join(place: number, hello: unknown): boolean | string {
+    const said = this.game.join(place, hello);
+    if (said === true) this.done.set(place, 0);
+    return said;
   }
   leave(place: number): void { if (this.done.delete(place)) this.game.leave(place); }
 

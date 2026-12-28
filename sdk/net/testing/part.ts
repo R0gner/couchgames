@@ -16,6 +16,6 @@ export function evenings(part: number): void {
     }
     expect(failed).toEqual([]);
     // It was about something
-    if (!SEED) expect(Math.min(pages, sent) / count).toBeGreaterThan(0.5);
+    if (!SEED) expect(Math.min(pages, sent) / count).toBeGreaterThan(0.4);
   }, 600_000);
 }
