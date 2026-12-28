@@ -35,6 +35,18 @@ test('a room with a secret name has no code', () => {
   expect(new Page(all).enter({ code: `name ${name}` }).last('error')!.code).toBe('notFound');
   expect(new Page(all).enter({ name: 'short' }).last('error')!.code).toBe('notFound');
 });
+test('after a new start of the server everybody meets again under the same code, but only whoever has been there opens it', () => {
+  const all = rooms(), enter = (into: object, address = '203.0.113.1') => new Page(all, address).enter(into);
+  expect(enter({ code: 'ABCD' }).last('error')!.code).toBe('notFound');
+  const a = enter({ code: 'abcd', again: true }).last('welcome')!, b = enter({ code: 'ABCD', again: true }).last('welcome')!, c = enter({ code: 'ABCD' }).last('welcome')!;
+  expect([a, b, c].map((w) => [w.code, w.place])).toEqual([['ABCD', 1], ['ABCD', 2], ['ABCD', 3]]);
+  for (const code of ['', 'ABC', 'O0I1']) expect(enter({ code, again: true }).last('error')!.code, code).toBe('notFound');
+  // It counts like any other code that is not there, and like any other room that is opened
+  const codes = Array.from({ length: 30 }, (_, i) => `ZZ${'ABCDEF'[i % 6]}${'ABCDE'[Math.floor(i / 6)]}`);
+  for (const code of codes) enter({ code, again: true }, '203.0.113.2');
+  expect(enter({ code: 'YYYY', again: true }, '203.0.113.2').last('error')!.code).toBe('busy');
+  expect(all.size).toBeLessThanOrEqual(6);
+});
 test('who cannot come in is told why', () => {
   const all = rooms(), a = new Page(all).enter({ create: true }), { code } = a.last('welcome')!;
   expect(new Page(all).enter({ code }, 'old').last('error')!.code).toBe('version');

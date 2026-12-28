@@ -61,7 +61,7 @@ net.allowDirect(false);        // the switch in the menu
 net.leave();
 ```
 
-`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
+`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. If the server has begun anew, a page ends with `'lost'`: `{ code, again: true }` opens the room again under the code it had, so everybody who was in it meets there. The game itself begins from the start. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
 
 ## On the server
 

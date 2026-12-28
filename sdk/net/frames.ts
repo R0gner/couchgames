@@ -114,8 +114,11 @@ export function unwrap(bytes: Bytes): Wrapped | null {
   } catch { return null; }
 }
 
-/** Which room: a new one, one with a code, or one that everybody knows by the same secret name, like a visit of the lobby. */
-export type Into = { create: true } | { code: string } | { name: string };
+/**
+ * Which room: a new one, one with a code, or one that everybody knows by the same secret name, like a visit of the lobby. again: this
+ * page has been in the room with this code, so if it is gone (the server has begun anew) it is opened again under the same code.
+ */
+export type Into = { create: true } | { code: string; again?: boolean } | { name: string };
 
 export type ToServer =
   | { t: 'enter'; build: string; into: Into; hello: unknown; about: About }
