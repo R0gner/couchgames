@@ -9,13 +9,18 @@ export const MOST_AT_ONCE = 32_768;
 /** Bytes of a state, if the game says nothing else */
 export const MOST_STATE = 1_048_576;
 
-const TEXT = 1, QUICK = 2, STATE = 4, LAST = 8, HEAD = 9, HEAD_STATE = 13;
+const TEXT = 1, QUICK = 2, STATE = 4, LAST = 8, RELAY = 16, HEAD = 9, HEAD_STATE = 13, HEAD_RELAY = 13;
 const encoder = new TextEncoder(), decoder = new TextDecoder();
+
+/** An ICE server (for example a self-hosted STUN server) for direct lines across subnets or routers. */
+export interface IceServer { urls: string | string[]; username?: string; credential?: string }
 
 /** n: the number of what is sent reliably by a device, otherwise 0. change: who computes when it was sent, see Hosting. */
 export interface Frame { t: 'data'; change: number; n: number; data: string | Bytes; quick: boolean }
 /** A part of a state. last: whoever has sent it does not compute any more. */
 export interface Piece { t: 'state'; change: number; at: number; total: number; last: boolean; bytes: Bytes }
+/** Relayed via the server between the page that computes and a device without a direct line to it. */
+export interface Relay { t: 'relay'; change: number; n: number; peer: number; data: string | Bytes; quick: boolean }
 
 function framed(flags: number, change: number, n: number, body: Uint8Array, head = HEAD): Bytes {
   const out = new Uint8Array(head + body.length), view = new DataView(out.buffer);
@@ -30,6 +35,19 @@ export function frame(change: number, n: number, data: string | Uint8Array, quic
   if (body.length > LONGEST) throw new Error(`Couchgames: a message has ${body.length} bytes, at most ${LONGEST} are possible`);
   return framed((text ? TEXT : 0) | (quick ? QUICK : 0), change, n, body);
 }
+export function relay(change: number, n: number, peer: number, data: string | Uint8Array, quick = false): Bytes {
+  const text = typeof data === 'string', body = text ? encoder.encode(data) : data;
+  if (body.length > LONGEST) throw new Error(`Couchgames: a message has ${body.length} bytes, at most ${LONGEST} are possible`);
+  const out = framed(RELAY | (text ? TEXT : 0) | (quick ? QUICK : 0), change, n, body, HEAD_RELAY);
+  new DataView(out.buffer).setUint32(9, peer);
+  return out;
+}
+/** Copy a relay frame with a new peer field (used by the server when forwarding). */
+export function retarget(bytes: Uint8Array, peer: number): Bytes {
+  const out = bytes.slice();
+  new DataView(out.buffer).setUint32(9, peer);
+  return out;
+}
 export function pieces(change: number, state: Uint8Array, last: boolean): Bytes[] {
   const all: Bytes[] = [];
   for (let at = 0; at === 0 || at < state.length; at += LONGEST) {
@@ -42,15 +60,20 @@ export function pieces(change: number, state: Uint8Array, last: boolean): Bytes[
 /** The same part, but nothing comes after this state */
 export function asLast(piece: Bytes): Bytes { piece[0]! |= LAST; return piece; }
 /** null: nothing that we have sent */
-export function read(bytes: Uint8Array): Frame | Piece | null {
+export function read(bytes: Uint8Array): Frame | Piece | Relay | null {
   if (bytes.length < HEAD || bytes.length > LONGEST + HEAD_STATE) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), flags = bytes[0]!, change = view.getUint32(1), n = view.getUint32(5);
-  if (!(flags & STATE)) {
-    const body = bytes.slice(HEAD);
-    return { t: 'data', change, n, data: flags & TEXT ? decoder.decode(body) : body, quick: !!(flags & QUICK) };
+  if (flags & STATE) {
+    if (bytes.length < HEAD_STATE) return null;
+    return { t: 'state', change, at: n, total: view.getUint32(9), last: !!(flags & LAST), bytes: bytes.slice(HEAD_STATE) };
   }
-  if (bytes.length < HEAD_STATE) return null;
-  return { t: 'state', change, at: n, total: view.getUint32(9), last: !!(flags & LAST), bytes: bytes.slice(HEAD_STATE) };
+  if (flags & RELAY) {
+    if (bytes.length < HEAD_RELAY) return null;
+    const body = bytes.slice(HEAD_RELAY);
+    return { t: 'relay', change, n, peer: view.getUint32(9), data: flags & TEXT ? decoder.decode(body) : body, quick: !!(flags & QUICK) };
+  }
+  const body = bytes.slice(HEAD);
+  return { t: 'data', change, n, data: flags & TEXT ? decoder.decode(body) : body, quick: !!(flags & QUICK) };
 }
 
 /** Puts a state together again. The parts come in order, so whatever does not fit begins anew. */
@@ -151,10 +174,10 @@ export type ToServer =
 export type NetError = 'version' | 'notFound' | 'full' | 'busy' | 'lost' | 'moved' | 'broken' | 'away' | 'refused' | 'idle';
 
 export type ToDevice =
-  | { t: 'welcome'; code: string; token: string; place: number }
+  | { t: 'welcome'; code: string; token: string; place: number; iceServers?: readonly IceServer[] }
   /** Who computes from now on, 0 is the server. done: the last of the own reliable messages that is dealt with. */
   | { t: 'change'; change: number; host: number; done: number }
-  | { t: 'pong'; at: number }
+  | { t: 'pong'; at: number; host?: number | null }
   /** The server has it safely up to this one. time: of the state it is in. */
   | { t: 'saved'; n: number; time: number }
   | { t: 'try'; host: number }

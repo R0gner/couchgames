@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { MOST_AT_ONCE, Puzzle, frame, pieces, read, unwrap, wrap, type Bytes, type ToDevice } from './frames';
+import { MOST_AT_ONCE, Puzzle, frame, pieces, read, relay, retarget, unwrap, wrap, type Bytes, type IceServer, type ToDevice } from './frames';
 import { NUMBERS } from './hosting';
 import type { Line } from './room';
 import { Rooms, type Connection } from './rooms';
@@ -173,6 +173,9 @@ test('an empty room waits, and is gone then', () => {
 test('what goes over the lines comes out as it went in', () => {
   expect(read(frame(7, 3, 'grüße', true))).toEqual({ t: 'data', change: 7, n: 3, data: 'grüße', quick: true });
   expect(read(frame(2 ** 32 - 1, 0, new Uint8Array([1, 2])))).toMatchObject({ change: 2 ** 32 - 1, data: new Uint8Array([1, 2]), quick: false });
+  const relayed = relay(9, 4, 2, 'ping', true);
+  expect(read(relayed)).toEqual({ t: 'relay', change: 9, n: 4, peer: 2, data: 'ping', quick: true });
+  expect(read(retarget(relayed, 5))).toEqual({ t: 'relay', change: 9, n: 4, peer: 5, data: 'ping', quick: true });
   expect(() => frame(1, 1, 'x'.repeat(20_000))).toThrow(/20000 bytes/);
   const state = Uint8Array.from({ length: 50_000 }, (_, i) => i % 251), puzzle = new Puzzle(60_000);
   const parts = pieces(4, state, false).map((p) => read(p)!), whole = parts.map((p) => (p.t === 'state' ? puzzle.add(p) : null));
@@ -447,4 +450,57 @@ test('what a page has said over an old line may arrive after its new one, and do
   // A second page does
   const other = back('two', 1);
   expect([now.last('error')!.code, now.over, other.last('welcome')!.place]).toEqual(['moved', true, place]);
+});
+
+test('three local and one outside: couch page computes and relays the outside peer without losing messages', () => {
+  const world = new World(1);
+  const a = world.add(new Device('a', true, 50, 20));
+  world.run(500);
+  const b = world.add(new Device('b', true, 0, 20));
+  const c = world.add(new Device('c', true, 0, 20));
+  const d = world.add(new Device('d', false, 0, 20));
+  world.run(NUMBERS.tried + NUMBERS.good + 4000);
+  expect([a.session!.computes, b.session!.computes, c.session!.computes, d.session!.computes]).toEqual(['me', 'page', 'page', 'page']);
+  expect([a.session!.relayed, b.session!.relayed, c.session!.relayed, d.session!.relayed]).toEqual([false, false, false, true]);
+  expect([d.session!.status, d.session!.way! > 50]).toEqual(['on', true]);
+  for (const dev of [a, b, c, d]) for (let i = 0; i < 4; i++) world.send(dev);
+  world.run(1000);
+  const { game } = gameOf(world, a);
+  for (const dev of [a, b, c, d]) expect(game.counts[dev.page]).toBe(4);
+  expect(game.faults).toEqual([]);
+  // A second peer loses its direct line (now 2 relayed, only 1 direct): falls back to server with zero lost messages
+  const pair = world.pairsOf(c).find(([other]) => other === a)?.[1]!;
+  world.closePair(pair);
+  world.send(c);
+  world.run(1500);
+  expect([a.session!.computes, c.session!.computes, c.session!.status]).toEqual(['server', 'server', 'on']);
+  expect(gameOf(world, a).game.counts[c.page]).toBe(5);
+  expect(gameOf(world, a).game.faults).toEqual([]);
+});
+
+test('four local devices: when one loses its direct line mid-game it continues seamlessly via relay', () => {
+  const world = new World(2);
+  const a = world.add(new Device('a', true, 50, 20));
+  world.run(500);
+  world.add(new Device('b', true, 0, 20));
+  world.add(new Device('c', true, 0, 20));
+  const d = world.add(new Device('d', true, 0, 20));
+  world.run(NUMBERS.good + 4000);
+  expect([a.session!.computes, d.session!.computes, d.session!.relayed]).toEqual(['me', 'page', false]);
+  const pair = world.pairsOf(d).find(([other]) => other === a)?.[1]!;
+  world.closePair(pair);
+  for (let i = 0; i < 3; i++) world.send(d);
+  world.run(1500);
+  expect([a.session!.computes, d.session!.computes, d.session!.relayed, d.session!.status]).toEqual(['me', 'page', true, 'on']);
+  expect(gameOf(world, a).game.counts[d.page]).toBe(3);
+  expect(gameOf(world, a).game.faults).toEqual([]);
+});
+
+test('iceServers from server welcome are sent only when configured', () => {
+  const serverStun: IceServer[] = [{ urls: 'stun:stun.example.test:3478' }];
+  const all = new Rooms(rulesOf(), { build: 'x', most: 6, random: () => (count = (count * 7 + 3) % 1009) / 1009, iceServers: serverStun });
+  const a = new Page(all).enter({ create: true });
+  expect(a.last('welcome')!.iceServers).toEqual(serverStun);
+  const plain = rooms(), b = new Page(plain).enter({ create: true });
+  expect(b.last('welcome')!.iceServers).toBeUndefined();
 });

@@ -1,5 +1,5 @@
 /** One room on the server: the places, who computes, and the game as long as that is the server. No network and no clock in here. */
-import { MOST_STATE, Puzzle, frame, pieces, read, unwrap, type By, type Bytes, type NetError, type ToDevice, type ToServer } from './frames';
+import { MOST_STATE, Puzzle, frame, pieces, read, retarget, unwrap, type By, type Bytes, type IceServer, type NetError, type ToDevice, type ToServer } from './frames';
 import type { Data, Rules } from './game';
 import { Hosting, NUMBERS, type About, type Action, type Happening, type Numbers } from './hosting';
 import { Runner } from './runner';
@@ -77,7 +77,7 @@ export class Room {
   readonly code: string;
 
   /** key: what the room is found by. shown: it is a code that people may read. */
-  constructor(private readonly key: string, shown: boolean, private readonly rules: Rules, now: number, private readonly numbers: RoomNumbers = ROOM_NUMBERS) {
+  constructor(private readonly key: string, shown: boolean, private readonly rules: Rules, now: number, private readonly numbers: RoomNumbers = ROOM_NUMBERS, private readonly iceServers: readonly IceServer[] = []) {
     this.code = shown ? key : '';
     this.hosting = new Hosting(numbers);
     this.puzzle = new Puzzle(rules.state ?? MOST_STATE);
@@ -226,6 +226,13 @@ export class Room {
       this.safely(deal);
       return;
     }
+    if (got.t === 'relay') {
+      if (!place.in || !this.host) return;
+      const toId = place.id === this.host ? got.peer : (got.peer === this.host ? this.host : 0);
+      const target = toId && toId !== place.id ? this.places.get(toId) : undefined;
+      if (target?.in && target.line && !(got.quick && target.line.backlog > SLOW_LINE)) target.line.send(retarget(bytes, place.id));
+      return;
+    }
     if (place.id !== this.hosting.computes) return;
     const whole = this.puzzle.add(got), wrapped = whole && unwrap(whole);
     if (!wrapped || !whole) return;
@@ -242,7 +249,7 @@ export class Room {
     switch (m.t) {
       case 'ping':
         if (isMs(m.way)) this.on({ t: 'way', id, ms: m.way }, now);
-        if (place.line) tell(place.line, { t: 'pong', at: Number(m.at) || 0 });
+        if (place.line) tell(place.line, this.host ? { t: 'pong', at: Number(m.at) || 0, host: this.hosting.wayOf(this.host) } : { t: 'pong', at: Number(m.at) || 0 });
         return;
       case 'hidden': case 'switch': this.on({ t: m.t, id, on: m.on === true }, now); return;
       case 'slow': this.on({ t: 'slow', id }, now); return;
@@ -414,7 +421,10 @@ export class Room {
     this.tellChange(place);
     this.safely(() => runner.game.here(place.id));
   }
-  private greet({ line, token, id }: Place): void { if (line) tell(line, { t: 'welcome', code: this.code, token, place: id }); }
+  private greet({ line, token, id }: Place): void {
+    if (!line) return;
+    tell(line, this.iceServers.length ? { t: 'welcome', code: this.code, token, place: id, iceServers: this.iceServers } : { t: 'welcome', code: this.code, token, place: id });
+  }
   private tellChange(p: Place): void {
     if (!p.line) return;
     const done = this.runner?.done.get(p.id) ?? (this.state && unwrap(this.state)?.done.get(p.id)) ?? 0;

@@ -2,7 +2,7 @@
  * The side of a device: one object for the game, whoever computes. It keeps the line to the server, the direct lines, and the game
  * itself while this page computes. No browser and no clock in here, both come in through World.
  */
-import { MOST_STATE, Puzzle, asLast, frame, parsed, pieces, read, unwrap, type By, type Bytes, type Direct as Said, type Into, type NetError, type ToDevice, type ToServer } from './frames';
+import { MOST_STATE, Puzzle, asLast, frame, parsed, pieces, read, relay, unwrap, type By, type Bytes, type Direct as Said, type IceServer, type Into, type NetError, type ToDevice, type ToServer } from './frames';
 import type { Data, Rules } from './game';
 import type { About } from './hosting';
 import { Runner } from './runner';
@@ -21,7 +21,7 @@ export interface World {
   now(): number;
   server(events: WireEvents): Wire;
   /** null: this device cannot. calls: it is the one that begins. */
-  direct: ((events: DirectEvents, calls: boolean) => DirectWire) | null;
+  direct: ((events: DirectEvents, calls: boolean, iceServers?: readonly IceServer[]) => DirectWire) | null;
 }
 
 export interface SessionOptions {
@@ -36,6 +36,8 @@ export interface SessionOptions {
   score?: number;
   /** The switch in the menu, on if it is not said */
   direct?: boolean;
+  /** Optional ICE servers (e.g. a self-hosted STUN server) for direct lines across subnets or routers. */
+  iceServers?: readonly IceServer[];
 }
 export interface SessionEvents {
   /** From whoever computes. Not everything that is quick arrives. */
@@ -115,6 +117,8 @@ export class Session {
   /** In a room over the line that is there now */
   private inside = false;
   private wayServer: number | null = null;
+  private hostWay: number | null = null;
+  private serverIce: readonly IceServer[] = [];
   private direct: boolean;
   private hidden = false;
   /** Everything reliable that the server does not have for sure yet */
@@ -171,10 +175,15 @@ export class Session {
     if (!this.host) return 'server';
     return this.host === this.place ? 'me' : 'page';
   }
+  /** Whether traffic to the computing page is currently relayed through the server */
+  get relayed(): boolean { return !!this.host && this.host !== this.place && !this.hostPeer(); }
   /** Milliseconds there and back to whoever computes. null: not measured yet. */
   get way(): number | null {
     if (this.runner) return 0;
-    return this.host ? this.peers.get(this.host)?.way ?? null : this.wayServer;
+    if (!this.host) return this.wayServer;
+    const direct = this.hostPeer()?.way;
+    if (direct !== undefined && direct !== null) return direct;
+    return this.wayServer !== null && this.hostWay !== null ? this.wayServer + this.hostWay : null;
   }
   /** The server can be reached. If not, nobody can come in, but whoever plays in the network goes on. */
   get reachable(): boolean { return this.inside; }
@@ -278,13 +287,14 @@ export class Session {
   /** Whether whoever computes can be reached */
   private look(): void {
     if (this.status === 'connecting') return;
-    this.setStatus((this.host ? this.playsOn() : this.inside) ? 'on' : 'away');
+    this.setStatus((this.host ? this.playsOn() || this.inside : this.inside) ? 'on' : 'away');
   }
 
   private fromServer(m: ToDevice): void {
     switch (m.t) {
       case 'welcome':
         ({ code: this.code, token: this.token, place: this.place } = m);
+        this.serverIce = validIce(m.iceServers);
         this.tries = 0;
         this.inside = true;
         // What has happened between the pages in the meantime
@@ -292,7 +302,11 @@ export class Session {
         for (const p of this.peers.values()) { p.reportAt = 0; if (p.ended) this.sayEnded(p); }
         return;
       case 'change': this.changeTo(m.change, m.host, m.done); return;
-      case 'pong': this.wayServer = smooth(this.wayServer, this.world.now() - m.at); return;
+      case 'pong':
+        this.wayServer = smooth(this.wayServer, this.world.now() - m.at);
+        if (typeof m.host === 'number' && m.host >= 0) this.hostWay = m.host;
+        if (m.host === null) this.hostWay = null;
+        return;
       case 'saved':
         // A page that was loaded again does not count behind the one before it yet: this is about messages of that one
         if (this.status !== 'connecting') this.saved(m.n);
@@ -358,7 +372,12 @@ export class Session {
       if (runner) this.jobs.push(() => { if (this.runner === runner) runner.message(place, n, data, quick); });
       return;
     }
-    if (this.host) { this.hostPeer()?.wire.send(frame(this.change, n, data, quick), quick); return; }
+    if (this.host) {
+      const peer = this.hostPeer();
+      if (peer) { peer.wire.send(frame(this.change, n, data, quick), quick); return; }
+      if (this.inside && this.wire && !(quick && this.wire.backlog > MOST_ON_THE_WAY)) this.wire.send(relay(this.change, n, this.host, data, quick));
+      return;
+    }
     if (this.inside && this.wire && !(quick && this.wire.backlog > MOST_ON_THE_WAY)) this.wire.send(frame(this.change, n, data, quick));
   }
   /** from: 0 is the server, otherwise directly from this place */
@@ -369,6 +388,20 @@ export class Session {
       if (from) return;
       const whole = this.puzzle.add(got);
       if (whole) this.offer(got.change, whole);
+      return;
+    }
+    if (got.t === 'relay') {
+      if (from) return;
+      if (got.change > this.change) { if (this.early.length < MOST_EARLY) this.early.push({ from: 0, data: bytes }); return; }
+      if (got.change !== this.change) return;
+      if (this.runner) {
+        if (!got.peer || got.peer === this.place) return;
+        const p = this.peers.get(got.peer);
+        if (p?.open && !p.ended) this.ended(p);
+        this.runner.message(got.peer, got.n, got.data, got.quick);
+        return;
+      }
+      if (got.peer === this.host) this.jobs.push(() => this.events.message(got.data, got.quick));
       return;
     }
     if (got.change > this.change && from) { if (this.early.length < MOST_EARLY) this.early.push({ from, data: bytes }); return; }
@@ -395,9 +428,16 @@ export class Session {
     send: (place: number, data: Data, quick = false): void => {
       if (place === this.place) { this.jobs.push(() => this.events.message(data, quick)); return; }
       const p = this.peers.get(place);
-      if (p?.open && !p.ended && !(quick && p.wire.backlog > MOST_ON_THE_WAY)) p.wire.send(frame(this.change, 0, data, quick), quick);
+      if (p?.open && !p.ended) {
+        if (!(quick && p.wire.backlog > MOST_ON_THE_WAY)) p.wire.send(frame(this.change, 0, data, quick), quick);
+        return;
+      }
+      if (this.inside && this.wire && !(quick && this.wire.backlog > MOST_ON_THE_WAY)) this.wire.send(relay(this.change, 0, place, data, quick));
     },
-    backlog: (place: number): number => this.peers.get(place)?.wire.backlog ?? 0,
+    backlog: (place: number): number => {
+      const p = this.peers.get(place);
+      return p?.open && !p.ended ? p.wire.backlog : this.wire?.backlog ?? 0;
+    },
   };
   private start(runner: Runner): void {
     this.runner = runner;
@@ -442,8 +482,9 @@ export class Session {
   private compute(runner: Runner, now: number): void {
     const others = Array.from(this.peers.values()).filter((p) => p.open && !p.ended), reached = now - this.heard < AHEAD && this.inside;
     if (reached) this.offline = false;
-    // If others can reach the server and this page cannot, or if all of them are gone at once, the server computes soon or already
-    const held = !this.offline && runner.done.size > 1 && (!others.length || others.some((p) => p.server));
+    // If others can reach the server and this page cannot, if any peer is relayed via the server, or if all of them are gone at once, the server computes soon or already
+    const relayed = others.length < runner.done.size - 1;
+    const held = !this.offline && runner.done.size > 1 && (relayed || !others.length || others.some((p) => p.server));
     if (!held && !reached) this.offline = true;
     const until = held ? this.savedTime + AHEAD / this.rules!.step : Infinity, lost = runner.turn(now, until);
     this.setStatus(!reached && runner.time >= until ? 'away' : 'on');
@@ -469,6 +510,10 @@ export class Session {
     }
     if (host && host !== this.place && this.world.direct && this.direct && !this.peers.has(host)) this.line(host, true);
   }
+  private iceServers(): readonly IceServer[] {
+    const own = this.options.iceServers ?? [];
+    return this.serverIce.length ? [...own, ...this.serverIce] : own;
+  }
   private line(place: number, calls: boolean): Peer {
     const now = this.world.now(), old = this.peers.get(place);
     old?.wire.close();
@@ -476,11 +521,11 @@ export class Session {
     const peer: Peer = {
       place, open: false, ended: false, way: null, answers: 0, unanswered: 0, pingAt: 0, reportAt: 0, heard: now, server: false,
       wire: this.world.direct!({
-        open: mine(() => { peer.open = true; peer.heard = this.world.now(); }),
+        open: mine(() => { peer.open = true; peer.heard = this.world.now(); if (place === this.host) { this.look(); this.tell('changed'); } }),
         signal: (data) => mine(() => this.say({ t: 'signal', to: place, data }))(),
         message: (data) => mine(() => { peer.heard = this.world.now(); this.heardDirectly(peer, data); })(),
         closed: mine(() => this.ended(peer)),
-      }, calls),
+      }, calls, this.iceServers()),
     };
     this.peers.set(place, peer);
     return peer;
@@ -508,6 +553,10 @@ export class Session {
     peer.wire.close();
     this.sayEnded(peer);
     this.look();
+    if (peer.place === this.host) {
+      this.tell('changed');
+      if (this.inside) for (const { n, data } of this.waiting) this.toHost(n, data, false);
+    }
   }
   private sayEnded({ place }: Peer): void {
     const mine = this.trying === this.place;
@@ -548,3 +597,18 @@ export class Session {
 const smooth = (old: number | null, ms: number): number => (old === null ? ms : old + (ms - old) * 0.2);
 /** Whoever begins sends this first */
 const isCall = (data: unknown): boolean => !!data && typeof data === 'object' && (data as { type?: unknown }).type === 'offer';
+function validIce(list: unknown): readonly IceServer[] {
+  if (!Array.isArray(list)) return [];
+  const out: IceServer[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const { urls, username, credential } = item as Partial<IceServer>;
+    const okUrls = typeof urls === 'string' || (Array.isArray(urls) && urls.every((u) => typeof u === 'string'));
+    if (!okUrls) continue;
+    const entry: IceServer = { urls };
+    if (typeof username === 'string') entry.username = username;
+    if (typeof credential === 'string') entry.credential = credential;
+    out.push(entry);
+  }
+  return out;
+}

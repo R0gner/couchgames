@@ -1,4 +1,5 @@
 /** The browser under a Session: WebSocket, WebRTC, the clock, and whether anybody looks at the page. */
+import type { IceServer } from './frames';
 import type { Data } from './game';
 import { Session, type DirectEvents, type DirectWire, type SessionEvents, type SessionOptions, type Wire, type WireEvents } from './session';
 
@@ -8,7 +9,7 @@ export interface OpenOptions extends Omit<SessionOptions, 'score'> {
   /** How well this device could compute for others. Without it scoreOf() says it. 0: never. */
   score?: number;
 }
-export interface Net extends Pick<Session, 'status' | 'computes' | 'way' | 'code' | 'token' | 'place' | 'reachable' | 'directAllowed'> {
+export interface Net extends Pick<Session, 'status' | 'computes' | 'relayed' | 'way' | 'code' | 'token' | 'place' | 'reachable' | 'directAllowed'> {
   /** Reliable: arrives exactly once and in order, whoever computes. quick: at once or not at all. At most 16 KB. */
   send(data: Data, how?: 'reliable' | 'quick'): void;
   /** The switch in the menu. Off: everybody in the room plays over the server. */
@@ -66,6 +67,7 @@ export function open(options: OpenOptions, events: SessionEvents): Net {
   return {
     get status() { return session.status; },
     get computes() { return session.computes; },
+    get relayed() { return session.relayed; },
     get way() { return session.way; },
     get code() { return session.code; },
     get token() { return session.token; },
@@ -93,9 +95,9 @@ function socket(url: string, events: WireEvents): Wire {
   };
 }
 
-/** Two channels: one where everything arrives in order, one where nothing is sent twice. No foreign server is asked, so it only works in the same network. */
-function direct(events: DirectEvents, calls: boolean): DirectWire {
-  const pc = new RTCPeerConnection({ iceServers: [] }), early: RTCIceCandidateInit[] = [];
+/** Two channels: one where everything arrives in order, one where nothing is sent twice. Without iceServers no foreign server is asked, so it only works in the same network. */
+function direct(events: DirectEvents, calls: boolean, iceServers: readonly IceServer[] = []): DirectWire {
+  const pc = new RTCPeerConnection({ iceServers: iceServers.length ? [...iceServers] : [] }), early: RTCIceCandidateInit[] = [];
   let sure: RTCDataChannel | null = null, quick: RTCDataChannel | null = null, over = false;
   const closed = (): void => { if (!over) { over = true; pc.close(); events.closed(); } };
   const take = (channel: RTCDataChannel): void => {
