@@ -5,7 +5,7 @@ import { MOST_AT_ONCE } from './frames';
 import type { Rules } from './game';
 import { household, limited } from './limits';
 import type { Line, RoomNumbers } from './room';
-import { Rooms } from './rooms';
+import { Rooms, type Connection } from './rooms';
 
 export { LONGEST, MOST_AT_ONCE, type NetError } from './frames';
 export type { Data, Game, Out, Rules } from './game';
@@ -48,13 +48,15 @@ export interface Serving {
 }
 
 const OPEN = 1, ALIVE = 10_000, BEAT = 4;
+/** Bytes that a device does not take: it is let go, and gets everything anew when it is back */
+const MOST_WAITING = 8_000_000;
 
 /** For the options of the WebSocketServer: nothing longer ever comes from our pages */
 export const maxPayload = MOST_AT_ONCE;
 
 export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], numbers }: ServeOptions): Serving {
   const rooms = new Rooms(rules, { build, most, numbers, random: () => randomInt(2 ** 32) / 2 ** 32 });
-  const all = new Map<Ws, { alive: boolean }>(), from = new Map<string, number>(), now = (): number => performance.now();
+  const all = new Map<Ws, { alive: boolean; outside: number; connection: Connection }>(), from = new Map<string, number>(), now = (): number => performance.now();
   let load = 0;
 
   const beat = setInterval(() => {
@@ -65,7 +67,9 @@ export function serve(rules: Rules, { build, rooms: most, connections = 200, per
   // Whoever does not answer any more is let go, for example after a change of the network
   const heart = setInterval(() => {
     for (const [ws, state] of all) {
-      if (!state.alive) { ws.terminate(); continue; }
+      // One in no room has nothing to wait for
+      state.outside = state.connection.inside ? 0 : state.outside + 1;
+      if (!state.alive || state.outside > 1 || ws.bufferedAmount > MOST_WAITING) { ws.terminate(); continue; }
       state.alive = false;
       ws.ping();
     }
@@ -79,15 +83,14 @@ export function serve(rules: Rules, { build, rooms: most, connections = 200, per
       const address = household(String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress).split(',')[0]!.trim()), many = from.get(address) ?? 0;
       if (origins.length && !origins.includes(req.headers.origin ?? '')) { ws.close(1008); return; }
       if (all.size >= connections || many >= perAddress) { ws.send(JSON.stringify({ t: 'error', code: 'busy' })); ws.close(1013); return; }
-      const state = { alive: true };
-      all.set(ws, state);
-      from.set(address, many + 1);
       const line: Line = {
         send: (data) => { if (ws.readyState === OPEN) ws.send(data); },
         close: () => ws.close(),
         get backlog() { return ws.bufferedAmount; },
       };
-      const connection = rooms.connect(line, limited(address), now());
+      const connection = rooms.connect(line, limited(address), now()), state = { alive: true, outside: 0, connection };
+      all.set(ws, state);
+      from.set(address, many + 1);
       ws.on('pong', () => { state.alive = true; });
       ws.on('message', (data, binary) => {
         if (ws.readyState !== OPEN) return;

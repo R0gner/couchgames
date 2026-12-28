@@ -3,11 +3,13 @@
  * from one seed, so whatever happens once happens again.
  */
 import type { Game, Out, Rules } from '../game';
+import { Line, row } from '../line';
 import type { Room } from '../room';
 import { Rooms } from '../rooms';
 import { Session, type DirectEvents, type DirectWire, type Wire, type WireEvents, type World as Outside } from '../session';
 
 export const TURN = 10, STEP = 50;
+const SYSTEM = 65_536;
 export function chance(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -25,7 +27,7 @@ export class Counting implements Game {
   /** By page */
   counts: Record<string, number> = {};
   faults: string[] = [];
-  constructor(private readonly out: Out, private readonly broken: () => boolean = () => false) {}
+  constructor(private readonly out: Out, private readonly broken: () => boolean = () => false, private readonly size = 0) {}
   join(place: number): boolean { this.places.push(place); return true; }
   here(place: number): void { this.out.send(place, `here ${this.time}`); }
   away(): void { /* it keeps its place */ }
@@ -37,16 +39,22 @@ export class Counting implements Game {
     this.counts[page] = Number(n);
   }
   tick(): void { this.time++; for (const p of this.places) this.out.send(p, String(this.time), true); }
-  save(): Uint8Array { const { time, places, counts, faults } = this; return new TextEncoder().encode(JSON.stringify({ time, places, counts, faults })); }
+  save(): Uint8Array { const { time, places, counts, faults } = this; 
+    const text = new TextEncoder().encode(JSON.stringify({ time, places, counts, faults })), out = new Uint8Array(Math.max(this.size, text.length + 1));
+    out.set(text);
+    return out;
+  }
   load(state: Uint8Array): void {
     if (this.broken()) throw new Error('on purpose');
-    Object.assign(this, JSON.parse(new TextDecoder().decode(state)));
+    Object.assign(this, JSON.parse(new TextDecoder().decode(state.subarray(0, state.indexOf(0)))));
   }
   /** Two seconds each */
-  get quiet(): boolean { return this.time % 80 < 40; }
+  get quiet(): boolean { return this.quietAt(this.time); }
+  quietAt(time: number): boolean { return time % 80 < 40; }
   get playing(): boolean { return this.places.length > 0; }
 }
-export const rulesOf = (broken?: () => boolean): Rules => ({ make: (out) => new Counting(out, broken), step: STEP, places: 8 });
+/** size: bytes that the state has at least */
+export const rulesOf = (broken?: () => boolean, size = 0): Rules => ({ make: (out) => new Counting(out, broken, size), step: STEP, places: 8 });
 
 /** A device with a page on it, sometimes */
 export class Device {
@@ -61,10 +69,17 @@ export class Device {
   cutUntil = 0;
   /** One way to the server, in milliseconds */
   way: number;
+  /** To the server, in bytes per millisecond: 125 is one Mbit/s. From it, five times as much. */
+  upload = Infinity;
+  /** Up to so many milliseconds more for each way to the server */
+  jitter = 0;
+  readonly random: () => number;
+  /** Everything that was sent to the server */
+  uploaded = 0;
   ended = '';
   gone = false;
   readonly inbox: (() => void)[] = [];
-  constructor(readonly name: string, readonly inside: boolean, readonly score: number, way: number) { this.way = way; }
+  constructor(readonly name: string, readonly inside: boolean, readonly score: number, way: number) { this.way = way; this.random = row(1 + Math.floor(way * 1000)); }
 }
 interface Pair { a: Device; b: Device; state: 'open' | 'silent' | 'closed'; way: number }
 
@@ -81,9 +96,9 @@ export class World {
   private pages = 0;
   private readonly calls = new Map<number, { from: Device; open(other: End): void }>();
 
-  constructor(seed: number, numbers = {}) {
+  constructor(seed: number, numbers = {}, readonly size = 0) {
     this.random = chance(seed);
-    this.rooms = new Rooms(rulesOf(), { build: 'x', random: this.random, numbers });
+    this.rooms = new Rooms(rulesOf(undefined, size), { build: 'x', random: this.random, numbers });
   }
   get room(): Room | undefined { return this.rooms.find(this.code); }
 
@@ -120,7 +135,7 @@ export class World {
     d.ended = '';
     d.hidden = false;
     d.session = new Session(this.outside(d, d.page), {
-      build: 'x', into: d.token ? { token: d.token } : this.code ? { code: this.code } : { create: true }, rules: rulesOf(() => d.unable), score: d.score,
+      build: 'x', into: d.token ? { token: d.token } : this.code ? { code: this.code } : { create: true }, rules: rulesOf(() => d.unable, this.size), score: d.score,
     }, { message: () => undefined, ended: (why) => { d.ended = why; } });
   }
   /** With a goodbye, or as if the plug was pulled */
@@ -139,11 +154,15 @@ export class World {
 
   /** As with TCP: in order, and what is sent while nothing gets through arrives later */
   private serverLine(d: Device, page: string, events: WireEvents): Wire {
-    let up = true, last = 0, lastBack = 0, heard = this.now;
-    const arrives = (before: number): number => Math.max(before, Math.max(this.now, d.cutUntil) + d.way);
+    const world = this;
+    let up = true, heard = this.now, busy = 0, busyBack = 0;
+    const shape = { ping: 2 * d.way, jitter: d.jitter }, there = new Line(shape, d.random), here = new Line(shape, d.random);
+    const arrives = (line: Line): number => line.arrival(Math.max(this.now, d.cutUntil));
+    // The line is taken for as long as it needs for all the bytes before
+    const through = (before: number, size: number, speed: number): number => Math.max(before, this.now, d.cutUntil) + size / speed;
     const closeHere = (): void => { if (!up) return; up = false; this.hearts.delete(heart); this.at(this.now + d.way, () => { connection.closed(this.now); this.to(d, page, () => events.closed()); }); };
     const connection = this.rooms.connect({
-      send: (data) => { if (up) { lastBack = arrives(lastBack); this.at(lastBack, () => this.to(d, page, () => { if (up) events.message(data); })); } },
+      send: (data) => { if (up) { busyBack = through(busyBack, data.length, d.upload * 5); this.at(Math.max(arrives(here), here.arrival(busyBack)), () => this.to(d, page, () => { if (up) events.message(data); })); } },
       close: closeHere, backlog: 0,
     }, '', this.now);
     // Whoever is not there any more is noticed after a while
@@ -153,12 +172,12 @@ export class World {
     };
     this.hearts.add(heart);
     this.wires.set(d, closeHere);
-    last = arrives(last) + d.way;
-    this.at(last, () => { if (up) this.to(d, page, () => events.open()); });
+    this.at(arrives(there) + d.way, () => { if (up) this.to(d, page, () => events.open()); });
     return {
-      send: (data) => { if (!up) return; last = arrives(last); this.at(last, () => { if (up && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
-      close: () => { if (!up) return; up = false; this.hearts.delete(heart); const at = arrives(last); this.at(at, () => connection.closed(this.now)); },
-      backlog: 0,
+      send: (data) => { if (!up) return; d.uploaded += data.length; busy = through(busy, data.length, d.upload); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (up && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
+      close: () => { if (!up) return; up = false; this.hearts.delete(heart); this.at(arrives(there), () => connection.closed(this.now)); },
+      // What the system has taken already is not seen
+      get backlog() { return d.upload === Infinity ? 0 : Math.max(0, (busy - world.now) * d.upload - SYSTEM); },
     };
   }
   private readonly wires = new Map<Device, () => void>();

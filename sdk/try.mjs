@@ -26,7 +26,9 @@ if (!lobby) open({ url: 'ws://localhost:1', build: 'x', into: { create: true }, 
 document.title = pick({ en: 'Try', de: 'Versuch' }, lobby?.start.language ?? 'en');
 `);
   write('server.mjs', `import { checkDescription } from 'couchgames-sdk';
+import { InputQueue, newInputs, NONE_KNOWN } from 'couchgames-sdk/net';
 import { serve } from 'couchgames-sdk/net/server';
+if (!InputQueue || newInputs('x', NONE_KNOWN) !== null) throw new Error('the page part cannot be loaded in Node');
 const serving = serve({ step: 50, places: 2, make: () => { throw new Error('nobody is here'); } }, { build: 'x' });
 if (serving.health().rooms !== 0) throw new Error('there is a room without anybody');
 serving.stop();

@@ -39,6 +39,8 @@ export function pieces(change: number, state: Uint8Array, last: boolean): Bytes[
   }
   return all;
 }
+/** The same part, but nothing comes after this state */
+export function asLast(piece: Bytes): Bytes { piece[0]! |= LAST; return piece; }
 /** null: nothing that we have sent */
 export function read(bytes: Uint8Array): Frame | Piece | null {
   if (bytes.length < HEAD || bytes.length > LONGEST + HEAD_STATE) return null;
@@ -53,22 +55,32 @@ export function read(bytes: Uint8Array): Frame | Piece | null {
 
 /** Puts a state together again. The parts come in order, so whatever does not fit begins anew. */
 export class Puzzle {
-  private whole: Bytes | null = null;
+  /** Only what has arrived takes room, whatever the first part promises */
+  private parts: Bytes[] | null = null;
   private filled = 0;
+  private total = 0;
   private change = 0;
   constructor(private readonly most: number) {}
 
   add({ change, at, total, bytes }: Piece): Bytes | null {
-    if (at === 0) this.whole = total <= this.most ? new Uint8Array(total) : null;
-    if (at === 0) { this.filled = 0; this.change = change; }
-    const { whole } = this;
-    if (!whole || change !== this.change || at !== this.filled || total !== whole.length || at + bytes.length > total) { this.whole = null; return null; }
-    whole.set(bytes, at);
+    if (at === 0) {
+      this.parts = total <= this.most ? [] : null;
+      this.filled = 0;
+      this.total = total;
+      this.change = change;
+    }
+    const { parts } = this, fits = change === this.change && at === this.filled && total === this.total && at + bytes.length <= total && (bytes.length > 0 || total === 0);
+    if (!parts || !fits) { this.clear(); return null; }
+    parts.push(bytes);
     this.filled += bytes.length;
     if (this.filled < total) return null;
-    this.whole = null;
+    const whole = new Uint8Array(total);
+    let to = 0;
+    for (const part of parts) { whole.set(part, to); to += part.length; }
+    this.clear();
     return whole;
   }
+  clear(): void { this.parts = null; }
 }
 
 /** Around the state of a game: its time, and what was dealt with. So both are always from the same moment. */

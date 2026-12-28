@@ -2,7 +2,7 @@
  * The side of a device: one object for the game, whoever computes. It keeps the line to the server, the direct lines, and the game
  * itself while this page computes. No browser and no clock in here, both come in through World.
  */
-import { MOST_STATE, Puzzle, frame, parsed, pieces, read, unwrap, type Bytes, type Direct as Said, type Into, type NetError, type ToDevice, type ToServer } from './frames';
+import { MOST_STATE, Puzzle, asLast, frame, parsed, pieces, read, unwrap, type Bytes, type Direct as Said, type Into, type NetError, type ToDevice, type ToServer } from './frames';
 import type { Data, Rules } from './game';
 import { Runner } from './runner';
 
@@ -56,14 +56,22 @@ const UNANSWERED = 3;
 const DEAF = 3000;
 const CONNECT = 5000, SILENT = 4000, RETRY = 500, LONGEST_RETRY = 4000;
 /** So often the state goes to the server, with others and alone */
-const STATE = 300, STATE_ALONE = 2000;
+const STATE = 300, STATE_ALONE = 2000, STATE_MARGIN = 50;
 /** A page never computes further than this beyond what the server has, as long as others can reach the server and it cannot */
 const AHEAD = 500;
 /** So long after the last word from the server a device still says that it can be reached */
 const REACHED = 900;
 /** Milliseconds lost within the last SLOW_WITHIN: this device cannot keep up */
 const SLOW = 1500, SLOW_WITHIN = 10_000;
-/** Bytes on their way to the server: then the next state waits */
+/** So long may a state need until the server has it: the next one has to be there before the page is AHEAD of this one. So often in a row it may be longer. */
+const MOST_TOOK = 230, MOST_LONG = 3;
+/** Alone the way to the server is at most this part of the time taken by states */
+const SHARE_ALONE = 4;
+/** The page waits because its states take too long, although the server is heard: that counts so many times */
+const TOO_SMALL = 3;
+/** Bytes that wait to be sent before a part of a state goes behind them. Whatever is said in between does not wait long. */
+const ROOM = 32_768;
+/** Bytes on their way: then nothing quick goes behind them */
 const MOST_ON_THE_WAY = 65_536;
 const MOST_EARLY = 1000, MEASURED = 3;
 
@@ -113,6 +121,11 @@ export class Session {
   private offered: { change: number; runner: Runner } | null = null;
   private readonly puzzle: Puzzle;
   private stateAt = 0;
+  /** The state that is on its way. Only one is at any time. took: how long the last one needed. */
+  private sending: { time: number; at: number; rest: Bytes[]; sent: number } | null = null;
+  private took = 0;
+  /** So many in a row have needed too long */
+  private long = 0;
   private savedTime = 0;
   /** The page computes on without the server, because nobody who is here can reach it either */
   private offline = false;
@@ -159,7 +172,7 @@ export class Session {
   /** The switch in the menu. Off: everybody in the room plays over the server. */
   allowDirect(on: boolean): void { this.do(() => { this.direct = on; this.say({ t: 'switch', on }); }); }
   /** Leaves for good, the place is free */
-  leave(): void { this.do(() => { this.stop(); this.say({ t: 'leave' }); this.close(); }); }
+  leave(): void { this.do(() => { this.lastWord(); this.say({ t: 'leave' }); this.close(); }); }
 
   // What the page tells
 
@@ -168,12 +181,11 @@ export class Session {
       if (on === this.hidden) return;
       this.hidden = on;
       // Without the server nobody else could go on. It asks for the state when it is back.
-      if (on && this.reached()) this.stop();
-      this.say({ t: 'hidden', on });
+      if (on && this.reached()) this.lastWord(); else this.say({ t: 'hidden', on });
     });
   }
   /** The page is about to close, the place is kept */
-  bye(): void { this.do(() => { this.stop(); this.say({ t: 'bye' }); this.close(); }); }
+  bye(): void { this.do(() => { this.lastWord(); this.say({ t: 'bye' }); this.close(); }); }
   /** The device was asleep, or the network is back: do not wait any longer */
   wake(): void { this.do(() => { this.retryAt = 0; }); }
 
@@ -245,7 +257,7 @@ export class Session {
     const { wire } = this;
     this.wire = null;
     this.inside = this.wireOpen = false;
-    this.offered = null;
+    this.offered = this.sending = null;
     wire?.close();
     this.retryAt = this.world.now() + Math.min(LONGEST_RETRY, RETRY * 2 ** this.tries++);
     this.look();
@@ -269,7 +281,7 @@ export class Session {
         return;
       case 'change': this.changeTo(m.change, m.host, m.done); return;
       case 'pong': this.wayServer = smooth(this.wayServer, this.world.now() - m.at); return;
-      case 'saved': this.saved(m.n); this.savedTime = m.time; return;
+      case 'saved': this.saved(m.n); this.arrived(m.time); return;
       case 'try': this.tryTo(m.host); return;
       case 'signal': this.signalled(m.from, m.data); return;
       case 'ask': if (m.change === this.change) this.stop(); return;
@@ -360,20 +372,42 @@ export class Session {
   private start(runner: Runner): void {
     this.runner = runner;
     this.lost = [];
+    this.sending = null;
+    this.took = this.long = 0;
     this.offline = false;
     this.stateAt = this.world.now();
     this.jobs.push(() => { if (this.runner === runner) for (const place of runner.done.keys()) runner.game.here(place); });
   }
-  /** Stops computing, with a last word to the server */
+  /** Stops computing, with a last word to the server. All of it at once: soon this page may not run any more. */
   private stop(): void {
-    if (!this.runner) return;
-    this.sendState(true);
-    this.runner = null;
-  }
-  private sendState(last: boolean): void {
-    const { runner, wire } = this;
+    const { runner, wire, sending } = this;
+    this.runner = this.sending = null;
     if (!runner || !wire || !this.inside) return;
-    for (const piece of pieces(this.change, runner.save(), last)) wire.send(piece);
+    // The state that is on its way is there earlier than a new one, if at least half of it is sent
+    const total = sending ? sending.rest.length + sending.sent : 0;
+    const rest = sending && sending.rest.length && sending.sent >= total / 2 ? sending.rest.map(asLast) : pieces(this.change, runner.save(), true);
+    for (const piece of rest) wire.send(piece);
+  }
+  /** The server has to know first why: then it does not wait longer for the state than for any other page */
+  private lastWord(): void {
+    this.say({ t: 'hidden', on: true });
+    this.stop();
+  }
+  private sendState(runner: Runner, now: number): void {
+    this.stateAt = now;
+    if (this.inside) this.sending = { time: runner.time, at: now, rest: pieces(this.change, runner.save(), false), sent: 0 };
+  }
+  private pour(): void {
+    const { sending, wire } = this;
+    while (sending?.rest.length && wire && wire.backlog < ROOM) { wire.send(sending.rest.shift()!); sending.sent++; }
+  }
+  private arrived(time: number): void {
+    this.savedTime = time;
+    const { sending } = this;
+    if (!sending || time < sending.time) return;
+    this.took = this.world.now() - sending.at;
+    this.long = this.took > MOST_TOOK ? this.long + 1 : 0;
+    this.sending = null;
   }
   private compute(runner: Runner, now: number): void {
     const others = Array.from(this.peers.values()).filter((p) => p.open && !p.ended), reached = now - this.heard < AHEAD && this.inside;
@@ -383,12 +417,14 @@ export class Session {
     if (!held && !reached) this.offline = true;
     const until = held ? this.savedTime + AHEAD / this.rules!.step : Infinity, lost = runner.turn(now, until);
     this.setStatus(!reached && runner.time >= until ? 'away' : 'on');
-    if (lost && this.inside) this.lost.push({ at: now, ms: lost });
+    if (lost && this.inside) this.lost.push({ at: now, ms: reached && runner.time >= until ? lost * TOO_SMALL : lost });
     this.lost = this.lost.filter((l) => now - l.at < SLOW_WITHIN);
-    if (this.reached() && this.lost.reduce((sum, l) => sum + l.ms, 0) > SLOW) { this.stop(); this.say({ t: 'slow' }); return; }
-    if (now - this.stateAt < (runner.done.size > 1 ? STATE : STATE_ALONE) || (this.wire?.backlog ?? 0) > MOST_ON_THE_WAY) return;
-    this.stateAt = now;
-    this.sendState(false);
+    const shared = runner.done.size > 1, late = this.lost.reduce((sum, l) => sum + l.ms, 0) > SLOW || (shared && this.long >= MOST_LONG);
+    if (this.reached() && late) { this.stop(); this.say({ t: 'slow' }); return; }
+    // The longer it takes, the earlier the next one has to begin
+    const pause = shared ? Math.min(STATE, AHEAD - this.took - STATE_MARGIN) : Math.max(STATE_ALONE, this.took * SHARE_ALONE);
+    if (!this.sending && now - this.stateAt >= pause) this.sendState(runner, now);
+    this.pour();
   }
 
   // Direct lines

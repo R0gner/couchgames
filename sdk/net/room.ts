@@ -22,7 +22,11 @@ export const ROOM_NUMBERS: RoomNumbers = { ...NUMBERS, keep: 90_000, empty: 180_
 interface Place { id: number; token: string; line: Line | null; goneAt: number; hello: unknown; /** The game knows it */ in: boolean; told: number }
 /** Bytes that wait for a device: then it gets nothing quick any more */
 const SLOW_LINE = 65_536;
-const SAVED_MS = 250, MOST_HELD = 1000, MOST_SIGNAL = 16_384;
+const SAVED_MS = 250, MOST_SIGNAL = 16_384;
+/** Bytes that wait between two who compute, of all devices. Whoever sends more has to come back and send it again. */
+const MOST_HELD = 1_000_000;
+/** So many new devices at once, and one more after so many milliseconds: everybody new brings the game back to the server */
+const MOST_NEW = 16, NEW_MS = 5000;
 
 export class Room {
   private readonly hosting: Hosting;
@@ -32,6 +36,9 @@ export class Room {
   private runner: Runner | null = null;
   /** Between two of them: the game stands still, and what arrives waits */
   private held: (() => void)[] | null = null;
+  private heldBytes = 0;
+  private news = MOST_NEW;
+  private newsAt = 0;
   /** What everything goes on from if the page that computes is gone */
   private state: Bytes | null = null;
   private claims = false;
@@ -67,6 +74,8 @@ export class Room {
     if (this.dead || now - this.openedAt > this.numbers.evening) return false;
     return this.runner ? this.runner.game.playing : this.claims;
   }
+  /** Its connection counts */
+  holds(id: number, line: Line): boolean { return !this.broken && this.places.get(id)?.line === line; }
   has(token: string): boolean { return this.at(token) !== undefined; }
   private at(token: string): Place | undefined { return Array.from(this.places.values()).find((p) => p.token === token); }
 
@@ -74,6 +83,10 @@ export class Room {
   enter(line: Line, token: string, hello: unknown, about: About, now: number): number | NetError {
     if (this.places.size >= this.rules.places) return 'full';
     if (this.shut(now)) return 'away';
+    this.news = Math.min(MOST_NEW, this.news + (now - this.newsAt) / NEW_MS);
+    this.newsAt = now;
+    if (this.news < 1) return 'busy';
+    this.news--;
     const place: Place = { id: ++this.count, token, line, goneAt: 0, hello, in: false, told: 0 };
     this.places.set(place.id, place);
     this.on({ t: 'join', id: place.id, about }, now);
@@ -130,7 +143,14 @@ export class Room {
     if (got.t === 'data') {
       if (!place.in) return;
       const deal = () => this.runner?.message(place.id, got.n, got.data, got.quick);
-      if (this.held) { if (!got.quick && this.held.length < MOST_HELD) this.held.push(deal); return; }
+      if (this.held) {
+        if (got.quick) return;
+        this.heldBytes += bytes.length;
+        // Left out it would be missing for ever: the device sends it again when it is back
+        if (this.heldBytes > MOST_HELD) { place.line?.close(); this.lost(place.id, place.line!, now); return; }
+        this.held.push(deal);
+        return;
+      }
       this.safely(deal);
       return;
     }
@@ -220,6 +240,7 @@ export class Room {
         if (!state) return;
         this.state = state;
         this.held = [];
+        this.heldBytes = 0;
         if (line) for (const piece of pieces(action.change, state, true)) line.send(piece);
         return;
       }
@@ -247,6 +268,7 @@ export class Room {
   }
   /** The server computes from the state that counts */
   private take(now: number): void {
+    this.puzzle.clear();
     this.shutAt = null;
     this.held = null;
     const runner = this.safely(() => Runner.from(this.rules, this.out, this.state!));

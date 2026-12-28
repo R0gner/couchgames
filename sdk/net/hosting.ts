@@ -14,6 +14,8 @@ export interface Numbers {
   confirm: number;
   /** A page that shall stop has so long to send its state one last time */
   ask: number;
+  /** It has longer if it was alone until now, or was not heard for a moment: what the server has may be old then */
+  askLonger: number;
   /** Whoever computes and says nothing for so long, while others are heard, does not any more */
   silent: number;
   /** The same if its line has ended, but the page has not said goodbye */
@@ -31,7 +33,7 @@ export interface Numbers {
   /** A direct line is clearly shorter if it takes at most this part of the way over the server */
   clearly: number;
 }
-export const NUMBERS: Numbers = { good: 3000, confirm: 500, ask: 300, silent: 1000, closed: 300, outage: 900, dozing: 1900, back: 5000, tried: 6000, wait: 5000, longest: 60_000, clearly: 0.6 };
+export const NUMBERS: Numbers = { good: 3000, confirm: 500, ask: 300, askLonger: 2000, silent: 1000, closed: 300, outage: 900, dozing: 1900, back: 5000, tried: 6000, wait: 5000, longest: 60_000, clearly: 0.6 };
 
 /** What a device says about itself */
 export interface About {
@@ -80,6 +82,8 @@ interface Device extends About {
   id: number;
   /** It has a line to the server */
   here: boolean;
+  /** So often it has not confirmed in time */
+  late: number;
   /** It has once been too slow. That stays: nobody wants to try it again in the middle of a game. */
   slow: boolean;
   way: number | null;
@@ -102,12 +106,14 @@ type Phase =
   | { t: 'up'; to: number; change: number; since: number }
   | { t: 'page'; host: number; since: number }
   /** Between page and server: the page still computes, until its last state is here */
-  | { t: 'down'; host: number; since: number; why: Why };
+  | { t: 'down'; host: number; since: number; why: Why; longer: boolean };
 
 /** Somebody has come, has left, or wants it like that. After all others it takes longer until the next try, so that it does not swing. */
 const NO_FAULT: ReadonlySet<Why> = new Set(['joined', 'left', 'switch']);
 /** After so many times `longest` without a fault everything before is forgotten */
 const FORGET = 5;
+/** After so many tries without a confirmation in time it is not tried again */
+const MOST_LATE = 3;
 
 export class Hosting {
   private readonly devices = new Map<number, Device>();
@@ -122,6 +128,8 @@ export class Hosting {
   private readySince: number | null = null;
   private notBefore = 0;
   private faults = 0;
+  /** After a silence so many states have to come until one is surely new: the first one may have been on its way for all that time */
+  private behind = 0;
   /** All numbers that were ever given out. One that was refused is never used again. */
   private counted = 1;
   /** Goes up whenever somebody else computes. Whatever comes from before is ignored. */
@@ -153,7 +161,7 @@ export class Hosting {
       case 'time': return;
       case 'quiet': this.quiet = what.on; return;
       case 'join':
-        this.devices.set(what.id, { ...what.about, id: what.id, here: true, slow: false, way: null, line: null, fresh: true, untold: true, heard: now, after: null, cut: false });
+        this.devices.set(what.id, { ...what.about, id: what.id, here: true, slow: false, late: 0, way: null, line: null, fresh: true, untold: true, heard: now, after: null, cut: false });
         this.anew();
         return;
     }
@@ -193,11 +201,13 @@ export class Hosting {
       case 'state':
         if (d.id !== this.computes || what.change !== this.change) return;
         actions.push({ do: 'keep' });
+        this.behind = Math.max(0, this.behind - 1);
         if (what.last) this.take(this.phase.t === 'down' ? this.phase.why : 'ended', now, actions);
         return;
       case 'confirm':
         if (this.phase.t !== 'up' || this.phase.change !== what.change || this.phase.to !== d.id || !this.ready(d)) return;
         this.phase = { t: 'page', host: d.id, since: now };
+        this.behind = 0;
         this.change = what.change;
         this.listenAnew();
         actions.push({ do: 'change', host: d.id, change: this.change, why: null });
@@ -211,6 +221,7 @@ export class Hosting {
   }
   private hear(d: Device, now: number): void {
     const outage = d.hidden ? this.numbers.dozing : this.numbers.outage, was = d.cut || now - d.heard > outage;
+    if (d.id === this.computes && now - d.heard > this.numbers.ask * 2) this.behind = 2;
     d.heard = now;
     const host = this.computes === null ? undefined : this.devices.get(this.computes);
     if (d === host) this.listenAnew();
@@ -234,13 +245,13 @@ export class Hosting {
         if (!host || why === 'silent') { this.take(why, now, actions); return; }
         // Not heard right now: it is back in a moment, with a newer state than the one that is here, or it is silent soon
         if (!host.here || now - host.heard > numbers.silent) return;
-        this.phase = { t: 'down', host: phase.host, since: now, why };
+        this.phase = { t: 'down', host: phase.host, since: now, why, longer: this.behind > 0 || (why === 'joined' && this.others(phase.host).every((d) => d.fresh)) };
         actions.push({ do: 'ask', from: phase.host });
         return;
       }
       case 'down': {
         const host = this.devices.get(phase.host);
-        if (!host?.here || now - phase.since >= numbers.ask) this.take(phase.why, now, actions);
+        if (!host?.here || now - phase.since >= (phase.longer ? numbers.askLonger : numbers.ask)) this.take(phase.why, now, actions);
         return;
       }
       case 'up': {
@@ -249,6 +260,8 @@ export class Hosting {
         if (able && !late && this.ready(to)) return;
         this.phase = { t: 'server' };
         if (late || !able) this.later(now);
+        // Its line is too slow for a state of this size
+        if (to && late && ++to.late >= MOST_LATE) to.slow = true;
         actions.push({ do: 'goOn' });
         this.prepare(now, actions);
         return;

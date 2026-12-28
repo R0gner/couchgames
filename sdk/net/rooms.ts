@@ -1,5 +1,5 @@
 /** All rooms of a server: codes, tokens, limits, and who is behind which connection. No network and no clock in here. */
-import { MOST_AT_ONCE, parsed, type Into, type NetError, type ToServer } from './frames';
+import { MOST_AT_ONCE, MOST_STATE, parsed, type Into, type NetError, type ToServer } from './frames';
 import type { Rules } from './game';
 import type { About } from './hosting';
 import { Owners, WrongCodes } from './limits';
@@ -23,13 +23,19 @@ export interface Connection {
   /** false: it has said too much, or something that none of our pages says. It has to go. */
   message(data: string | Uint8Array, now: number): boolean;
   closed(now: number): void;
+  /** It has a place in a room */
+  readonly inside: boolean;
 }
 
 const MOST_ROOMS = 20;
 /** Messages: so many at once, and so many in a millisecond over time. A page sends about 60 a second, a state comes in parts. */
 const BURST = 1500, PER_MS = 0.4;
-/** Bytes: a state three times a second, and a few of them at once */
-const MOST_BYTES = 6_000_000, BYTES_PER_MS = 4000;
+/** Bytes over time: of the page that computes, with a state three times a second, and of all others */
+const STATES_PER_MS = 4000, BYTES_PER_MS = 100;
+/** What a page needs to find another one. Of more than that nothing is passed on. */
+const SIGNALS = 300, SIGNALS_PER_MS = 0.01;
+/** Rooms that one address opens at once, and one more after so many milliseconds */
+const MOST_OPENED = 20, OPENED_MS = 5000;
 const MOST_HELLO = 8192, SCORE = 1000, NAME = { least: 16, most: 100 };
 
 export class Rooms {
@@ -37,6 +43,8 @@ export class Rooms {
   private readonly owners = new Owners(this.rooms);
   private readonly wrong = new WrongCodes();
   private readonly numbers: RoomNumbers;
+  /** By address: how many rooms it may still open */
+  private readonly opened = new Map<string, { left: number; at: number }>();
   private tidyAt = 0;
 
   constructor(private readonly rules: Rules, private readonly options: RoomsOptions) { this.numbers = { ...ROOM_NUMBERS, ...options.numbers }; }
@@ -49,10 +57,12 @@ export class Rooms {
 
   /** address: of the household, empty for whoever has no limits. See limits.ts */
   connect(line: Line, address: string, now: number): Connection {
-    let at: { room: Room; id: number } | null = null, messages = BURST, bytes = MOST_BYTES, last = now;
+    const most = 1.5 * (this.rules.state ?? MOST_STATE);
+    let at: { room: Room; id: number } | null = null, messages = BURST, bytes = most, signals = SIGNALS, last = now;
     const enough = (size: number, t: number): boolean => {
       messages = Math.min(BURST, messages + (t - last) * PER_MS) - 1;
-      bytes = Math.min(MOST_BYTES, bytes + (t - last) * BYTES_PER_MS) - size;
+      bytes = Math.min(most, bytes + (t - last) * (at && at.room.host === at.id ? STATES_PER_MS : BYTES_PER_MS)) - size;
+      signals = Math.min(SIGNALS, signals + (t - last) * SIGNALS_PER_MS);
       last = t;
       return messages >= 0 && bytes >= 0;
     };
@@ -67,9 +77,11 @@ export class Rooms {
         if (data.length > MOST_AT_ONCE || !enough(data.length, t)) return false;
         const m = typeof data === 'string' ? parsed<ToServer>(data) : data;
         if (!m) return false;
+        if (at && !(m instanceof Uint8Array) && m.t === 'signal' && --signals < 0) return true;
         if (at) { at.room.receive(at.id, line, m, t); return true; }
         return m instanceof Uint8Array || first(m, t);
       },
+      get inside() { return !!at?.room.holds(at.id, line); },
       closed: (t) => { at?.room.lost(at.id, line, t); },
     };
   }
@@ -105,11 +117,18 @@ export class Rooms {
     return 'notFound';
   }
   private open(key: string, shown: boolean, address: string, now: number): Room | NetError {
-    if (!this.owners.room(address) || this.rooms.size >= (this.options.most ?? MOST_ROOMS)) return 'busy';
+    if (!this.mayOpen(address, now) || !this.owners.room(address) || this.rooms.size >= (this.options.most ?? MOST_ROOMS)) return 'busy';
     const room = new Room(shown ? key : '', this.rules, now, this.numbers);
     this.rooms.set(key, room);
     this.owners.add(address, room);
     return room;
+  }
+  private mayOpen(address: string, now: number): boolean {
+    if (!address) return true;
+    const { left, at } = this.opened.get(address) ?? { left: MOST_OPENED, at: now }, may = Math.min(MOST_OPENED, left + (now - at) / OPENED_MS);
+    if (may < 1) return false;
+    this.opened.set(address, { left: may - 1, at: now });
+    return true;
   }
   private code(): string {
     for (;;) {
@@ -128,6 +147,7 @@ export class Rooms {
     if (now - this.tidyAt < 10_000) return;
     this.tidyAt = now;
     this.wrong.tidy(now);
+    for (const [address, { at }] of this.opened) if (now - at > MOST_OPENED * OPENED_MS) this.opened.delete(address);
   }
 }
 
