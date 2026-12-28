@@ -1,6 +1,6 @@
 /** What a session leaves behind in the page, with a browser that only counts */
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { open, type Net } from './browser';
+import { open, scoreOf, type Net } from './browser';
 import { Session } from './session';
 
 let frames: Map<number, () => void>, listeners: string[], ws: { onopen(): void; onmessage(e: { data: string }): void }, count = 0;
@@ -58,4 +58,21 @@ test('iceServers from client options and server welcome are passed to RTCPeerCon
     { iceServers: [] },
     { iceServers: [{ urls: 'stun:local.example:3478' }, { urls: 'stun:server.example:3478' }] },
   ]);
+});
+test('scoreOf ranks desktops above phones/tablets as a Tier-2 fallback, and 0 without WebRTC', () => {
+  const fake = (userAgent: string, coarse: boolean, cores = 8, memory = 8, touch = 0) => ({
+    navigator: { userAgent, hardwareConcurrency: cores, deviceMemory: memory, maxTouchPoints: touch },
+    matchMedia: () => ({ matches: coarse }),
+  }) as unknown as Window;
+  vi.stubGlobal('RTCPeerConnection', undefined);
+  expect(scoreOf(fake('Mozilla/5.0 (X11; Linux x86_64)', false))).toBe(0);
+  vi.stubGlobal('RTCPeerConnection', class {});
+  const desktop = scoreOf(fake('Mozilla/5.0 (X11; Linux x86_64)', false, 8, 8));
+  const phone = scoreOf(fake('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile', true, 6, 4, 5));
+  const ipad = scoreOf(fake('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', true, 8, 8, 5));
+  expect(desktop).toBeGreaterThanOrEqual(100);
+  expect(phone).toBeGreaterThan(0);
+  expect(phone).toBeLessThan(desktop);
+  expect(ipad).toBeGreaterThan(0);
+  expect(ipad).toBeLessThan(desktop);
 });

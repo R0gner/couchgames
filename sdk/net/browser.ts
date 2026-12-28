@@ -18,14 +18,15 @@ export interface Net extends Pick<Session, 'status' | 'computes' | 'relayed' | '
   leave(): void;
 }
 
-/** How well this device could compute for others. Phones and tablets never do, and nobody who has no direct lines. */
+/** How well this device could compute for others. Desktops/laptops always win over phones/tablets, which serve as a Tier-2 fallback when no desktop is present. */
 export function scoreOf(page: Window = window): number {
   const { navigator } = page as Window & { navigator: Navigator & { deviceMemory?: number } };
   if (typeof RTCPeerConnection === 'undefined') return 0;
   // An iPad says that it is a Mac, but no Mac has a screen for several fingers
   const small = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  if (small || page.matchMedia('(pointer: coarse)').matches) return 0;
-  return 100 + 2 * Math.min(32, navigator.hardwareConcurrency || 2) + Math.min(16, navigator.deviceMemory ?? 4);
+  const cores = Math.min(32, navigator.hardwareConcurrency || 2), memory = Math.min(16, navigator.deviceMemory ?? 4);
+  if (small || page.matchMedia('(pointer: coarse)').matches) return 20 + Math.min(16, cores);
+  return 100 + 2 * cores + memory;
 }
 
 /** So often the time goes on at least */
