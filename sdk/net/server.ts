@@ -13,6 +13,7 @@ export type { Data, Game, Out, Rules } from './game';
 export { Owners, WrongCodes, household, limited, type Owned } from './limits';
 export type { Line, RoomNumbers } from './room';
 export { CODE_ALPHABET, CODE_LENGTH, Rooms, normalizeCode, type Connection, type RoomsOptions } from './rooms';
+export { startStun, stunResponse, type StunOptions, type StunServer } from './stun';
 
 /** What is needed of a WebSocket of `ws` */
 export interface Ws {
