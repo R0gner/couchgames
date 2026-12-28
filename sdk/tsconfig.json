@@ -1,6 +1,6 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": { "noEmit": false, "allowImportingTsExtensions": false, "declaration": true, "outDir": "dist", "rootDir": ".", "types": ["node"] },
-  "include": ["*.ts", "lobby"],
-  "exclude": ["**/*.test.ts", "examples.ts", "rounds", "dist"]
+  "include": ["*.ts", "lobby", "net"],
+  "exclude": ["**/*.test.ts", "examples.ts", "rounds", "net/testing", "dist"]
 }

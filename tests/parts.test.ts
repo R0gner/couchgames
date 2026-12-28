@@ -10,9 +10,13 @@ const imports = (files: string[]): string[] => files.flatMap((file) => Array.fro
 const into = (list: string[], what: RegExp) => list.filter((i) => what.test(i.split(' -> ')[1]!));
 
 test('the contract needs nothing but itself', () => {
-  const files = filesIn('sdk').filter((f) => !/^sdk\/(rounds|lobby|dist)\//.test(f));
+  const files = filesIn('sdk').filter((f) => !/^sdk\/(rounds|lobby|net|dist)\//.test(f));
   expect(files.length).toBeGreaterThan(3);
   expect(imports(files).filter((i) => !/ -> sdk\/[a-z]+$/.test(i))).toEqual([]);
+});
+
+test('the connection needs nothing but itself, not even the contract', () => {
+  expect(imports(filesIn('sdk/net')).filter((i) => !/ -> sdk\/net\//.test(i))).toEqual([]);
 });
 
 test('the package is made of nothing outside of its folder, and the engine is not in it', () => {
