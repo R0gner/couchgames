@@ -1,0 +1,112 @@
+/** couchgames-sdk/net/server: all rooms of a game behind the `ws` package. The game brings `ws` and its own http server. */
+import { randomInt } from 'node:crypto';
+import type { IncomingMessage } from 'node:http';
+import { MOST_AT_ONCE } from './frames';
+import type { Rules } from './game';
+import { household, limited } from './limits';
+import type { Line, RoomNumbers } from './room';
+import { Rooms } from './rooms';
+
+export { LONGEST, MOST_AT_ONCE, type NetError } from './frames';
+export type { Data, Game, Out, Rules } from './game';
+export { Owners, WrongCodes, household, limited, type Owned } from './limits';
+export type { Line, RoomNumbers } from './room';
+export { CODE_ALPHABET, CODE_LENGTH, Rooms, normalizeCode, type Connection, type RoomsOptions } from './rooms';
+
+/** What is needed of a WebSocket of `ws` */
+export interface Ws {
+  readonly readyState: number;
+  readonly bufferedAmount: number;
+  send(data: string | Uint8Array): void;
+  close(code?: number, reason?: string): void;
+  terminate(): void;
+  ping(): void;
+  on(event: 'message', listener: (data: Buffer, binary: boolean) => void): unknown;
+  on(event: 'close' | 'pong', listener: () => void): unknown;
+  on(event: 'error', listener: (error: Error) => void): unknown;
+}
+export interface ServeOptions {
+  /** The same as in the pages, see OpenOptions. A page of another build has to load itself again. */
+  build: string;
+  /** Rooms at the same time. Default: 20 */
+  rooms?: number;
+  /** Connections at the same time, and of these from one address, which a whole household shares */
+  connections?: number;
+  perAddress?: number;
+  /** Pages of these origins may connect. Empty or left out: all, for development. */
+  origins?: readonly string[];
+  /** Mostly for tests */
+  numbers?: Partial<RoomNumbers>;
+}
+export interface Serving {
+  readonly rooms: Rooms;
+  /** Give every new WebSocket to this one */
+  connect(ws: Ws, req: IncomingMessage): void;
+  /** For /healthz: a new version waits until playing is 0 */
+  health(): { playing: number; rooms: number; connections: number; tickMs: number };
+  stop(): void;
+}
+
+const OPEN = 1, ALIVE = 10_000, BEAT = 4;
+
+/** For the options of the WebSocketServer: nothing longer ever comes from our pages */
+export const maxPayload = MOST_AT_ONCE;
+
+export function serve(rules: Rules, { build, rooms: most, connections = 200, perAddress = 20, origins = [], numbers }: ServeOptions): Serving {
+  const rooms = new Rooms(rules, { build, most, numbers, random: () => randomInt(2 ** 32) / 2 ** 32 });
+  const all = new Map<Ws, { alive: boolean }>(), from = new Map<string, number>(), now = (): number => performance.now();
+  let load = 0;
+
+  const beat = setInterval(() => {
+    const t = now();
+    rooms.turn(t);
+    load += (now() - t - load) * 0.02;
+  }, BEAT);
+  // Whoever does not answer any more is let go, for example after a change of the network
+  const heart = setInterval(() => {
+    for (const [ws, state] of all) {
+      if (!state.alive) { ws.terminate(); continue; }
+      state.alive = false;
+      ws.ping();
+    }
+  }, ALIVE);
+
+  return {
+    rooms,
+    connect(ws, req) {
+      ws.on('error', () => ws.terminate());
+      // The proxy in front replaces this header with the real address
+      const address = household(String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress).split(',')[0]!.trim()), many = from.get(address) ?? 0;
+      if (origins.length && !origins.includes(req.headers.origin ?? '')) { ws.close(1008); return; }
+      if (all.size >= connections || many >= perAddress) { ws.send(JSON.stringify({ t: 'error', code: 'busy' })); ws.close(1013); return; }
+      const state = { alive: true };
+      all.set(ws, state);
+      from.set(address, many + 1);
+      const line: Line = {
+        send: (data) => { if (ws.readyState === OPEN) ws.send(data); },
+        close: () => ws.close(),
+        get backlog() { return ws.bufferedAmount; },
+      };
+      const connection = rooms.connect(line, limited(address), now());
+      ws.on('pong', () => { state.alive = true; });
+      ws.on('message', (data, binary) => {
+        if (ws.readyState !== OPEN) return;
+        try {
+          if (!connection.message(binary ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength) : data.toString(), now())) ws.close(1008);
+        } catch (e) { console.error('a message has failed', e); ws.close(1011); }
+      });
+      ws.on('close', () => {
+        all.delete(ws);
+        const left = from.get(address)! - 1;
+        if (left) from.set(address, left); else from.delete(address);
+        connection.closed(now());
+      });
+    },
+    health: () => ({ playing: rooms.playing(now()), rooms: rooms.size, connections: all.size, tickMs: Number(load.toFixed(2)) }),
+    stop() {
+      clearInterval(beat);
+      clearInterval(heart);
+      for (const ws of all.keys()) ws.close(1001);
+    },
+  };
+}

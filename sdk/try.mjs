@@ -17,12 +17,19 @@ function emptyProject() {
   write('tsconfig.json', JSON.stringify({ compilerOptions: { target: 'ES2022', module: 'NodeNext', lib: ['ES2022', 'DOM'], types: ['node'], strict: true, noEmit: true }, include: ['*.ts'] }));
   write('index.html', '<!doctype html><title>Try</title><script type="module" src="/game.ts"></script>');
   write('game.ts', `import { connect, pads, pick, type Lobby, type Result } from 'couchgames-sdk';
+import { open, type Rules } from 'couchgames-sdk/net';
 const lobby: Lobby | null = await connect();
 const result: Result = { match: 'm', together: false, rounds: 0, points: {}, winners: [] };
 if (lobby) { const p = pads(lobby); lobby.on('group', ({ seats }) => console.log(seats.map((s) => p.of(s.person)?.axes))); lobby.ready(); lobby.result(result); }
+const rules: Rules = { step: 50, places: 2, make: (out) => ({ join: () => true, here: (p) => out.send(p, 'hi'), away() {}, leave() {}, message() {}, tick() {}, save: () => new Uint8Array(1), load() {}, quiet: true, playing: false }) };
+if (!lobby) open({ url: 'ws://localhost:1', build: 'x', into: { create: true }, rules }, { message: (data) => console.log(data) }).leave();
 document.title = pick({ en: 'Try', de: 'Versuch' }, lobby?.start.language ?? 'en');
 `);
   write('server.mjs', `import { checkDescription } from 'couchgames-sdk';
+import { serve } from 'couchgames-sdk/net/server';
+const serving = serve({ step: 50, places: 2, make: () => { throw new Error('nobody is here'); } }, { build: 'x' });
+if (serving.health().rooms !== 0) throw new Error('there is a room without anybody');
+serving.stop();
 if (!checkDescription({}).problems.length) throw new Error('nothing is wrong with an empty description?');
 `);
   run(empty, 'npm', 'install', '--no-audit', '--no-fund', packed);
