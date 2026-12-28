@@ -106,7 +106,7 @@ type Phase =
   | { t: 'up'; to: number; change: number; since: number }
   | { t: 'page'; host: number; since: number }
   /** Between page and server: the page still computes, until its last state is here */
-  | { t: 'down'; host: number; since: number; why: Why; longer: boolean };
+  | { t: 'down'; host: number; since: number; began: number; why: Why; longer: boolean };
 
 /** Somebody has come, has left, or wants it like that. After all others it takes longer until the next try, so that it does not swing. */
 const NO_FAULT: ReadonlySet<Why> = new Set(['joined', 'left', 'switch']);
@@ -226,7 +226,7 @@ export class Hosting {
     const host = this.computes === null ? undefined : this.devices.get(this.computes);
     if (d === host) this.listenAnew();
     if (!host || d === host) return;
-    if (!d.after || was) d.after = { at: now, outage: was || now - host.heard > outage };
+    if (!d.after || was) d.after = { at: now, outage: was || this.behind > 0 || now - host.heard > outage };
     d.cut = false;
   }
   private listenAnew(): void { for (const d of this.devices.values()) { d.after = null; d.cut = false; } }
@@ -245,12 +245,14 @@ export class Hosting {
         if (!host || why === 'silent') { this.take(why, now, actions); return; }
         // Not heard right now: it is back in a moment, with a newer state than the one that is here, or it is silent soon
         if (!host.here || now - host.heard > numbers.silent) return;
-        this.phase = { t: 'down', host: phase.host, since: now, why, longer: this.behind > 0 || (why === 'joined' && this.others(phase.host).every((d) => d.fresh)) };
+        this.phase = { t: 'down', host: phase.host, since: now, began: phase.since, why, longer: this.behind > 0 || (why === 'joined' && this.others(phase.host).every((d) => d.fresh)) };
         actions.push({ do: 'ask', from: phase.host });
         return;
       }
       case 'down': {
         const host = this.devices.get(phase.host);
+        // Its line has ended before a new state was here: it is back in a moment, and is asked again then, or it is silent soon
+        if (host && !host.here && this.behind > 0) { this.phase = { t: 'page', host: phase.host, since: phase.began }; return; }
         if (!host?.here || now - phase.since >= (phase.longer ? numbers.askLonger : numbers.ask)) this.take(phase.why, now, actions);
         return;
       }

@@ -155,12 +155,12 @@ export class World {
   /** As with TCP: in order, and what is sent while nothing gets through arrives later */
   private serverLine(d: Device, page: string, events: WireEvents): Wire {
     const world = this;
-    let up = true, heard = this.now, busy = 0, busyBack = 0;
+    let up = true, cut = false, heard = this.now, busy = 0, busyBack = 0;
     const shape = { ping: 2 * d.way, jitter: d.jitter }, there = new Line(shape, d.random), here = new Line(shape, d.random);
     const arrives = (line: Line): number => line.arrival(Math.max(this.now, d.cutUntil));
     // The line is taken for as long as it needs for all the bytes before
     const through = (before: number, size: number, speed: number): number => Math.max(before, this.now, d.cutUntil) + size / speed;
-    const closeHere = (): void => { if (!up) return; up = false; this.hearts.delete(heart); this.at(this.now + d.way, () => { connection.closed(this.now); this.to(d, page, () => events.closed()); }); };
+    const closeHere = (): void => { if (cut) return; up = false; cut = true; this.hearts.delete(heart); this.at(this.now + d.way, () => { connection.closed(this.now); this.to(d, page, () => events.closed()); }); };
     const connection = this.rooms.connect({
       send: (data) => { if (up) { busyBack = through(busyBack, data.length, d.upload * 5); this.at(Math.max(arrives(here), here.arrival(busyBack)), () => this.to(d, page, () => { if (up) events.message(data); })); } },
       close: closeHere, backlog: 0,
@@ -174,8 +174,9 @@ export class World {
     this.wires.set(d, closeHere);
     this.at(arrives(there) + d.way, () => { if (up) this.to(d, page, () => events.open()); });
     return {
-      send: (data) => { if (!up) return; d.uploaded += data.length; busy = through(busy, data.length, d.upload); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (up && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
-      close: () => { if (!up) return; up = false; this.hearts.delete(heart); this.at(arrives(there), () => connection.closed(this.now)); },
+      send: (data) => { if (!up) return; d.uploaded += data.length; busy = through(busy, data.length, d.upload); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (!cut && !connection.message(data, this.now)) throw new Error(`${d.name} has been sent away`); }); },
+      // Whatever was sent before still arrives
+      close: () => { if (!up) return; up = false; this.hearts.delete(heart); this.at(Math.max(arrives(there), there.arrival(busy)), () => { if (!cut) { cut = true; connection.closed(this.now); } }); },
       // What the system has taken already is not seen
       get backlog() { return d.upload === Infinity ? 0 : Math.max(0, (busy - world.now) * d.upload - SYSTEM); },
     };

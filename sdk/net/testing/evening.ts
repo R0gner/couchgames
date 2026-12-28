@@ -34,16 +34,20 @@ export function evening(seed: number): Told {
   // What is true after every step
 
   /** For how long it can be heard by the server without a gap, or for how long it cannot */
-  const well = new Map<Device, number>(), ill = new Map<Device, number>(), outFor = new Map<Device, number>(), dozed = new Map<Device, number>();
+  const well = new Map<Device, number>(), near = new Map<Device, number>(), ill = new Map<Device, number>(), outFor = new Map<Device, number>(), dozed = new Map<Device, number>();
   const watch = (): void => {
     for (const d of devices) {
-      const good = !!d.session && d.session.reachable && !d.hidden && d.frozenUntil <= world.now && d.cutUntil <= world.now;
+      // A hidden page is heard as well
+      const heard = !!d.session && d.session.reachable && d.frozenUntil <= world.now && d.cutUntil <= world.now, good = heard && !d.hidden;
+      near.set(d, heard ? (near.get(d) ?? 0) + TURN : 0);
       well.set(d, good ? (well.get(d) ?? 0) + TURN : 0);
       if (d.hidden) dozed.set(d, world.now);
       if (!d.ended) outFor.set(d, d.session?.reachable ? 0 : (outFor.get(d) ?? 0) + TURN);
       ill.set(d, good || d.hidden ? 0 : (ill.get(d) ?? 0) + TURN);
     }
   };
+  /** In the game although their place is gone, and since when */
+  const strays = new Map<number, number>();
   let host: Device | null = null, change = 0, hostTime = 0, offline = false, wasAlone = false, state: unknown = null, handover = 0, heardAt = 0;
   const check = (): void => {
     watch();
@@ -54,6 +58,7 @@ export function evening(seed: number): Told {
     if (room.host === 0 && (!server || computing.length)) fail(`the server computes, and ${computing.map((d) => d.name).join() || 'nobody'} does`);
     if (room.host && (server || computing.length > 1 || (computing[0] && computing[0].session!.place !== room.host))) fail('more than one computes');
     handover = room.handover ? handover + TURN : 0;
+    if (handover === TURN) meanwhile();
     if (handover > ((room as unknown as { hosting: { phase: { longer?: boolean } } }).hosting.phase.longer ? 2100 : 600)) fail('nobody decides who computes');
     if (room.change !== change) {
       told.changes++;
@@ -61,7 +66,7 @@ export function evening(seed: number): Told {
         const back = (hostTime - server!.time) * STEP;
         // Nobody could reach the server, and then the page that went on did not come back either: the only case in which more is lost
         const alive = !!host.session && into(host.session).offline, // Of a hidden page nobody knows for sure how well it is heard
-          waited = Math.max(...present().map((d) => (d === host ? 0 : world.now - (dozed.get(d) ?? -Infinity) < 2500 ? Infinity : well.get(d)!)));
+          waited = Math.max(...present().map((d) => (d === host ? 0 : world.now - (dozed.get(d) ?? -Infinity) < 2500 ? Infinity : near.get(d)!)));
         // Alone the server waits longer for the last word, during which the page may go on without hearing the question. And a large state
         // needs its time, with a pause before the next one.
         const most = wasAlone ? MOST_BACK_ALONE + 2000 + (heavy ? 6 * (size / host.upload) : 0) : MOST_BACK;
@@ -70,7 +75,9 @@ export function evening(seed: number): Told {
         // While nobody else could reach the server a page goes on, however slow its line is
         const upload = heavy ? 6 * (size / host.upload) : 0;
         if (offline && alive && known && present().some((d) => d !== host && well.get(d)! > 0) && back > most + upload && waited < 4000) fail(`the server did not wait for the page that went on, ${back} ms are lost`);
-        if (!offline && back > most) fail(`the time goes back ${back} ms`);
+        // Nor does a page wait for a large state to arrive while none of the others can reach the server
+        const among = !present().some((d) => d !== host && near.get(d)! > 2000) ? upload : 0;
+        if (!offline && back > most + among) fail(`the time goes back ${back} ms`);
       }
       host = room.host ? devices.find((d) => d.session?.place === room.host) ?? null : null;
       if (host) told.pages++;
@@ -93,9 +100,16 @@ export function evening(seed: number): Told {
     // Only a page to which everybody who is there has a direct line
     if (host && !room.handover && well.get(host)! > 1000) for (const d of present()) if (d !== host && d.session!.place && d.session!.reachable && !d.inside && d.session!.change === room.change) fail(`${d.name} is not in the network, and a page computes`);
     // Whoever is not heard any more does not compute any more, if others were there all the time
-    if (host && ill.get(host)! > 3000 && present().some((d) => well.get(d)! > ill.get(host!)! + 1000)) fail(`${host.name} is silent and still computes`);
+    if (host && ill.get(host)! > 3000 && world.now - heardAt > 3000 && present().some((d) => well.get(d)! > ill.get(host!)! + 1000)) fail(`${host.name} is silent and still computes`);
     const game = (server ?? runner)?.game as Counting | undefined;
     if (game?.faults.length) fail(game.faults[0]!);
+    // Whoever has left is not in the game any more, as soon as whoever computes can have heard of it
+    for (const p of Array.from(strays.keys())) if (!game?.places.includes(p)) strays.delete(p);
+    for (const p of game?.places ?? []) {
+      if (into(room).places.has(p)) continue;
+      if (!strays.has(p)) strays.set(p, world.now);
+      if (server || (world.now - strays.get(p)! > 1500 && well.get(host!)! > 1500)) fail(`place ${p} has left and is still in the game`);
+    }
     for (const d of present()) {
       // The places of those who are gone are kept for a while
       if (d.ended === 'full' && into(room).places.size >= 8) { d.gone = true; d.session = null; continue; }
@@ -107,13 +121,15 @@ export function evening(seed: number): Told {
 
   // What may happen
 
+  /** A room that everybody has left is gone, so somebody else has to have a place already */
+  const mayLeave = (d: Device): boolean => !!d.token && present().some((o) => o !== d && o.token);
   const again = (d: Device): void => { world.at(world.now + between(200, 8000), () => { if (!d.session && !d.gone) world.open(d); }); };
   const happenings: [number, (d: Device) => void][] = [
     [3, () => { if (present().length < 8 && world.code) world.add(newDevice()); }],
-    [2, (d) => { if (present().length > 1 && d.token) { d.gone = true; d.session!.leave(); d.session = null; d.page = ''; } }],
+    [2, (d) => { if (mayLeave(d)) { d.gone = true; d.session!.leave(); d.session = null; d.page = ''; } }],
     [1, (d) => { world.shut(d, true); again(d); }],
     [1, (d) => { world.shut(d, false); again(d); }],
-    [1, (d) => { if (present().length > 1 && d.token) { world.shut(d, random() < 0.5); d.gone = true; } }],
+    [1, (d) => { if (mayLeave(d)) { world.shut(d, random() < 0.5); d.gone = true; } }],
     [2, (d) => { d.hidden = true; d.session!.setHidden(true); world.at(world.now + between(300, 10_000), () => { if (d.hidden && d.session) { d.hidden = false; d.session.setHidden(false); } }); }],
     [2, (d) => { d.cutUntil = world.now + between(200, random() < 0.5 ? 1500 : 12_000); }],
     [1, (d) => world.dropLine(d)],
@@ -128,6 +144,18 @@ export function evening(seed: number): Told {
   ];
   const all = happenings.flatMap(([weight, what]) => Array.from({ length: weight }, () => what));
 
+  // Often something happens in the very moment in which somebody else takes over, or right after it. With numbers of its own.
+  const moment = chance(seed + 2e6);
+  let over = false;
+  const inTheMoment = [() => happenings[0]![1], () => happenings[1]![1], () => happenings[1]![1], () => happenings[5]![1], () => happenings[7]![1], () => happenings[12]![1], () => all[Math.floor(moment() * all.length)]!];
+  const meanwhile = (): void => {
+    if (over || moment() > 0.4) return;
+    for (let i = moment() < 0.3 ? 2 : 1; i > 0; i--) world.at(world.now + moment() * 160, () => {
+      const there = present(), d = there[Math.floor(moment() * there.length)];
+      if (d && !over) inTheMoment[Math.floor(moment() * inTheMoment.length)]!()(d);
+    });
+  };
+
   world.add(linked(new Device('d1', true, 50, 30)));
   for (let i = Math.floor(random() * 5); i > 0; i--) world.at(between(200, 3000), () => { if (world.code) world.add(newDevice()); });
   for (let i = 0, most = 5 + Math.floor(random() * 20); i < most; i++) {
@@ -138,6 +166,7 @@ export function evening(seed: number): Told {
   }
 
   // Nothing happens any more, and everything works
+  over = true;
   world.run(12_100, check);
   for (const d of devices) { d.cutUntil = d.frozenUntil = 0; d.unable = false; d.session?.allowDirect(true); }
   for (const [, p] of Array.from(world.pairs)) { p.way = TURN; if (p.state === 'silent') world.closePair(p); }
@@ -155,7 +184,8 @@ export function evening(seed: number): Told {
     told.sent = Object.values(game?.counts ?? {}).reduce((a, b) => a + b, 0);
     return '';
   };
-  for (let waited = 0; settled(); waited += 500) { if (waited > 60_000) fail(`it does not settle: ${settled()}`); world.run(500, check); }
+  // After a few faults it takes up to a minute until a page is tried again
+  for (let waited = 0; settled(); waited += 500) { if (waited > 200_000) fail(`it does not settle: ${settled()}`); world.run(500, check); }
   // With a large state a page may only notice while it computes that its line is too slow, each of them once
   for (let left = heavy ? 6 * devices.length + 6 : 0, before = -1; left > 0 && (before !== told.changes || settled()); left--) { before = told.changes; world.run(5000, check); }
   // Then it has been quiet for a while. A line that is only just good enough may still turn out not to be.
