@@ -61,7 +61,7 @@ net.allowDirect(false);        // the switch in the menu
 net.leave();
 ```
 
-`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
+`into` is `{ create: true }`, `{ code }`, `{ name }` for a room that everybody knows by the same secret (the visit of the lobby), or `{ token: net.token }` to come back into the same place after the page was loaded again. Keep the token in `sessionStorage`. If the server has begun anew, a page ends with `'lost'`: `{ code, again: true }` opens the room again under the code it had, so everybody who was in it meets there. The game itself begins from the start. Data is text or bytes, at most 16 KB at once. Without `rules` this page never computes.
 
 ## On the server
 
@@ -128,6 +128,19 @@ They know nothing about any game, and nothing about each other:
 | What `Game` does | the whole simulation | puts the inputs in order and sends them to all, and computes the same to have a state |
 | Sent with | `quick`, and `send` for what may not be missing | `send` |
 | Good for | a lot that changes by chance, big worlds of which one sees a part | few players, a small state, rules that are exactly the same everywhere |
+
+## Inputs only: what a game still does itself
+
+Morituri was the first one of this kind (`src/net/room.ts` and `src/net/client.ts` there). Three games are about to do the same, so this is what could come into the SDK once a second one has it, in this order:
+
+1. **Nobody forgets what somebody has seen.** After a change the new one begins with a state that may be a third of a second old, and the devices know more than it does. So before it goes on it asks everybody (`have`): the last tick they are sure of, the orders of the last second and a half, and their own inputs that nobody has said anything about. It takes the longest row of orders, does them, and sends everybody exactly those that they miss. It waits 300 ms at most for the answers. That way every device sees every tick once, whoever computes: no death is taken back and no blow is lost.
+2. **The time that went by is made up for.** The inputs that the devices have sent along say how far they are. The new one does as many ticks at once, so nobody's time jumps.
+3. **The order of the inputs:** for each tick which ones count, what happens with those that come too late (a tap still counts, only later), and telling every device how early its inputs come.
+4. **Guessing ahead and going back**, with a copy of the state that is sure and one that is ahead.
+5. **Comparing sums** once a second, and the whole state for whoever has another one.
+6. **Messages longer than 16 KB** in parts. A whole state of eight people is about that long.
+
+The rules of the game, what may be guessed, what is only shown once it is sure, and how a wrong place gets right again stay with the game.
 
 ## How to measure
 

@@ -114,7 +114,7 @@ export class Rooms {
     const code = normalizeCode(String(into.code)), room = this.rooms.get(code);
     if (room) return room;
     this.wrong.add(address, code, now);
-    return 'notFound';
+    return into.again === true && code.length === CODE_LENGTH ? this.open(code, true, address, now) : 'notFound';
   }
   private open(key: string, shown: boolean, address: string, now: number): Room | NetError {
     if (!this.mayOpen(address, now) || !this.owners.room(address) || this.rooms.size >= (this.options.most ?? MOST_ROOMS)) return 'busy';

@@ -4,6 +4,8 @@ import type { Data, Game, Out, Rules } from './game';
 
 /** The computer was busy for longer than this: the time is lost, instead of making it worse */
 const CATCH_UP = 250;
+/** It had to wait at `until` for a moment: so much of that is made up for, so that the time of the game stays with the time of the devices */
+const WAITED = 200;
 
 export class Runner {
   readonly game: Game;
@@ -52,7 +54,11 @@ export class Runner {
     let lost = 0;
     if (now - this.due > CATCH_UP) { lost = now - this.due; this.due = now; }
     for (; this.due <= now; this.due += this.rules.step) {
-      if (this.time >= until) { lost += now - this.due; this.due = now; break; }
+      if (this.time >= until) {
+        const more = now - this.due - WAITED;
+        if (more > 0) { lost += more; this.due += more; }
+        break;
+      }
       this.time++;
       this.game.tick();
     }
