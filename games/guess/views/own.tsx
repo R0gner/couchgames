@@ -10,7 +10,7 @@ import { play } from '../../../frame/client/sound';
 import { TimeLeft } from '../../../frame/client/time';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
-import { Faces, LEAST_ROOM, Ranking, Rules, useArrows, useRoom } from '../../../sdk/rounds/client/own';
+import { Faces, LEAST_ROOM, Ranking, Rules, useArrows, useFit, useRoom } from '../../../sdk/rounds/client/own';
 import { Picture } from '../../../sdk/rounds/client/picture';
 import type { OwnProps } from '../../views';
 import type { Drawing } from '../draw/drawing';
@@ -184,7 +184,7 @@ function everybody({ picture, session, you }: Props, late: boolean): One[] {
 /** Figure, name or what was said, and the points. what: takes the room that is left. */
 const Row = ({ one, what, value }: { one: One; what: string; value?: string }) => (
   <div class={`own-one ${one.best ? 'best' : ''}`} data-player={one.seat.name} style={{ '--color': COLORS[one.seat.color], '--delay': one.delay }}>
-    <Figure look={one.seat.look} color={one.seat.color} mood="happy" /><span>{what}</span>{value && <b>{value}</b>}{one.points !== null && <em>+{one.points}</em>}
+    <Figure look={one.seat.look} color={one.seat.color} mood="happy" /><span ref={useFit(what)}>{what}</span>{value && <b>{value}</b>}{one.points !== null && <em>+{one.points}</em>}
   </div>
 );
 

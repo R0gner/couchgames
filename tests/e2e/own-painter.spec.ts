@@ -64,9 +64,12 @@ for (const [width, height, name, english] of SIZES) {
         await look(`${n}-5-back-${amount}`);
         show({ ...hung, done: [], waiting: [], n: worst ? 2 + amount : 1 }, { ...hung, wall: [], n: worst ? 2 + amount : 1 });
         await look(`${n}-5-wall-${amount}`);
+        // Nothing may move when the points come
+        const places = (): Promise<number[][]> => me.locator('.mw-hanging figure').evaluateAll((all) => all.map((e) => [(e as HTMLElement).offsetLeft, (e as HTMLElement).offsetTop])), hangs = await places();
         show({ ...hung, step: 1, done: [], waiting: [], n: worst ? 2 + amount : 1 }, { ...hung, step: 1, next: true, n: worst ? 2 + amount : 1 });
         if (amount === 8 || amount === 4) await look(`${n}-6-points-${amount}`);
         await expect(me.locator('.mw-hanging figure')).toHaveCount(amount);
+        expect.soft(await places(), `${amount}`).toEqual(hangs);
       }
       n++;
     }

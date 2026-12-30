@@ -58,7 +58,7 @@
 /* ---- the solution ---- */
 .own-one { display: flex; align-items: center; min-width: 0; height: 100%; padding: 0 12px 0 4px; border-radius: 24px; background: var(--color); color: #fff; font-size: 20px; line-height: 1.1; animation: own-appear .5s var(--delay) both; }
 .own-one svg { flex: none; width: 28px; max-height: 100%; margin-right: 7px; padding: 1px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
-.own-one span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.own-one span { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; font-weight: 700; }
 .own-one b { flex: none; margin-left: 9px; font-weight: 800; }
 .own-one em { flex: none; min-width: 48px; margin-left: 9px; font-style: normal; font-weight: 700; text-align: right; }
 .own-one.best { box-shadow: 0 0 0 3px var(--sun), 0 0 0 5px var(--ink); }
@@ -75,13 +75,15 @@
 .own-at .own-right { display: flex; align-items: center; justify-content: center; height: 100%; padding: 0 12px; white-space: nowrap; }
 .own-words { display: grid; grid-gap: 6px; align-content: center; height: 100%; }
 .own-words .own-one { height: auto; min-height: 36px; padding: 3px 12px 3px 4px; }
-.own-words .own-one span { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
+.own-words .own-one span { white-space: normal; text-overflow: ellipsis; overflow-wrap: anywhere; word-break: break-word; }
 .own-words .own-right { margin-top: 3px; }
 .own-solved-map { height: 100%; display: grid; grid-template-rows: minmax(130px, 1fr); grid-auto-rows: auto; grid-gap: 8px; }
 .own-solved-map .own-right { padding: 4px 14px; font-size: 20px; }
 .own-solved-map > div:first-child { position: relative; min-height: 0; border: 4px solid #fff; border-radius: 20px; overflow: hidden; }
 .own-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 34px; grid-gap: 6px; }
 .own-two em { display: none; }
+.own-two .own-one { padding: 0 6px 0 3px; }
+.own-two .own-one svg { width: 24px; margin-right: 5px; }
 .own-two.one em { display: block; }
 .own-two.one { grid-template-columns: minmax(0, 1fr); }
 .own-choices.solved { height: 100%; }

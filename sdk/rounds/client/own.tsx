@@ -37,6 +37,27 @@ export function useRoom(what: string, parts = 'main', cards = ''): { page: { cur
   return { page, room };
 }
 
+/** So small the letters of a name get, in pixels: only as much as it takes, and only where there is no room left beside it */
+const SMALLEST = 14;
+/** For one line, like a name: where it does not fit its letters get smaller. Whatever still has no room ends at the right edge, so that its beginning can be read. */
+export function useFit(line: string): { current: HTMLElement | null } {
+  const at = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const e = at.current!, fit = (): void => {
+      // The room there is can only be seen with its usual letters
+      e.style.fontSize = '';
+      const room = e.clientWidth, needed = e.scrollWidth;
+      if (room && needed > room) e.style.fontSize = `${Math.max(SMALLEST, Math.floor((parseFloat(getComputedStyle(e).fontSize) * room * 4) / needed) / 4)}px`;
+    }, observer = new ResizeObserver(fit);
+    fit();
+    observer.observe(e);
+    // With small letters it does not grow by itself when there is more room again
+    observer.observe(e.parentElement!);
+    return () => observer.disconnect();
+  }, [line]);
+  return at;
+}
+
 /** On a computer the arrows go through the buttons. Not while something is typed. */
 export function useArrows(page: { current: HTMLDivElement | null }): void {
   useEffect(() => {
