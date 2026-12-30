@@ -1,7 +1,4 @@
-/**
- * What the presenter says about the questions of questions/first.ts, by their id: how he asks, and what he tells once the truth is on
- * the screen. Only what is not in questions/aloud.ts. Some names are spelled as a German voice has to say them.
- */
+/** The questions of questions/first.ts that are not in chosen.ts. Some names are spelled as a German voice has to say them. */
 export const old1: Record<string, { ask: string; tell: string }> = {
   // Animals
   'bluff-wombat': {
@@ -10,7 +7,7 @@ export const old1: Record<string, { ask: string; tell: string }> = {
   },
   'bluff-penguin': {
     ask: 'Sir Nils Olav ist Generalmajor der norwegischen Königsgarde. Zu Hause ist er in der Stadt Edinburgh. Und wo wohnt er da?',
-    tell: 'Der Generalmajor wohnt im Zoo. Er ist nämlich ein Königspinguin. Den Titel hat er von seinem Vorgänger geerbt.',
+    tell: 'Der Generalmajor wohnt im Zoo. Er ist nämlich ein Königspinguin. Das „Sir“ hat er von seinem Vorgänger geerbt.',
   },
   // Wojtek, as it sounds
   'bluff-bear': {
@@ -18,11 +15,11 @@ export const old1: Record<string, { ask: string; tell: string }> = {
     tell: 'Woitek aß Zigaretten. Er war allerdings auch ein Braunbär. Nach dem Krieg zog er in den Zoo von Edinburgh.',
   },
   'bluff-hippo': {
-    ask: 'Aus der Haut der Flusspferde kommt eine rötliche Flüssigkeit. Die ist zu etwas gut, das sie sich damit ganz allein herstellen. Was könnte das sein?',
-    tell: 'Flusspferde machen sich ihren Sonnenschutz selbst. Früher dachte man, sie schwitzen Blut.',
+    ask: 'Flusspferde stellen etwas ganz allein her. Es ist flüssig und rötlich, und es kommt aus ihrer Haut. Was könnte das sein?',
+    tell: 'Flusspferde machen sich ihre Sonnencreme selbst. Früher dachte man, sie schwitzen Blut.',
   },
   'bluff-balloon': {
-    ask: 'Frankreich, im Jahr 1783. Zum ersten Mal sollen Passagiere in einen Heißluftballon steigen. Der König hat auch schon einen Vorschlag. Wen?',
+    ask: 'Frankreich, im Jahr 1783. Zum ersten Mal sollen Passagiere in einen Heißluftballon steigen. Und wen schlägt der König dafür vor?',
     tell: 'Der König wollte zwei Verbrecher hinaufschicken. Geflogen sind dann ein Schaf, ein Hahn und eine Ente, und alle drei haben es überlebt.',
   },
   'bluff-dolly': {
@@ -64,8 +61,8 @@ export const old1: Record<string, { ask: string; tell: string }> = {
     tell: 'Jeder musste zwölf lebende Spatzen abliefern. Die Vögel fraßen nämlich das Saatgut. Wer keine fing, zahlte Spatzensteuer.',
   },
   'bluff-windows': {
-    ask: 'England, kurz nach 1696. Es gibt eine neue Steuer, und viele Leute sitzen ihretwegen ganz anders zu Hause als vorher. Nämlich wie?',
-    tell: 'Viele Engländer saßen im Dunkeln. Besteuert wurde jedes Fenster, und da haben sie die Fenster eben zugemauert.',
+    ask: 'In England gibt es ab 1696 eine neue Steuer. Ihretwegen sitzen viele Leute bald ganz anders zu Hause als vorher. Nämlich wie?',
+    tell: 'Viele Engländer saßen im Dunkeln. Man zahlte nach der Zahl der Fenster, und da haben sie die Fenster eben zugemauert.',
   },
   'bluff-coffee-noses': {
     ask: 'Friedrich der Große hat vierhundert ehemalige Soldaten losgeschickt. In ganz Preußen sollten sie schnüffeln, mit der Nase. Wonach?',
@@ -88,16 +85,16 @@ export const old1: Record<string, { ask: string; tell: string }> = {
     tell: 'Beethoven zählte sechzig Kaffeebohnen ab, für einen einzigen Kaffee. Seine Kaffeemaschine war damals eine ganz neue Erfindung.',
   },
   'bluff-nickname': {
-    ask: 'Im Bundestag hängt ein großer Adler. Der Architekt Norman Foster wollte ihn neu gestalten, durfte es aber nur mit einer Einschränkung. Mit welcher?',
-    tell: 'Neu gestalten durfte er den Adler nur von hinten. Die Rechte an der Vorderseite hatte ein anderer Künstler.',
+    ask: 'Im Bundestag hängt ein großer Adler. Der Architekt Norman Foster wollte ihn neu gestalten, durfte aber nur an einen Teil davon heran. An welchen?',
+    tell: 'Nur die Rückseite durfte er neu gestalten. Die Rechte an der Vorderseite hatten die Erben des Künstlers, der die Fette Henne schuf.',
   },
   'bluff-bielefeld': {
-    ask: 'Vor dem Pokalfinale 2025 hängt die Stadt Bielefeld in Berlin Plakate auf. Darauf steht, dass es etwas gar nicht gibt. Was denn?',
-    tell: 'Auf den Plakaten stand: Stuttgart gibt’s gar nicht. Das war der Gegner. Sonst sagt man das ja immer über Bielefeld.',
+    ask: 'Angela Merkel erzählt im Jahr 2012 von einem Besuch in Bielefeld. Sie hatte dabei einen Eindruck. Und welchen?',
+    tell: '„Ich hatte den Eindruck, ich war da“, sagte sie. Denn ein alter Scherz behauptet ja, dass es Bielefeld gar nicht gibt.',
   },
   'bluff-stone-louse': {
-    ask: 'Loriot hat die Steinlaus erfunden, und sie kam ins medizinische Wörterbuch. Dort heißt es, sie sei zeitweise verschwunden. Was hat ihr gefehlt?',
-    tell: 'Der Steinlaus fehlte die Berliner Mauer, denn sie frisst Steine. In Wahrheit hatte man den Eintrag gestrichen, und die Leser protestierten.',
+    ask: 'Loriot hat die Steinlaus erfunden, und sie kam ins medizinische Wörterbuch. Dort heißt es, sie sei zeitweise verschwunden. Und weswegen?',
+    tell: 'Schuld war der Mauerfall, denn die Steinlaus frisst Steine. In Wahrheit hatte man den Eintrag gestrichen, und die Leser protestierten.',
   },
 
   // Sport and space
@@ -110,16 +107,16 @@ export const old1: Record<string, { ask: string; tell: string }> = {
     tell: 'Die Amerikaner ärgerten sich über die Stiefel der Gegner. Das waren Polizisten aus Liverpool, und die kamen in Dienststiefeln.',
   },
   'bluff-marathon': {
-    ask: 'Olympia, im Jahr 1904. Der spätere Sieger im Marathon bekommt unterwegs eine Stärkung: Eiweiß, Brandy, und dann noch etwas. Was war das Dritte?',
-    tell: 'Zur Stärkung gab es ein wenig Rattengift, nämlich Strychnin. Nur Wasser zu trinken, das erlaubten ihm seine Begleiter nicht.',
+    ask: 'Im olympischen Marathon von 1904 bekommt der spätere Sieger unterwegs eine Stärkung: Eiweiß, Brandy, und dann noch etwas. Was war das Dritte?',
+    tell: 'Zur Stärkung gab es ein wenig Rattengift, nämlich Strychnin. Gewonnen hat er, aber am Ende sah er Dinge, die es gar nicht gab.',
   },
   'bluff-basketball': {
-    ask: 'Im Jahr 1891 wird zum ersten Mal Basketball gespielt. Die Körbe hatte man gerade da, sie waren für etwas anderes gedacht. Wofür?',
+    ask: 'Im Jahr 1891 wird zum ersten Mal Basketball gespielt. Die Körbe an der Wand waren eigentlich für etwas anderes gedacht. Wofür?',
     tell: 'Es waren Körbe für Pfirsiche. Sie hatten noch einen Boden, also musste man den Ball nach jedem Treffer wieder herausholen.',
   },
   'bluff-ironing': {
     ask: 'Es gibt eine Extremsportart, da klettern Leute auf Berge oder tauchen im Meer. Das allein ist aber noch nicht der Sport. Was tun sie dabei?',
-    tell: 'Extrembügeln heißt dieser Sport. Man bügelt auf dem Berg oder unter Wasser, und eine Weltmeisterschaft gab es auch schon.',
+    tell: 'Die Leute bügeln dabei, auf dem Berg oder unter Wasser. Extrembügeln heißt das, und eine Weltmeisterschaft gab es auch schon.',
   },
 
   // Inventions
@@ -148,15 +145,15 @@ export const old1: Record<string, { ask: string; tell: string }> = {
     tell: 'Zu sehen war eine Kaffeemaschine, in der Universität von Cambridge. So lief niemand mehr umsonst zu einer leeren Kanne.',
   },
   'bluff-barcode': {
-    ask: 'Den Strichcode kennt ihr von jeder Packung. Dem Erfinder kam die Idee am Strand. Was hat er da gerade gemacht?',
-    tell: 'Er malte mit den Fingern im Sand, Punkte und Striche wie beim Morsen. Die zog er in die Länge, und da war der Strichcode.',
+    ask: 'Den Strichcode kennt ihr von jeder Packung. Die Idee kam dem Erfinder am Strand, als er etwas in den Sand malte. Was hat er da gemalt?',
+    tell: 'Er malte Morsezeichen in den Sand. Dann zog er die Punkte und Striche mit den Fingern in die Länge, und da war der Strichcode.',
   },
   'bluff-ebay': {
     ask: 'Bei Ebay kann man bekanntlich alles verkaufen. Schon das allererste Stück war kaputt, und es fand trotzdem einen Käufer. Was war es?',
     tell: 'Ein kaputter Laserpointer ging da für knapp fünfzehn Dollar weg. Der Käufer war Sammler, und er sammelte genau so etwas.',
   },
   'bluff-moth': {
-    ask: 'Amerika, im Jahr 1947. Ein Computer macht Fehler. Man findet die Ursache und klebt sie einfach ins Logbuch. Was klebte da?',
+    ask: 'Ein Computer in Amerika macht Fehler, im Jahr 1947. Man findet die Ursache und klebt sie einfach ins Logbuch. Was klebte da?',
     tell: 'Im Logbuch klebt eine Motte. Sie hatte in einem Relais gesteckt, und jemand schrieb dazu: das erste echte Ungeziefer im Computer.',
   },
 };
