@@ -312,7 +312,7 @@
 .lb-people .figure { width: 50px; flex: none; margin-bottom: 3px; }
 .lb-people b { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@media (orientation: portrait) and (max-width: 374px) { .lb-guest .lb-tiles { grid-column-gap: 20px; } .lb-guest .lb-tile > b { padding-left: 6px !important; padding-right: 4px !important; } }
+@media (orientation: portrait) and (max-width: 374px) { .lb-guest .lb-tiles { grid-column-gap: 20px; } .lb-guest .lb-tile > b { padding-left: 6px !important; padding-right: 4px !important; } .lb-guest .lb-wishes { top: -11px; } .lb-guest .lb-wishes .figure { width: 38px; } }
 @media (orientation: portrait) and (max-height: 640px) {
   .phone.lb-choose, .phone.lb-open, .phone.lb-back, .phone.lb-whom, .phone.lb-invite { padding-top: 8px; padding-bottom: 8px; }
   .lb-choose h1, .lb-back h1, .lb-whom h1, .lb-invite h1 { font-size: 25px; }
