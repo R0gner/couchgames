@@ -14,21 +14,13 @@ export const moreSounds2: SoundQuestion[] = [
     kind: 'sound', id: 'sound-spaghetti', text: 'Was bricht hier?', answer: 'Trockene Spaghetti',
     options: ['Trockene Spaghetti', 'Reisig im Wald', 'Dünnes Eis', 'Ein Stück Knäckebrot'],
     fact: 'Biegt man eine einzelne Nudel, bricht sie fast immer in drei oder mehr Teile. Das fiel sogar einem Nobelpreisträger auf.',
-    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6126751/',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6126751/', // also https://news.mit.edu/2018/mit-mathematicians-solve-age-old-spaghetti-mystery-0813
     file: 'spaghetti.mp3', seconds: 5.4,
     author: 'stilgar', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Breaking_spaghetti.ogg',
   },
   {
-    kind: 'sound', id: 'sound-kaffeemuehle', text: 'Was macht hier so einen Lärm?', answer: 'Kaffeemühle',
-    options: ['Kaffeemühle', 'Staubsauger', 'Föhn', 'Bohrmaschine'],
-    fact: 'Unter Friedrich dem Großen war es verboten, selbst Kaffee zu rösten. Rund 400 ehemalige Soldaten schnüffelten danach.',
-    source: 'https://de.wikipedia.org/wiki/Kaffeeriecher',
-    file: 'kaffeemuehle.mp3', seconds: 7.0,
-    author: 'smijen', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Coffee_grinder.ogg',
-  },
-  {
     kind: 'sound', id: 'sound-klebeband', text: 'Was ratscht hier?', answer: 'Klebeband',
-    options: ['Klebeband', 'Klettverschluss', 'Reißverschluss', 'Stoff, der reißt'],
+    options: ['Klebeband', 'Rollo am Fenster', 'Reißverschluss', 'Stoff, der reißt'],
     fact: 'Im Labor haben Forscher so eine Rolle in einer luftleeren Kammer abgezogen. Dabei entstanden Röntgenstrahlen.',
     source: 'https://www.nature.com/articles/nature07378', // also https://www.nature.com/articles/news.2008.1185
     file: 'klebeband.mp3', seconds: 6.6,
@@ -39,7 +31,7 @@ export const moreSounds2: SoundQuestion[] = [
     options: ['Ein Wasserkessel', 'Eine Orgelpfeife', 'Ein Zug in der Ferne', 'Wind im Schlüsselloch'],
     fact: 'Mehr als 100 Jahre lang rätselten Forscher, wie dieses Pfeifen entsteht. Die Lösung kam erst 2013 aus Cambridge.',
     source: 'https://www.cam.ac.uk/research/news/how-the-kettle-got-its-whistle',
-    file: 'wasserkessel.mp3', seconds: 6.5,
+    file: 'wasserkessel.mp3', seconds: 4.6,
     author: 'Secretlondon', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Kettle_whistle.ogg',
   },
   {
@@ -60,7 +52,7 @@ export const moreSounds2: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-nadeldrucker', text: 'Welche Maschine arbeitet hier?', answer: 'Nadeldrucker',
-    options: ['Nadeldrucker', 'Strickmaschine', 'Faxgerät', 'Elektrische Säge'],
+    options: ['Nadeldrucker', 'Nähmaschine', 'Aktenvernichter', 'Elektrische Säge'],
     fact: 'An manchen Flughäfen rattert er noch heute: Am Ausgang zum Flugzeug druckt er die Liste der Passagiere.',
     source: 'https://www.aerotelegraph.com/wissen/warum-nadeldrucker-in-der-luftfahrt-immer-noch-im-einsatz-sind/pc5dp19',
     file: 'nadeldrucker.mp3', seconds: 7.8,
@@ -70,7 +62,7 @@ export const moreSounds2: SoundQuestion[] = [
     kind: 'sound', id: 'sound-handy', text: 'Was stört hier im Lautsprecher?', answer: 'Ein Handy',
     options: ['Ein Handy', 'Ein Gewitter', 'Ein Funkgerät', 'Ein loses Kabel'],
     fact: 'In älteren Netzen sendet ein Handy beim Telefonieren 217 Mal in der Sekunde. Ein Lautsprecher daneben brummt dann mit.',
-    source: 'https://www.edn.com/reducing-audio-buzz-in-gsm-cell-phones/',
+    source: 'https://www.shure.com/en-US/performance-production/louder/whats-that-noise-and-how-to-fix-it',
     file: 'handy.mp3', seconds: 7.6,
     author: 'ezwa', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Mobile_phone_interference.ogg',
   },
@@ -85,8 +77,8 @@ export const moreSounds2: SoundQuestion[] = [
   {
     kind: 'sound', id: 'sound-fallblatt', text: 'Was rattert hier?', answer: 'Eine Tafel am Bahnhof',
     options: ['Eine Tafel am Bahnhof', 'Eine Geldzählmaschine', 'Spielkarten beim Mischen', 'Ein Taubenschwarm'],
-    fact: 'Solche Tafeln entwickelte auch Remigio Solari aus Italien. Seine Familie baute schon seit 1725 Turmuhren.',
-    source: 'https://de.wikipedia.org/wiki/Fallblattanzeige',
+    fact: 'Diese Tafel ist wohl aus den 1940er-Jahren und zeigt heute im Eisenbahnmuseum Bochum die Züge an. Umgestellt wird sie mit Hebeln.',
+    source: 'https://commons.wikimedia.org/wiki/File:WWS_Traindestinationindicator.ogg',
     file: 'fallblatt.mp3', seconds: 7.8,
     author: 'Work With Sounds / Konrad Gutkowski', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Traindestinationindicator.ogg',
   },
@@ -99,14 +91,6 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'starlite', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Tummy_grumble.ogg',
   },
   {
-    kind: 'sound', id: 'sound-schnarchen', text: 'Wer macht hier solche Geräusche?', answer: 'Ein schlafender Mensch',
-    options: ['Ein schlafender Mensch', 'Ein Wildschwein', 'Ein Bär', 'Ein Walross'],
-    fact: 'In einer Studie spielten Schnarcher vier Monate lang jeden Tag Didgeridoo. Danach störten sie ihre Partner nachts weniger.',
-    source: 'https://www.bmj.com/content/332/7536/266',
-    file: 'schnarchen.mp3', seconds: 7.8,
-    author: 'Langenbergstefan', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Palatal_snoring_2.ogg',
-  },
-  {
     kind: 'sound', id: 'sound-marsrover', text: 'Was quietscht und rumpelt hier?', answer: 'Ein Rover auf dem Mars',
     options: ['Ein Rover auf dem Mars', 'Eine alte Straßenbahn', 'Ein Güterzug', 'Ein Baukran'],
     fact: 'Bei der NASA hieß es dazu: Klänge mein Auto so, würde ich anhalten und den Abschleppdienst rufen.',
@@ -115,28 +99,20 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'NASA/JPL-Caltech', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Sounds_of_Perseverance_Mars_rover_driving_highlights.oga',
   },
   {
-    kind: 'sound', id: 'sound-schlammtopf', text: 'Was blubbert hier?', answer: 'Heißer Schlamm',
-    options: ['Heißer Schlamm', 'Ein Topf Grießbrei', 'Ein Waschkessel', 'Gulasch auf dem Herd'],
+    kind: 'sound', id: 'sound-schlammtopf', about: 'yellowstone-spring', text: 'Was blubbert hier?', answer: 'Heißer Schlamm',
+    options: ['Heißer Schlamm', 'Ein Strohhalm im Glas', 'Eine Kaffeemaschine', 'Ein Motorboot'],
     fact: 'Im Yellowstone-Park löst saures, heißes Wasser das Gestein auf. Übrig bleibt Matsch, durch den Gas nach oben blubbert.',
     source: 'https://www.nps.gov/yell/learn/nature/hydrothermal-features.htm', // also https://www.nps.gov/yell/learn/photosmultimedia/sounds-fountainpaintpots.htm
     file: 'schlammtopf.mp3', seconds: 7.8,
     author: 'National Park Service / Jennifer Jerrett', license: 'Public domain', origin: 'https://www.nps.gov/yell/learn/photosmultimedia/sounds-fountainpaintpots.htm',
   },
   {
-    kind: 'sound', id: 'sound-drachenmaul', text: 'Was rauscht und grollt hier?', answer: 'Dampf in einer Höhle',
+    kind: 'sound', id: 'sound-drachenmaul', about: 'yellowstone-spring', text: 'Was rauscht und grollt hier?', answer: 'Dampf in einer Höhle',
     options: ['Dampf in einer Höhle', 'Brandung am Meer', 'Ein Güterzug im Tunnel', 'Ein Löwe im Käfig'],
-    fact: 'Die heiße Quelle im Yellowstone-Park heißt Drachenmaul. Wasser schlägt aus der Höhle wie eine Zunge.',
-    source: 'https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm', // also https://www.hmdb.org/m.asp?m=46269
+    fact: 'Die heiße Quelle im Yellowstone-Park heißt Drachenmaul. Früher schoss das Wasser oft wie eine Zunge aus der Höhle.',
+    source: 'https://home.nps.gov/features/yell/ofvec/exhibits/treasures/mudvolcano/mud2.htm', // much calmer since 1994, also https://www.nps.gov/places/000/dragons-mouth-spring.htm
     file: 'drachenmaul.mp3', seconds: 7.8,
     author: 'National Park Service / David Restivo', license: 'Public domain', origin: 'https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm',
-  },
-  {
-    kind: 'sound', id: 'sound-stromleitung', text: 'Was knistert hier?', answer: 'Eine Stromleitung',
-    options: ['Eine Stromleitung', 'Eine Brausetablette', 'Speck in der Pfanne', 'Eine alte Schallplatte'],
-    fact: 'Bei feuchter Luft knistert es am lautesten. Dann entweicht ein winziger Teil des Stroms in die Luft.',
-    source: 'https://noe.orf.at/magazin/stories/3301733/', // also https://de.wikipedia.org/wiki/Koronaentladung
-    file: 'stromleitung.mp3', seconds: 7.0,
-    author: 'Christoph Waghubinger', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Knistern_einer_220-kv-Leitung.flac',
   },
   {
     kind: 'sound', id: 'sound-wasserwippe', text: 'Was plätschert und klopft hier?', answer: 'Wasser in einem Bambusrohr',
@@ -155,24 +131,8 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'Clément Bucco-Lechat', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Man_walking_on_the_snow.ogg',
   },
   {
-    kind: 'sound', id: 'sound-uboot', text: 'Wo gibt es hier Alarm?', answer: 'Im U-Boot',
-    options: ['Im U-Boot', 'In einer Fabrik', 'In der Feuerwache', 'Im Eisstadion'],
-    fact: 'Das Signal heißt: Gleich tauchen wir! Die Hupe heißt Klaxon, nach einem griechischen Wort für schreien.',
-    source: 'https://en.wikipedia.org/wiki/Klaxon',
-    file: 'uboot.mp3', seconds: 6.6,
-    author: 'United States Navy', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:WWII_submarine_dive_klaxon.ogg',
-  },
-  {
-    kind: 'sound', id: 'sound-schnurren', text: 'Was brummt hier so gleichmäßig?', answer: 'Eine Katze',
-    options: ['Eine Katze', 'Ein Moped', 'Ein Kühlschrank', 'Ein Ventilator'],
-    fact: 'Katzen schnurren nicht nur, wenn sie zufrieden sind, sondern auch bei Schmerzen. Vermutlich beruhigen sie sich so selbst.',
-    source: 'https://de.wikipedia.org/wiki/Schnurren',
-    file: 'schnurren.mp3', seconds: 7.2,
-    author: 'jim_mowatt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Purring_cat_bertie.ogg',
-  },
-  {
     kind: 'sound', id: 'sound-igel', text: 'Wer schnauft hier so?', answer: 'Ein Igel',
-    options: ['Ein Igel', 'Ein Mops', 'Ein Dachs', 'Ein Jogger'],
+    options: ['Ein Igel', 'Ein Pferd', 'Ein Taucher', 'Ein Jogger'],
     fact: 'Im Frühling umkreist das Männchen sein Weibchen oft stundenlang, und sie schnauft es an. Das heißt Igelkarussell.',
     source: 'https://nabu-leverkusen.de/natur-in-leverkusen/saeugetiere/igel/', // also https://de.wikipedia.org/wiki/Braunbrustigel
     file: 'igel.mp3', seconds: 7.0,
@@ -182,13 +142,13 @@ export const moreSounds2: SoundQuestion[] = [
     kind: 'sound', id: 'sound-baerenkinder', text: 'Wer jammert hier?', answer: 'Junge Bären',
     options: ['Junge Bären', 'Ferkel', 'Junge Löwen', 'Ein Seehundbaby'],
     fact: 'Bären kommen mitten im Winter in der Höhle zur Welt, während die Mutter schläft. Sie wiegen dann oft kaum ein Pfund.',
-    source: 'https://www.nps.gov/subjects/bears/brown-bears.htm', // also https://en.wikipedia.org/wiki/Grizzly_bear
+    source: 'https://www.nps.gov/kefj/learn/nature/brown-bear.htm', // also https://en.wikipedia.org/wiki/Grizzly_bear
     file: 'baerenkinder.mp3', seconds: 6.1,
     author: 'National Park Service', license: 'Public domain', origin: 'https://www.nps.gov/subjects/sound/sounds-bearcubs.htm',
   },
   {
     kind: 'sound', id: 'sound-bison', text: 'Welches Tier brummt hier?', answer: 'Bison',
-    options: ['Bison', 'Löwe', 'Kamel', 'Wildschwein'],
+    options: ['Bison', 'Wildschwein', 'Seelöwe', 'Ochsenfrosch'],
     fact: 'So schwer er ist, so flink ist er auch: Ein Bison läuft 55 Kilometer in der Stunde und springt 1,5 Meter hoch.',
     source: 'https://www.nps.gov/yell/learn/nature/bison.htm',
     file: 'bison.mp3', seconds: 5.4,
@@ -203,7 +163,7 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'National Park Service', license: 'Public domain', origin: 'https://www.nps.gov/subjects/sound/sounds-anhinga.htm',
   },
   {
-    kind: 'sound', id: 'sound-schnepfe', text: 'Was schwirrt hier durch die Luft?', answer: 'Die Federn eines Vogels',
+    kind: 'sound', id: 'sound-schnepfe', about: 'bird-wings', text: 'Was schwirrt hier durch die Luft?', answer: 'Die Federn eines Vogels',
     options: ['Die Federn eines Vogels', 'Ein Bumerang', 'Ein Papierdrachen', 'Ein Brummkreisel'],
     fact: 'Beim Sturzflug lässt die Schnepfe ihre Schwanzfedern zittern. Bei uns nennt man sie wegen des Meckerns auch Himmelsziege.',
     source: 'https://www.nabu.de/tiere-und-pflanzen/voegel/portraets/bekassine/', // also https://www.nps.gov/yell/learn/photosmultimedia/sounds-wilsonssnip.htm
@@ -243,7 +203,7 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'Amada44', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Calling_of_Cicads_on_Ko_Tao,_Thailand_1.ogg',
   },
   {
-    kind: 'sound', id: 'sound-hornvogel', text: 'Was schnauft hier vorbei?', answer: 'Die Flügel eines Vogels',
+    kind: 'sound', id: 'sound-hornvogel', about: 'bird-wings', text: 'Was schnauft hier vorbei?', answer: 'Die Flügel eines Vogels',
     options: ['Die Flügel eines Vogels', 'Eine Dampflok', 'Ein rennender Hund', 'Eine Handsäge'],
     fact: 'Das ist ein Hornvogel. Sein großer Verwandter fliegt so laut, dass man an eine Dampflok beim Losfahren denkt.',
     source: 'https://en.wikipedia.org/wiki/Great_hornbill',
@@ -299,28 +259,12 @@ export const moreSounds2: SoundQuestion[] = [
     author: 'Work With Sounds / La Fonderie', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Lacemaking8211Bobbins.ogg',
   },
   {
-    kind: 'sound', id: 'sound-goldpfanne', text: 'Was rauscht und klirrt hier?', answer: 'Kies in einer Goldpfanne',
-    options: ['Kies in einer Goldpfanne', 'Geschirr im Spülbecken', 'Scherben auf der Schaufel', 'Muscheln in der Brandung'],
-    fact: 'Früher legte man Schaffelle in den Bach, und der Goldstaub blieb hängen. Daher kommt wohl die Sage vom Goldenen Vlies.',
-    source: 'https://de.wikipedia.org/wiki/Goldwaschen', // also https://en.wikipedia.org/wiki/Golden_Fleece
-    file: 'goldpfanne.mp3', seconds: 7.8,
-    author: 'Work With Sounds / Werstas', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_ProspectorpanninggoldinLapland.ogg',
-  },
-  {
     kind: 'sound', id: 'sound-sense', text: 'Was zischt hier so regelmäßig?', answer: 'Eine Sense im Gras',
     options: ['Eine Sense im Gras', 'Ein Besen auf der Straße', 'Schlittschuhe auf dem Eis', 'Ein Paddel im Wasser'],
     fact: 'Bauern fingen damit schon im Morgengrauen an. Feuchtes Gras lässt sich nämlich leichter mähen.',
-    source: 'https://en.wikipedia.org/wiki/Scythe',
+    source: 'https://en.wikipedia.org/wiki/Scythe', // also https://www.gartenjournal.net/sensen
     file: 'sense.mp3', seconds: 7.8,
     author: 'Sounds of Changes / Antti Makkonen', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Mowing_with_a_Old_Scythe.webm',
-  },
-  {
-    kind: 'sound', id: 'sound-osterei', text: 'Was kratzt hier?', answer: 'Ein Messer am Osterei',
-    options: ['Ein Messer am Osterei', 'Eine Feder auf Papier', 'Ein Huhn im Sand', 'Ein Eiskratzer am Auto'],
-    fact: 'Verzierte Eier sind viel älter als Ostern. In Afrika fand man Straußeneier mit Mustern, die 60.000 Jahre alt sind.',
-    source: 'https://en.wikipedia.org/wiki/Easter_egg',
-    file: 'osterei.mp3', seconds: 7.6,
-    author: 'Work With Sounds / Technical Museum of Slovenia', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Eastereggintagliomotifs.ogg',
   },
   {
     kind: 'sound', id: 'sound-engelsgelaeut', text: 'Was klingelt hier so fein?', answer: 'Engel über Kerzen',
@@ -332,7 +276,7 @@ export const moreSounds2: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-bahnschranke', text: 'Was wird hier mit der Hand gekurbelt?', answer: 'Eine Bahnschranke',
-    options: ['Eine Bahnschranke', 'Eine Zugbrücke', 'Eine Ankerkette', 'Eine Seilwinde'],
+    options: ['Eine Bahnschranke', 'Ein altes Grammofon', 'Eine Kaffeemühle', 'Ein Autofenster'],
     fact: 'Der Schrankenwärter wohnte oft gleich neben den Schienen. So war er vor jedem Zug rechtzeitig an der Kurbel.',
     source: 'https://de.wikipedia.org/wiki/Bahnübergang', // also https://de.wikipedia.org/wiki/Schrankenwärter
     file: 'bahnschranke.mp3', seconds: 7.8,
@@ -356,17 +300,17 @@ export const moreSounds2: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-modem', text: 'Was meldet sich hier?', answer: 'Ein Modem',
-    options: ['Ein Modem', 'Ein Faxgerät', 'Ein altes Computerspiel', 'Ein Funkgerät'],
+    options: ['Ein Modem', 'Ein Radio ohne Sender', 'Ein altes Computerspiel', 'Ein Funkgerät'],
     fact: 'So klang früher der Weg ins Internet. Der Anbieter AOL schaltete das Einwählen in den USA erst 2025 ab.',
     source: 'https://en.wikipedia.org/wiki/Dial-up_Internet_access',
     file: 'modem.mp3', seconds: 7.8,
-    author: 'William Termini', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Dial_up_modem_noises.ogg',
+    author: 'William Termini', license: 'CC0', origin: 'https://freesound.org/people/wtermini/sounds/546450/',
   },
   {
     kind: 'sound', id: 'sound-pfandautomat', text: 'Was kracht und klappert hier?', answer: 'Ein Pfandautomat',
-    options: ['Ein Pfandautomat', 'Ein Glascontainer', 'Eine Schrottpresse', 'Ein Müllwagen'],
-    fact: 'Das erste Patent auf so einen Automaten ist über 100 Jahre alt: Es wurde 1920 in Amerika eingetragen.',
-    source: 'https://en.wikipedia.org/wiki/Reverse_vending_machine',
+    options: ['Ein Pfandautomat', 'Ein Flipperautomat', 'Eine Schrottpresse', 'Ein Müllwagen'],
+    fact: 'Einem Kaufmann in Oslo wurde das Leergut zu viel. Zwei Brüder bauten ihm einen Automaten, und 1972 wurde daraus eine Firma.',
+    source: 'https://www.tomra.com/en/about-tomra/our-history', // also https://www.wipo.int/en/web/ip-advantage/w/stories/recycling-for-the-future
     file: 'pfandautomat.mp3', seconds: 7.8,
     author: 'Stefan Flöper', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Pfandrückgabe_Mehrweg_und_Einweg_(Wincor_Nixdorf_Revendo_8000).ogg',
   },
@@ -374,17 +318,9 @@ export const moreSounds2: SoundQuestion[] = [
     kind: 'sound', id: 'sound-zettelkatalog', text: 'Was wird hier durchgeblättert?', answer: 'Karten einer Bibliothek',
     options: ['Karten einer Bibliothek', 'Schallplatten im Laden', 'Geldscheine in der Bank', 'Briefe bei der Post'],
     fact: 'Die ersten Karten für Bücher waren wohl französische Spielkarten. Deren Rückseite war im 18. Jahrhundert noch leer.',
-    source: 'https://en.wikipedia.org/wiki/Library_catalog',
+    source: 'https://en.wikipedia.org/wiki/Library_catalog', // also https://blogs.loc.gov/loc/2017/07/inquiring-minds-the-unheralded-story-of-the-card-catalog/
     file: 'zettelkatalog.mp3', seconds: 7.8,
     author: 'Work With Sounds / La Fonderie', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Cardcatalog.ogg',
-  },
-  {
-    kind: 'sound', id: 'sound-museumsboden', text: 'Was knarrt hier?', answer: 'Der Boden im Museum',
-    options: ['Der Boden im Museum', 'Ein altes Segelschiff', 'Ein Schaukelstuhl', 'Eine Ledertasche'],
-    fact: 'In Kyoto in Japan quietschen die Dielen in einem Schloss bei jedem Schritt. So konnte sich niemand anschleichen, heißt es.',
-    source: 'https://en.wikipedia.org/wiki/Nightingale_floor', // also https://commons.wikimedia.org/wiki/File:WWS_Creakingfloors.ogg
-    file: 'museumsboden.mp3', seconds: 7.8,
-    author: 'Work With Sounds / Torsten Nilsson', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Creakingfloors.ogg',
   },
   {
     kind: 'sound', id: 'sound-windmaschine', text: 'Was heult hier?', answer: 'Ein Holzrad im Theater',
