@@ -35,7 +35,7 @@
 | close | something from very near, and four answers. When everybody has guessed the picture slowly gets wider until all of it is there. | off |
 | zoom | the same, but the picture gets wider while everybody is guessing, see below | off |
 
-The host can switch kinds off before the start, all of them are on usually. Some of them are one for the host (`CHOSEN_AS` in `rules.ts`): photo, town and riddle are places, all years are one, who somebody is belongs to their age, music to the sounds, what is heard of a country to the countries, and both kinds of close-ups are one. With few kinds they come evenly, and what is seldom otherwise comes more often. A kind with fewer questions than the game is long gives a shorter game.
+The host can switch kinds off before the start, all of them are on usually. Some of them are one for the host (`CHOSEN_AS` in `rules.ts`): photo, town and riddle are places, all years are one, who somebody is belongs to their age, music to the sounds, what is heard of a country to the countries, both kinds of close-ups are one, and so are counting and stopping. More than ten do not fit on a small phone. With few kinds they come evenly, and what is seldom otherwise comes more often. A kind with fewer questions than the game is long gives a shorter game.
 
 ## Time limit
 

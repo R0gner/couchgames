@@ -63,7 +63,6 @@ export const guessKinds = {
     { value: 'sound', name: 'Sounds and music' },
     { value: 'word', name: 'Sayings' },
     { value: 'draw', name: 'Drawing' },
-    { value: 'seconds', name: 'Seconds' },
-    { value: 'amount', name: 'Counting' },
+    { value: 'amount', name: 'Counting and timing' },
   ],
 };

@@ -475,8 +475,8 @@ test('only the kinds that are switched on come, each alone gives a game, and non
   for (const kind of choices) for (const length of LENGTHS) {
     const { questions } = guess.start(ctx, { length, kinds: [kind] }) as State;
     expect(questions.length, kind).toBeGreaterThanOrEqual(10);
-    // Music may ask for a year
-    for (const q of questions) expect(sortOf(q) === 'music' ? 'sound' : q.kind).toBe(kind);
+    // Music may ask for a year, and counting seconds is counting for the host
+    for (const q of questions) expect(({ music: 'sound', seconds: 'amount' } as Partial<Record<Sort, string>>)[sortOf(q)] ?? q.kind).toBe(kind);
   }
   // Everything that is switched on belongs to one of them: whoever has all of them on gets all of it
   const came = new Set(Array.from({ length: 60 }, () => (guess.start(ctx, { length: 20, kinds: choices }) as State).questions.map(sortOf)).flat());
