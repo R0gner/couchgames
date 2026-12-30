@@ -17,7 +17,7 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-akkordeon', about: 'closeup-akkordeon', text: 'Was hat hier so viele Falten?', answer: 'Akkordeon',
     options: ['Lampenschirm', 'Alte Bücher', 'Akkordeon', 'Faltenrock'],
-    fact: 'Der Name kommt vom Akkord: Ein Knopf spielt gleich mehrere Töne. Erfunden wurde es 1829 in Wien.',
+    fact: 'Es hat viele Spitznamen: Schifferklavier, Quetschkommode und sogar Schweineorgel.',
     source: wiki('Akkordeon'),
     crops: [[0.24, 0.58, 0.16], [0.14, 0.5, 0.36]],
     picture: { file: 'akkordeon', author: 'Uberprutser', license: 'CC BY-SA 3.0', origin: commons('Charron_Freres_Accordion.jpg') },
@@ -119,7 +119,7 @@ export const moreCloseups1: CloseQuestion[] = [
     picture: { file: 'marienkaefer', author: 'Stephan Sprinz', license: 'CC BY 4.0', origin: commons('Siebenpunkt-Marienk%C3%A4fer_(Coccinella_septempunctata)_auf_Bl%C3%BCte_im_FFH-Gebiet_%22Viernheimer_Waldheide_und_angrenzende_Fl%C3%A4chen%22.jpg') },
   },
   {
-    kind: 'close', id: 'close-tonband', about: 'closeup-tonband', text: 'Was dreht sich hier im Kreis?', answer: 'Tonband',
+    kind: 'close', id: 'close-tonband', about: 'closeup-tonband', text: 'Was hat hier so viele Ringe?', answer: 'Tonband',
     options: ['Schallplatte', 'Baumstamm', 'Lakritzschnecke', 'Tonband'],
     fact: 'Das erste Tonband war aus Papier. Erfunden hat es Fritz Pfleumer um 1928 in Dresden.',
     source: wiki('Tonband'),
