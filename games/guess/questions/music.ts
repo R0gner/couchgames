@@ -92,12 +92,13 @@ const more: Readonly<Record<string, Recording>> = {
   'lullaby': { file: 'music-lullaby.mp3', seconds: 10.0, author: 'Garuda1982', license: 'CC0', origin: 'https://freesound.org/people/Garuda1982/sounds/416384/' },
   'danube': { file: 'music-danube.mp3', seconds: 14.5, author: 'United States Marine Band', license: 'Public domain', origin: commons('"An der schönen, blauen Donau" performed by the U.S. Marine Band.mp3') },
   'auld-lang-syne': { file: 'music-auld-lang-syne.mp3', seconds: 14.4, author: 'United States Navy Band', license: 'Public domain', origin: commons('Auld Lang Syne - U.S. Navy Band.ogg') },
+  'birthday': { file: 'music-birthday.mp3', seconds: 9.2, author: 'Flavio Colusso, Ensemble Seicentonovecento', license: 'CC BY-SA 4.0', origin: commons('Happy Birthday Wikipedia 2016 - Flavio Colusso - WM-IT (uncut audio).oga') },
   'silent-night': { file: 'music-silent-night.mp3', seconds: 18.0, author: 'United States Air Force Band of the Rockies', license: 'Public domain', origin: commons('Silent Nights - Concert Band - United States Air Force Band of the Rockies.mp3') },
   'jingle-bells': { file: 'music-jingle-bells.mp3', seconds: 14.9, author: 'NASA', license: 'Public domain', origin: commons('Gemini VI Jingle Bells.ogg') },
 };
 /** Played by ourselves, see tools/melodies.py: how many seconds each of them is long */
 const own: Readonly<Record<string, number>> = {
-  'korobeiniki': 14.0, 'cucaracha': 10.3, 'birthday': 14.5, 'toccata': 14.8,
+  'korobeiniki': 14.0, 'cucaracha': 10.3, 'toccata': 14.8,
 };
 
 function recording(piece: string): Recording {
