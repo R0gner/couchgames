@@ -17,7 +17,7 @@ const GROUPS = ['couch', 'phones', 'mixed', 'eight'], COUNTS = [4, 12, 30];
 /** What the focus is on: a game, a person or a button of the open game */
 const focus = (page: Page): Promise<string> => page.evaluate(() => {
   const all = Array.from(document.querySelectorAll<HTMLElement>('.lb .on'));
-  return all.map((e) => (e.dataset.game ? `game ${e.dataset.game}` : e.dataset.person ? `person ${e.dataset.person}` : e.matches('.lb-mode') ? 'mode' : e.matches('.lb-more') ? 'more' : 'go')).join(' + ');
+  return all.map((e) => (e.dataset.game ? `game ${e.dataset.game}` : e.dataset.person ? `person ${e.dataset.person}` : e.matches('.lb-mode') ? 'mode' : e.matches('.lb-all') ? 'who' : e.matches('.lb-more') ? 'more' : 'go')).join(' + ');
 });
 
 test.beforeEach(() => { problems.length = 0; });
@@ -39,15 +39,11 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
       if (await not.count()) { await not.click(); await fine(page, `${what} not`); }
     }
     await open(page, 'tv', 'couch');
-    await page.locator('[data-person=dora]').click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await fine(page, `tv ${width} hand over`);
-    await page.getByRole('button', { name: 'Nein' }).click();
-    for (const [person, what] of [['ben', 'other'], ['ada', 'me']] as const) {
+    for (const [person, what] of [['dora', 'with a phone'], ['ben', 'other'], ['ada', 'me']] as const) {
       await page.locator(`[data-person=${person}]`).click();
       await expect(page.getByRole('dialog')).toBeVisible();
       await fine(page, `tv ${width} ${what}`);
-      if (what === 'other') await page.getByRole('button', { name: 'Zurück' }).click();
+      if (what !== 'me') await page.getByRole('button', { name: 'Zurück' }).click();
     }
     await page.getByRole('button', { name: 'Name ändern' }).click();
     await fine(page, `tv ${width} name`);
@@ -56,6 +52,24 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
     await fine(page, `tv ${width} settings`);
     await open(page, 'laptop', 'mixed');
     await fine(page, `laptop ${width}`);
+    // Everybody at once, three of them sit out
+    for (const group of ['couch', 'mixed', 'eight']) {
+      await open(page, 'tv', group);
+      await page.locator('.lb-all').click();
+      await fine(page, `tv ${width} ${group} who plays`);
+      for (const person of group === 'eight' ? ['ben', 'maximiliane', 'gustav-adolf'] : ['dora']) {
+        await page.locator(`.lb-card[data-person=${person}]`).click();
+        await page.getByRole('button', { name: / macht Pause$/ }).click();
+        await expect(page.locator(`.lb-card[data-person=${person}]`)).toContainText('macht Pause');
+      }
+      await fine(page, `tv ${width} ${group} some sit out`);
+      await page.getByRole('dialog').getByRole('button', { name: 'Zurück' }).click();
+      await fine(page, `tv ${width} ${group} sofa`);
+    }
+    await page.locator('.lb-seat[data-person=gustav-adolf]').click();
+    await fine(page, `tv ${width} sits out`);
+    await page.getByRole('button', { name: 'Entfernen' }).click();
+    await fine(page, `tv ${width} remove`);
   });
 }
 
@@ -82,12 +96,25 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
         if (!await next.count() || !await next.isEnabled()) break;
         await next.tap();
       }
-      await page.locator('.lb-crew').tap();
+      await page.locator('.lb-ask').tap();
       await fine(page, `${size} ${group} invite`);
-      await page.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
+      await page.getByRole('button', { name: 'Zurück' }).tap();
+      await page.locator('.lb-there').tap();
       await fine(page, `${size} ${group} who`);
-      await page.locator('.lb-people button').last().tap();
-      await fine(page, `${size} ${group} hand over`);
+      await page.locator('.lb-card').last().tap();
+      await fine(page, `${size} ${group} person`);
+      await page.getByRole('button', { name: / macht Pause$/ }).tap();
+      await fine(page, `${size} ${group} one sits out`);
+      await page.locator('.lb-card').last().tap();
+      await fine(page, `${size} ${group} person sits out`);
+      await page.getByRole('button', { name: 'Entfernen' }).tap();
+      await fine(page, `${size} ${group} remove`);
+      await page.getByRole('button', { name: 'Nein' }).tap();
+      await page.getByRole('button', { name: 'Zurück' }).tap();
+      await page.locator('.lb-card').first().tap();
+      await fine(page, `${size} ${group} the host`);
+      await page.getByRole('button', { name: 'Pause machen' }).tap();
+      await fine(page, `${size} ${group} the host sits out`);
     }
     // The guest has wished already, then takes it back
     await open(page, 'guest', 'couch');
@@ -116,19 +143,31 @@ test('it fits in English as well', async ({ browser }) => {
       await open(big, 'tv', group, games, last);
       await fine(big, `english ${width} ${group} ${games}`);
     }
+    await open(big, 'tv', 'eight');
+    await big.locator('.lb-all').click();
+    for (const person of ['ben', 'gustav-adolf']) { await big.locator(`.lb-card[data-person=${person}]`).click(); await big.getByRole('button', { name: / takes a break$/ }).click(); }
+    await fine(big, `english ${width} who plays`);
+    await big.getByRole('dialog').getByRole('button', { name: 'Back' }).click();
+    await fine(big, `english ${width} sofa`);
     await open(big, 'laptop', 'mixed', 12, 'rotbox');
     await fine(big, `english ${width} laptop`);
   }
   for (const [width, height] of [[360, 560], [740, 360]] as const) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width, height }, isMobile: true, hasTouch: true }), page = listen(await context.newPage());
     for (const group of GROUPS) for (const view of ['host', 'guest']) { await open(page, view, group, 12, 'rotbox'); await fine(page, `english ${width} ${view} ${group}`); }
+    await open(page, 'host', 'eight');
+    await page.locator('.lb-there').tap();
+    await page.locator('.lb-card').last().tap();
+    await fine(page, `english ${width} person`);
+    await page.getByRole('button', { name: / takes a break$/ }).tap();
+    await fine(page, `english ${width} who plays`);
   }
 });
 
 /** The one place that has the focus, with a ring around it */
 async function at(page: Page): Promise<string> {
   const on = await focus(page);
-  expect(on, 'exactly one place has the focus').toMatch(/^(game|person) \S+$|^(go|mode|more)$/);
+  expect(on, 'exactly one place has the focus').toMatch(/^(game|person) \S+$|^(go|mode|more|who)$/);
   expect(await page.evaluate(() => { const e = document.querySelector('.lb .on')!; return getComputedStyle(e.matches('.lb-seat') ? e.querySelector('.lb-name')! : e).boxShadow; }), `ring around ${on}`).not.toBe('none');
   return on;
 }
@@ -161,10 +200,16 @@ for (const games of COUNTS) {
     await until('up', /^game/);
     await until('right', /^(go|mode|more)$/);
     await until('up', /^more$/);
+    await press('left');
+    expect(await at(page)).toBe('who');
+    await press('right');
+    expect(await at(page)).toBe('more');
     await press('choose');
     await expect(page.getByRole('dialog')).toContainText('Einstellungen');
     await press('back');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    // Past the way to everybody
+    await press('left');
     await press('left');
     // Going there from the middle of a row would open another game, so changing the mode has a button as well
     for (const to of ['up', 'left'] as const) for (let was = ''; was !== await at(page);) { was = await at(page); await press(to); }
@@ -265,10 +310,9 @@ test('on phones: the host changes the mode and hands over, a guest wishes', asyn
   await host.locator('.lb-pmode').tap();
   await expect(host.locator('.lb-pmode')).toContainText('Jeder am eigenen Gerät');
   await host.getByRole('button', { name: 'Zurück zum Regal' }).tap();
-  await host.locator('.lb-crew').tap();
-  await host.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
+  await host.locator('.lb-there').tap();
   await host.locator('[data-person=dora]').tap();
-  await host.getByRole('button', { name: 'Ja, Dora' }).tap();
+  await host.getByRole('button', { name: 'Dora soll aussuchen' }).tap();
   // From now on this phone wishes as well
   await expect(host.getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
   await host.locator('[data-game=bluff]').tap();

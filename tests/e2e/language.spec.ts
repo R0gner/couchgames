@@ -89,7 +89,7 @@ test('an English laptop shows German to a German group, one tap changes it, and 
   await other(guest, 'Über mich');
   await expect(guest.getByRole('heading', { name: 'What would you like?' })).toBeVisible();
   await expect(tv.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
-  await host.locator('.lb-crew').tap();
+  await host.locator('.lb-ask').tap();
   await other(host, 'Über mich');
   await expect(tv.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
   await host.reload();

@@ -107,7 +107,12 @@ export const text = {
   again: 'Neu anfangen',
   here: 'Hier weiterspielen',
   reload: 'Seite neu laden',
+  rest: 'Pause machen',
+  comeBack: 'Wieder mitspielen',
+  comeBackNext: 'Beim nächsten Spiel wieder mitspielen',
+  youRest: 'Du machst Pause',
   errors: {
+    removed: 'Du bist gerade nicht mehr dabei. Komm gern wieder dazu.',
     notFound: 'Diese Runde gibt es nicht. Schau noch einmal auf den Code am Fernseher.',
     gone: 'Diese Runde ist zu Ende gegangen. Auf dem Fernseher beginnt ihr eine neue.',
     goneTv: 'Diese Runde ist zu Ende gegangen.',

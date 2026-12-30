@@ -5,7 +5,8 @@ import { QrCode } from '../../../frame/client/qr';
 import { placeOf, placesOf, type Held, type Member, type Send, type State } from './data';
 import { modeFor, type Choice, type Fit } from '../../fits';
 import { around } from '../../company';
-import { Ask, NameDialog, type Answer, type Question, type Typing } from './dialogs';
+import { mayChoose, moveOn, restWords, titleOf } from './crew';
+import { Ask, NameDialog, columnOf, type Answer, type Question, type Typing } from './dialogs';
 import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
@@ -21,9 +22,9 @@ import { whoPressed, type Source } from './who';
 import './library.css';
 
 export interface Extra { name: string; does(): void }
-type Dialog = { what: 'settings' } | { what: 'hand' | 'other' | 'me' | 'name' | 'phone'; person: string };
+type Dialog = { what: 'settings' | 'who' } | { what: 'other' | 'remove'; person: string; /** From the view with everybody, and back to it */ all?: boolean } | { what: 'me' | 'back' | 'name' | 'phone'; person: string };
 /** Not about oneself */
-const hostOnly = (d: Dialog): boolean => d.what === 'settings' || d.what === 'hand' || d.what === 'other';
+const hostOnly = (d: Dialog): boolean => ['settings', 'who', 'other', 'remove'].includes(d.what);
 export interface BigProps {
   state: State;
   /** The id of this device in state.company.devices */
@@ -83,7 +84,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const pages = grid(arranged.pages), order = seatOrder(state, here);
   const planFor = (id: string | null): Plan => {
     const fits = entries.find((e) => e.id === id)?.fit.fits.length ?? 0;
-    return { pages, side: [...(extras.length ? ['more' as const] : []), ...(canChoose && fits > 1 ? ['mode' as const] : []), ...(canChoose && fits ? ['go' as const] : [])], people: order };
+    return { pages, side: [...(canChoose ? ['who' as const] : []), ...(extras.length ? ['more' as const] : []), ...(canChoose && fits > 1 ? ['mode' as const] : []), ...(canChoose && fits ? ['go' as const] : [])], people: order };
   };
   let wanted: string | null = null;
   if (seen.current !== state.focus) {
@@ -105,7 +106,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
     sent.current.push(next.game);
     send({ t: 'focus', game: next.game });
   };
-  const start = (): void => { if (open && mode) send({ t: 'start', game: open.id, mode }); else setShake((n) => n + 1); };
+  const start = (): void => { if (host?.rests) show({ what: 'back', person: host.id }); else if (open && mode) send({ t: 'start', game: open.id, mode }); else setShake((n) => n + 1); };
   const change = (): void => { if (open && open.fit.fits.length > 1) send({ t: 'mode', game: open.id, mode: open.fit.fits.find((m) => m !== mode)! }); };
   const wish = (p: Member, game: string): void => send({ t: 'wish', person: p.id, game: state.wishes[p.id] === game ? null : game });
 
@@ -129,18 +130,32 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
 
   // ---- what lies over everything
 
-  const close = (): void => setDialog(null), show = (d: Dialog): void => setDialog({ ...d, on: 0 });
+  const close = (): void => setDialog(null), show = (d: Dialog, on = 0): void => setDialog({ ...d, on });
+  const showAll = (person?: string): void => show({ what: 'who' }, Math.max(0, company.people.findIndex((p) => p.id === person)));
   const handOver = (person: string): void => { send({ t: 'host', person }); if (now) setWhere({ ...now, spot: { at: 'game' } }); };
   /** null: nothing to ask any more, somebody has left or was quicker */
   const questionOf = (d: Dialog): Question | null => {
     const quit: Answer = { name: text.close, does: () => undefined, quiet: true };
-    if (d.what === 'settings') return { title: text.settings, answers: [sendLink(host), ...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
+    if (d.what === 'settings') return { title: text.settings, answers: [...(host && canChoose ? [{ name: text.whoPlays, stays: true, does: () => showAll() }] : []), sendLink(host), ...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
+    if (!('person' in d)) return { title: text.whoPlays, people: company.people, answers: [...company.people.map((p): Answer => ({ name: p.name, stays: true, does: () => show({ what: 'other', person: p.id, all: true }) })), quit] };
     const p = company.people.find((x) => x.id === d.person);
     if (!p) return null;
-    const letChoose = { name: text.letChoose(p.name), does: () => handOver(p.id) }, free = { name: text.free, does: () => send({ t: 'free', person: p.id }) };
+    /** Where the view with everybody was, it is again. Not for whoever chooses no more. */
+    const then = (all: boolean | undefined, does: () => void): Pick<Answer, 'stays' | 'does'> => ({ stays: all, does: () => { does(); if (all) showAll(p.id); } }), nothing = (): void => undefined;
     switch (d.what) {
-      case 'hand': return p === host || !p.here ? null : { person: p, title: text.handOver(p.name), words: text.handOverMeans(p.name), pair: true, answers: [{ name: text.yes(p.name), does: () => handOver(p.id) }, { ...quit, name: text.no }] };
-      case 'other': return p === host ? null : { person: p, title: p.here ? p.name : text.isAway(p.name), answers: [...(p.here ? [letChoose] : []), free, quit] };
+      case 'other': return {
+        person: p, title: titleOf(p),
+        answers: [
+          ...(p !== host && mayChoose(p) ? [{ name: text.letChoose(p.name), does: () => handOver(p.id) }] : []),
+          { name: restWords(p, p === host), ...then(d.all && p !== host, () => send({ t: 'resting', person: p.id, on: !p.rests })) },
+          ...(p === host && sits(p) ? [{ name: text.aboutMe, stays: true, does: () => show({ what: 'me', person: p.id }) }] : []),
+          ...(p === host ? [] : [{ name: text.remove, stays: true, does: () => show({ ...d, what: 'remove' }) }]),
+          { ...quit, ...then(d.all, nothing) },
+        ],
+      };
+      case 'remove': return { person: p, title: text.removeAsk(p.name), words: text.removeMeans, pair: true, answers: [{ name: text.no, ...then(d.all, nothing) }, { name: text.yesRemove, quiet: true, ...then(d.all, () => send({ t: 'free', person: p.id })) }] };
+      // With their own controller, which may only have been sat upon
+      case 'back': return !p.rests ? null : { person: p, title: text.isResting(p.name), answers: [{ name: text.comeBack, does: () => send({ t: 'rest', person: p.id, on: false }) }, quit] };
       case 'me': return !sits(p) ? null : {
         person: p, title: p.name,
         answers: [
@@ -148,6 +163,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
           { name: text.changeName, stays: true, does: () => show({ what: 'name', person: p.id }) },
           ...(has(p, 'phone') ? [] : [{ name: text.addPhone, stays: true, does: () => show({ what: 'phone', person: p.id }) }]),
           ...(p === host ? [] : [sendLink(p)]),
+          { name: text.rest, does: () => send({ t: 'rest', person: p.id, on: true }) },
           { name: has(p, 'phone') ? (has(p, 'controller') ? text.putAway : text.putKeysAway) : text.free, does: () => send({ t: 'leave', person: p.id }) },
           quit,
         ],
@@ -162,28 +178,32 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   useEffect(() => { if (dialog && !question) close(); });
   const inDialog = (press: Press, held: boolean): void => {
     if (dialog!.what === 'name') { typing.current?.press(press, held); return; }
-    const n = question!.answers.length;
+    const n = question!.answers.length, column = columnOf(question!), people = question!.people?.length, to = (next: number): void => setDialog({ ...dialog!, on: next });
+    if (press === 'choose') { answer(on); return; }
+    if (press === 'back') { answer(dialog!.what === 'remove' ? 0 : n - 1); return; }
+    if (press === 'wish') return;
+    if (people) { to(moveOn(people, on, press, held)); return; }
+    // Beside each other, and the last one is below both
+    if (column && (press === 'left' || press === 'right') && on < n - 1) { const next = on + (press === 'left' ? -column : column); if (next >= 0 && next < n - 1) to(next); return; }
     switch (press) {
-      case 'up': case 'left': setDialog({ ...dialog!, on: step(on, -1, n, held) }); return;
-      case 'down': case 'right': setDialog({ ...dialog!, on: step(on, 1, n, held) }); return;
-      case 'choose': answer(on); return;
-      case 'back': close();
+      case 'up': case 'left': to(step(on, -1, n, held)); return;
+      case 'down': case 'right': to(step(on, 1, n, held));
     }
   };
   /** The settings and other people are for the host, about themselves everybody decides. A keyboard that belongs to nobody helps. */
   const mayAnswer = (p: Member | null, source: Source): boolean => {
-    const of = dialog!.what === 'settings' || hostOnly(dialog!) ? host?.id : dialog!.person;
+    const of = 'person' in dialog! && !hostOnly(dialog!) ? dialog!.person : host?.id;
     return !company.people.length || p?.id === of || (source.from === 'keyboard' && !keyboardOf);
   };
   const pick = (id: string): void => {
     const p = company.people.find((x) => x.id === id);
-    if (p === host) { if (sits(p)) show({ what: 'me', person: id }); } else if (p) show({ what: p.here && has(p, 'phone') ? 'hand' : 'other', person: id });
+    if (p) show({ what: p === host && sits(p) && !p.rests ? 'me' : 'other', person: id });
   };
 
   const choose = (spot: Spot): void => {
     switch (spot.at) {
       case 'game': start(); return;
-      case 'side': ({ go: start, mode: change, more: () => show({ what: 'settings' }) })[spot.what](); return;
+      case 'side': ({ go: start, mode: change, more: () => show({ what: 'settings' }), who: () => showAll() })[spot.what](); return;
       case 'person': pick(spot.id);
     }
   };
@@ -201,7 +221,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       return;
     }
     // Nobody can keep the others from going on
-    if (question) { if (press === 'back' && p === host) close(); return; }
+    if (question) { if (p === host && (press === 'back' || dialog?.what === 'back')) close(); return; }
+    // What helps the host may go on: somebody has to choose, also if everybody sits out
+    if (p.rests && (source.from === 'pad' || p === keyboardOf)) { if (press === 'choose' || press === 'back' || press === 'wish') show({ what: 'back', person: p.id }); return; }
     if (p !== host) {
       switch (press) {
         case 'wish': if (now) wish(p, now.game); return;
@@ -254,7 +276,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   /** A click or a tap. The host does it, everybody else at their own computer can only wish. */
   const byHand = (does: () => void, others?: (p: Member) => void) => (): void => {
     const p = whoPressed(company, device, { from: 'mouse' });
-    if (p === host) does(); else if (p && others) others(p); else setNudge((n) => n + 1);
+    if (p?.rests && p === keyboardOf) show({ what: 'back', person: p.id }); else if (p === host) does(); else if (p && others) others(p); else setNudge((n) => n + 1);
   };
   const page = find(plan, now.game)?.page ?? 0, turn = (to: number): void => { const game = pages[to]?.[0]?.[0]; if (game) go({ game, spot: { at: 'game' } }); };
   const at = (what: Side): string => (now.spot.at === 'side' && now.spot.what === what ? 'on' : '');
@@ -284,6 +306,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
         <div key={shake} class={`lb-panel ${helps ? 'helps' : ''} ${shake ? 'shake' : ''}`} data-open={open.id}>
           <div class="lb-cover">
             <Picture game={game} />
+            {canChoose && (
+              <button type="button" tabIndex={-1} class={`lb-more lb-all ${extras.length ? '' : 'alone'} ${at('who')}`} aria-label={text.whoPlays} onClick={byHand(() => showAll())}><Sign id="people" /><span class="lb-label">{text.whoPlays}</span></button>
+            )}
             {more}
             {showWishHint && <span class="lb-hint">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'wish')} /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
             {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'back')} /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}

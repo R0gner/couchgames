@@ -389,3 +389,63 @@
   .lb-whom .lb-people { grid-template-columns: repeat(4, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .lb-panel.shake, .nudge { animation: none; } }
+
+/* ---- who plays, and who sits out ---- */
+.lb-seat.resting .figure, .lb-card.resting .figure, .lb-crew .resting .figure, .lb-resting .message-picture .figure { filter: contrast(.45) brightness(1.4) saturate(.6); }
+.lb-pause { position: absolute; z-index: 1; left: 50%; top: -.3rem; transform: translateX(-50%); display: flex; align-items: center; background: #fff; color: var(--ink); border-radius: 1.3rem; padding: .1rem .9rem; font-size: 1.75rem; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.lb-pause .lb-sign { margin-right: .4rem; }
+.many .lb-pause { top: 1.2rem; padding: .35rem; margin-left: 2.4rem; }
+.many .lb-pause b { display: none; }
+.many .lb-pause .lb-sign { margin: 0; }
+.many .lb-seat.resting .lb-has { font-size: 1.7rem; font-weight: 800; line-height: 2.1rem; }
+
+/* On the picture of the open game, next to the settings. What it is called is there once somebody is on it. */
+.lb .lb-all { right: 6.1rem; }
+.lb .lb-all.alone { right: .5rem; }
+.lb-label { display: none; position: absolute; top: 6.4rem; right: -5.6rem; padding: .2rem 1.1rem; border-radius: 1.6rem; background: var(--ink); color: #fff; font-size: 1.9rem; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+.alone .lb-label { right: 0; }
+.lb-all.on .lb-label, .lb-all:hover .lb-label { display: block; }
+.lb-all.on ~ .lb-hint:not(.me), .lb-all:hover ~ .lb-hint:not(.me) { visibility: hidden; }
+
+.lb-dialog > .wide { width: 80rem; }
+.lb-list.two { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-gap: 1.2rem 2.4rem; }
+.lb-list.two .lb-go { margin-top: 0 !important; padding: .2rem 1.6rem; font-size: 2.3rem; line-height: 1.1; }
+.lb-list.two .last { grid-column: 1 / 3; grid-row: -2 / -1; }
+.lb-cards { display: grid; grid-gap: 1.6rem; justify-content: center; }
+.lb-dialog .lb-cards { margin-top: 1.8rem; }
+.lb-card { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; background: #fff; }
+.lb .lb-card { height: 13.4rem; padding: .4rem .6rem; border-radius: 1.8rem; font-size: 2rem; line-height: 1.25; }
+.lb-card-top { display: flex; align-items: center; justify-content: center; }
+.lb-card-top i { display: flex; font-style: normal; }
+.lb-card b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-card-does { display: flex; align-items: center; white-space: nowrap; }
+.lb-card.resting { background: #ffe9b8; }
+.lb .lb-card .figure { width: 6rem; margin: 0; }
+.lb .lb-card-top .lb-sign { font-size: 2.3rem; margin-left: .7rem; }
+.lb .lb-card-does { font-size: 1.8rem; }
+.lb .lb-card-does .lb-sign { margin-right: .5rem; }
+.lb .lb-card.on { box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; position: relative; z-index: 1; }
+
+.phone .lb-cards { flex: 1 1 0; min-height: 0; margin: 10px 0 6px; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(64px, 128px); align-content: center; justify-content: stretch; grid-gap: 9px; }
+.phone .lb-card { padding: 2px 6px; border-radius: 20px; font-size: 21px; line-height: 1.15; }
+.phone .lb-card .figure { width: 42px; }
+.phone .lb-card-top .lb-sign { font-size: 22px; margin-left: 6px; }
+.phone .lb-card-does { font-size: 20px; }
+.phone .lb-card-does .lb-sign { margin-right: 6px; }
+.lb-crew.lb-both { padding: 0; }
+.lb-both > button { display: flex; align-items: center; height: 64px; padding: 0; border-radius: 32px; font: inherit; }
+.lb-both .lb-there { flex: 1 1 0; min-width: 0; padding-left: 12px; background: rgba(255, 255, 255, .55); }
+.lb-both .lb-there > span { display: flex; min-width: 0; }
+.lb-both .lb-there > span > span { flex: none; width: 38px; margin-right: 5px; }
+.lb-both .lb-there .figure { margin: 0; }
+.lb-both .lb-there > span > span:nth-last-child(n + 5), .lb-both .lb-there > span > span:nth-last-child(n + 5) ~ span { margin-right: -14px; }
+.lb-both .lb-ask { flex: none; padding: 0 16px 0 14px; }
+/* About me, everything beside each other */
+.lb-me { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
+.lb-me .button { min-height: 64px; padding: 4px 6px; font-size: 20px; }
+@media (orientation: portrait) and (max-height: 640px) { .lb-me .button { box-shadow: 0 3px 0 rgba(55, 18, 63, .18); } .lb-me .button.quiet { box-shadow: none; } }
+@media (orientation: landscape) and (max-height: 480px) {
+  .lb-me { grid-template-columns: repeat(3, 1fr); }
+  .phone .lb-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lb-lead .lb-both .lb-there { padding: 0 12px; }
+}

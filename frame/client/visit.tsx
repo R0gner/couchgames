@@ -41,8 +41,8 @@ const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' || vi
 function useNewcomers(session: LobbyView, send: (m: ClientMessage) => void): void {
   const { screen, visit, held } = session, takes = !!screen && !!list.find((g) => g.description.id === visit!.game)?.description.modes[visit!.mode]?.inputs.includes('controller');
   const taken = useRef<number[]>([]);
-  // Whoever was gone when it began has their controller, but no place in the game yet
-  taken.current = Object.entries(held).filter(([who]) => visit!.people.includes(who)).flatMap(([, h]) => h).flatMap((h) => (h.with === 'controller' && h.screen === screen ? h.pad : []));
+  // Whoever was gone when it began has their controller, but no place in the game yet. Whoever sits out does not come in by a button.
+  taken.current = Object.entries(held).filter(([who]) => visit!.people.includes(who) || session.resting.includes(who)).flatMap(([, h]) => h).flatMap((h) => (h.with === 'controller' && h.screen === screen ? h.pad : []));
   useEffect(() => (takes ? watchPads(({ pad }) => { if (!taken.current.includes(pad)) sit(pad, send); }) : undefined), [takes]);
 }
 

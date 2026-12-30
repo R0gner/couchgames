@@ -92,12 +92,7 @@ export const text: typeof de.text = {
   morePages: (n) => (n === 1 ? '1 more game' : `${n} more games`),
   page: (n, of) => `${n} of ${of}`,
 
-  handOver: (name) => `Shall ${name} choose?`,
-  handOverMeans: (name) => `From then on only ${name} chooses the games.`,
-  yes: (name) => `Yes, ${name}`,
   no: 'No',
-  someoneElse: 'Somebody else shall choose',
-  whoChooses: 'Who shall choose?',
 
   first: {
     title: 'Who is playing?',
@@ -128,4 +123,21 @@ export const text: typeof de.text = {
   looks: (host) => (host.length > 6 ? 'looks' : `${host} looks`),
   yourWish: 'Your wish',
   myselfShort: 'About me',
+
+  whoPlays: 'Who is playing?',
+  plays: 'is playing',
+  pauses: 'takes a break',
+  pause: 'Break',
+  rest: 'Take a break',
+  comeBack: 'Join in again',
+  letRest: (name) => `${name} takes a break`,
+  playsAgain: (name) => `${name} joins in again`,
+  isResting: (name) => `${name} is taking a break`,
+  youRest: 'You are taking a break',
+  youRestMeans: (host) => `Your seat stays yours. ${host} chooses the games.`,
+  allRest: 'Your seat stays yours.',
+  remove: 'Remove',
+  removeAsk: (name) => `Remove ${name}?`,
+  removeMeans: 'The seat will be free. They can still join in again later.',
+  yesRemove: 'Yes, remove',
 };

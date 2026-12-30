@@ -98,12 +98,7 @@ export const text = {
   morePages: (n: number) => (n === 1 ? 'Noch 1 Spiel' : `Weitere ${n} Spiele`),
   page: (n: number, of: number) => `${n} von ${of}`,
 
-  handOver: (name: string) => `Soll ${name} aussuchen?`,
-  handOverMeans: (name: string) => `Danach sucht nur noch ${name} die Spiele aus.`,
-  yes: (name: string) => `Ja, ${name}`,
   no: 'Nein',
-  someoneElse: 'Jemand anders soll aussuchen',
-  whoChooses: 'Wer soll aussuchen?',
 
   first: {
     title: 'Wer spielt mit?',
@@ -138,4 +133,23 @@ export const text = {
   looks: (host: string) => (host.length > 6 ? 'schaut' : `${host} schaut`),
   yourWish: 'Dein Wunsch',
   myselfShort: 'Über mich',
+
+  /** Who plays, and who sits out for a while */
+  whoPlays: 'Wer spielt mit?',
+  plays: 'spielt mit',
+  pauses: 'macht Pause',
+  /** On the sofa, next to a cup */
+  pause: 'Pause',
+  rest: 'Pause machen',
+  comeBack: 'Wieder mitspielen',
+  letRest: (name: string) => `${name} macht Pause`,
+  playsAgain: (name: string) => `${name} spielt wieder mit`,
+  isResting: (name: string) => `${name} macht gerade Pause`,
+  youRest: 'Du machst Pause',
+  youRestMeans: (host: string) => `Dein Platz bleibt dir. ${host} sucht die Spiele aus.`,
+  allRest: 'Dein Platz bleibt dir.',
+  remove: 'Entfernen',
+  removeAsk: (name: string) => `${name} entfernen?`,
+  removeMeans: 'Der Platz wird frei. Später wieder mitspielen geht trotzdem.',
+  yesRemove: 'Ja, entfernen',
 };
