@@ -5,22 +5,35 @@
 .ready-choices b { font-size: 22px; }
 .ready-choices u { font-size: 20px; margin-left: 12px; text-underline-offset: 4px; }
 
-.phone.several { grid-template-rows: auto minmax(0, 1fr) auto; grid-gap: 10px; text-align: center; }
-.phone.several h1 { font-size: 25px; }
-.several-all { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); height: 100%; max-height: 560px; align-self: center; grid-gap: 8px; width: 100%; max-width: 520px; margin: 0 auto; }
-.several-all > button:not(.button) { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 8px; border-radius: 26px; background: rgba(255, 255, 255, .3); font-size: 20px; font-weight: 700; line-height: 1.08; text-align: center; }
-.several-all > .on:not(.button) { background: #fff; box-shadow: 0 4px 0 rgba(55, 18, 63, .18); }
-.several-all svg { position: absolute; top: 8px; right: 8px; width: 30px; }
-.several-all img { flex: 0 1 84px; width: 60%; min-height: 0; margin-bottom: 6px; object-fit: contain; }
-.several-all [aria-pressed='false'] img { opacity: .4; }
+.phone.several { grid-template-rows: auto minmax(0, 1fr) auto; grid-gap: 10px; }
+.phone.several h1 { font-size: 25px; text-align: center; }
 .phone.several > .button { width: 100%; max-width: 520px; min-height: 64px; margin: 0 auto; }
+.several-all { width: 100%; max-width: 520px; max-height: 100%; margin: 0 auto; padding-bottom: 4px; align-self: center; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.several-all::-webkit-scrollbar { display: none; }
+.several-all.more-below { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent 100%); }
+.several-all.more-above { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px); mask-image: linear-gradient(to bottom, transparent 0, #000 24px); }
+.several-all.more-above.more-below { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+.several-group + .several-group { margin-top: 7px; }
+.several-group.open { padding: 0 0 8px; border-radius: 24px; background: rgba(255, 255, 255, .35); }
+.several-head { display: flex; }
+.several-one { flex: 1 1 0; min-width: 0; width: 100%; min-height: 64px; display: flex; align-items: center; padding: 4px 8px; border-radius: 24px; background: rgba(255, 255, 255, .3); font-size: 20px; font-weight: 700; line-height: 1.08; text-align: left; }
+.several-one.on { background: #fff; box-shadow: 0 3px 0 rgba(55, 18, 63, .18); }
+.several-tick { flex: 0 0 auto; width: 32px; margin-right: 8px; }
+.several-one img { flex: 0 0 auto; width: 48px; height: 42px; margin-right: 8px; object-fit: contain; }
+.several-one[aria-pressed='false'] img { opacity: .4; }
+.several-open { flex: 0 0 auto; width: 78px; min-height: 64px; margin-left: 5px; padding: 4px 0; border-radius: 24px; background: rgba(255, 255, 255, .6); font-size: 20px; font-weight: 700; line-height: 1.1; }
+.several-fold { width: 24px; margin: 5px auto 0; }
+.open .several-fold { transform: rotate(180deg); }
+.several-parts { padding: 0 8px 0 24px; }
+.several-parts > div { margin-top: 7px; }
 
 @media (orientation: landscape) and (max-height: 480px) {
   .ready { max-width: 780px; grid-template-columns: 1fr 1.15fr; grid-gap: 8px 22px; align-items: center; }
   .ready-choices { grid-column: 2; grid-row: 1 / 4; margin: 0; }
   .ready-options { max-width: 620px; grid-template-columns: 1fr 1fr; }
   .ready-options h1 { grid-column: 1 / 3; }
-  .several-all { grid-template-columns: repeat(3, 1fr); max-width: 860px; }
-  .several-all > button:not(.button) { flex-direction: row; justify-content: flex-start; padding: 4px 40px 4px 10px; text-align: left; }
-  .several-all img { flex: 0 0 auto; width: 30%; max-height: 90%; margin: 0 8px 0 0; }
+  .phone.several { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.9fr); grid-gap: 10px 16px; }
+  .phone.several h1 { align-self: center; }
+  .phone.several > .button { grid-row: 2; align-self: end; }
+  .several-all { grid-column: 2; grid-row: 1 / 3; }
 }

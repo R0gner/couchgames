@@ -148,7 +148,7 @@ test('Wer flunkert? and Schlaumeier: every device in its language, and the keybo
     await expect(ute.frame().getByText('Maximiliane1 sucht aus')).toBeVisible();
     await looksRight(max.page, `${game} menu`);
     await looksRight(ute.page, `${game} menu, waiting`);
-    if (game === 'bluff') await unhurried(max.frame() as unknown as Page);
+    await unhurried(max.frame() as unknown as Page);
     await tap(max, 'Let’s go');
     await tap(max, 'Got it');
     if (game === 'guess') await Promise.all([max, ute].map((d) => asked(d.frame() as unknown as Page)));

@@ -211,16 +211,8 @@ function questionView(s: State, ctx: Context, forTv: boolean): QuestionView | nu
 /** Kinds that are made up by chance */
 export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random, ctx.language), seconds: secondsMaker(ctx.random, ctx.language), draw: drawMaker(ctx.random, ctx.language) });
 
-/** The six groups the host can switch on and off. Everything there is to hear is one, for whoever has no sound. */
-const CHOSEN_AS: Readonly<Record<Sort, string>> = {
-  number: 'numbers', year: 'numbers', then: 'numbers', clues: 'numbers', order: 'numbers', photo: 'places', town: 'places', riddle: 'places', country: 'places',
-  sound: 'sounds', music: 'sounds', speech: 'sounds', anthem: 'sounds', age: 'people', who: 'people', close: 'people', word: 'words', draw: 'extras', amount: 'extras', seconds: 'extras',
-};
-/** What the host has switched on, groups or single kinds. Empty, which means all, if it makes no sense. */
-const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
-  const on = Array.isArray(kinds) ? kinds : [];
-  return new Set((Object.keys(PLAN) as Sort[]).filter((sort) => on.includes(CHOSEN_AS[sort]) || on.includes(sort)));
-};
+/** The kinds the host has switched on. Empty, which means all, if it makes no sense. How they are grouped is only a matter of the list (games/texts). */
+const sortsOf = (kinds: unknown): ReadonlySet<Sort> => new Set((Object.keys(PLAN) as Sort[]).filter((sort) => Array.isArray(kinds) && kinds.includes(sort)));
 
 const ranks = (s: State, id: PlayerId, ctx: Context) => 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[id] ?? 0)).length;
 

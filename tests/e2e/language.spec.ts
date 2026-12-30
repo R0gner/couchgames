@@ -56,13 +56,15 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
     await expect(host.getByText('The questions are still in German.')).toBeVisible();
     await looksRight(host, 'ready');
     await shot(host, `en-${what}-ready`);
-    for (const choice of ['questions', 'time limit']) {
+    for (const choice of ['questions', '60 seconds']) {
       await host.locator('.ready-choices button', { hasText: choice }).tap();
       await looksRight(host, choice);
       await host.locator('.ready-options button').first().tap();
     }
     await host.locator('.ready-choices button', { hasText: 'All kinds' }).tap();
     await looksRight(host, 'kinds');
+    for (const group of await host.locator('.several-open').all()) await group.tap();
+    await looksRight(host, 'all kinds, folded out');
     await shot(host, `en-${what}-kinds`);
     await host.getByRole('button', { name: 'Done' }).tap();
     await host.getByRole('button', { name: 'Let’s go' }).tap();

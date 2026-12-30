@@ -40,6 +40,8 @@ export const text = {
   back: 'Zurück',
   done: 'Fertig',
   oneStays: 'Etwas muss an bleiben',
+  /** How many in a group are switched on */
+  someOf: (on: number, of: number) => `${on} von ${of}`,
   needs: (n: number) => `erst ab ${n} Personen`,
   waitFor: (name: string) => `${name} startet gleich das Spiel.`,
   nothingToDo: 'Du musst gerade nichts tun.',
