@@ -15,8 +15,8 @@ import { Count, Stage, pageOf, ratioOf } from './stage';
 type Props = ScreenProps<ScreenView>;
 
 export const byTotal = (players: readonly Seat[], view: ScreenView): Seat[] => players.slice().sort((a, b) => (view.total[b.id] ?? 0) - (view.total[a.id] ?? 0));
-/** The most points of this round. null: not known yet, or nobody has any. */
-export const bestOf = (drawn: readonly Drawn[]): number | null => Math.max(0, ...drawn.map((d) => d.points ?? 0)) || null;
+/** The most points of this round. null: not known yet, nobody has any, or there is nothing to compare it with. */
+export const bestOf = (drawn: readonly Drawn[]): number | null => (drawn.length > 1 && Math.max(0, ...drawn.map((d) => d.points ?? 0))) || null;
 
 /** Names with their points, no line ends between the two */
 export const standings = (players: readonly { name: string; points: number }[]): string => players.map((p) => `${p.name} ${formatNumber(p.points)}`.replace(/ /g, '\u00a0')).join(', ');
@@ -114,7 +114,7 @@ function Show({ session, view }: Props) {
       <Backdrop />
       <header><p>{title()}</p><h1>{view.text}</h1></header>
       <main>
-        <div class="fm-original" style={{ '--flat': flat }}>
+        <div class={`fm-original ${solution?.fact ? '' : 'plain'}`} style={{ '--flat': flat }}>
           {solution && <div class="fm-card"><Stage paints={paints} paper={paper} solution={solution} /></div>}
           {step === 3 && solution?.fact && <p>{solution.fact}</p>}
         </div>

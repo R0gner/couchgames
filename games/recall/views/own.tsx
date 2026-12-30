@@ -98,8 +98,9 @@ function Wall(props: Props) {
   // The original hangs among them if that does not make the others too small
   const more = step > 0 && hang(items.length + 1, width, height, flat).size >= LEAST ? 1 : 0, { size, columns } = hang(items.length + more, width, height, flat), plate = Math.min(Math.max(size, PLATE), Math.floor(width / columns) - GAP);
   const least = items.length > 1 ? heightFor(items.length, width, room < 1 ? GOOD : LEAST, flat) : 180, title = (): string => { if (step === 0) return session.players.length > 1 ? text.yours : text.own.yours; return items.length ? '' : text.nobody; };
+  // Until they have found their new size they must not count as too high, so they have a box around them
   const cards = (
-    <div class="fm-cards" style={{ width: `${columns * (plate + GAP)}px`, '--size': `${size}px`, '--plate': `${plate}px`, '--gap': `${GAP / 2}px` }}>
+    <div class="fm-box"><div class="fm-cards" style={{ width: `${columns * (plate + GAP)}px`, '--size': `${size}px`, '--plate': `${plate}px`, '--gap': `${GAP / 2}px` }}>
       {more > 0 && <figure class="original"><div class="fm-card"><Stage paints={paints} paper={paper} solution={solution} /></div><figcaption><Name of={text.original} /></figcaption></figure>}
       {size > 0 && items.map((d, i) => (
         <figure key={d.id} class={best !== null && d.points === best ? 'best' : ''} data-player={d.seat.name} style={{ '--delay': `${150 + i * 130}ms` }}>
@@ -108,7 +109,7 @@ function Wall(props: Props) {
           <figcaption style={{ background: COLORS[d.seat.color] }}><Name of={d.name} /></figcaption>
         </figure>
       ))}
-    </div>
+    </div></div>
   );
   const middle = (): ComponentChildren => {
     if (!items.length) return <Compared view={view} drawn={null} />;

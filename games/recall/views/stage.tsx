@@ -85,21 +85,21 @@ export function useSize(): { box: { current: HTMLDivElement | null }; width: num
   return { box, ...size };
 }
 
-/** The line below a small picture, what lies between two of them, and as wide as its words are */
-const LINE = 28, GAP = 10, WORDS = 112;
-/** The widths of the large picture and of the two small ones, beside it or below it, whatever makes the large one larger. flat: height to width. */
+/** The line below a small picture, what lies between two of them, as wide as its words are, and room for the shadow */
+const LINE = 28, GAP = 10, WORDS = 112, EDGE = 6;
+/** The widths of the large picture and of the two small ones, beside it or below it, whatever makes them larger. flat: height to width. */
 function sizes(width: number, height: number, flat: number): { below: boolean; large: number; small: number } {
   const tall = height / flat, stacked = (large: number): number => Math.min(large / 2, Math.max(40, (large * flat - 2 * LINE - GAP) / 2 / flat));
   let beside = Math.min(tall, width - WORDS - GAP);
   while (beside > 0 && beside + GAP + Math.max(WORDS, stacked(beside)) > width) beside -= 2;
   const below = Math.min(width, (height - GAP - LINE) / flat / 1.5);
-  if (below > beside) return { below: true, large: Math.floor(below), small: Math.floor((below - GAP) / 2) };
+  if (1.5 * below > beside + stacked(beside)) return { below: true, large: Math.floor(below), small: Math.floor((below - GAP) / 2) };
   return { below: false, large: Math.floor(beside), small: Math.floor(stacked(beside)) };
 }
 
 /** The original on top of what somebody has drawn, and both apart from each other beside it. Without a drawing only the original. moving: it lies down now. */
 export function Compared({ view, drawn, moving = false }: { view: Pick<PhoneView, 'paints' | 'paper' | 'solution'>; drawn: Pick<Drawn, 'ops' | 'lay'> | null; moving?: boolean }) {
-  const { paints, paper, solution } = view, all = { paints, paper }, flat = ratioOf(paper), [there, setThere] = useState(!moving), { box, width, height } = useSize();
+  const { paints, paper, solution } = view, all = { paints, paper }, flat = ratioOf(paper), [there, setThere] = useState(!moving), { box, ...room } = useSize(), width = room.width - 2 * EDGE, height = room.height - 2 * EDGE;
   useEffect(() => { const timer = window.setTimeout(() => setThere(true), 60); return () => window.clearTimeout(timer); }, []);
   const { below, large, small } = drawn ? sizes(width, height, flat) : { below: false, large: Math.min(width, height / flat), small: 0 }, wide = (n: number) => ({ width: `${n}px` });
   return (

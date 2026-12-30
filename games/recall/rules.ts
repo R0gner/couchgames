@@ -80,7 +80,7 @@ export interface PhoneView extends Both {
   skip: boolean;
   next: boolean;
   /** Once all of it is there */
-  result: { ops: Op[]; points: number; lay: Lay; best: boolean } | null;
+  result: { ops: Op[]; points: number; lay: Lay; /** Of several */ best: boolean } | null;
   total: number;
   rank: number;
 }
@@ -331,7 +331,7 @@ export const recall: Game<State, ScreenView, PhoneView> = {
       mine: drawing && s.asked.includes(player) ? ops ?? [] : null, got: drawing ? s.got[player] ?? 0 : 0, done, passed: done && !ops?.length,
       waiting: awaited(s, ctx).map((p) => p.id),
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),
-      result: worth ? { ops: ops!, ...worth, best: worth.points > 0 && drawnBy(s, ctx).every((id) => s.worth[id]!.points <= worth.points) } : null,
+      result: worth ? { ops: ops!, ...worth, best: worth.points > 0 && drawnBy(s, ctx).length > 1 && drawnBy(s, ctx).every((id) => s.worth[id]!.points <= worth.points) } : null,
       total: s.total[player] ?? 0, rank: 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[player] ?? 0)).length,
     };
   },

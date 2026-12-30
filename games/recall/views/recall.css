@@ -47,7 +47,7 @@
 }
 
 /* How large they are says stage.tsx: as large as there is room */
-.fm-compared { position: relative; min-width: 0; min-height: 0; }
+.fm-compared { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .fm-compared > div { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
 .fm-compared > .below { flex-direction: column; }
 .fm-compared .fm-card { flex: none; margin: 0 auto; }
@@ -115,8 +115,10 @@
 .fm-show header h1 { font-size: 3.3rem; line-height: 3.8rem; white-space: nowrap; padding-left: .6rem; }
 .fm-original { position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 29rem; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: transform 1s cubic-bezier(.5, 0, .2, 1); }
 .fm-original .fm-card { flex: none; width: min(29rem, calc(24rem / var(--flat))); animation: fm-pop .7s cubic-bezier(.3, 1.4, .5, 1) both; }
+.fm-original.plain .fm-card { width: min(29rem, calc(37rem / var(--flat))); }
 .fm-original p { width: 100%; margin-top: 1rem; font-size: 1.9rem; line-height: 1.22; font-weight: 600; animation: fm-appear .6s both; }
 .step-1 .fm-original { transform: translateX(33.5rem) scale(1.55); }
+.step-1 .fm-original.plain { transform: translateX(33.5rem) scale(1.3); }
 /* Nobody has drawn it: the original stays in the middle, and what there is to tell stands beside it */
 .none .fm-original { width: 96rem; transform: none; flex-direction: row; }
 .none .fm-original .fm-card { width: min(56rem, calc(37rem / var(--flat))); }

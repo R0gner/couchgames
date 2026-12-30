@@ -300,7 +300,8 @@ test('one person alone', () => {
   t.begin();
   t.all();
   t.until(3);
-  expect(t.phone('A')).toMatchObject({ rank: 1, next: true });
+  // The only drawing is not the best one of anything
+  expect(t.phone('A')).toMatchObject({ rank: 1, next: true, result: { best: false } });
 });
 
 test('the choice of the host', () => {
