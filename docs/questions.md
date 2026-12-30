@@ -28,6 +28,7 @@ When the answer is there, everybody looks at the screen once more and wants to k
 | Sayings, songs, films (`word`) | Where it comes from: what it once meant, who said it, what happened to it |
 | `order` | The one thing that was not where everybody had thought it would be, and why |
 | `close` | Why it looks like that from near, or something about the thing |
+| `draw`, `amount`, `seconds` | About the thing, or about the task: how sheep are really counted, what makes time go faster. One for each shape and scene, a handful for the seconds, in the language files of the kind (`texts/de.ts`), the source as a comment beside the German one. |
 
 Nothing is made up for it: if nobody knows when or where a photo was taken, the sentence says something else.
 

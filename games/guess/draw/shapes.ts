@@ -32,8 +32,8 @@ export const shapePath = (name: string): string => (isShape(name) ? SHAPES[name]
 
 /** All of them, with the question in this language */
 export const drawingsIn = (language: Language): DrawQuestion[] => {
-  const { drawText, shapeNames } = textsIn[language];
-  return shapeList.map((shape) => ({ kind: 'draw', id: `draw-${shape}`, text: drawText.question(shapeNames[shape]), shape }));
+  const { drawText, shapeFacts, shapeNames } = textsIn[language];
+  return shapeList.map((shape) => ({ kind: 'draw', id: `draw-${shape}`, text: drawText.question(shapeNames[shape]), shape, fact: shapeFacts[shape] }));
 };
 export const drawings = drawingsIn('de');
 
