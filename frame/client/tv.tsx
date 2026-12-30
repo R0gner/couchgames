@@ -9,11 +9,12 @@ import { useDirections } from './buttons';
 import { useCast, useFull } from './cast';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
+import { QuietCode, useCode } from './latecode';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
 import { iAm, useMyself } from './myself';
 
-const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
+export const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
 
 /** Large round shapes behind everything */
 export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
@@ -60,8 +61,8 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
   );
 }
 
-/** Where to go for whoever comes in the middle of a game */
-export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{plate ? '' : `${text.joinLate}: `}{address()}</span><b>{code}</b></div>;
+/** Where to go for whoever comes in the middle of a game, on a page of the lobby. Over a game it is QuietCode. */
+export const Late = ({ code }: { code: string }) => <div class="late"><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
 export function StartTv({ account, busy, invited, onNew, onFar, onPhone, onLanguage }: { account?: ComponentChildren; busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   useDirections('.start', '.start-main .button');
@@ -135,13 +136,13 @@ function Lobby({ session, sleepy, onLanguage }: { session: SessionView; sleepy: 
 }
 
 export function Tv({ session, view, sleepy, onLanguage }: { session: LobbyView; view: unknown; sleepy: boolean; onLanguage(): void }) {
-  const game = useGame(session.game);
+  const game = useGame(session.game), { hidden, toggle } = useCode(!!session.game);
   if (!session.game) return <Lobby session={session} sleepy={sleepy} onLanguage={onLanguage} />;
   if (!game || !view) return <div class="screen"><Backdrop /></div>;
   return (
     <>
       <game.Screen session={session} view={view} />
-      <Late code={session.code} />
+      {!hidden && <QuietCode code={session.code} onHide={toggle} />}
     </>
   );
 }

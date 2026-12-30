@@ -15,6 +15,8 @@ export interface FrameHandlers {
   /** who: they have been asked already */
   leave(who?: Leaving): void;
   result(result: Result): void;
+  /** The key for the code was pressed in the game */
+  code(): void;
   /** Nothing has been heard for too long. It may only be slow, so this can end again. */
   stuck(yes: boolean): void;
 }
@@ -57,6 +59,7 @@ export class GameFrame {
         break;
       case 'result': this.on.result(message); break;
       case 'leave': this.on.leave(message.who); break;
+      case 'code': this.on.code(); break;
       case 'pong': break;
     }
     this.waited = 0;

@@ -13,6 +13,9 @@ export const text = {
   plug: 'Bitte das Ladekabel anschließen, sonst geht der Bildschirm aus.',
   hostStarts: (name: string) => `${name} startet am Handy, sobald alle da sind`,
   joinLate: 'Mitspielen',
+  hideCode: 'Code ausblenden',
+  showCode: 'Code einblenden',
+  codeKey: 'Oder Taste H',
   evening: 'Punkte heute',
 
   enterCode: 'Welcher Code steht auf dem Fernseher?',

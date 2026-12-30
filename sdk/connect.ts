@@ -1,5 +1,6 @@
 /** The side of the game: finds the lobby, and is told what happens there. */
 import { CONTRACT, fromLobby, problemsOfResult, type GameMessage, type Group, type Leaving, type LobbyMessage, type Result, type Seat, type Sent, type Start } from './contract';
+import { isCodeKey } from './frame';
 
 /** Where the real lobby is. No other page is listened to, except on the computer of whoever writes a game. */
 export const LOBBIES: readonly string[] = ['https://couchgames.maxkroner.de'];
@@ -38,6 +39,8 @@ export interface ConnectOptions {
 export interface Page {
   readonly parent: unknown;
   readonly location: { readonly hostname: string };
+  /** For the one key that belongs to the lobby. Without it that key does nothing in the game. */
+  readonly document?: { addEventListener(type: 'keydown', listener: (e: KeyboardEvent) => void, capture: boolean): void };
   addEventListener(type: 'message', listener: (e: MessageEvent) => void): void;
   removeEventListener(type: 'message', listener: (e: MessageEvent) => void): void;
 }
@@ -107,6 +110,8 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
         origin = e.origin;
         first = message;
         ({ group, seats } = message);
+        // Keys only reach the page that has the focus, and that is the game. First of all, whatever the game does with its keys.
+        page.document?.addEventListener('keydown', (key) => { if (isCodeKey(key)) send({ t: 'code' }); }, true);
         resolve(lobby(message));
         return;
       }

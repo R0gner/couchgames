@@ -181,6 +181,8 @@ export type GameMessage =
   | ({ t: 'result' } & Result)
   /** Whoever is at this device wants back to the lobby. who: the game has asked them already. Left out, or unknown here: the lobby asks. */
   | { t: 'leave'; who?: Leaving }
+  /** The key that hides the code of the lobby was pressed in the game, or brings it back. connect() sends it. */
+  | { t: 'code' }
   /** Answer to ping. connect() sends it. */
   | { t: 'pong' };
 
@@ -296,6 +298,7 @@ const FROM_GAME: { [T in GameMessage['t']]: (v: Fields) => Extract<GameMessage, 
     return { t: 'result', match, together, rounds, points: { ...points }, winners: winners.slice() };
   },
   leave: (v) => (isOne(v.who, LEAVING) ? { t: 'leave', who: v.who } : { t: 'leave' }),
+  code: () => ({ t: 'code' }),
   pong: () => ({ t: 'pong' }),
 };
 

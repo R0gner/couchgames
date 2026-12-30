@@ -11,7 +11,7 @@ h1, h2, p { margin: 0; }
 .sheet h1 { font-size: 30px; }
 .sheet button { min-width: 240px; min-height: 64px; }
 /* As much room as the real lobby takes for its code */
-.late { position: fixed; top: 0; right: 0; width: 25%; height: 9%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .85); border-radius: 0 0 0 12px; font-weight: 700; font-size: 3.2vh; pointer-events: none; }
+.late { position: fixed; top: 0; right: 0; width: 12%; height: 7%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .85); border-radius: 0 0 0 12px; font-weight: 700; font-size: 2.7vh; pointer-events: none; }
 
 .desk { display: grid; grid-template-columns: 370px 1fr; background: #ece4d2; }
 .desk aside { overflow-y: auto; height: 100vh; padding: 16px; background: #fffaf0; display: flex; flex-direction: column; gap: 18px; }

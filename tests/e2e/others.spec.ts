@@ -76,21 +76,66 @@ for (const locale of ['de-DE', 'en-GB']) test(`the code over a game stays in the
   await phones[0]!.getByRole('button', { name: /^(Los geht|Let’s go)/ }).tap();
   await inGame(tv);
   await expect(tv.locator('html')).toHaveAttribute('lang', locale.slice(0, 2));
-  await expect(tv.locator('.late')).toHaveText(`127.0.0.1:${new URL(tv.url()).port}${code}`);
-  // The real address, and the widest code there can be
-  await tv.evaluate(() => { document.querySelector('.late span')!.textContent = 'couchgames.maxkroner.de'; document.querySelector('.late b')!.textContent = 'WWWW'; });
+  await expect(tv.locator('.late')).toHaveText(code);
+  // The widest code there can be
+  await tv.evaluate(() => { document.querySelector('.late')!.textContent = 'WWWW'; });
   for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080]] as const) {
     await tv.setViewportSize({ width, height });
-    const { left, right, bottom, size } = await tv.evaluate(() => { const r = document.querySelector('.late')!.getBoundingClientRect(); return { left: r.left / innerWidth, right: r.right / innerWidth, bottom: r.bottom / innerHeight, size: parseFloat(getComputedStyle(document.querySelector('.late b')!).fontSize) / innerHeight }; }), what = `${width} x ${height}`;
+    const { left, right, bottom, size } = await tv.evaluate(() => { const r = document.querySelector('.late')!.getBoundingClientRect(); return { left: r.left / innerWidth, right: r.right / innerWidth, bottom: r.bottom / innerHeight, size: parseFloat(getComputedStyle(document.querySelector('.late')!).fontSize) / innerHeight }; }), what = `${width} x ${height}`;
     console.log(what, JSON.stringify({ left, right, bottom, size }));
-    // docs/platform.md: the last quarter of the width, down to 9 % of the height
-    expect(left, what).toBeGreaterThanOrEqual(0.75);
+    // docs/platform.md: the last 12 % of the width, down to 7 % of the height
+    expect(left, what).toBeGreaterThanOrEqual(0.88);
     expect(right, what).toBeLessThanOrEqual(1);
-    expect(bottom, what).toBeLessThanOrEqual(0.09);
+    expect(bottom, what).toBeLessThanOrEqual(0.07);
     // And it can still be read from the couch
-    expect(size, what).toBeGreaterThanOrEqual(0.03);
+    expect(size, what).toBeGreaterThanOrEqual(0.025);
   }
-  await shot(tv, `others-plate-${locale}`);
+  await shot(tv, `others-code-${locale}`);
+});
+
+test('the code over a game can be hidden and brought back: by key, by click and in the menu, and the device remembers it', async ({ browser }) => {
+  const { page: tv, press } = await withPads(browser, 2);
+  await tv.goto('/#play=mygame');
+  const lobbyCode = tv.locator('.lb-code');
+  await expect(lobbyCode).toBeVisible();
+  const code = (await lobbyCode.textContent())!;
+  for (const pad of [0, 1]) {
+    await press('choose', pad);
+    await expect(tv.locator('.lb-seat')).toHaveCount(pad + 1);
+    await press('choose', pad);
+    await expect(tv.locator('.lb-seat.choosing')).toHaveCount(0);
+  }
+  await open(tv);
+  await press('choose');
+  await inGame(tv);
+  const late = tv.locator('.late'), first = inside(tv).locator('button').first();
+  await expect(first).toBeFocused();
+  await expect(late).toHaveText(code);
+  await looksRight(tv, 'the code over a game');
+  // The frame has the focus, so the game gets the key and passes it on
+  await tv.keyboard.press('h');
+  await expect(late).toHaveCount(0);
+  await tv.keyboard.press('h');
+  await expect(late).toBeVisible();
+  // The keys still belong to the game after a click
+  await late.click();
+  await expect(late).toHaveCount(0);
+  await expect(tv.locator('iframe')).toBeFocused();
+  await tv.reload();
+  await inGame(tv);
+  await expect(first).toBeFocused();
+  await expect(late).toHaveCount(0);
+  await press('back');
+  await expect(tv.locator('.code-card b')).toHaveText(code);
+  await expect(tv.locator('.code-card .qr')).toHaveAttribute('data-address', new RegExp(`#${code}$`));
+  await looksRight(tv, 'the menu of the lobby');
+  await shot(tv, 'others-menu-code');
+  await press('up');
+  await expect(tv.getByRole('button', { name: 'Code einblenden', exact: true })).toBeFocused();
+  await press('choose');
+  await expect(tv.getByRole('button', { name: 'Code ausblenden', exact: true })).toBeFocused();
+  await press('back');
+  await expect(late).toBeVisible();
 });
 
 for (const slow of [false, true]) test(`whoever holds a direction for a second does not jump back to the first answer${slow ? ', with pictures that take 0.35 s' : ''}`, async ({ browser }) => {
@@ -108,7 +153,7 @@ for (const slow of [false, true]) test(`whoever holds a direction for a second d
   await inGame(tv);
   await expect(inside(tv).locator('button').first()).toBeFocused();
   await press('back');
-  const goOn = tv.getByRole('button', { name: 'Weiterspielen' }), stop = tv.getByRole('button', { name: 'Ja, aufhören' });
+  const goOn = tv.getByRole('button', { name: 'Weiterspielen' }), stop = tv.getByRole('button', { name: 'Ja, aufhören' }), last = tv.getByRole('button', { name: 'Code ausblenden', exact: true });
   await expect(goOn).toBeFocused();
   if (slow) await tv.evaluate(() => { window.requestAnimationFrame = (does) => window.setTimeout(() => does(performance.now()), 350); });
   // The cross, the stick and the key: away from the first answer and back again, a second each. Between them it is let go.
@@ -117,11 +162,13 @@ for (const slow of [false, true]) test(`whoever holds a direction for a second d
   const key = (name: string) => async (on: boolean) => { if (!on) { await tv.keyboard.up(name); return; } for (let i = 0; i < 4; i++) await tv.keyboard.down(name); };
   for (const [down, up] of [[set(13, 0), set(12, 0)], [set(0, 1), set(0, -1)], [key('ArrowDown'), key('ArrowUp')]] as const) {
     await hold(down);
-    await expect(stop).toBeFocused();
+    await expect(last).toBeFocused();
     await hold(up);
     await expect(goOn).toBeFocused();
   }
-  // A new press at the end goes around
+  // A new press at the end goes around: past the code, to the last answer
+  await press('up');
+  await expect(last).toBeFocused();
   await press('up');
   await expect(stop).toBeFocused();
   await press('choose');

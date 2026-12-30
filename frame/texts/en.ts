@@ -15,6 +15,9 @@ export const text: typeof german = {
   plug: 'Please plug in the charger, or the screen will turn off.',
   hostStarts: (name: string) => `${name} starts on the phone once everybody is here`,
   joinLate: 'Join in',
+  hideCode: 'Hide the code',
+  showCode: 'Show the code',
+  codeKey: 'Or press H',
   evening: 'Points today',
 
   enterCode: 'What code is on the TV?',

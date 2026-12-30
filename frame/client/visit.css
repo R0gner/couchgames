@@ -12,3 +12,11 @@
 @keyframes curtain-in { from { opacity: 0; } }
 /* The way in is on the right, the question in the middle, the people below. What a game has in this corner can wait: this goes with the first click. */
 .sound-offer { position: fixed; z-index: 5; left: 1.8rem; top: 1.4rem; min-height: 3.6rem; padding: .4rem 1.8rem; border-radius: 1.8rem; background: var(--ink); color: #fff; font-size: 1.7rem; font-weight: 700; }
+/* Beside the question: how somebody else comes in */
+.asking.with-code { grid-template-columns: 1fr 36rem; padding: 0 4rem; }
+.code-card { position: relative; width: 34rem; padding: 2rem; border-radius: 2.4rem; background: rgba(255, 255, 255, .6); text-align: center; }
+.code-card .qr { width: 18rem; height: 18rem; margin: 0 auto 1rem; border-radius: 1.4rem; }
+.code-card p { font-size: 2rem; font-weight: 700; white-space: nowrap; }
+.code-card b { display: block; font-size: 5.4rem; line-height: 1.15; letter-spacing: .12em; margin-right: -.12em; }
+.asking.screen .code-card .button { min-height: 5.2rem; margin-top: 1rem; font-size: 2.2rem; }
+.code-card small { display: block; margin-top: 1rem; font-size: 1.7rem; }
