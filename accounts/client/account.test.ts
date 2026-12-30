@@ -30,6 +30,7 @@ class Device {
   readonly jar = new PretendedBrowser(address);
   asked: { path: string; body?: { days?: Days } }[] = [];
   gone = false;
+  behind = 0;
   written = 0;
   /** Happens while an answer is on its way */
   meanwhile: (() => void) | null = null;
@@ -44,7 +45,7 @@ class Device {
         if (status !== 200) throw new Error(String(status));
         return answer as T;
       },
-      known: () => this.days, replace: (days) => { this.days = days; this.written++; }, now: () => now,
+      known: () => this.days, replace: (days) => { this.days = days; this.written++; }, now: () => now - this.behind,
     };
     this.account = new Account(world);
   }
@@ -132,6 +133,19 @@ test('something played while the answer is on its way is not lost', async () => 
   expect(phone.order).toBe('aa xx late');
   await other.account.sync();
   expect(other.order).toBe('aa xx late');
+});
+
+test('a device whose clock is days behind loses nothing, and what the server does not want is not said again and again', async () => {
+  const today = Math.floor(now / 86_400_000), laptop = await new Device({ xx: today }).signIn(), phone = new Device({ aa: 5, bb: today });
+  phone.behind = 5 * 86_400_000;
+  await phone.signIn();
+  expect(phone.days).toEqual({ aa: 5, bb: today, xx: today });
+  await laptop.account.sync();
+  expect(laptop.days).toEqual(phone.days);
+  const strange = await new Device({ cc: today + 100 }).signIn();
+  await strange.account.sync();
+  expect(strange.asked.length).toBeLessThan(3);
+  expect(strange.days).toEqual({ ...phone.days, cc: today + 100 });
 });
 
 test('coming back to the page asks, but not every time', async () => {

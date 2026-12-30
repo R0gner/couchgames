@@ -16,8 +16,11 @@ const NAME = /^[0-9a-z]{2,14}$/;
 
 export const today = (now: number): number => Math.floor(now / 86_400_000);
 
-/** Whatever is no entry is left out. The day may be that of tomorrow, clocks differ. null: this is no list at all. */
-export function listFrom(raw: unknown, day: number): List | null {
+/**
+ * Whatever is no entry is left out. day: today, for whoever knows it for certain. That of tomorrow is fine as well, clocks differ. A page does
+ * not know it: the clock of a phone may be days behind, and what was there today would be thrown away. null: this is no list at all.
+ */
+export function listFrom(raw: unknown, day = Infinity): List | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const list: List = new Map();
   for (const [name, on] of Object.entries(raw)) if (NAME.test(name) && name !== 'constructor' && Number.isInteger(on) && on >= 0 && on <= day + 1) list.set(name, on);

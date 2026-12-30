@@ -4,7 +4,7 @@
  * the browser tells this page so. The lobby and the games are never told who is signed in.
  */
 import type { Days, List } from '../list';
-import { added, daysOf, listFrom, markOf, merged, newer, today } from '../list';
+import { added, daysOf, listFrom, markOf, merged, newer } from '../list';
 import type { Both, Bring, Done, In, Me, Start } from '../protocol';
 
 /** Everything around it, so that tests can pretend it */
@@ -81,7 +81,7 @@ export class Account {
     return this.running;
   }
 
-  private mine(): List { return listFrom(this.world.known(), today(this.world.now())) ?? new Map(); }
+  private mine(): List { return listFrom(this.world.known()) ?? new Map(); }
 
   private async exchange(last: boolean): Promise<void> {
     for (let round = 0; round < ROUNDS && this.me.in; round++) {
@@ -90,7 +90,7 @@ export class Account {
       const both = await this.world.ask<Both>('list', { mark: markOf(list), ...(more.size ? { days: daysOf(more) } : {}) } satisfies Bring, last);
       // Deleted or signed out on another device. What this browser has stays here.
       if (!both.in) { this.set({ in: false, count: 0 }); return; }
-      const theirs = both.days ? listFrom(both.days, today(this.world.now())) : list;
+      const theirs = both.days ? listFrom(both.days) : list;
       if (!theirs) throw new Error('no list');
       this.theirs = theirs;
       if (this.me.count !== both.count) this.set({ count: both.count });
@@ -98,7 +98,8 @@ export class Account {
       // Something may have come here since it was sent
       const now = this.mine(), mine = newer(now, theirs), next = merged(theirs, mine);
       if (markOf(next) !== markOf(now)) this.world.replace(daysOf(next));
-      if (!mine.size) return;
+      // Also if the server does not want what it has just been sent
+      if (!newer(mine, more).size) return;
     }
   }
 
