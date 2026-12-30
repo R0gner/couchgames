@@ -1,7 +1,7 @@
 /** Whoever has only one device gets everything on one page: a phone or a laptop far away, in a group with others in front of a TV, or alone (#33) */
 import { expect, type Browser, type Page } from '@playwright/test';
 import { BLUFF as LONG, TYPED } from './fullest';
-import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, type View } from './helpers';
+import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, unhurried, type View } from './helpers';
 
 const card = '.bluff-answer', invent = '.bluff-write input';
 
@@ -39,6 +39,7 @@ async function laptop(browser: Browser, code: string, name: string): Promise<Pag
 }
 async function begin(host: View): Promise<void> {
   await change(host, 'Runden', /5 Runden/);
+  await unhurried(host);
   await host.getByRole('button', { name: 'Los geht' }).tap();
 }
 test('two at the TV, one with a laptop and one with a phone far away', async ({ browser }) => {

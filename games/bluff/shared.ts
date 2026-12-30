@@ -11,6 +11,10 @@ export const TIME = {
   spoken: 19_000,
   /** A screen that comes later than this does not hear any more what was said when the phase began */
   said: 5000,
+  /** The presenter waits for the chord of the solution. How long he takes is reckoned from the characters, a little more than it ever was. */
+  chord: 1600, breath: 1000, letter: 90,
+  /** Before the next page, and so much longer the points stay for him at most */
+  pause: 700, more: 3000,
   /** After the last "Fertig": time to change it after all */
   settle: 2500,
   /** One wrong answer: who has fallen for it, then whose it was. Less for each if there are many, all together at most `lies`. */
