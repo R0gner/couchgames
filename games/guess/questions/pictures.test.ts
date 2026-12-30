@@ -2,12 +2,13 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ages } from './ages';
 import { morePlaces } from './more-places';
+import { morePlacesA } from './more-places-a';
 import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
 import { people } from './who';
 import { years as firstYears } from './years';
 
-const places = [...firstPlaces, ...morePlaces];
+const places = [...firstPlaces, ...morePlaces, ...morePlacesA];
 const years = [...firstYears, ...morePhotoYears];
 const folder = new URL('../pictures/', import.meta.url);
 const all = [...places, ...years, ...ages, ...people].map((q) => ({ ...q, picture: q.picture! }));
