@@ -27,7 +27,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Rennmotorrad', value: 157, shown: '157 Kilo' },
       { name: 'Rennrad', value: 6.8, shown: '6,8 Kilo' },
     ],
-    fact: 'Beim Sumo gibt es keine Gewichtsklassen. Der Gegner kann also auch nur halb so schwer sein.',
+    fact: 'Bei den Profis im Sumo gibt es keine Gewichtsklassen. Der Gegner kann also auch nur halb so schwer sein.',
     source: en('Ōrora_Satoshi'),
   },
   // also: https://de.wikipedia.org/wiki/Biathlon (50 m) https://en.wikipedia.org/wiki/Penalty_kick_(association_football) (11 m) https://de.wikipedia.org/wiki/Darts (2.37 m) https://de.wikipedia.org/wiki/Bogenschießen (122 cm, the fact)
@@ -42,41 +42,43 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Die Scheibe beim Bogenschießen ist 1,22 Meter breit. Der Kreis für zehn Punkte ist nur so groß wie eine CD.',
     source: en('Archery_at_the_Summer_Olympics'),
   },
-  // 90 minutes; 12 rounds of 3 minutes and 11 breaks of one minute; 58 to 59 seconds in Beijing in 2022. also: https://en.wikipedia.org/wiki/Professional_boxing https://en.wikipedia.org/wiki/Bobsleigh_at_the_2022_Winter_Olympics_–_Four-man
+  // 12 rounds of 3 minutes and 11 breaks of one minute; 58 to 59 seconds in Beijing in 2022. Free skating: four minutes, 10 seconds more or less. also: https://en.wikipedia.org/wiki/Free_skating https://en.wikipedia.org/wiki/Professional_boxing https://en.wikipedia.org/wiki/Bobsleigh_at_the_2022_Winter_Olympics_–_Four-man
   {
     kind: 'order', id: 'order-sport-duration', by: 'duration', text: 'Sortiere danach, wie lange es dauert', ends: ['am längsten', 'am kürzesten'],
     things: [
-      { name: 'Fußballspiel', value: 5400, shown: '90 Minuten' },
       { name: 'Boxkampf über 12 Runden', value: 2820, shown: '47 Minuten' },
+      { name: 'Kür beim Eiskunstlauf', value: 240, shown: '4 Minuten' },
       { name: 'Fahrt im Viererbob', value: 59, shown: 'rund 1 Minute' },
       { name: 'Ritt auf einem Stier', value: 8, shown: '8 Sekunden' },
     ],
     fact: 'Acht Sekunden muss man beim Rodeo oben bleiben. Wer den Stier mit der freien Hand berührt, bekommt keine Punkte.',
     source: en('Bull_riding'),
   },
-  // also: https://de.wikipedia.org/wiki/Leichtathletik_bei_den_Olympischen_Sommerspielen_1928 https://en.wikipedia.org/wiki/Women's_boxing (2012) https://en.wikipedia.org/wiki/Charlotte_Cooper_(tennis) (1900, and the fact)
+  // Champions, because women boxed in 1904 already, but only as a demonstration. The 800 m came back in 1960: https://en.wikipedia.org/wiki/Athletics_at_the_1928_Summer_Olympics_–_Women's_800_metres
+  // also: https://de.wikipedia.org/wiki/Leichtathletik_bei_den_Olympischen_Sommerspielen_1928 https://en.wikipedia.org/wiki/Women's_boxing (2012) https://en.wikipedia.org/wiki/Charlotte_Cooper_(tennis) (1900)
   {
-    kind: 'order', id: 'order-women-olympics', by: 'year', text: 'Sortiere danach, wann Frauen zum ersten Mal bei Olympia dabei waren', ends: ['zuerst', 'zuletzt'],
+    kind: 'order', id: 'order-women-olympics', by: 'year', text: 'Sortiere danach, wann es die erste Olympiasiegerin gab', ends: ['zuerst', 'zuletzt'],
     things: [
       { name: 'Tennis', value: 1900, shown: '1900' },
       { name: '100-Meter-Lauf', value: 1928, shown: '1928' },
       { name: 'Marathon', value: 1984, shown: '1984' },
       { name: 'Boxen', value: 2012, shown: '2012' },
     ],
-    fact: 'Die Engländerin Charlotte Cooper gewann 1900 im Tennis. Sie war die erste Frau, die allein Olympiasiegerin wurde.',
+    fact: '1928 liefen Frauen auch 800 Meter. Danach hieß es, das sei zu anstrengend für sie. Erst 1960 durften sie es wieder.',
     source: en('Athletics_at_the_1984_Summer_Olympics_–_Women\'s_marathon'),
   },
-  // also: https://en.wikipedia.org/wiki/Westfalenstadion (81,365) https://en.wikipedia.org/wiki/Centre_Court (14,979) https://de.wikipedia.org/wiki/Wiener_Staatsoper (1,709 seats and 567 to stand)
+  // The Circus Maximus: 150,000 at least, Pliny says 250,000, Guinness 255,000. The opera: 1,709 seats and 435 to stand, https://wiener-staatsoper.at/files/Kalender-Tickets/Ticketinfos/Saalplan_2025-26.pdf
+  // also: https://en.wikipedia.org/wiki/Westfalenstadion (81,365) https://en.wikipedia.org/wiki/Centre_Court (14,979) https://de.wikipedia.org/wiki/Circus_Maximus (the fact)
   {
     kind: 'order', id: 'order-spectators', by: 'spectators', text: 'Sortiere danach, wie viele Zuschauer Platz haben', ends: ['am meisten', 'am wenigsten'],
     things: [
+      { name: 'Wagenrennen im alten Rom', value: 150000, shown: 'rund 150.000' },
       { name: 'Stadion in Dortmund', value: 81365, shown: '81.365' },
       { name: 'Tennis in Wimbledon', value: 14979, shown: '14.979' },
-      { name: 'Theater Oberammergau', value: 4720, shown: '4.720' },
-      { name: 'Staatsoper in Wien', value: 2280, shown: 'rund 2.300' },
+      { name: 'Staatsoper in Wien', value: 2144, shown: 'rund 2.100' },
     ],
-    fact: 'Vor den Passionsspielen in Oberammergau ruft der Bürgermeister dazu auf, sich Haare und Bart wachsen zu lassen.',
-    source: wiki('Passionsspiele_Oberammergau'),
+    fact: 'Der Circus Maximus in Rom war über 600 Meter lang. Heute ist er ein Park, und manchmal gibt es dort Konzerte.',
+    source: en('Circus_Maximus'),
   },
 
   // --- Music
@@ -89,7 +91,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Posaune', value: 2.7, shown: '2,7 Meter' },
       { name: 'Trompete', value: 1.4, shown: '1,4 Meter' },
     ],
-    fact: 'Das Waldhorn ist so lang wie ein Alphorn. Es ist nur aufgerollt.',
+    fact: 'Das Waldhorn ist ungefähr so lang wie ein Alphorn. Es ist nur aufgerollt.',
     source: en('Pitch_of_brass_instruments'),
   },
   // 41 keys on the right and 120 buttons on the left. also: https://de.wikipedia.org/wiki/Klaviatur (88) https://en.wikipedia.org/wiki/Telephone_keypad (12) https://en.wikipedia.org/wiki/Trumpet (3 valves)
@@ -104,18 +106,6 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Beim Akkordeon hat allein die linke Hand 120 Knöpfe. Beim Spielen sieht man sie nicht einmal.',
     source: en('Piano_accordion'),
   },
-  // also: https://en.wikipedia.org/wiki/Silent_Night https://en.wikipedia.org/wiki/White_Christmas_(song) https://en.wikipedia.org/wiki/Last_Christmas
-  {
-    kind: 'order', id: 'order-christmas-songs', by: 'year', text: 'Sortiere diese Weihnachtslieder nach ihrem Alter', ends: ['am ältesten', 'am jüngsten'],
-    things: [
-      { name: 'Stille Nacht', value: 1818, shown: '1818' },
-      { name: 'Jingle Bells', value: 1857, shown: '1857' },
-      { name: 'White Christmas', value: 1942, shown: '1942' },
-      { name: 'Last Christmas', value: 1984, shown: '1984' },
-    ],
-    fact: '„Jingle Bells“ hatte zuerst einen anderen Namen: „The One Horse Open Sleigh“, der offene Schlitten mit einem Pferd.',
-    source: en('Jingle_Bells'),
-  },
   // Beats a minute. also: https://en.wikipedia.org/wiki/Techno (120 to 150) https://en.wikipedia.org/wiki/Stayin'_Alive (103, and the fact) https://en.wikipedia.org/wiki/Imagine_(song) (75)
   {
     kind: 'order', id: 'order-beats', by: 'beats', text: 'Sortiere diese Musik nach dem Tempo', ends: ['am schnellsten', 'am langsamsten'],
@@ -128,16 +118,16 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Gezählt sind die Schläge in der Minute. Der langsame Walzer hat nur halb so viele wie der Wiener.',
     source: en('Viennese_waltz'),
   },
-  // also: https://en.wikipedia.org/wiki/Der_Ring_des_Nibelungen (about 15 hours, four evenings) https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven) (65 to 70 minutes) https://en.wikipedia.org/wiki/Imagine_(song) (3:03)
+  // also: https://en.wikipedia.org/wiki/Der_Ring_des_Nibelungen (about 15 hours, four evenings) https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven) (65 to 70 minutes) https://en.wikipedia.org/wiki/Boléro (about 15 minutes)
   {
     kind: 'order', id: 'order-music-duration', by: 'duration', text: 'Sortiere diese Musik danach, wie lange sie dauert', ends: ['am längsten', 'am kürzesten'],
     things: [
-      { name: 'Längstes Orgelstück', value: 335865600, shown: '639 Jahre' },
+      { name: 'Langsames Orgelstück', value: 335865600, shown: '639 Jahre' },
       { name: 'Der „Ring“ von Wagner', value: 900, shown: '15 Stunden' },
       { name: 'Beethovens Neunte', value: 68, shown: 'gut eine Stunde' },
-      { name: 'Imagine, John Lennon', value: 3, shown: '3 Minuten' },
+      { name: 'Der „Boléro“ von Ravel', value: 15, shown: 'rund 15 Minuten' },
     ],
-    fact: 'Das Stück ist von John Cage. In einer Kirche in Halberstadt spielt die Orgel es seit 2001, und zwar bis 2640.',
+    fact: '„So langsam wie möglich“ schrieb John Cage dazu. Eine Orgel in Halberstadt spielt das Stück seit 2001 und bis 2640.',
     source: en('As_Slow_as_Possible'),
   },
   // Haydn 106 with two early ones, 104 with a number; Mozart 41 with a number. also: https://de.wikipedia.org/wiki/Sinfonie https://en.wikipedia.org/wiki/Symphony_No._45_(Haydn) (the fact)
@@ -178,7 +168,7 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Für „Schneewittchen“ bekam Disney einen Oscar in normaler Größe und dazu sieben ganz kleine.',
     source: en('Walt_Disney'),
   },
-  // also: https://en.wikipedia.org/wiki/Apollo_program ($25.4 billion) https://en.wikipedia.org/wiki/Titanic_(1997_film) ($200 million) https://en.wikipedia.org/wiki/Empire_State_Building ($40.9 million, planned were 50, and the fact)
+  // also: https://en.wikipedia.org/wiki/Apollo_program ($25.4 billion) https://en.wikipedia.org/wiki/Titanic_(1997_film) ($200 million) https://en.wikipedia.org/wiki/Empire_State_Building ($40.9 million). The fact is in the source: 120 to 150 million in dollars of 1997.
   {
     kind: 'order', id: 'order-cost', by: 'cost', text: 'Sortiere danach, was es damals gekostet hat', ends: ['am teuersten', 'am billigsten'],
     things: [
@@ -187,7 +177,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Empire State Building', value: 40.9, shown: '41 Mio. Dollar' },
       { name: 'Das Schiff Titanic', value: 7.5, shown: '7,5 Mio. Dollar' },
     ],
-    fact: 'Das Empire State Building wurde sogar billiger als geplant: Dafür waren 50 Millionen Dollar vorgesehen.',
+    fact: 'Der Film war auch umgerechnet teurer: Im Geld von 1997 hätte das Schiff höchstens 150 Millionen Dollar gekostet.',
     source: 'https://nofilmschool.com/movie-myth-monday-titanic',
   },
 
@@ -201,10 +191,10 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Die Beatles', value: 10, shown: '10 Jahre' },
       { name: 'Der Pony-Express, USA', value: 1.5, shown: '18 Monate' },
     ],
-    fact: 'Dann kam der Telegraf. Zwei Tage nachdem die Leitung quer durch Amerika fertig war, hörten die Reiter auf.',
+    fact: 'Den Pony-Express hat der Telegraf besiegt: Zwei Tage nachdem die Leitung fertig war, hörten die Reiter auf.',
     source: en('Pony_Express'),
   },
-  // Solomon in the Bible, 1 Kings 11. also: https://de.wikipedia.org/wiki/Salomo (700 and 300 more) https://en.wikipedia.org/wiki/Zsa_Zsa_Gabor (9, one of them annulled) https://en.wikipedia.org/wiki/Wives_of_Henry_VIII (6)
+  // Solomon in the Bible, 1 Kings 11. also: https://de.wikipedia.org/wiki/Salomo (700 and 300 more) https://en.wikipedia.org/wiki/Zsa_Zsa_Gabor (9, one of them annulled, so some count 8) https://en.wikipedia.org/wiki/Wives_of_Henry_VIII (6)
   {
     kind: 'order', id: 'order-marriages', by: 'marriages', text: 'Sortiere danach, wie viele Ehepartner sie hatten', ends: ['am meisten', 'am wenigsten'],
     things: [
@@ -228,7 +218,7 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Für fast jede Sendung malte Bob Ross dasselbe Bild dreimal: einmal vorher, einmal vor der Kamera und einmal danach.',
     source: en('Bob_Ross'),
   },
-  // also: https://en.wikipedia.org/wiki/Thomas_Edison (1,093 in the USA) https://en.wikipedia.org/wiki/Alfred_Nobel (355) https://arxiv.org/abs/1709.00666 (Einstein, about 50)
+  // also: https://en.wikipedia.org/wiki/Thomas_Edison (1,093 in the USA) https://en.wikipedia.org/wiki/Alfred_Nobel (355) https://arxiv.org/abs/1709.00666 (Einstein, about 50, with others) https://spectrum.ieee.org/albert-einsteinrefrigerator-technician (45 of them for refrigerators)
   {
     kind: 'order', id: 'order-patents', by: 'patents', text: 'Sortiere danach, wie viele Patente sie hatten', ends: ['am meisten', 'am wenigsten'],
     things: [
@@ -252,6 +242,7 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Mit neun Monaten wurde Maria Stuart gekrönt. Königin von Schottland war sie da schon fast ihr ganzes Leben.',
     source: en('Mary,_Queen_of_Scots'),
   },
+  // Armor for the field: https://www.metmuseum.org/essays/arms-and-armor-common-misconceptions-and-frequently-asked-questions (and the fact)
   // The suit of Apollo 14 with the backpack. also: https://artsandculture.google.com/asset/pressure-suit-a7-l-shepard-apollo-14-flown/4QHS3kbGMFbScQ (82 kg) https://en.wikipedia.org/wiki/Mask_of_Tutankhamun (10.2 kg) https://en.wikipedia.org/wiki/St_Edward's_Crown (2.23 kg)
   {
     kind: 'order', id: 'order-worn', by: 'weight', text: 'Sortiere danach, wie schwer es ist, wenn man es trägt', ends: ['am schwersten', 'am leichtesten'],
@@ -270,7 +261,7 @@ export const moreOrders3: OrderQuestion[] = [
     things: [
       { name: 'Goethes „Faust“', value: 60, shown: 'rund 60 Jahre' },
       { name: '„Der Herr der Ringe“', value: 12, shown: '12 Jahre' },
-      { name: 'Sixtinische Kapelle', value: 4, shown: '4 Jahre' },
+      { name: 'Michelangelos Deckenbild', value: 4, shown: '4 Jahre' },
       { name: 'Händels „Messias“', value: 0.066, shown: '24 Tage' },
     ],
     fact: 'Zum „Messias“ gehört das berühmte „Halleluja“. Viele Zuhörer stehen dabei bis heute auf.',
@@ -288,20 +279,9 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Hitchcock sagte 1968 nur „Thank you“, machte eine Pause und sagte dann noch „very much indeed“.',
     source: 'https://www.mentalfloss.com/entertainment/movies/10-oscar-winners-whose-speeches-were-under-11-words',
   },
-  // In the whole country. also: https://de.wikipedia.org/wiki/Frauenwahlrecht (1893, 1918 and 1944) https://de.wikipedia.org/wiki/Frauenstimmrecht_in_der_Schweiz (1990, the fact)
-  {
-    kind: 'order', id: 'order-women-vote', by: 'year', text: 'Sortiere danach, seit wann Frauen dort wählen dürfen', ends: ['zuerst', 'zuletzt'],
-    things: [
-      { name: 'Neuseeland', value: 1893, shown: 'seit 1893' },
-      { name: 'Deutschland', value: 1918, shown: 'seit 1918' },
-      { name: 'Frankreich', value: 1944, shown: 'seit 1944' },
-      { name: 'Schweiz', value: 1971, shown: 'seit 1971' },
-    ],
-    fact: 'Im Kanton Appenzell Innerrhoden mussten die Frauen noch länger warten: Dort durften sie erst 1990 mitbestimmen.',
-    source: en('Women\'s_suffrage_in_Switzerland'),
-  },
 
   // --- Travel and cities
+  // Wall Street: 605 m, the German Wikipedia has about 800, the order is the same.
   // Broadway in Manhattan only. also: https://en.wikipedia.org/wiki/Broadway_(Manhattan) (13 mi) https://en.wikipedia.org/wiki/Champs-Élysées (1.9 km) https://en.wikipedia.org/wiki/Las_Vegas_Strip (4.2 mi, and the fact)
   {
     kind: 'order', id: 'order-streets', by: 'length', text: 'Sortiere diese berühmten Straßen nach der Länge', ends: ['am längsten', 'am kürzesten'],
@@ -309,19 +289,20 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Broadway in Manhattan', value: 20.9, shown: '21 Kilometer' },
       { name: 'Strip in Las Vegas', value: 6.8, shown: '6,8 Kilometer' },
       { name: 'Champs-Élysées, Paris', value: 1.9, shown: '1,9 Kilometer' },
-      { name: 'Wall Street, New York', value: 0.605, shown: '605 Meter' },
+      { name: 'Wall Street, New York', value: 0.605, shown: 'rund 600 Meter' },
     ],
     fact: 'An der Wall Street stand früher wirklich ein Wall aus Holz. Er schützte die Stadt, als sie noch holländisch war.',
     source: en('Wall_Street'),
   },
+  // Manneken Pis: 55.5 cm, the German Wikipedia has 61.
   // The figures without their pedestals. also: https://en.wikipedia.org/wiki/Christ_the_Redeemer_(statue) https://en.wikipedia.org/wiki/David_(Michelangelo) https://en.wikipedia.org/wiki/The_Little_Mermaid_(statue)
   {
     kind: 'order', id: 'order-statues', by: 'height', text: 'Sortiere diese Figuren nach der Größe', ends: ['am größten', 'am kleinsten'],
     things: [
       { name: 'Christus in Rio', value: 30, shown: '30 Meter' },
       { name: 'David in Florenz', value: 5.17, shown: '5,17 Meter' },
-      { name: 'Meerjungfrau, Dänemark', value: 1.25, shown: '1,25 Meter' },
-      { name: 'Manneken Pis in Brüssel', value: 0.555, shown: '56 cm' },
+      { name: 'Meerjungfrau, Kopenhagen', value: 1.25, shown: '1,25 Meter' },
+      { name: 'Manneken Pis in Brüssel', value: 0.555, shown: 'rund 60 cm' },
     ],
     fact: 'Manneken Pis hat rund tausend Kostüme. Für die gibt es in Brüssel sogar ein eigenes Museum.',
     source: en('Manneken_Pis'),
@@ -350,29 +331,17 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Vor dem Flughafen steht ein blaues Pferd, fast zehn Meter hoch. Nachts leuchten seine Augen rot.',
     source: en('Denver_International_Airport'),
   },
-  // also: https://en.wikipedia.org/wiki/Walt_Disney_World (109) https://en.wikipedia.org/wiki/Monaco (2.08) https://en.wikipedia.org/wiki/Vatican_City (0.49)
+  // also: https://en.wikipedia.org/wiki/Walt_Disney_World (109, others 101 to 113) https://en.wikipedia.org/wiki/Monaco (2.08) https://en.wikipedia.org/wiki/Vatican_City (0.44 or 0.49)
   {
     kind: 'order', id: 'order-area-small', by: 'area', text: 'Sortiere danach, wie groß die Fläche ist', ends: ['am größten', 'am kleinsten'],
     things: [
-      { name: 'Disney World in Florida', value: 109, shown: '109 km²' },
+      { name: 'Disney World in Florida', value: 109, shown: 'rund 110 km²' },
       { name: 'Central Park, New York', value: 3.41, shown: '3,4 km²' },
       { name: 'Monaco', value: 2.08, shown: '2,1 km²' },
-      { name: 'Vatikan', value: 0.49, shown: '0,5 km²' },
+      { name: 'Vatikan', value: 0.49, shown: 'knapp 0,5 km²' },
     ],
     fact: 'Der Central Park sieht aus wie Natur. Aber sogar die Seen darin sind künstlich angelegt.',
     source: en('Central_Park'),
-  },
-  // Shanghai Tower 20.5 m/s, 26 knots, 0.5 m/s. also: https://en.wikipedia.org/wiki/Queen_Mary_2 https://en.wikipedia.org/wiki/Escalator https://en.wikipedia.org/wiki/London_Eye (26 cm a second, and the fact)
-  {
-    kind: 'order', id: 'order-slow-rides', by: 'speed', text: 'Sortiere danach, wie schnell man darin unterwegs ist', ends: ['am schnellsten', 'am langsamsten'],
-    things: [
-      { name: 'Aufzug in Schanghai', value: 73.8, shown: '74 km/h' },
-      { name: 'Schiff „Queen Mary 2“', value: 48, shown: '48 km/h' },
-      { name: 'Rolltreppe', value: 1.8, shown: '1,8 km/h' },
-      { name: 'Riesenrad in London', value: 0.9, shown: '0,9 km/h' },
-    ],
-    fact: 'Das Riesenrad ist so langsam, dass es zum Einsteigen meistens gar nicht anhält.',
-    source: 'https://www.archdaily.com/879757/which-building-has-the-worlds-fastest-moving-elevator',
   },
   // The year it was finished or opened. also: https://en.wikipedia.org/wiki/White_House https://en.wikipedia.org/wiki/London_Underground https://en.wikipedia.org/wiki/Golden_Gate_Bridge
   {
@@ -388,13 +357,14 @@ export const moreOrders3: OrderQuestion[] = [
   },
 
   // --- Countries
+  // Europe and Africa, not Spain and Morocco: those two have a border on land, in Ceuta and Melilla.
   // The Diomede islands 3.8 km apart. also: https://en.wikipedia.org/wiki/Straits_of_Florida (150 km) https://en.wikipedia.org/wiki/Strait_of_Dover (33 km) https://en.wikipedia.org/wiki/Strait_of_Gibraltar (14.2 km)
   {
-    kind: 'order', id: 'order-gaps', by: 'gap', text: 'Sortiere danach, wie weit die Länder auseinander liegen', ends: ['am weitesten', 'am nächsten'],
+    kind: 'order', id: 'order-gaps', by: 'gap', text: 'Sortiere danach, wie breit das Meer dazwischen mindestens ist', ends: ['am breitesten', 'am schmalsten'],
     things: [
       { name: 'USA und Kuba', value: 150, shown: '150 Kilometer' },
       { name: 'England und Frankreich', value: 33, shown: '33 Kilometer' },
-      { name: 'Spanien und Marokko', value: 14.2, shown: '14 Kilometer' },
+      { name: 'Europa und Afrika', value: 14.2, shown: '14 Kilometer' },
       { name: 'USA und Russland', value: 3.8, shown: '4 Kilometer' },
     ],
     fact: 'So nah sind sich zwei Inseln vor Alaska. Zwischen ihnen liegt die Datumsgrenze: Drüben ist schon morgen.',
@@ -412,7 +382,8 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Auf vielen Weltkarten sehen Grönland und Afrika gleich groß aus. In Wahrheit passt Grönland 14-mal hinein.',
     source: en('Mercator_projection'),
   },
-  // With everything overseas, without the claims in Antarctica. also: https://en.wikipedia.org/wiki/Time_in_China (the fact)
+  // With everything overseas, without the claims in Antarctica. Britain has 8 as soon as the Chagos Islands belong to Mauritius, the order stays. also: https://en.wikipedia.org/wiki/Time_in_China
+  // Tahiti is 11 hours behind Paris, 12 in summer.
   {
     kind: 'order', id: 'order-time-zones', by: 'time-zones', text: 'Sortiere nach der Zahl der Zeitzonen, mit allen Inseln', ends: ['am meisten', 'am wenigsten'],
     things: [
@@ -421,7 +392,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Brasilien', value: 4, shown: '4 Zeitzonen' },
       { name: 'China', value: 1, shown: '1 Zeitzone' },
     ],
-    fact: 'Zu Frankreich gehören Inseln auf der ganzen Welt, auch Tahiti. In China gilt überall die Uhrzeit von Peking.',
+    fact: 'Zu Frankreich gehören Inseln auf der ganzen Welt. Isst man in Paris zu Mittag, ist auf Tahiti tiefe Nacht.',
     source: en('List_of_time_zones_by_country'),
   },
   // also: https://en.wikipedia.org/wiki/Languages_of_South_Africa (12, and the fact) https://en.wikipedia.org/wiki/Languages_of_Switzerland (4) https://en.wikipedia.org/wiki/Languages_of_Brazil (1)
@@ -448,9 +419,10 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Die Flagge von Brasilien zeigt den Himmel über Rio de Janeiro am 15. November 1889. Da wurde das Land Republik.',
     source: en('Flag_of_Brazil'),
   },
+  // Officially sung are only two in Greece: https://www.presidency.gr/en/presidency/the-national-anthem/ (158)
   // also: https://en.wikipedia.org/wiki/Wilhelmus (15) https://en.wikipedia.org/wiki/The_Star-Spangled_Banner (4) https://en.wikipedia.org/wiki/Marcha_Real (no official words)
   {
-    kind: 'order', id: 'order-anthem-verses', by: 'verses', text: 'Sortiere danach, wie viele Strophen die Hymne hat', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-anthem-verses', by: 'verses', text: 'Sortiere danach, wie viele Strophen die Hymne hat, alle mitgezählt', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Griechenland', value: 158, shown: '158 Strophen' },
       { name: 'Niederlande', value: 15, shown: '15 Strophen' },
@@ -459,18 +431,6 @@ export const moreOrders3: OrderQuestion[] = [
     ],
     fact: 'Keine Angst: In Griechenland singt man nur die ersten zwei Strophen. Dieselbe Hymne gilt auch auf Zypern.',
     source: en('Hymn_to_Liberty'),
-  },
-  // also: https://en.wikipedia.org/wiki/Zugspitze (2,962 m) https://en.wikipedia.org/wiki/Ben_Nevis (1,345 m) https://en.wikipedia.org/wiki/Møllehøj (171 m)
-  {
-    kind: 'order', id: 'order-highest-point', by: 'altitude', text: 'Sortiere danach, wie hoch der höchste Berg im Land ist', ends: ['am höchsten', 'am niedrigsten'],
-    things: [
-      { name: 'Spanien', value: 3715, shown: '3.715 Meter' },
-      { name: 'Deutschland', value: 2962, shown: '2.962 Meter' },
-      { name: 'Schottland', value: 1345, shown: '1.345 Meter' },
-      { name: 'Dänemark', value: 171, shown: '171 Meter' },
-    ],
-    fact: 'Der höchste Berg Spaniens steht auf Teneriffa. Der Teide ist ein Vulkan und zuletzt 1909 ausgebrochen.',
-    source: en('Teide'),
   },
   // also: https://en.wikipedia.org/wiki/Canada–United_States_border (8,891) https://en.wikipedia.org/wiki/France–Germany_border (450) https://en.wikipedia.org/wiki/Borders_of_Vatican_City (3.2) https://en.wikipedia.org/wiki/French_Guiana (the fact)
   {
@@ -536,16 +496,16 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Dialekte sind mitgezählt. Harry Potter gibt es sogar auf Latein und auf Altgriechisch.',
     source: en('The_Little_Prince'),
   },
-  // Goethe: the words in his writings, 90,000. A grown-up: 12,000 to 16,000 in use. A child of two: about 200, sources from 50 to 350. also: https://en.hadw-bw.de/gwb https://www.duden.de/sprachwissen/sprachratgeber/Zum-Umfang-des-deutschen-Wortschatzes https://flexikon.doccheck.com/de/Wortschatz
+  // Goethe: the words in his writings, 90,000. A grown-up: 12,000 to 16,000 in use. The budgie Puck: 1,728 in the Guinness book. No child of two: from 50 to 350, and it understands many more than it says. also: https://www.guinnessworldrecords.com/world-records/70967-largest-vocabulary-for-a-bird-ever https://en.hadw-bw.de/gwb https://www.duden.de/sprachwissen/sprachratgeber/Zum-Umfang-des-deutschen-Wortschatzes
   {
     kind: 'order', id: 'order-vocabulary', by: 'vocabulary', text: 'Sortiere danach, wer die meisten Wörter kann', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Goethe', value: 90000, shown: 'rund 90.000' },
       { name: 'Erwachsener im Alltag', value: 14000, shown: 'rund 14.000' },
+      { name: 'Wellensittich mit Rekord', value: 1728, shown: '1.728' },
       { name: 'Hund mit dem Rekord', value: 1022, shown: '1.022' },
-      { name: 'Kind mit zwei Jahren', value: 200, shown: 'rund 200' },
     ],
-    fact: 'Die Hündin hieß Chaser. Sie kannte 1.022 Spielzeuge beim Namen und brachte immer das richtige.',
+    fact: 'Die Hündin hieß Chaser. Sie kannte 1.022 Spielzeuge beim Namen und brachte das richtige.',
     source: en('Chaser_(dog)'),
   },
   // also: https://en.wikipedia.org/wiki/Jules_Maigret (75) https://en.wikipedia.org/wiki/Hercule_Poirot (33) https://en.wikipedia.org/wiki/Miss_Marple (12)
@@ -561,10 +521,11 @@ export const moreOrders3: OrderQuestion[] = [
     source: en('Canon_of_Sherlock_Holmes'),
   },
   // also: https://en.wikipedia.org/wiki/Agatha_Christie (66) https://en.wikipedia.org/wiki/Charles_Dickens (15) https://en.wikipedia.org/wiki/Jane_Austen (6) https://www.deseret.com/2000/5/28/19509245/chapter-closes-on-an-era-of-romance-br-prolific-author-barbara-cartland-dies-at-age-98/ (the fact)
+  // https://theweek.com/culture-life/books/the-great-dictator-drily-hilarious-biography-of-barbara-cartland (the secretary). 723 or 724 titles, it depends on the source.
   {
     kind: 'order', id: 'order-novelists', by: 'novels', text: 'Sortiere danach, wie viele Romane sie geschrieben haben', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Barbara Cartland, Liebe', value: 723, shown: '723 Romane' },
+      { name: 'Cartland, Liebesromane', value: 723, shown: 'über 700 Romane' },
       { name: 'Agatha Christie, Krimis', value: 66, shown: '66 Romane' },
       { name: 'Charles Dickens', value: 15, shown: '15 Romane' },
       { name: 'Jane Austen', value: 6, shown: '6 Romane' },
@@ -574,7 +535,7 @@ export const moreOrders3: OrderQuestion[] = [
   },
 
   // --- Games and toys, companies
-  // A Greek bowl in Berlin from about 440 BC, John Spilsbury around 1760. also: https://en.wikipedia.org/wiki/Jigsaw_puzzle https://en.wikipedia.org/wiki/Teddy_bear https://en.wikipedia.org/wiki/Barbie
+  // A Greek bowl in Berlin from about 440 BC, John Spilsbury around 1760. also: https://en.wikipedia.org/wiki/Jigsaw_puzzle (and the fact) https://en.wikipedia.org/wiki/Teddy_bear https://en.wikipedia.org/wiki/Barbie
   {
     kind: 'order', id: 'order-old-toys', by: 'year', text: 'Sortiere danach, wie lange es dieses Spielzeug schon gibt', ends: ['am längsten', 'am kürzesten'],
     things: [
@@ -583,10 +544,10 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Teddybär', value: 124, shown: 'seit 1902' },
       { name: 'Barbie', value: 67, shown: 'seit 1959' },
     ],
-    fact: 'In einem Museum in Berlin steht eine Schale aus dem alten Griechenland. Darauf spielt ein Junge mit einem Jo-Jo.',
+    fact: 'Die ersten Puzzles waren zersägte Landkarten aus Holz. Kinder sollten damit Erdkunde lernen.',
     source: en('Yo-yo'),
   },
-  // also: https://en.wikipedia.org/wiki/Barbie https://de.wikipedia.org/wiki/Playmobil (7.5 cm) https://de.wikipedia.org/wiki/Zauberwürfel (5.7 cm) https://en.wikipedia.org/wiki/Lego_minifigure (4 cm)
+  // also: https://en.wikipedia.org/wiki/Barbie https://de.wikipedia.org/wiki/Playmobil (7.5 cm, and the fact) https://de.wikipedia.org/wiki/Zauberwürfel (5.7 cm) https://en.wikipedia.org/wiki/Lego_minifigure (4 cm)
   {
     kind: 'order', id: 'order-toy-size', by: 'height', text: 'Sortiere dieses Spielzeug nach der Größe', ends: ['am größten', 'am kleinsten'],
     things: [
@@ -595,8 +556,8 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Zauberwürfel', value: 5.7, shown: '5,7 cm' },
       { name: 'Figur von Lego', value: 4, shown: '4 cm' },
     ],
-    fact: 'Keine Firma der Welt stellt mehr Reifen her als Lego, über 300 Millionen im Jahr. Sie sind nur sehr klein.',
-    source: 'https://www.guinnessworldrecords.com/world-records/100909-largest-tyre-manufacture-per-annum',
+    fact: 'Die Größe von Playmobil ist kein Zufall: Mit 7,5 Zentimetern passt die Figur genau in eine Kinderhand.',
+    source: wiki('Playmobil'),
   },
   // also: https://en.wikipedia.org/wiki/Lottery_mathematics (13,983,816) https://en.wikipedia.org/wiki/List_of_poker_hands (2,598,960). At the first move 16 with the pawns and 4 with the knights.
   {
@@ -624,7 +585,8 @@ export const moreOrders3: OrderQuestion[] = [
   },
 
   // --- Records
-  // All ten nails together, 1,306.58 cm in 2022. also: https://en.wikipedia.org/wiki/Hans_Langseth (5.33 m, and the fact) https://en.wikipedia.org/wiki/Robert_Wadlow (2.72 m) https://en.wikipedia.org/wiki/Chandra_Bahadur_Dangi (54.6 cm)
+  // All ten nails together, 1,306.58 cm in 2022, https://www.guinnessworldrecords.com/world-records/longest-fingernails-(female)-ever
+  // also: https://en.wikipedia.org/wiki/Hans_Langseth (5.33 m, and the fact) https://en.wikipedia.org/wiki/Robert_Wadlow (2.72 m) https://en.wikipedia.org/wiki/Chandra_Bahadur_Dangi (54.6 cm)
   {
     kind: 'order', id: 'order-body-records', by: 'length', text: 'Sortiere diese Weltrekorde nach der Länge', ends: ['am längsten', 'am kürzesten'],
     things: [
@@ -636,21 +598,21 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Der Bart gehörte einem Norweger, der nach Amerika ausgewandert war. Heute liegt er in einem Museum in Washington.',
     source: en('Nail_(anatomy)'),
   },
-  // The breath with pure oxygen beforehand, 14 June 2025. also: https://en.wikipedia.org/wiki/Randy_Gardner_(record_holder) (264 hours) https://en.wikipedia.org/wiki/Isner–Mahut_match_at_the_2010_Wimbledon_Championships (11:05) https://www.guinnessworldrecords.com/world-records/longest-time-breath-held-voluntarily-(male) (29:03)
+  // The breath with pure oxygen beforehand, 14 June 2025. also: https://www.guinnessworldrecords.com/news/2023/1/whats-the-limit-to-how-long-a-human-can-stay-awake-733188 (453 hours 40 minutes in 1986) https://en.wikipedia.org/wiki/Isner–Mahut_match_at_the_2010_Wimbledon_Championships (11:05) https://www.guinnessworldrecords.com/world-records/longest-time-breath-held-voluntarily-(male) (29:03)
   {
     kind: 'order', id: 'order-endurance', by: 'endurance', text: 'Sortiere danach, wie lange jemand das geschafft hat', ends: ['am längsten', 'am kürzesten'],
     things: [
-      { name: 'Wach bleiben', value: 264, shown: '11 Tage' },
+      { name: 'Wach bleiben', value: 453.7, shown: 'fast 19 Tage' },
       { name: 'Küssen ohne Pause', value: 58.6, shown: '58 Stunden' },
       { name: 'Ein Tennisspiel', value: 11.1, shown: '11 Stunden' },
       { name: 'Die Luft anhalten', value: 0.484, shown: '29 Minuten' },
     ],
-    fact: 'Beim Küssen ohne Pause zählt Guinness keine neuen Rekorde mehr. So lange nicht zu schlafen ist zu gefährlich.',
+    fact: 'Beim Wachbleiben und beim Küssen ohne Pause zählt Guinness nicht mehr mit: So lange ohne Schlaf ist zu gefährlich.',
     source: 'https://www.guinnessworldrecords.com/news/2024/11/rested-guinness-world-records-titles-and-why-we-no-longer-monitor-them',
   },
 
   // --- Fairy tales and stories
-  // also: https://en.wikipedia.org/wiki/Sleeping_Beauty https://en.wikipedia.org/wiki/Odysseus https://en.wikipedia.org/wiki/Around_the_World_in_Eighty_Days https://en.wikipedia.org/wiki/Alexander_Selkirk (the fact)
+  // also: https://en.wikipedia.org/wiki/Sleeping_Beauty https://en.wikipedia.org/wiki/Odysseus (and the fact) https://en.wikipedia.org/wiki/Around_the_World_in_Eighty_Days
   {
     kind: 'order', id: 'order-story-time', by: 'duration', text: 'Sortiere danach, wie lange es in der Geschichte dauert', ends: ['am längsten', 'am kürzesten'],
     things: [
@@ -659,7 +621,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Odysseus will nach Hause', value: 10, shown: '10 Jahre' },
       { name: 'Jules Verne: um die Welt', value: 0.22, shown: '80 Tage' },
     ],
-    fact: 'Einen Robinson gab es wirklich: Der Schotte Alexander Selkirk war vier Jahre und vier Monate allein auf einer Insel.',
+    fact: 'Mit dem Krieg war Odysseus sogar 20 Jahre weg. Als er zurückkam, erkannte ihn nur einer sofort: sein alter Hund.',
     source: en('Robinson_Crusoe'),
   },
   // Papa Smurf: 542, 546 or 553, it depends on the source. also: https://en.wikipedia.org/wiki/The_Smurfs (the fact) https://en.wikipedia.org/wiki/Methuselah https://en.wikipedia.org/wiki/Bilbo_Baggins (his birthday in "The Lord of the Rings") https://en.wikipedia.org/wiki/Pippi_Longstocking
@@ -674,14 +636,14 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Auch die anderen Schlümpfe sind älter, als sie aussehen: Die meisten sind rund 100 Jahre alt.',
     source: en('Papa_Smurf'),
   },
-  // also: https://en.wikipedia.org/wiki/Queen_Mary_2 (345 m) https://en.wikipedia.org/wiki/Titanic (269 m) https://en.wikipedia.org/wiki/Noah's_Ark (300 cubits, about 134 m)
+  // The Santa María: 19 m, the German Wikipedia has 23.6. also: https://en.wikipedia.org/wiki/Queen_Mary_2 (345 m) https://en.wikipedia.org/wiki/Titanic (269 m) https://en.wikipedia.org/wiki/Noah's_Ark (300 cubits, about 134 m)
   {
     kind: 'order', id: 'order-ships', by: 'length', text: 'Sortiere diese Schiffe nach der Länge', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: '„Queen Mary 2“', value: 345, shown: '345 Meter' },
       { name: 'Titanic', value: 269, shown: '269 Meter' },
       { name: 'Arche Noah (Bibel)', value: 134, shown: 'rund 134 Meter' },
-      { name: 'Schiff von Kolumbus', value: 19, shown: 'rund 19 Meter' },
+      { name: 'Schiff von Kolumbus', value: 20, shown: 'rund 20 Meter' },
     ],
     fact: 'Die „Santa María“ lief an Weihnachten auf Grund. Aus ihrem Holz bauten die Männer eine kleine Festung.',
     source: en('Santa_María_(ship)'),
