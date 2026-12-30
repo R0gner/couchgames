@@ -48,6 +48,30 @@ export const heard: CountryQuestion[] = [
     fact: '1977 stimmte das Volk über ein Lied ab. „Waltzing Matilda“ verlor gegen dieses hier.',
     colors: ['blue', 'red', 'white'], source: anthems('au'), sound: navy('anthem-au.mp3', 14.9, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
   },
+  // Olmstead Luca, died 1869
+  {
+    kind: 'country', id: 'anthem-lr', show: 'anthem', country: 'LR', name: 'Liberia', text: ANTHEM,
+    fact: 'Die Musik schrieb ein Pianist aus den USA. Er war dort mit seiner Familie bekannt und zog um 1860 hierher.',
+    colors: ['blue', 'red', 'white'], source: wiki('Olmstead_Luca'), sound: navy('anthem-lr.mp3', 14.2, 'Liberia National Anthem.ogg'),
+  },
+  // Ferdinand Samuel Laur, died 1854
+  {
+    kind: 'country', id: 'anthem-ls', show: 'anthem', country: 'LS', name: 'Lesotho', text: ANTHEM,
+    fact: 'Die Melodie stammt aus der Schweiz. Dort stand sie 1820 in einem Liederbuch und hieß „Freiheit“.',
+    colors: ['black', 'blue', 'green', 'white'], source: wiki('Lesotho_Fatse_La_Bontata_Rona'), sound: navy('anthem-ls.mp3', 14.8, 'National anthem of Lesotho, performed by the U.S. Navy Band.ogg'),
+  },
+  // Julián Felipe, died 1944
+  {
+    kind: 'country', id: 'anthem-ph', show: 'anthem', country: 'PH', name: 'Philippinen', text: ANTHEM,
+    fact: '1898 war es ein Marsch ohne Worte. Der Text kam erst ein Jahr später dazu, aus einem Gedicht auf Spanisch.',
+    colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Lupang_Hinirang'), sound: navy('anthem-ph.mp3', 15.0, 'Lupang Hinirang instrumental.ogg'),
+  },
+  // An old popular tune, the anthem of Perak since 1901, often said to be by Pierre-Jean de Béranger, died 1857
+  {
+    kind: 'country', id: 'anthem-my', show: 'anthem', country: 'MY', name: 'Malaysia', text: ANTHEM,
+    fact: 'Dieselbe Melodie war auch ein Schlager über den Mond. In den 1930er-Jahren spielte ihn ein britisches Tanzorchester.',
+    colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Negaraku'), sound: navy('anthem-my.mp3', 15.1, 'Negaraku instrumental.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
