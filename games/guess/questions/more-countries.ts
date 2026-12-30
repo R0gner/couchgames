@@ -9,7 +9,7 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-mg', show: 'flag', country: 'MG', name: 'Madagaskar', text: 'Welches Land hat diese Flagge?',
-    fact: 'Weiß steht für die Reinheit, Rot für die Souveränität und Grün für die Hoffnung.',
+    fact: 'Weiß und Rot kommen vermutlich aus Südostasien. Die Flagge von Indonesien hat sie auch.',
     source: 'https://de.wikipedia.org/wiki/Flagge_Madagaskars',
   },
   {
@@ -29,7 +29,7 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-ge', show: 'flag', country: 'GE', name: 'Georgien', text: 'Welches Land hat diese Flagge?',
-    fact: 'Die Flagge mit den fünf Kreuzen gilt erst seit 2004.',
+    fact: 'Gültig ist sie erst seit 2004, aber uralt: Schon im 14. Jahrhundert war sie auf Seekarten zu sehen.',
     source: 'https://de.wikipedia.org/wiki/Flagge_Georgiens',
   },
   {
@@ -114,7 +114,7 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-kp', show: 'flag', country: 'KP', name: 'Nordkorea', text: 'Welches Land hat diese Flagge?',
-    fact: 'Der rote Stern steht für den Kommunismus.',
+    fact: 'An der Grenze zum Süden weht eine an einem 160 Meter hohen Mast. Sie soll 270 Kilo wiegen.',
     source: 'https://de.wikipedia.org/wiki/Flagge_Nordkoreas',
   },
   {
@@ -144,12 +144,12 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-cz', show: 'outline', country: 'CZ', name: 'Tschechien', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Der höchste Berg des Landes ist die Schneekoppe mit 1603 Metern.',
-    source: 'https://de.wikipedia.org/wiki/Tschechien',
+    fact: 'Das Wort „Roboter“ kommt von hier. Es stammt aus einem Theaterstück von 1920.',
+    source: 'https://de.wikipedia.org/wiki/R.U.R.',
   },
   {
     kind: 'country', id: 'outline-hu', show: 'outline', country: 'HU', name: 'Ungarn', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Der größte See des Landes ist der Plattensee. Auf Ungarisch heißt er Balaton.',
+    fact: 'Die Sprache ist mit keiner ringsum verwandt, dafür ganz entfernt mit Finnisch.',
     source: 'https://de.wikipedia.org/wiki/Ungarn',
   },
   {
@@ -164,8 +164,8 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-kr', show: 'outline', country: 'KR', name: 'Südkorea', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Rund um das Land liegen etwa 3000 Inseln.',
-    source: 'https://de.wikipedia.org/wiki/S%C3%BCdkorea',
+    fact: 'Bis 2023 zählte man das Alter hier oft anders: Ein Baby war bei der Geburt schon ein Jahr alt.',
+    source: 'https://en.wikipedia.org/wiki/East_Asian_age_reckoning',
   },
   {
     kind: 'country', id: 'outline-np', show: 'outline', country: 'NP', name: 'Nepal', text: 'Welches Land hat diesen Umriss?',
@@ -199,8 +199,8 @@ export const moreCountries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-cy', show: 'outline', country: 'CY', name: 'Zypern', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Es ist die drittgrößte Insel im Mittelmeer.',
-    source: 'https://de.wikipedia.org/wiki/Republik_Zypern',
+    fact: 'Hier stieg der Sage nach Aphrodite aus dem Meer an Land, die Göttin der Liebe.',
+    source: 'https://de.wikipedia.org/wiki/Aphrodite',
   },
   {
     kind: 'country', id: 'outline-gl', show: 'outline', country: 'GL', name: 'Grönland', text: 'Welches Land hat diesen Umriss?',

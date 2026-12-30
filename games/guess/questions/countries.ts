@@ -54,8 +54,8 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-gb', show: 'outline', country: 'GB', name: 'Großbritannien', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Der höchste Berg ist der Ben Nevis mit 1345 Metern.',
-    source: 'https://de.wikipedia.org/wiki/Vereinigtes_K%C3%B6nigreich',
+    fact: 'Vom Meer kommt man hier nie weit weg: Selbst der hinterste Ort liegt nur 113 Kilometer von der Küste.',
+    source: 'https://en.wikipedia.org/wiki/Coton_in_the_Elms',
   },
   {
     kind: 'country', id: 'flag-ie', show: 'flag', country: 'IE', name: 'Irland', text: 'Welches Land hat diese Flagge?',
@@ -64,8 +64,8 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-ie', show: 'outline', country: 'IE', name: 'Irland', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Das Land hat zwei Amtssprachen: Englisch und Irisch.',
-    source: 'https://de.wikipedia.org/wiki/Irland',
+    fact: 'In freier Natur lebt hier keine einzige Schlange. Nach der Eiszeit war das Meer schneller da als sie.',
+    source: 'https://en.wikipedia.org/wiki/Fauna_of_Ireland',
   },
   {
     kind: 'country', id: 'flag-is', show: 'flag', country: 'IS', name: 'Island', text: 'Welches Land hat diese Flagge?',
@@ -109,7 +109,7 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-dk', show: 'flag', country: 'DK', name: 'Dänemark', text: 'Welches Land hat diese Flagge?',
-    fact: 'Sie heißt „Dannebrog“ und ist eine der ältesten Flaggen der Welt.',
+    fact: 'Der Sage nach fiel sie 1219 mitten in einer Schlacht vom Himmel.',
     source: 'https://de.wikipedia.org/wiki/Dannebrog',
   },
   {
@@ -119,7 +119,7 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-be', show: 'flag', country: 'BE', name: 'Belgien', text: 'Welches Land hat diese Flagge?',
-    fact: 'Die Farben stammen vom Herzogtum Brabant.',
+    fact: 'Sie ist fast quadratisch, 13 zu 15. Warum, weiß heute niemand mehr.',
     source: 'https://de.wikipedia.org/wiki/Flagge_Belgiens',
   },
   {
@@ -129,7 +129,7 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-ch', show: 'outline', country: 'CH', name: 'Schweiz', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Der höchste Punkt ist die Dufourspitze mit 4634 Metern.',
+    fact: 'Eine Hauptstadt gibt es offiziell gar nicht. Bern heißt „Bundesstadt“, weil dort die Regierung sitzt.',
     source: 'https://de.wikipedia.org/wiki/Schweiz',
   },
   {
@@ -139,8 +139,8 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-at', show: 'outline', country: 'AT', name: 'Österreich', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Österreich hat acht Nachbarländer.',
-    source: 'https://de.wikipedia.org/wiki/%C3%96sterreich',
+    fact: '1919 stimmten in Vorarlberg vier von fünf dafür, über einen Beitritt zur Schweiz zu verhandeln.',
+    source: 'https://de.wikipedia.org/wiki/Vorarlberg',
   },
   {
     kind: 'country', id: 'flag-pl', show: 'flag', country: 'PL', name: 'Polen', text: 'Welches Land hat diese Flagge?',
@@ -204,7 +204,7 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-tr', show: 'outline', country: 'TR', name: 'Türkei', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Das Land liegt an drei Meeren: Ägäis, Mittelmeer und Schwarzes Meer.',
+    fact: 'Der Nikolaus kommt von hier: In Myra, an der Küste im Süden, steht noch seine Kirche.',
     source: 'https://de.wikipedia.org/wiki/T%C3%BCrkei',
   },
   {
@@ -219,8 +219,8 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-eg', show: 'outline', country: 'EG', name: 'Ägypten', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Große Teile des Landes sind Wüste.',
-    source: 'https://de.wikipedia.org/wiki/%C3%84gypten',
+    fact: 'Fast alle Menschen leben am Nil, auf nur gut fünf Prozent des Landes. Der Rest ist fast nur Wüste.',
+    source: 'https://en.wikipedia.org/wiki/Egypt',
   },
   {
     kind: 'country', id: 'flag-ma', show: 'flag', country: 'MA', name: 'Marokko', text: 'Welches Land hat diese Flagge?',
@@ -269,18 +269,18 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-cn', show: 'outline', country: 'CN', name: 'China', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Seit 1949 gilt im ganzen Land dieselbe Uhrzeit.',
+    fact: 'Das Land ist so breit wie fünf Zeitzonen. Trotzdem gilt überall dieselbe Uhrzeit.',
     source: 'https://de.wikipedia.org/wiki/Volksrepublik_China',
   },
   {
     kind: 'country', id: 'flag-jp', show: 'flag', country: 'JP', name: 'Japan', text: 'Welches Land hat diese Flagge?',
-    fact: 'Der rote Kreis ist die Sonne.',
-    source: 'https://de.wikipedia.org/wiki/Flagge_Japans',
+    fact: 'Der Kreis ist die Sonne. Auch der Name passt dazu: „Nippon“ heißt „Ursprung der Sonne“.',
+    source: 'https://de.wikipedia.org/wiki/Japan',
   },
   {
     kind: 'country', id: 'outline-jp', show: 'outline', country: 'JP', name: 'Japan', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Das Land besteht aus 14.125 Inseln.',
-    source: 'https://de.wikipedia.org/wiki/Japan',
+    fact: 'Lange zählte man 6852 Inseln. Dann zählte man genauer nach, und es waren 14.125.',
+    source: 'https://en.wikipedia.org/wiki/List_of_islands_of_Japan',
   },
   {
     kind: 'country', id: 'flag-kr', show: 'flag', country: 'KR', name: 'Südkorea', text: 'Welches Land hat diese Flagge?',
@@ -309,7 +309,7 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-id', show: 'outline', country: 'ID', name: 'Indonesien', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Das Land besteht aus mehr als 17.000 Inseln.',
+    fact: 'Mehr als die Hälfte der Leute wohnt auf Java. Keine Insel der Welt hat mehr Einwohner.',
     source: 'https://de.wikipedia.org/wiki/Indonesien',
   },
   {
@@ -344,8 +344,8 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'flag-nz', show: 'flag', country: 'NZ', name: 'Neuseeland', text: 'Welches Land hat diese Flagge?',
-    fact: 'Die vier roten Sterne sind das Kreuz des Südens.',
-    source: 'https://de.wikipedia.org/wiki/Flagge_Neuseelands',
+    fact: '2016 durften alle über eine neue Flagge abstimmen. Die Mehrheit wollte lieber die alte behalten.',
+    source: 'https://en.wikipedia.org/wiki/Flag_of_New_Zealand',
   },
   {
     kind: 'country', id: 'outline-nz', show: 'outline', country: 'NZ', name: 'Neuseeland', text: 'Welches Land hat diesen Umriss?',
@@ -359,13 +359,13 @@ export const countries: CountryQuestion[] = [
   },
   {
     kind: 'country', id: 'outline-us', show: 'outline', country: 'US', name: 'USA', text: 'Welches Land hat diesen Umriss?',
-    fact: 'Alaska gehört dazu, ist aber durch Kanada vom Rest des Landes getrennt.',
+    fact: '„America“ stand zum ersten Mal 1507 auf einer Karte. Gezeichnet hat sie ein Deutscher, Martin Waldseemüller.',
     source: 'https://de.wikipedia.org/wiki/Vereinigte_Staaten',
   },
   {
     kind: 'country', id: 'flag-ca', show: 'flag', country: 'CA', name: 'Kanada', text: 'Welches Land hat diese Flagge?',
-    fact: 'Es gibt sie erst seit 1965.',
-    source: 'https://de.wikipedia.org/wiki/Flagge_Kanadas',
+    fact: 'Das Blatt hat elf Zacken, weil es so im Wind am besten zu erkennen war. Man hat das im Windkanal getestet.',
+    source: 'https://en.wikipedia.org/wiki/Flag_of_Canada',
   },
   {
     kind: 'country', id: 'flag-mx', show: 'flag', country: 'MX', name: 'Mexiko', text: 'Welches Land hat diese Flagge?',
