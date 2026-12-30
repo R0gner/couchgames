@@ -140,6 +140,12 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'skizug.webp', author: 'Josef Moser', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Bhf._Kaltenleutgeben_Schifahrermenge_1956.jpg' },
   },
   {
+    kind: 'year', id: 'year-then-einkaufsstrasse', text: 'Heute ist Sommerschlussverkauf in Kiel. Aus welchem Jahr ist das Foto?', year: 1957,
+    fact: 'Billig wurde es nicht, wann das Kaufhaus wollte. Die zwei Wochen im Sommer schrieb der Staat vor, und zwar bis 2004.',
+    source: 'https://de.wikipedia.org/wiki/Schlussverkauf',
+    picture: { file: 'einkaufsstrasse.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Sommerschlussverkauf_(SSV)_(Kiel_13.479).jpg' },
+  },
+  {
     kind: 'year', id: 'year-then-reifen', text: 'Mit Tracht und Reifen am Hafen von Volendam in Holland. Wann kreisten hier die Hüften?', year: 1958,
     fact: 'Das Hüftenschwingen war damals ein Wettkampf. Wer in Holland gewann, durfte sich Reifenkönigin nennen.',
     source: 'https://nl.wikipedia.org/wiki/Hoelahoep',
@@ -220,6 +226,18 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'weihnachtsmann.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Er%C3%B6ffnung_der_Texaco-Tankstelle_an_der_Adelheidstra%C3%9Fe_13-19_mit_Arnim_Dahl_(Kiel_47.813).jpg' },
   },
   {
+    kind: 'year', id: 'year-then-elefanten', text: 'Elefanten marschieren durch Kiel, und die Autos müssen warten. Wann war das?', year: 1970,
+    fact: 'Zwanzig waren es, alle vom Zirkus. Ganz vorne hält sich der zweite mit dem Rüssel am Schwanz des ersten fest.',
+    source: 'https://commons.wikimedia.org/wiki/File:Die_20_Elefanten_des_Cirkus_Althoff_marschieren_auf_dem_Westring_(Kiel_47.479).jpg',
+    picture: { file: 'elefanten.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Die_20_Elefanten_des_Cirkus_Althoff_marschieren_auf_dem_Westring_(Kiel_47.479).jpg' },
+  },
+  {
+    kind: 'year', id: 'year-then-wohnschau', text: 'So sollten wir einmal wohnen. In welchem Jahr zeigte eine Sparkasse dieses Modell?', year: 1970,
+    fact: 'Die Ausstellung hieß „Wohnen im Jahre 2000“. Hinten sieht man noch den Schalter, an dem man fremdes Geld bekam.',
+    source: 'https://commons.wikimedia.org/wiki/File:Ausstellung_der_Landesbausparkasse_%22Wohnen_im_Jahre_2000%22_in_der_Kieler_Spar-_und_Leihkasse_(Kiel_46.558).jpg',
+    picture: { file: 'wohnschau.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Ausstellung_der_Landesbausparkasse_%22Wohnen_im_Jahre_2000%22_in_der_Kieler_Spar-_und_Leihkasse_(Kiel_46.558).jpg' },
+  },
+  {
     kind: 'year', id: 'year-then-schaufensterpuppen', text: 'Ein Herr schaut kurz ins Schaufenster und geht lieber weiter. Wann kam er hier vorbei?', year: 1972,
     fact: 'In der Scheibe spiegelt sich eine Straßenbahn. In Kiel, wo das Foto entstand, fuhr die letzte 1985.',
     source: 'https://de.wikipedia.org/wiki/Straßenbahn_Kiel',
@@ -230,6 +248,13 @@ export const moreThen: YearQuestion[] = [
     fact: 'Auf Deutsch: „Bleiben Sie normal. Kaufen Sie, was Sie immer kaufen.“ In der Ölkrise wurde nämlich gehamstert.',
     source: 'https://nl.wikipedia.org/wiki/Oliecrisis_van_1973',
     picture: { file: 'ladenschilder.webp', author: 'Rob Croes / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:De_borden_boven_de_winkelpaden,_Bestanddeelnr_926-8842.jpg' },
+  },
+  // also: https://de.wikipedia.org/wiki/Daktari
+  {
+    kind: 'year', id: 'year-then-affe', text: 'Hoher Besuch bei einer Zeitung in Kiel. Welches Jahr ist es?', year: 1973,
+    fact: 'Die Schimpansin heißt Judy und war ein Fernsehstar. Man kannte sie aus „Daktari“, wo auch Clarence mitspielte, der schielende Löwe.',
+    source: 'https://commons.wikimedia.org/wiki/File:Affe_Judy_bei_den_Kieler_Nachrichten_(Kiel_55.665).jpg',
+    picture: { file: 'affe.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Affe_Judy_bei_den_Kieler_Nachrichten_(Kiel_55.665).jpg' },
   },
   {
     kind: 'year', id: 'year-then-kimonos', text: 'Zwei Frauen aus Japan führen auf einer Messe in Amsterdam Radios vor. Wann war das?', year: 1974,
