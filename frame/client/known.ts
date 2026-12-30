@@ -1,7 +1,7 @@
 /**
  * What this device has seen in the games, so that the next evening brings something new. Every phone and every screen keeps a list
  * of its own and brings it along: a TV may forget everything when it is switched off, and people meet at other TVs.
- * Nothing in it is ever too old, only the browser can throw it away.
+ * Nothing in it is ever too old, only the browser can throw it away. Whoever is signed in has it on the server as well: docs/accounts.md.
  */
 import { hash } from '../hash';
 import { forget, load, save } from './store';
@@ -34,3 +34,6 @@ export function pieces(all: Known, most = MOST): Known[] {
   const list = Object.entries(all);
   return Array.from({ length: Math.ceil(list.length / most) }, (_, i) => Object.fromEntries(list.slice(i * most, (i + 1) * most)));
 }
+
+/** The list as it has become with that of an account (accounts/client/account.ts) */
+export function replace(all: Known): void { save('known', all); }
