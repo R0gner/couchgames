@@ -11,8 +11,8 @@ export const step = (at: number, by: 1 | -1, length: number, held = false): numb
   return length > 2 ? Math.max(0, Math.min(length - 1, at + by)) : at;
 };
 
-/** Next to the shelves: the settings, and what can be changed about the open game. Below them: the people. */
-export type Side = 'more' | 'mode' | 'go';
+/** Next to the shelves: who plays and the settings, beside each other, and below them what can be changed about the open game. Below all: the people. */
+export type Side = 'who' | 'more' | 'mode' | 'go';
 export type Spot = { at: 'game' } | { at: 'side'; what: Side } | { at: 'person'; id: string };
 
 export interface Where { game: string; spot: Spot }
@@ -55,9 +55,12 @@ function fromGame(map: Plan, now: Where, to: Direction): Where {
 }
 
 function fromSide(map: Plan, now: Where, what: Side, to: Direction): Where {
-  const i = map.side.indexOf(what), next = map.side[i + (to === 'up' ? -1 : 1)];
-  if (to === 'left' || i < 0) return game(now.game);
-  if (to === 'right') return now;
+  const at = (s: Side): Where => ({ ...now, spot: { at: 'side', what: s } }), top = map.side.filter((s) => s === 'who' || s === 'more'), rest = map.side.filter((s) => s === 'mode' || s === 'go'), i = top.findIndex((s) => s === what);
+  if (!map.side.includes(what)) return game(now.game);
+  if (to === 'left') return i > 0 ? at(top[i - 1]!) : game(now.game);
+  if (to === 'right') return i >= 0 && top[i + 1] ? at(top[i + 1]!) : now;
+  // The settings are where they have always been, above the others
+  const down = i >= 0 ? rest[0] : rest[rest.findIndex((s) => s === what) + 1], up = i >= 0 ? undefined : rest[rest.findIndex((s) => s === what) - 1] ?? top[top.length - 1], next = to === 'up' ? up : down;
   if (next) return { ...now, spot: { at: 'side', what: next } };
   const last = map.people[map.people.length - 1];
   return to === 'down' && last ? { ...now, spot: { at: 'person', id: last } } : now;

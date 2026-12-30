@@ -1,5 +1,5 @@
 /** People and devices: who sits at which screen with what, whose phone it is, and what a game gets of it. */
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { Description, Input } from '../../sdk/contract';
 import type { Game } from '../game';
 import { FIGURES } from '../look';
@@ -160,16 +160,174 @@ test('whoever puts the controller away keeps the seat with their phone', () => {
   expect(tv.state()).toMatchObject({ players: [{ name: 'Ada', here: true }], held: {} });
 });
 
-test('the host frees seats of those who are gone or have no phone, never of a phone that is there', () => {
-  const { watch, join, gone, pass } = evening(), tv = watch(), a = join('A'), b = join('B'), c = join('C');
+test('whoever chooses takes anybody out of the round, and their phone is told so, also when it has slept', () => {
+  const { watch, join, gone, pass, session, connect } = evening(), tv = watch(), a = join('A'), b = join('B'), c = join('C');
   tv.sit(0);
   b.say({ t: 'free', person: 'p3' });
-  a.say({ t: 'free', person: 'p3' });
   expect(tv.state().players).toHaveLength(4);
-  gone(c.link); pass(500);
   a.say({ t: 'free', person: 'p3' });
+  expect(c.got[c.got.length - 1]).toEqual({ t: 'error', code: 'removed' });
+  expect(tv.names()).not.toContain('C');
+  // What was on its way from their phone comes too late
+  const before = tv.got.length;
+  gone(c.link);
+  gone(b.link); pass(500);
+  tv.say({ t: 'free', person: 'p2' });
+  expect(tv.got.length).toBeGreaterThan(before);
+  expect(session.resume(connect().link, 'token-B', 0)).toBeNull();
+  expect([session.wasRemoved('token-B'), session.wasRemoved('token-A'), session.wasRemoved('')]).toEqual([true, false, false]);
+  // A controller that was theirs belongs to nobody: the next button gives a new seat
   tv.say({ t: 'free', person: 'p4' });
-  expect(tv.names()).toEqual(['A', 'B']);
+  expect(tv.names()).toEqual(['A']);
+  tv.sit(0);
+  expect(tv.state().players.map((p) => p.id)).toEqual(['p1', 'p5']);
+  // And with the phone they are simply there again
+  expect(join('C').state().players.map((p) => p.name)).toContain('C');
+});
+
+describe('sitting out', () => {
+  const rest = (person: string, on = true): Said => ({ t: 'for', person, say: { t: 'rest', on } });
+  const five = () => { const e = evening(), tv = e.watch(SECRET); tv.pads(0, 1, 2, 3, 4); for (const pad of [0, 1, 2, 3, 4]) tv.sit(pad); return { ...e, tv }; };
+
+  test('they keep everything they have, but do not count, and are in no game', () => {
+    const { tv } = five(), before = tv.state();
+    // For three at most
+    tv.say({ t: 'start', game: 'pads' });
+    expect(tv.state().visit).toBeNull();
+    tv.say(rest('p2')); tv.say({ t: 'resting', person: 'p4', on: true });
+    expect(tv.state()).toMatchObject({ resting: ['p2', 'p4'], players: before.players, held: before.held, host: 'p1' });
+    tv.say({ t: 'start', game: 'pads' });
+    expect(tv.visit().people).toEqual(['p1', 'p3', 'p5']);
+    // Whatever they press, the game does not see them
+    const { revision } = tv.visit();
+    tv.sit(1); tv.sit(3); tv.pads(0, 2, 3, 4); tv.pads(0, 1, 2, 3, 4);
+    expect(tv.visit()).toMatchObject({ revision, people: ['p1', 'p3', 'p5'] });
+    expect(JSON.stringify(tv.visit().seats)).not.toMatch(/p2|p4/);
+    // Nobody is back by themselves after the game
+    tv.say({ t: 'out', visit: tv.visit().id, everybody: true });
+    expect(tv.state().resting).toEqual(['p2', 'p4']);
+    tv.say(rest('p2', false));
+    expect(tv.state()).toMatchObject({ resting: ['p4'], players: before.players, held: before.held });
+  });
+
+  test('whoever chooses and sits out leaves it to the next one, until they are back', () => {
+    const { tv } = five();
+    tv.say(rest('p1'));
+    expect(tv.state().host).toBe('p2');
+    tv.say({ t: 'host', person: 'p1' });
+    expect(tv.state().host).toBe('p2');
+    tv.say({ t: 'host', person: 'p3' });
+    tv.say(rest('p3'));
+    expect(tv.state().host).toBe('p2');
+    tv.say(rest('p3', false));
+    expect(tv.state().host).toBe('p3');
+  });
+
+  test('if everybody sits out somebody still chooses, no game begins, and one who is back is enough', () => {
+    const { tv, pass } = five();
+    for (const p of ['p1', 'p2', 'p3', 'p4', 'p5']) tv.say(rest(p));
+    pass(60_000);
+    expect(tv.state().host).toBe('p1');
+    tv.say({ t: 'start', game: 'pads' });
+    expect(tv.state().visit).toBeNull();
+    tv.say(rest('p5', false));
+    expect(tv.state().host).toBe('p5');
+    tv.say({ t: 'start', game: 'pads' });
+    expect(tv.visit().people).toEqual(['p5']);
+  });
+
+  test('only about oneself, or if one chooses about anybody', () => {
+    const { join, watch } = evening(), tv = watch(), a = join('A'), b = join('B');
+    b.say({ t: 'resting', person: 'p1', on: true });
+    expect(tv.state().resting).toEqual([]);
+    b.say({ t: 'rest', on: true });
+    expect(tv.state().resting).toEqual(['p2']);
+    a.say({ t: 'resting', person: 'p2', on: false });
+    expect(tv.state().resting).toEqual([]);
+  });
+
+  test('with their phone they come into the running game if there is room, otherwise they are in the next one', () => {
+    const { join, watch } = evening(), tv = watch(), all = ['A', 'B', 'C', 'D'].map((n) => join(n)), [a, , , d] = all;
+    d!.say({ t: 'rest', on: true });
+    a!.say({ t: 'start', game: 'pads' });
+    expect(tv.visit().people).toEqual(['p1', 'p2', 'p3']);
+    d!.say({ t: 'in', visit: d!.visit().id });
+    expect(tv.visit().people).toEqual(['p1', 'p2', 'p3']);
+    expect(tv.state().resting).toEqual([]);
+    d!.say({ t: 'rest', on: true });
+    a!.say({ t: 'out', visit: a!.visit().id, everybody: false });
+    d!.say({ t: 'in', visit: d!.visit().id });
+    expect(tv.visit().people).toEqual(['p2', 'p3', 'p4']);
+    expect(tv.state().resting).toEqual([]);
+    // Whoever begins to sit out is not in the game any more
+    d!.say({ t: 'rest', on: true });
+    expect(tv.visit().people).toEqual(['p2', 'p3']);
+  });
+
+  test('with controller and phone they are one person all the time, five stay five through game, lobby and game', () => {
+    const { tv, join, pass } = five(), phones = [1, 2, 3, 4, 5].map((n) => join(`N${n}`, `p${n}`));
+    phones[1]!.say({ t: 'rest', on: true });
+    for (const game of ['mixed', 'phones']) {
+      tv.say({ t: 'start', game });
+      expect(tv.visit().people).toEqual(['p1', 'p3', 'p4', 'p5']);
+      for (const pad of [0, 1, 2, 3, 4]) tv.sit(pad);
+      pass(30_000);
+      expect(tv.state().players).toHaveLength(5);
+      tv.say({ t: 'out', visit: tv.visit().id, everybody: true });
+    }
+    // Back in the middle of the row is one change of the group, not another one with the next look at it
+    tv.say({ t: 'start', game: 'mixed' });
+    const { revision, id } = tv.visit();
+    phones[1]!.say({ t: 'in', visit: id });
+    pass(1000);
+    expect(tv.visit().revision).toBe(revision + 1);
+    tv.say({ t: 'out', visit: id, everybody: true });
+    tv.sit(1);
+    tv.say({ t: 'start', game: 'mixed' });
+    expect(tv.visit().people).toEqual(['p1', 'p2', 'p3', 'p4', 'p5']);
+    expect(tv.state().players).toHaveLength(5);
+    // A sixth controller is a sixth person, also in the middle of the game
+    tv.pads(0, 1, 2, 3, 4, 5); tv.sit(5);
+    expect(tv.visit().people).toHaveLength(6);
+  });
+
+  test('their controller may be unplugged or fall asleep in the meantime', () => {
+    const { tv, pass } = five();
+    tv.say(rest('p2'));
+    tv.pads(0, 2, 3, 4);
+    pass(30_000);
+    tv.say({ t: 'start', game: 'mixed' });
+    // With another number, while the others play: it is theirs again, and they still sit out
+    tv.pads(0, 2, 3, 4, 7); tv.sit(7);
+    expect(tv.state()).toMatchObject({ resting: ['p2'], held: { p2: [{ with: 'controller', screen: 's1', pad: 7 }] } });
+    expect(tv.visit().people).toEqual(['p1', 'p3', 'p4', 'p5']);
+    // Of two that are lost the one of somebody who plays comes back first
+    tv.pads(0, 2, 3, 4); pass(1000); tv.pads(0, 3, 4); pass(1000); tv.pads(0, 3, 4, 8); tv.sit(8);
+    expect(tv.state().held.p3).toEqual([{ with: 'controller', screen: 's1', pad: 8 }]);
+    expect(tv.state().players).toHaveLength(5);
+  });
+
+  test('it goes on after a restart, and so does what a phone is told that was taken out', () => {
+    const { tv, join, gone, session } = five();
+    tv.say(rest('p2'));
+    const ada = join('Ada', 'p3');
+    gone(ada.link);
+    tv.say({ t: 'free', person: 'p3' });
+    const next = Session.restore(JSON.parse(JSON.stringify(session.save())) as ReturnType<Session['save']>, games, 9000, Math.random, 0, true, frames, all), again = evening(next, 9000).watch(SECRET);
+    expect(again.state().resting).toEqual(['p2']);
+    expect(next.wasRemoved('token-Ada')).toBe(true);
+    expect(JSON.stringify(again.got)).not.toContain('token-Ada');
+  });
+
+  test('if all seats are taken, that of somebody who sits out is the last one to be given away', () => {
+    const { watch, pass } = evening(), tv = watch(), pads = Array.from({ length: MAX_PLAYERS }, (_, i) => i);
+    tv.pads(...pads);
+    for (const pad of pads) tv.sit(pad);
+    tv.say(rest('p1'));
+    tv.pads(...pads.slice(1)); pass(7000); tv.pads(...pads.slice(2)); pass(7000);
+    tv.key();
+    expect(tv.state().players.map((p) => p.id)).toEqual(['p1', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9']);
+  });
 });
 
 test('if every seat is taken, only one of somebody who is gone is given away', () => {

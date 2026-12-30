@@ -3,6 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Member } from './data';
+import { Card, beside } from './crew';
 import { moveIn, typed, typedByKey, type Cell } from './letters';
 import { Person } from './parts';
 import { Sign } from './signs';
@@ -10,17 +11,22 @@ import type { Press } from './steer';
 import { text } from './texts/index';
 
 export interface Answer { name: string; does(): void; /** The question is still there afterwards */ stays?: boolean; /** Goes back, or takes something away */ quiet?: boolean }
-export interface Question { person?: Member; title: string; words?: string; children?: ComponentChildren; answers: Answer[]; /** Yes and no, next to each other */ pair?: boolean }
+export interface Question { person?: Member; title: string; words?: string; children?: ComponentChildren; answers: Answer[]; /** Yes and no, next to each other */ pair?: boolean; /** The first answers are these people, one card for each */ people?: readonly Member[] }
+
+/** So many answers are below each other, more of them are in two columns with the last one below both. How many are in the first one, 0: only one column. */
+const MOST = 5;
+export const columnOf = ({ answers, people }: Question): number => (!people && answers.length > MOST ? Math.ceil((answers.length - 1) / 2) : 0);
 
 export const Ask = ({ of, on, onPick }: { of: Question; /** Which answer has the focus */ on: number; onPick(i: number): void }) => (
   <div class="lb-dialog" role="dialog">
-    <div>
+    <div class={columnOf(of) || of.people ? 'wide' : ''}>
       {of.person && <Person of={of.person} />}
       <h1>{of.title}</h1>
       {of.words && <p>{of.words}</p>}
       {of.children}
-      <div class={of.pair ? 'lb-answers' : 'lb-list'}>
-        {of.answers.map((a, i) => <button key={a.name} type="button" tabIndex={-1} class={`lb-go ${a.quiet ? 'no' : ''} ${i === on ? 'on' : ''}`} onClick={() => onPick(i)}>{a.name}</button>)}
+      {of.people && <div class="lb-cards" style={{ gridTemplateColumns: `repeat(${Math.min(beside(of.people.length), of.people.length)}, minmax(0, 17rem))` }}>{of.people.map((p, i) => <Card key={p.id} of={p} on={i === on} onPick={() => onPick(i)} />)}</div>}
+      <div class={of.pair ? 'lb-answers' : `lb-list ${columnOf(of) ? 'two' : ''}`} style={columnOf(of) ? { gridTemplateRows: `repeat(${columnOf(of) + 1}, auto)` } : undefined}>
+        {of.answers.map((a, i) => i >= (of.people?.length ?? 0) && <button key={a.name} type="button" tabIndex={-1} class={`lb-go ${a.quiet ? 'no' : ''} ${i === on ? 'on' : ''} ${i === of.answers.length - 1 ? 'last' : ''}`} onClick={() => onPick(i)}>{a.name}</button>)}
       </div>
     </div>
   </div>

@@ -62,7 +62,11 @@ export type Want =
   | { t: 'name'; person: string; name: string }
   /** Somebody who sits at this device does not play with it any more. Without a phone their seat is free again. */
   | { t: 'leave'; person: string }
-  /** From the host: the seat of somebody who is gone, or who has no phone, is free again */
+  /** The same about sitting out for a while. on: false: they are back. */
+  | { t: 'rest'; person: string; on: boolean }
+  /** From the host, about anybody */
+  | { t: 'resting'; person: string; on: boolean }
+  /** From the host: somebody is not in the round any more */
   | { t: 'free'; person: string }
   /** Another figure, name or language for whoever holds this phone */
   | { t: 'myself' };
