@@ -437,22 +437,19 @@ test('the host may choose a time limit, and nothing else counts as one', () => {
 
 test('only the kinds that are switched on come, each alone gives a game, and nonsense means all of them', () => {
   const { ctx } = table(['A']), kinds = (option: unknown) => new Set((guess.start(ctx, option) as State).questions.map((q) => q.kind));
-  const choices = guessKinds.options.map((o) => o.value), sortsIn = new Map<Sort, Set<string>>();
-  for (const kind of choices) for (const length of LENGTHS) {
-    const { questions } = guess.start(ctx, { length, kinds: [kind] }) as State;
-    expect(questions.length, kind).toBeGreaterThanOrEqual(10);
-    for (const q of questions) sortsIn.set(sortOf(q), (sortsIn.get(sortOf(q)) ?? new Set()).add(kind));
+  const groups = guessKinds.options.map((o) => (o.parts ?? [o]).map((p) => p.value)), choices = groups.flat();
+  // Everything there is can be switched off, and stands in one group only
+  expect(choices.slice().sort()).toEqual((Object.keys(PLAN) as Sort[]).filter((s) => PLAN[s].on).sort());
+  for (const some of [...groups, ...choices.map((kind) => [kind])]) for (const length of LENGTHS) {
+    const { questions } = guess.start(ctx, { length, kinds: some }) as State;
+    // Of the smallest kinds there are not enough yet for a whole game
+    expect(questions.length, some.join()).toBeGreaterThanOrEqual(some.length > 1 ? 10 : 5);
+    for (const q of questions) expect(some).toContain(sortOf(q));
   }
-  // None of them belongs to two
-  for (const [sort, groups] of sortsIn) expect(groups.size, sort).toBe(1);
-  // Everything that is switched on belongs to one of them: whoever has all of them on gets all of it
-  const came = new Set(Array.from({ length: 60 }, () => (guess.start(ctx, { length: 20, kinds: choices }) as State).questions.map(sortOf)).flat());
-  expect(Array.from(came).sort()).toEqual((Object.keys(PLAN) as Sort[]).filter((s) => PLAN[s].on).sort());
-  // A single kind is possible as well
-  expect(Array.from(kinds({ kinds: ['age', 'words', 'nonsense'] })).sort()).toEqual(['age', 'word']);
+  expect(Array.from(kinds({ kinds: ['age', 'word', 'nonsense'] })).sort()).toEqual(['age', 'word']);
   // With nothing of what the game is mostly about everything else comes evenly
   for (let i = 0; i < 20; i++) {
-    const { questions } = guess.start(ctx, { kinds: ['sounds', 'people', 'words'] }) as State, had = questions.map(sortOf);
+    const { questions } = guess.start(ctx, { kinds: ['sound', 'music', 'speech', 'anthem', 'who', 'age', 'close', 'word'] }) as State, had = questions.map(sortOf);
     expect(questions).toHaveLength(USUAL);
     for (const sort of new Set(had)) expect(had.filter((s) => s === sort).length, sort).toBeLessThanOrEqual(5);
   }
