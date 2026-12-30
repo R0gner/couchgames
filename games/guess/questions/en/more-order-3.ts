@@ -18,7 +18,7 @@ export const words: WordsById<WordsOf['order']> = {
     [['Tennis', '1900'], ['100-meter dash', '1928'], ['Marathon', '1984'], ['Boxing', '2012']],
     'In 1928 women also ran 800 meters. Then it was called too hard for them and dropped until 1960.'],
   'order-spectators': ['Sort by how many spectators there is room for', ['most', 'fewest'],
-    [['Chariot races, old Rome', 'about 150,000'], ['Dortmund soccer stadium', '81,365'], ['Wimbledon Centre Court', '14,979'], ['Vienna State Opera', 'about 2,100']],
+    [['Chariot races, old Rome', 'about 150,000'], ['Dortmund soccer stadium', '81,365'], ['Wimbledon Centre Court', '14,979'], ['Vienna State Opera', 'over 2,000']],
     'The Circus Maximus in Rome was over 600 meters long. Today it is a park, and sometimes there are concerts.'],
 
   'order-tubes': ['Sort by length, if you could bend the tube straight', ['longest', 'shortest'],

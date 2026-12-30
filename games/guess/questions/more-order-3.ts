@@ -67,7 +67,8 @@ export const moreOrders3: OrderQuestion[] = [
     fact: '1928 liefen Frauen auch 800 Meter. Danach hieß es, das sei zu anstrengend für sie. Erst 1960 durften sie es wieder.',
     source: en('Athletics_at_the_1984_Summer_Olympics_–_Women\'s_marathon'),
   },
-  // The Circus Maximus: 150,000 at least, Pliny says 250,000, Guinness 255,000. The opera: 1,709 seats and 435 to stand, https://wiener-staatsoper.at/files/Kalender-Tickets/Ticketinfos/Saalplan_2025-26.pdf
+  // The Circus Maximus: 150,000 at least, Pliny says 250,000, https://www.guinnessworldrecords.com/world-records/113985-largest-ancient-stadium 255,000.
+  // The opera: 1,709 seats, https://www.wiener-staatsoper.at/fileadmin/Spielzeit_2022_23/Saalplan.pdf and places to stand, 567 in https://en.wikipedia.org/wiki/Vienna_State_Opera or a few less
   // also: https://en.wikipedia.org/wiki/Westfalenstadion (81,365) https://en.wikipedia.org/wiki/Centre_Court (14,979) https://de.wikipedia.org/wiki/Circus_Maximus (the fact)
   {
     kind: 'order', id: 'order-spectators', by: 'spectators', text: 'Sortiere danach, wie viele Zuschauer Platz haben', ends: ['am meisten', 'am wenigsten'],
@@ -75,7 +76,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Wagenrennen im alten Rom', value: 150000, shown: 'rund 150.000' },
       { name: 'Stadion in Dortmund', value: 81365, shown: '81.365' },
       { name: 'Tennis in Wimbledon', value: 14979, shown: '14.979' },
-      { name: 'Staatsoper in Wien', value: 2144, shown: 'rund 2.100' },
+      { name: 'Staatsoper in Wien', value: 2276, shown: 'über 2.000' },
     ],
     fact: 'Der Circus Maximus in Rom war über 600 Meter lang. Heute ist er ein Park, und manchmal gibt es dort Konzerte.',
     source: en('Circus_Maximus'),
@@ -242,7 +243,7 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Mit neun Monaten wurde Maria Stuart gekrönt. Königin von Schottland war sie da schon fast ihr ganzes Leben.',
     source: en('Mary,_Queen_of_Scots'),
   },
-  // Armor for the field: https://www.metmuseum.org/essays/arms-and-armor-common-misconceptions-and-frequently-asked-questions (and the fact)
+  // Armor for the field. For tournaments it could weigh 50 kg, the order stays.
   // The suit of Apollo 14 with the backpack. also: https://artsandculture.google.com/asset/pressure-suit-a7-l-shepard-apollo-14-flown/4QHS3kbGMFbScQ (82 kg) https://en.wikipedia.org/wiki/Mask_of_Tutankhamun (10.2 kg) https://en.wikipedia.org/wiki/St_Edward's_Crown (2.23 kg)
   {
     kind: 'order', id: 'order-worn', by: 'weight', text: 'Sortiere danach, wie schwer es ist, wenn man es trägt', ends: ['am schwersten', 'am leichtesten'],
@@ -419,7 +420,7 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Die Flagge von Brasilien zeigt den Himmel über Rio de Janeiro am 15. November 1889. Da wurde das Land Republik.',
     source: en('Flag_of_Brazil'),
   },
-  // Officially sung are only two in Greece: https://www.presidency.gr/en/presidency/the-national-anthem/ (158)
+  // The poem has 158, officially the anthem is only the first two. That is why the text says "alle mitgezählt".
   // also: https://en.wikipedia.org/wiki/Wilhelmus (15) https://en.wikipedia.org/wiki/The_Star-Spangled_Banner (4) https://en.wikipedia.org/wiki/Marcha_Real (no official words)
   {
     kind: 'order', id: 'order-anthem-verses', by: 'verses', text: 'Sortiere danach, wie viele Strophen die Hymne hat, alle mitgezählt', ends: ['am meisten', 'am wenigsten'],
