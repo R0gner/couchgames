@@ -18,4 +18,12 @@ export const OWN_ROADS: readonly Sign[] = [
     id: 'road-en-signal-ahead', kind: 'road', text: 'The American “signal ahead” sign', paints: ['#fcd116', '#111111', '#af1e2d', '#006b54'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:MUTCD_W3-3.svg', licence: 'public domain' },
   },
+  {
+    id: 'road-en-no-left-turn', kind: 'road', text: 'The American “no left turn” sign', paints: ['#111111', '#af1e2d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:MUTCD_R3-2.svg', licence: 'public domain' },
+  },
+  {
+    id: 'road-en-winding-road', kind: 'road', text: 'The American “winding road” sign', paints: ['#111111', '#fcd116'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:MUTCD_W1-5R.svg', licence: 'public domain' },
+  },
 ];
