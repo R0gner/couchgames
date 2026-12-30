@@ -9,4 +9,9 @@ export const words: WordsById<SignWords> = {
   'logo-tui': { text: 'The TUI smile' },
   'logo-allianz': { text: 'The Allianz sign' },
   'logo-bosch': { text: 'The Bosch sign' },
+  'logo-s-bahn': null,
+  'logo-schalke': null,
+  'logo-werder': null,
+  'logo-dm': null,
+  'logo-hm': { text: 'The H&M logo' },
 };
