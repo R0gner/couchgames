@@ -134,7 +134,7 @@ export function useSounds({ phase, stage, now, n, done }: ScreenView): void {
 export function Screen({ session, view }: Props) {
   const { phase, stage, now, n, done, options } = view, players = session.players;
   useSounds(view);
-  useShow(view.show, view.phase, view.n);
+  useShow(view);
 
   if (phase === 'intro') return <Intro view={view} />;
   if (phase === 'end') return <End session={session} view={view} />;
