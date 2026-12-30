@@ -34,5 +34,6 @@ export const words: WordsById<SignWords> = {
   'logo-amazon': { text: 'The Amazon sign, without the word' },
   'logo-snapchat': { text: 'The Snapchat logo' },
   'logo-twitter': { text: 'The old Twitter logo', fact: 'The blue Twitter bird had a name: Larry, after the basketball star Larry Bird.' },
+  'logo-android': { text: 'The Android sign' },
   'logo-hp': { text: 'The HP logo', fact: 'The two founders tossed a coin to decide between Hewlett-Packard and Packard-Hewlett.' },
 };

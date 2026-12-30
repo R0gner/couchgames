@@ -141,6 +141,10 @@ export const LOGOS_TECH: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Logo_of_Twitter.svg', licence: 'own' },
   },
   {
+    id: 'logo-android', kind: 'logo', text: 'Das Zeichen von Android', paints: ['#a4c639'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Android_robot.svg', licence: 'own' },
+  },
+  {
     id: 'logo-hp', kind: 'logo', text: 'Das Logo von HP', paints: ['#0096d6'],
     fact: { text: 'Ob die Firma Hewlett-Packard oder Packard-Hewlett heißt, haben die beiden Gründer mit einer Münze ausgelost.', source: 'https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_30s.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:HP_logo_2012.svg', licence: 'public domain' },
