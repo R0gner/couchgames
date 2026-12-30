@@ -25,9 +25,11 @@ export const moreClues1: YearQuestion[] = [
     source: de('Utopia_(Roman)'),
   },
   // also: https://de.wikipedia.org/wiki/William_Shakespeare (baptized 26 April) https://de.wikipedia.org/wiki/Galileo_Galilei (15 February)
+  // The edict itself says January 1563, in the fourth year of a king who came to the throne in December 1560. That is January 1564 today, the year still began
+  // at Easter. Confirmed on 9 August 1564: https://www.imcce.fr/newsletter/docs/2017_01_Note_Le_Noble.pdf
   {
     kind: 'year', id: 'clues-first-january', year: 1564,
-    text: 'Shakespeare und Galilei sind noch Babys, da befiehlt der König von Frankreich: Das Jahr fängt am 1. Januar an! In welchem Jahr tut er das?',
+    text: 'Shakespeare und Galilei kommen zur Welt, und in Frankreich befiehlt der König: Das Jahr fängt am 1. Januar an! Welches Jahr ist das?',
     fact: 'Vorher begann das neue Jahr je nach Gegend an Weihnachten, im März oder erst an Ostern.',
     source: 'https://fr.wikipedia.org/wiki/%C3%89dit_de_Roussillon',
   },
@@ -36,13 +38,13 @@ export const moreClues1: YearQuestion[] = [
     kind: 'year', id: 'clues-sixty-guilders', year: 1626,
     text: 'Holländer kaufen Manhattan für 60 Gulden, Frankreichs König verbietet Duelle, und in Rom wird der Petersdom geweiht. Welches Jahr war das?',
     fact: 'Bezahlt wurde mit Waren. Die kleine Stadt auf der Insel hieß Neu-Amsterdam, erst die Engländer nannten sie New York.',
-    source: de('Manhattan'),
+    source: en('Peter_Minuit'),
   },
   // also: https://en.wikipedia.org/wiki/Great_Fire_of_London (2 to 5 September) https://de.wikipedia.org/wiki/Antonio_Stradivari https://de.wikipedia.org/wiki/Der_Menschenfeind (4 June)
   {
     kind: 'year', id: 'clues-parmesan', year: 1666,
     text: 'In welchem Jahr brennt London vier Tage lang, lacht Paris über ein neues Stück von Molière und klebt Stradivari seinen Namen in eine Geige?',
-    fact: 'Der Beamte Samuel Pepys vergrub vor dem Feuer schnell noch seinen Wein und seinen Parmesan im Garten.',
+    fact: 'Als das Feuer näher kam, vergrub der Beamte Samuel Pepys schnell seinen Wein und seinen Parmesan im Garten.',
     source: 'https://www.pepysdiary.com/diary/1666/09/04/',
   },
   // also: https://en.wikipedia.org/wiki/Great_Frost_of_1709 https://de.wikipedia.org/wiki/Johann_Maria_Farina_gegenüber_dem_Jülichs-Platz (13 July)
@@ -59,19 +61,19 @@ export const moreClues1: YearQuestion[] = [
     fact: 'Bei Celsius war es noch umgekehrt: Wasser kochte bei 0 Grad und gefror bei 100.',
     source: de('Anders_Celsius'),
   },
-  // also: https://de.wikipedia.org/wiki/Katharina_II. (9 July) https://www.wordorigins.org/big-list-entries/sandwich https://en.wikipedia.org/wiki/Mozart_family_grand_tour (1762)
+  // also: https://de.wikipedia.org/wiki/Katharina_II. (9 July) https://www.wordorigins.org/big-list-entries/sandwich (first written down) https://de.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart (13 October)
   {
     kind: 'year', id: 'clues-on-her-lap', year: 1762,
-    text: 'Der kleine Mozart spielt vor der Kaiserin in Wien, Katharina die Große kommt auf den Thron, und London isst Sandwiches. In welchem Jahr?',
+    text: 'Der kleine Mozart spielt vor der Kaiserin in Wien, Katharina die Große wird Zarin, und London lernt das Wort „Sandwich“. Wann war das?',
     fact: 'Nach dem Spielen sprang der Sechsjährige der Kaiserin auf den Schoß, umarmte sie und gab ihr Küsse.',
     source: de('Schloss_Schönbrunn'),
   },
-  // also: https://de.wikipedia.org/wiki/James_Cook (28 April) https://de.wikipedia.org/wiki/Ludwig_van_Beethoven (baptized 17 December)
+  // also: https://de.wikipedia.org/wiki/James_Cook (28 April) https://de.wikipedia.org/wiki/Ludwig_van_Beethoven (baptized 17 December) https://en.wikipedia.org/wiki/Eraser
   {
     kind: 'year', id: 'clues-eraser', year: 1770,
     text: 'Kapitän Cook ist in Australien, Beethoven liegt in der Wiege, und in London gibt es Radiergummis zu kaufen. Welches Jahr schreiben wir?',
-    fact: 'Bis dahin nahm man zum Radieren altes Brot.',
-    source: en('Eraser'),
+    fact: 'Bis dahin radierte man mit Brotkrümeln. Der Verkäufer hatte, wie er sagte, aus Versehen nach einem Stück Gummi gegriffen.',
+    source: en('Edward_Nairne'),
   },
   // also: https://en.wikipedia.org/wiki/Lawn_mower (31 August) https://de.wikipedia.org/wiki/Liverpool_and_Manchester_Railway (15 September)
   {
@@ -87,19 +89,19 @@ export const moreClues1: YearQuestion[] = [
     fact: 'Auf der Weihnachtskarte trank ein kleines Kind Wein. Darüber regten sich einige Leute auf.',
     source: en('John_Callcott_Horsley'),
   },
-  // also: https://de.wikipedia.org/wiki/Reise_um_die_Erde_in_80_Tagen (6 November) https://de.wikipedia.org/wiki/Yellowstone-Nationalpark (1 March)
+  // also: https://de.wikipedia.org/wiki/Reise_um_die_Erde_in_80_Tagen (6 November) https://de.wikipedia.org/wiki/Yellowstone-Nationalpark (1 March) https://en.wikipedia.org/wiki/Susan_B._Anthony (November, only in English)
   {
     kind: 'year', id: 'clues-around-the-world', year: 1872,
     text: 'Phileas Fogg reist um die Welt, Amerika bekommt den ersten Nationalpark, und Schottland spielt das erste Länderspiel. Wann war das?',
     fact: 'Es ging gegen England 0:0 aus. Alle elf Schotten spielten sonst im selben Verein.',
     source: en('1872_Scotland_v_England_football_match'),
   },
-  // also: https://de.wikipedia.org/wiki/Dreikaiserjahr https://de.wikipedia.org/wiki/Sonnenblumen_(van_Gogh)
+  // also: https://de.wikipedia.org/wiki/Wilhelm_II._(Deutsches_Reich) (15 June) https://de.wikipedia.org/wiki/Sonnenblumen_(van_Gogh) (August)
   {
-    kind: 'year', id: 'clues-three-emperors', year: 1888,
-    text: 'Es ist das Jahr mit drei deutschen Kaisern. Bertha Benz macht eine Autofahrt, und van Gogh malt Sonnenblumen. Welches Jahr ist das?',
-    fact: 'Ihrem Mann hatte sie nichts davon gesagt. Den Treibstoff kaufte sie unterwegs in der Apotheke.',
-    source: de('Bertha_Benz'),
+    kind: 'year', id: 'clues-football-pump', year: 1888,
+    text: 'Wilhelm II. wird Kaiser, van Gogh malt Sonnenblumen, und ein Tierarzt meldet den Luftreifen zum Patent an. Welches Jahr ist das?',
+    fact: 'Der Tierarzt hieß Dunlop. Den ersten Reifen bekam das Dreirad von seinem Sohn, aufgeblasen mit einer Fußballpumpe.',
+    source: de('John_Boyd_Dunlop'),
   },
   // also: https://de.wikipedia.org/wiki/Wilhelm_Conrad_Röntgen (22 December) https://de.wikipedia.org/wiki/Brüder_Lumière (28 December)
   {
@@ -114,7 +116,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Der_Zauberer_von_Oz https://de.wikipedia.org/wiki/Deutscher_Fußball-Bund (28 January)
   {
     kind: 'year', id: 'clues-tires', year: 1900,
-    text: 'Dorothy landet beim Zauberer von Oz, Leipzig gründet den Deutschen Fußball-Bund, und Michelin verschenkt einen Reiseführer. Wann war das?',
+    text: 'Dorothy landet beim Zauberer von Oz, in Leipzig entsteht der Deutsche Fußball-Bund, und Michelin verschenkt einen Reiseführer. Wann war das?',
     fact: 'In ganz Frankreich gab es damals keine 3000 Autos. Das Buch sollte Lust aufs Fahren machen, denn Michelin verkaufte Reifen.',
     source: en('Michelin_Guide'),
   },
@@ -141,7 +143,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Le_sacre_du_printemps (29 May) https://de.wikipedia.org/wiki/Aldi (10 April)
   {
-    kind: 'year', id: 'clues-back-again', year: 1913,
+    kind: 'year', id: 'clues-back-again', about: 'mona-lisa', year: 1913,
     text: 'Die gestohlene Mona Lisa ist wieder da, in Paris endet ein Ballett im Tumult, und in Essen öffnet der Laden, aus dem Aldi wird. Wann war’s?',
     fact: 'Der Dieb hatte die Mona Lisa in ein Loch in der Wand gesteckt. Seine Wohnung lag gleich beim Louvre.',
     source: de('Mona_Lisa'),
@@ -181,12 +183,12 @@ export const moreClues1: YearQuestion[] = [
     fact: 'Am Anfang half ihm noch nicht der Spinat, sondern ein Zauberhuhn. Man musste ihm den Kopf streicheln.',
     source: en('Popeye'),
   },
-  // also: https://de.wikipedia.org/wiki/Salzmarsch https://de.wikipedia.org/wiki/Der_blaue_Engel https://de.wikipedia.org/wiki/Clarence_Birdseye (6 March)
+  // also: https://de.wikipedia.org/wiki/Salzmarsch https://de.wikipedia.org/wiki/Der_blaue_Engel https://en.wikipedia.org/wiki/Clarence_Birdseye (the Inuit in Labrador)
   {
     kind: 'year', id: 'clues-frozen-peas', year: 1930,
     text: 'Gandhi wandert zum Meer und holt Salz, Marlene Dietrich ist der „Blaue Engel“, und Amerika kauft Gemüse aus der Tiefkühltruhe. Wann war das?',
     fact: 'Gelernt hatte es der Erfinder in Kanada bei den Inuit. Ihr Fisch gefror bei minus 40 Grad sofort und blieb frisch.',
-    source: en('Clarence_Birdseye'),
+    source: de('Clarence_Birdseye'),
   },
   // also: https://en.wikipedia.org/wiki/Tarzan_the_Ape_Man_(1932_film) https://en.wikipedia.org/wiki/Mars_bar
   {
@@ -202,12 +204,12 @@ export const moreClues1: YearQuestion[] = [
     fact: 'Im ersten Film hieß der Kater noch Jasper, und die Maus hatte gar keinen Namen.',
     source: en('Puss_Gets_the_Boot'),
   },
-  // also: https://de.wikipedia.org/wiki/Zuse_Z3 (12 May) https://en.wikipedia.org/wiki/Dumbo
+  // also: https://de.wikipedia.org/wiki/Zuse_Z3 (12 May) https://en.wikipedia.org/wiki/Dumbo https://de.wikipedia.org/wiki/Lili_Marleen (every evening from 18 August)
   {
-    kind: 'year', id: 'clues-four-heads', year: 1941,
-    text: 'Konrad Zuse führt seinen Computer vor, Dumbo lernt fliegen, und vier Präsidenten aus Stein sind endlich fertig. Welches Jahr suchen wir?',
-    fact: 'Eigentlich sollten die vier am Mount Rushmore bis zur Hüfte zu sehen sein. Dafür fehlte das Geld.',
-    source: en('Mount_Rushmore'),
+    kind: 'year', id: 'clues-every-evening', year: 1941,
+    text: 'Konrad Zuse führt seinen Computer vor, Dumbo lernt fliegen, und ein Soldatensender spielt jeden Abend „Lili Marleen“. Wann war das?',
+    fact: 'Vorher waren nur rund 700 Platten davon verkauft. Dann hörten Soldaten auf beiden Seiten der Front das Lied.',
+    source: en('Lili_Marleen'),
   },
   // also: https://de.wikipedia.org/wiki/Ingvar_Kamprad https://de.wikipedia.org/wiki/LSD https://en.wikipedia.org/wiki/Albert_Hofmann (19 April) https://en.wikipedia.org/wiki/Lassie_Come_Home
   {
@@ -243,7 +245,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Die_Peanuts (2 October) https://www.bpb.de/izpb/10124/gesellschaftliche-entwicklung?p=all (the ration cards) https://en.wikipedia.org/wiki/Diners_Club_International (8 February, only in English)
   {
     kind: 'year', id: 'clues-silent-stadium', year: 1950,
-    text: 'Der Westen schafft die Lebensmittelkarten ab, Charlie Brown kommt in die Zeitung, und Brasilien weint im eigenen Stadion. Wann war das?',
+    text: 'Westdeutschland schafft die Lebensmittelkarten ab, Charlie Brown kommt in die Zeitung, und Brasilien weint im eigenen Stadion. Wann war das?',
     fact: 'Brasilien war Gastgeber der Fußball-WM. Im letzten Spiel hätte ein Unentschieden gereicht, aber Uruguay siegte 2:1.',
     source: en('Uruguay_v_Brazil_(1950_FIFA_World_Cup)'),
   },
@@ -263,7 +265,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Mount_Everest (29 May) https://de.wikipedia.org/wiki/Treppenstraße (9 November)
   {
-    kind: 'year', id: 'clues-bird-expert', year: 1953,
+    kind: 'year', id: 'clues-bird-expert', about: 'james-bond', year: 1953,
     text: 'Zwei Männer stehen auf dem Mount Everest, James Bond bekommt sein erstes Buch, und Kassel baut eine Straße nur für Fußgänger. Wann war das?',
     fact: 'Den Namen James Bond hatte ein Vogelkundler. Der Autor fand ihn schön kurz und kein bisschen romantisch.',
     source: en('Casino_Royale_(novel)'),
@@ -272,7 +274,7 @@ export const moreClues1: YearQuestion[] = [
   {
     kind: 'year', id: 'clues-goddess', year: 1955,
     text: 'Rosa Parks bleibt im Bus einfach sitzen, Guinness druckt ein Buch voller Rekorde, und Citroën zeigt die „Göttin“. Welches Jahr war das?',
-    fact: 'Von der Citroën DS wurden am ersten Tag 12.000 Stück bestellt, 743 davon in der ersten Viertelstunde.',
+    fact: 'Das Auto hieß DS, und das klingt auf Französisch wie „Göttin“. In der ersten Viertelstunde wurden 743 Stück bestellt.',
     source: en('Citroën_DS'),
   },
   // also: https://de.wikipedia.org/wiki/Grace_Kelly (18 April) https://www.bpb.de/themen/zeit-kulturgeschichte/jugendkulturen-in-deutschland/36159/bravo/ (26 August) https://en.wikipedia.org/wiki/Elvis_Presley (5 June, only in English)
@@ -303,10 +305,10 @@ export const moreClues1: YearQuestion[] = [
     fact: 'In „Manche mögen’s heiß“ hatte sie einen Satz mit drei Wörtern. Bis er stimmte, brauchte sie 47 Versuche.',
     source: en('Some_Like_It_Hot'),
   },
-  // also: https://de.wikipedia.org/wiki/John_F._Kennedy https://de.wikipedia.org/wiki/The_Beatles (August)
+  // also: https://de.wikipedia.org/wiki/Afrikanisches_Jahr https://de.wikipedia.org/wiki/The_Beatles (August) https://en.wikipedia.org/wiki/Abebe_Bikila (the shoes)
   {
     kind: 'year', id: 'clues-barefoot', year: 1960,
-    text: 'In Rom läuft einer barfuß zum Olympiasieg im Marathon, in Hamburg spielen die Beatles, und Kennedy gewinnt die Wahl. Wann war das?',
+    text: 'In Rom gewinnt einer barfuß den Olympia-Marathon, 17 Länder in Afrika werden unabhängig, und in Hamburg spielen die Beatles. Wann war das?',
     fact: 'Dem Äthiopier Abebe Bikila passten die Schuhe nicht. Vier Jahre später gewann er wieder, diesmal mit Schuhen.',
     source: de('Abebe_Bikila'),
   },
@@ -319,7 +321,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Happy_Birthday,_Mr._President (19 May) https://de.wikipedia.org/wiki/Telstar (July) https://de.wikipedia.org/wiki/Love_Me_Do (the fact)
   {
-    kind: 'year', id: 'clues-same-day', year: 1962,
+    kind: 'year', id: 'clues-same-day', about: 'james-bond', year: 1962,
     text: 'Marilyn singt Kennedy ein Ständchen, das Fernsehen kommt über einen Satelliten, und James Bond jagt im Kino Dr. No. Welches Jahr war das?',
     fact: 'Am selben Tag wie der erste Bond-Film kam in England die erste Single der Beatles heraus, am 5. Oktober.',
     source: en('Dr._No_(film)'),

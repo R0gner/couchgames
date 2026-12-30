@@ -20,7 +20,7 @@ export const clues: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Roald_Amundsen https://de.wikipedia.org/wiki/Nivea
   {
-    kind: 'year', id: 'clues-empty-wall', year: 1911,
+    kind: 'year', id: 'clues-empty-wall', about: 'mona-lisa', year: 1911,
     text: 'Die Mona Lisa ist geklaut, am Südpol stehen die ersten Menschen, und es gibt die erste Nivea-Creme. Welches Jahr war das?',
     fact: 'Sogar Pablo Picasso wurde verhört. Der Dieb war aber ein Glaser, der im Museum gearbeitet hatte.',
     source: wiki('Mona_Lisa'),
