@@ -93,12 +93,13 @@ const more: Readonly<Record<string, Recording>> = {
   'danube': { file: 'music-danube.mp3', seconds: 14.5, author: 'United States Marine Band', license: 'Public domain', origin: commons('"An der schönen, blauen Donau" performed by the U.S. Marine Band.mp3') },
   'auld-lang-syne': { file: 'music-auld-lang-syne.mp3', seconds: 14.4, author: 'United States Navy Band', license: 'Public domain', origin: commons('Auld Lang Syne - U.S. Navy Band.ogg') },
   'birthday': { file: 'music-birthday.mp3', seconds: 9.2, author: 'Flavio Colusso, Ensemble Seicentonovecento', license: 'CC BY-SA 4.0', origin: commons('Happy Birthday Wikipedia 2016 - Flavio Colusso - WM-IT (uncut audio).oga') },
+  'cucaracha': { file: 'music-cucaracha.mp3', seconds: 11.7, author: 'Elisa, Sean Buss, Kenmayer', license: 'CC BY-SA 3.0', origin: commons('La Cucaracha.ogg') },
   'silent-night': { file: 'music-silent-night.mp3', seconds: 18.0, author: 'United States Air Force Band of the Rockies', license: 'Public domain', origin: commons('Silent Nights - Concert Band - United States Air Force Band of the Rockies.mp3') },
   'jingle-bells': { file: 'music-jingle-bells.mp3', seconds: 14.9, author: 'NASA', license: 'Public domain', origin: commons('Gemini VI Jingle Bells.ogg') },
 };
 /** Played by ourselves, see tools/melodies.py: how many seconds each of them is long */
 const own: Readonly<Record<string, number>> = {
-  'korobeiniki': 14.0, 'cucaracha': 10.3, 'toccata': 14.8,
+  'korobeiniki': 14.0, 'toccata': 14.8,
 };
 
 function recording(piece: string): Recording {
@@ -271,7 +272,7 @@ export const known: SoundQuestion[] = [
   },
 ];
 
-/** The same with our own recordings. The melodies belong to nobody any more. */
+/** More tunes that everybody knows. The melodies belong to nobody any more. */
 export const tunes: SoundQuestion[] = [
   {
     kind: 'sound', id: 'music-korobeiniki-from', about: 'music-korobeiniki', text: 'Woher kennen das viele?', answer: 'Tetris',
@@ -280,10 +281,10 @@ export const tunes: SoundQuestion[] = [
     source: wiki('Korobeiniki'), ...recording('korobeiniki'),
   },
   {
-    kind: 'sound', id: 'music-cucaracha-title', about: 'music-cucaracha', text: 'Von welchem Tier handelt dieses Lied?', answer: 'Von einer Kakerlake',
-    options: ['Von einer Kakerlake', 'Von einem Esel', 'Von einem Huhn', 'Von einem Papagei'],
-    fact: '„La Cucaracha“, ein altes Volkslied. Das Tier kann nicht mehr laufen, weil ihm zwei von sechs Beinen fehlen.',
-    source: wiki('La_Cucaracha'), ...recording('cucaracha'),
+    kind: 'sound', id: 'music-cucaracha-title', about: 'music-cucaracha', text: 'Dieses Lied heißt „La Cucaracha“. Was für ein Tier ist das?', answer: 'Eine Kakerlake',
+    options: ['Eine Kakerlake', 'Ein Esel', 'Ein Huhn', 'Ein Papagei'],
+    fact: 'Ein altes Volkslied auf Spanisch. Das Tier kann nicht mehr laufen: In dieser Fassung fehlt ihm das wichtigste Bein.',
+    source: commons('La Cucaracha.ogg'), ...recording('cucaracha'),
   },
   {
     kind: 'sound', id: 'music-auld-lang-syne-from', about: 'music-auld-lang-syne', text: 'Wann singt man das in England und Amerika?', answer: 'An Silvester',
