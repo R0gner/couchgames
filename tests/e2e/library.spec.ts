@@ -64,24 +64,28 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
     const page = listen(await (await phoneContext(browser, width, height)).newPage());
     const size = `phone ${width}`, quiet = page.getByRole('button', { name: 'Zurück zum Regal' });
     for (const group of GROUPS) for (const games of COUNTS) for (const view of ['host', 'guest']) {
-      const what = `${size} ${view} ${group} ${games}`, next = page.getByRole('button', { name: /^(Weitere|Noch)( \d+)? Spiele?$/ });
+      const what = `${size} ${view} ${group} ${games}`;
       await open(page, view, group, games, games === 12 ? 'stars' : 'rotbox');
+      await expect(page.locator('.lb-tile')).toHaveCount(games);
       await fine(page, what);
-      for (let i = 2; await next.count() && await next.isEnabled(); i++) { await next.tap(); await fine(page, `${what} page ${i}`); }
     }
     for (const group of GROUPS) {
       await open(page, 'host', group, 12);
-      const next = page.getByRole('button', { name: /^(Weitere|Noch)( \d+)? Spiele?$/ });
       // Every game, whether it fits or not
-      for (;;) {
-        for (const id of await page.locator('.lb-tile').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.game!))) {
-          await page.locator(`[data-game=${id}]`).tap();
-          await fine(page, `${size} ${group} game ${id}`);
-          await quiet.tap();
-        }
-        if (!await next.count() || !await next.isEnabled()) break;
-        await next.tap();
+      for (const id of await page.locator('.lb-tile').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.game!))) {
+        await page.locator(`[data-game=${id}]`).tap();
+        await fine(page, `${size} ${group} game ${id}`);
+        await quiet.tap();
       }
+      // Returning from a game keeps the scroll position
+      const shelf = page.locator('.lb-choose'), lastId = await page.locator('.lb-tile').last().getAttribute('data-game');
+      await shelf.evaluate((e) => { e.scrollTop = e.scrollHeight; });
+      const before = await shelf.evaluate((e) => e.scrollTop);
+      expect(before).toBeGreaterThan(0);
+      await page.locator(`[data-game=${lastId}]`).tap();
+      await quiet.tap();
+      expect(await shelf.evaluate((e) => e.scrollTop)).toBe(before);
+      await shelf.evaluate((e) => { e.scrollTop = 0; });
       await page.locator('.lb-crew').tap();
       await fine(page, `${size} ${group} invite`);
       await page.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
