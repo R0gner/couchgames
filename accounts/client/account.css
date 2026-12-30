@@ -34,7 +34,7 @@ button.account-entry { display: inline-flex; align-items: center; justify-conten
 
 @media (orientation: landscape) and (max-height: 480px) {
   /* The question is long, but below everything else there is room */
-  .form .account-entry { position: absolute; right: 12px; bottom: 8px; }
+  .form .account-entry { position: absolute; right: 84px; top: 8px; }
   .account-alone .account-data small { height: auto; line-height: inherit; }
   .account-alone .language { top: 4px; }
   .account-data > * { max-width: 760px; }

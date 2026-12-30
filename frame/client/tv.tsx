@@ -1,9 +1,9 @@
 import { Figure } from './figures';
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { Picture, nameOf } from '../../lobby/client/library/parts';
 import { library } from '../../lobby/client/state';
-import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode, type LobbyView, type SessionView } from '../protocol';
+import type { LobbyView, SessionView } from '../protocol';
 import { formatNumber, text } from '../texts/index';
 import { useDirections } from './buttons';
 import { useCast, useFull } from './cast';
@@ -11,9 +11,7 @@ import { useGame } from './game';
 import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
-import { iAm, useMyself } from './myself';
-
-const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
+import { address } from './join';
 
 /** Large round shapes behind everything */
 export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
@@ -31,39 +29,11 @@ function Extras({ code, account, onLanguage }: { code?: string; account?: Compon
   );
 }
 
-/** For whoever is far away: the picture of the others next to their own phone, or everything on this computer */
-function Far({ code = '', onFar }: { /** From a link that somebody has sent */ code?: string; onFar(code: string, name?: string): void }) {
-  const [open, setOpen] = useState(!!code), [typed, setTyped] = useState(code), [step, setStep] = useState<'code' | 'with' | 'name'>(code ? 'with' : 'code'), known = useMyself().name, [typedName, setName] = useState<string | null>(null), name = typedName ?? known;
-  const good = typed.length === CODE_LENGTH, clean = cleanName(name);
-  if (!open) return <Button kind="quiet" onClick={() => setOpen(true)}>{text.farPicture}</Button>;
-  if (step === 'with') return (
-    <div class="far far-with">
-      <p>{text.farWith}</p>
-      <Button ref={(e: HTMLButtonElement | null) => { e?.focus(); }} onClick={() => setStep('name')}>{text.farOnlyThis}</Button>
-      <Button kind="second" onClick={() => onFar(typed)}>{text.farPhoneToo}</Button>
-    </div>
-  );
-  if (step === 'name') return (
-    <form class="far" onSubmit={(e) => { e.preventDefault(); if (clean) { allowSound(); iAm({ name: clean }); onFar(typed, clean); } }}>
-      <label for="name">{text.askName}</label>
-      <input id="name" class="far-name" ref={(e) => { e?.focus(); }} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocorrect="off" spellcheck={false} onInput={(e) => setName(e.currentTarget.value)} />
-      <Button type="submit" disabled={!clean}>{text.next}</Button>
-    </form>
-  );
-  return (
-    <form class="far" onSubmit={(e) => { e.preventDefault(); if (good) { allowSound(); setStep('with'); } }}>
-      <label for="far">{text.farCode}</label>
-      <input id="far" ref={(e) => { e?.focus(); }} value={typed} placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck={false}
-        onInput={(e) => { const v = normalizeCode(e.currentTarget.value); e.currentTarget.value = v; setTyped(v); }} />
-      <Button type="submit" disabled={!good}>{text.next}</Button>
-    </form>
-  );
-}
-
 /** Where to go for whoever comes in the middle of a game */
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{plate ? '' : `${text.joinLate}: `}{address()}</span><b>{code}</b></div>;
 
-export function StartTv({ account, busy, invited, onNew, onFar, onPhone, onLanguage }: { account?: ComponentChildren; busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
+/** Like on a phone there are two ways: a new round, with the picture here, or into one that is there already */
+export function StartTv({ account, busy, onNew, onJoin, onLanguage }: { account?: ComponentChildren; busy: boolean; /** game: open on the shelf from the start */ onNew(game?: string): void; onJoin(): void; onLanguage(): void }) {
   useDirections('.start', '.start-main .button');
   return (
     <div class="screen start">
@@ -73,7 +43,7 @@ export function StartTv({ account, busy, invited, onNew, onFar, onPhone, onLangu
         <h1>{text.title}</h1>
         <p>{text.claim}</p>
         <Button disabled={busy} onClick={() => { allowSound(); onNew(); }}>{text.newRound}</Button>
-        <Far key={invited} code={invited} onFar={onFar} />
+        <Button kind="second" disabled={busy} onClick={() => { allowSound(); onJoin(); }}>{text.join}</Button>
       </div>
       <div class={`start-games ${library.length > 4 ? 'rows' : ''} ${library.length > 6 ? 'many' : ''}`}>
         {library.map((g) => (
@@ -82,7 +52,6 @@ export function StartTv({ account, busy, invited, onNew, onFar, onPhone, onLangu
           </button>
         ))}
       </div>
-      <button type="button" class="corner-link" onClick={onPhone}>{text.iAmPhone}</button>
       <small class="photo-note">{text.photos}</small>
     </div>
   );

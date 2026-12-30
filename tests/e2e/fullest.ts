@@ -70,7 +70,7 @@ export const snowman = [{ c: 6, b: 0, p: [500, 100, 620, 200, 500, 320, 380, 200
 
 // ---- "Aus dem Kopf"
 interface Sketch { ops: Op[]; points: number; lay: Lay }
-export interface Recalled { name: string; text: string; paints: readonly string[]; paper: Paper | null; solution: { svg: string; at: readonly number[]; fact: string; from: object }; drawn: Sketch[] }
+export interface Recalled { name: string; text: string; paints: readonly string[]; paper: Paper | null; solution: { svg: string; at: readonly number[]; fact: string }; drawn: Sketch[] }
 const file = (path: string): string => readFileSync(join(import.meta.dirname, '../../games/recall', path), 'utf8');
 const round = (x: number, y: number, r: number, n = 28): number[] => Array.from({ length: n + 1 }, (_, i) => [Math.round(x + r * Math.cos((2 * Math.PI * i) / n)), Math.round(y + r * (1 + 0.1 * Math.sin(i)) * Math.sin((2 * Math.PI * i) / n))]).flat();
 /** Eight people and the olympic rings: too few, too many, the wrong order, poured paint. Scored as the server does it. */
@@ -83,7 +83,7 @@ function rings(): Omit<Recalled, 'name' | 'text'> {
     const grid = compared(sign, gridOf(ops)), { points, place } = score(original, grid);
     return { ops, points, lay: layOf(grid, place) };
   });
-  return { paints: sign.paints, paper: null, solution: { svg: file(`signs/${sign.id}.svg`), at: rectOf(original.grid), fact: '', from: {} }, drawn };
+  return { paints: sign.paints, paper: null, solution: { svg: file(`signs/${sign.id}.svg`), at: rectOf(original.grid), fact: '' }, drawn };
 }
 /** A flag of this shape, with stripes, a bar and a disc */
 function flag(paper: Paper): Omit<Recalled, 'name' | 'text'> {
@@ -94,12 +94,12 @@ function flag(paper: Paper): Omit<Recalled, 'name' | 'text'> {
     const pours: Op[] = [[1, 0.5], [2, 2.5], [3, 3.5]].map(([c, n]) => ({ c: i === 3 ? 4 - c! : c!, x: Math.round(w * 0.3), y: Math.round((n! * h) / 4) }));
     return { ops: [...lines, ...pours.slice(0, i === 5 ? 1 : 3), ...(i === 6 ? [] : [{ c: 4, b: 1, p: [Math.round(w / 2), 0, Math.round(w / 2) + 10 * (i % 3), Math.round(h)] }])], points: 100 - 13 * i, lay: [1 + i / 200, 1, 3 * i, -2 * i] };
   });
-  return { paints, paper, solution: { svg, at: [0, 0, w, h], fact: '', from: {} }, drawn };
+  return { paints, paper, solution: { svg, at: [0, 0, w, h], fact: '' }, drawn };
 }
 /** The longest there may be (games/recall/signs.test.ts), a square paper with all its paints, and flags of every shape there is */
 export const recalled = (english: boolean): Recalled[] => {
-  const fact = long(150, '.', english ? EN : DE), from = { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_306_-_Vorfahrtstraße,_StVO_1970.svg', licence: 'public domain', author: 'Bundesanstalt für Straßenwesen' };
-  const whole = (name: string, text: string, x: Omit<Recalled, 'name' | 'text'>): Recalled => ({ ...x, name, text, solution: { ...x.solution, fact, from } });
+  const fact = long(150, '.', english ? EN : DE);
+  const whole = (name: string, text: string, x: Omit<Recalled, 'name' | 'text'>): Recalled => ({ ...x, name, text, solution: { ...x.solution, fact } });
   return [
     whole('rings', english ? 'The sign “No entry for vehicles of every kind xy”' : 'Das Schild „Verbot für Fahrzeuge aller Art, usw“', rings()),
     whole('flag', english ? 'The flag of the Central African Republic and Co' : 'Die Flagge der Zentralafrikanischen Republik ABC', flag([3, 2])),

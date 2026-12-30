@@ -27,11 +27,11 @@ export const joinLink = (code: string, at?: string): string => `${location.origi
 export const isFar = ({ screens, screen }: LobbyView): boolean => screens.some((s) => s.id === screen && s.far);
 
 export function useLibrary(session: LobbyView): State {
-  const { players, host, screens, held, phones, watching, gone, resting, focus, last, back, wishes, modes, code, screen } = session;
+  const { players, host, screens, held, phones, watching, gone, resting, focus, last, wishes, modes, code, screen } = session;
   // The server sends everything anew after every change, but most of it stays the same
   const who = JSON.stringify([players, host, screens, held, phones, watching, gone, resting]);
   const company = useMemo(() => companyOf(session), [who]);
-  return { games: library, company, focus, last, back, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined), awayLink: joinLink(code, AWAY) };
+  return { games: library, company, focus, last, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined), awayLink: joinLink(code, AWAY) };
 }
 
 /** null: nothing for the server. from: a screen speaks for whoever sits at it, a phone only for its owner. */

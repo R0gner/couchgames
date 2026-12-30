@@ -27,8 +27,6 @@ export const text = {
   drawing: 'Gezeichnet',
   nobody: 'Diesmal hat es niemand gezeichnet',
   soItLooks: 'So sieht es aus',
-  /** Where the original comes from */
-  from: (licence: 'public domain' | 'CC0' | 'own', page: string, author = '') => (licence === 'own' ? `Bild: selbst gezeichnet nach ${page}` : `Bild: ${author && `${author}, `}${licence === 'CC0' ? 'CC0' : 'gemeinfrei'}, ${page}`),
   best: 'Deine Zeichnung ist am ähnlichsten!',
   nothing: 'Diesmal ohne dich',
   nothingMore: 'So hätte es ausgesehen.',

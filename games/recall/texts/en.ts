@@ -29,8 +29,6 @@ export const text: typeof german = {
   drawing: 'Drawn',
   nobody: 'Nobody drew it this time',
   soItLooks: 'This is what it looks like',
-  /** Where the original comes from */
-  from: (licence: 'public domain' | 'CC0' | 'own', page: string, author = '') => (licence === 'own' ? `Picture: drawn by ourselves after ${page}` : `Picture: ${author && `${author}, `}${licence === 'CC0' ? 'CC0' : 'public domain'}, ${page}`),
   best: 'Your drawing is the closest!',
   nothing: 'Without you this time',
   nothingMore: 'This is what it looks like.',

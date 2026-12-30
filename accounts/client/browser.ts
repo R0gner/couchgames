@@ -1,7 +1,7 @@
 /** The account of this browser, with everything around it that is real */
 import { useEffect, useState } from 'preact/hooks';
 import { known, replace } from '../../frame/client/known';
-import { accountSays, myself, onMyself } from '../../frame/client/myself';
+import { accountSays, myself, onMyself, useMyself } from '../../frame/client/myself';
 import { forget, load, save } from '../../frame/client/store';
 import type { Me } from '../protocol';
 import { Account, type World } from './account';
@@ -29,6 +29,16 @@ const unsaid = (is?: boolean): boolean => {
 };
 export const account = new Account({ ask, known, replace, who: myself, become: accountSays, unsaid, now: Date.now });
 onMyself((here) => { if (here) account.changedWho(); });
+
+/** Nobody waits longer than this for an answer */
+const WAITS_MS = 2000;
+/** Whoever is signed in, and has a name, is not asked what they are called. null: not known yet. */
+export function useNamed(me: Me): string | null {
+  const { name } = useMyself(), [late, setLate] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setLate(true), WAITS_MS); return () => window.clearTimeout(timer); }, []);
+  if (me.in) return name;
+  return account.asks && !late ? null : '';
+}
 
 /** For as long as the page of the lobby is open */
 export function useAccount(): Me {

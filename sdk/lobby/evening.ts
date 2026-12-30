@@ -50,6 +50,8 @@ export interface Device {
   stuck: boolean;
   paused: boolean;
   asking: Asking;
+  /** A match is running, or the game has not said whether */
+  playing: boolean;
 }
 export interface Problem { device: string; text: string }
 export interface Note { device: string; from: 'game' | 'lobby'; text: string }
@@ -305,7 +307,7 @@ export class Evening {
       const label = id === SCREEN ? 'Screen' : inside.filter((m) => m.device === id).map((m) => m.person.name).join(', ');
       const known = this.devices.find((d) => d.id === id);
       if (known) { known.label = label; return known; }
-      const d: Device = { id, label, role, language: role === 'screen' ? this.shared : this.language, turn: 1, at: 'loading', stuck: false, paused: false, asking: null };
+      const d: Device = { id, label, role, language: role === 'screen' ? this.shared : this.language, turn: 1, at: 'loading', stuck: false, paused: false, asking: null, playing: true };
       this.fresh(d);
       return d;
     });
@@ -368,6 +370,7 @@ export class Evening {
         if (++l.hellos > l.loads + 1) { this.problem(d.id, 'hello came twice from the same page: call connect() once'); l.hellos--; }
         if (message.contract !== CONTRACT) { this.problem(d.id, `hello: the game speaks contract ${message.contract}, the lobby ${CONTRACT}`); return; }
         d.at = 'started';
+        d.playing = true;
         const role = d.role, language = role === 'screen' ? this.shared : d.language;
         this.tell(d, { t: 'start', visit: this.visit!, enter: 'menu', mode: this.mode, role, group: this.group(), seats: this.seats(d.id), language, shared: this.shared });
         if (d.paused) this.tell(d, { t: 'pause', on: true });
@@ -376,6 +379,7 @@ export class Evening {
       case 'ready': d.at = 'ready'; break;
       case 'result': this.result(d.id, message); break;
       case 'leave': this.wantsOut(d, message.who); break;
+      case 'playing': d.playing = message.on; break;
       case 'pong': break;
     }
   }
@@ -395,6 +399,8 @@ export class Evening {
   /** The lobby asks, unless the game has asked already or there is nothing to ask */
   private wantsOut(d: Device, who?: Leaving): void {
     const at = this.members.filter((m) => m.inside && m.device === d.id), others = this.members.some((m) => m.inside && !at.includes(m)), host = at.some((m) => m.person.id === this.host);
+    // No match is running, so nothing is lost: whoever decides takes everybody along
+    if (!who && !d.playing && (host || d.role === 'screen')) { this.end(); return; }
     if (d.role === 'screen') { if (who) this.end(); else this.ask(d, 'everybody'); return; }
     if (who === 'everybody' && !host) this.note(d.id, 'lobby', 'only the host or a screen can decide for everybody, so only this device leaves');
     if (host && who === 'everybody') { this.end(); return; }

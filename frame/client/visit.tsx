@@ -92,10 +92,16 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     setAsking(false);
     send({ t: 'out', visit: visit.id, everybody: everybody || !single });
   };
+  /** A match is running. The game says so, until then it may be. */
+  const running = useRef(true);
   const leave = useRef<(who?: Leaving) => void>(() => undefined);
   // Nobody is asked twice: what a game has asked in the middle of a match it says with `who`
-  leave.current = (who) => { if (who || (single && !decides)) out(who === 'everybody'); else setAsking(true); };
-  useBack(true, () => setAsking((on) => !on));
+  leave.current = (who) => {
+    if (who || (single && !decides)) { out(who === 'everybody'); return; }
+    // In the menu of a game and after a match nothing is lost. Then another game is meant, and that is always for all.
+    if (running.current || (kind === 'far' && !single)) setAsking(true); else out(true);
+  };
+  useBack(true, () => { if (asking || running.current) setAsking(!asking); else leave.current(); });
 
   /**
    * Keys belong to the game, unless something lies over it. A page from another address may only choose what has the focus in it
@@ -111,7 +117,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       return { t: 'start', visit: v.id, enter: 'menu', mode: v.mode, role: roleOf(s), group: groupOf(s), seats: seatsOf(s), language: roleOf(s) === 'screen' ? v.shared : language(), shared: v.shared };
     };
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, new URL(pageOf(visit.game), location.href).origin, {
-      start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who),
+      start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who), playing: (on) => { running.current = on; },
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
     });
     talk.current = t;

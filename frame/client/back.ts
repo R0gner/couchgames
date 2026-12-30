@@ -5,14 +5,30 @@
  */
 import { useEffect, useRef } from 'preact/hooks';
 
-const marked = (): boolean => !!(history.state as { couch?: boolean } | null)?.couch;
-let address = '', below = false;
+/** true: the upper one of the two entries, false: the lower one. Anything else is no entry of this page. They keep it when the page is loaded again. */
+const entry = (): boolean | undefined => (history.state as { couch?: boolean } | null)?.couch;
+/** wanted: what the upper one should say */
+let wanted = '', below = false;
+
+/** What the page calls itself from now on. Below, on the way forward again, the upper entry is told as soon as it is there. */
+export function setAddress(hash: string): void {
+  wanted = `${location.origin}${location.pathname}${location.search}${hash}`;
+  if (!below) history.replaceState(history.state, '', wanted);
+}
+/** Only the back gesture has moved between the two entries of this page. Otherwise somebody has opened a code, maybe the same one again. */
+export const isOurs = (): boolean => entry() !== undefined;
+// Tests read files without a page around them
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => {
+  below = entry() === false;
+  if (entry() && wanted && location.href !== wanted) history.replaceState(history.state, '', wanted);
+});
 
 /** After somebody has tapped: a browser skips entries that a page has made on its own */
 export function guardBack(): void {
-  if (marked()) return;
-  address = location.href;
-  if (below) history.forward(); else history.pushState({ couch: true }, '');
+  if (entry()) return;
+  if (below) { history.forward(); return; }
+  history.replaceState({ couch: false }, '');
+  history.pushState({ couch: true }, '');
 }
 
 /** on: while a game is there. Otherwise the first time back does nothing, and the next one leaves. */
@@ -22,9 +38,7 @@ export function useBack(on: boolean, back: () => void): void {
   useEffect(() => {
     if (on) guardBack();
     const popped = (): void => {
-      below = !marked();
-      // Another address: somebody has opened another code
-      if (!below || !on || (address && location.href !== address)) return;
+      if (!below || !on) return;
       history.forward();
       now.current();
     };

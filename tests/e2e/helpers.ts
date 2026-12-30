@@ -48,12 +48,22 @@ export async function join(browser: Browser, code: string, name: string, width =
 export async function without(browser: Browser, name: string, width = 360, height = 560): Promise<{ page: Page; code: string }> {
   const page = listen(await (await phoneContext(browser, width, height)).newPage());
   await page.goto('/');
-  await page.getByRole('button', { name: 'Neue Runde ohne Fernseher' }).tap();
+  await page.getByRole('button', { name: 'Neue Runde starten' }).tap();
+  await page.getByRole('button', { name: 'Jeder auf sein Handy' }).tap();
   await page.locator('#name').fill(name);
   await page.getByRole('button', { name: 'Los geht' }).tap();
   await page.locator('.figures .mine').tap();
   await expect(page.getByRole('button', { name: 'Einladen' })).toBeVisible();
   return { page, code: /#([A-Z]{4})$/.exec(page.url())![1]! };
+}
+/** A laptop somewhere else that types the code, up to the question what it is used with */
+export async function fromAfar(page: Page, code: string): Promise<void> {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Mitspielen' }).click();
+  await page.locator('#code').fill(code);
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Nein, ich bin woanders' }).click();
+  await expect(page.getByRole('heading', { name: 'Womit spielst du?' })).toBeVisible();
 }
 /** A TV with the library, and nobody there yet */
 export async function newTv(browser: Browser, size = { width: 1280, height: 720 }): Promise<{ tv: Page; code: string }> {

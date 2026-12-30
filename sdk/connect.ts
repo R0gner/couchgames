@@ -25,6 +25,8 @@ export interface Lobby {
   result(result: Result): void;
   /** Whoever is at this device wants back to the lobby. Without who the lobby asks whatever has to be asked. */
   leave(who?: Leaving): void;
+  /** Whether a match is running. If you say so in your menu, nobody there is asked whether they really want to stop. */
+  playing(on: boolean): void;
 }
 
 export interface ConnectOptions {
@@ -79,6 +81,7 @@ export function connect({ lobbies = LOBBIES, wait = 10_000 }: ConnectOptions = {
         send({ t: 'result', match, together, rounds, points, winners });
       },
       leave: (who) => send(who ? { t: 'leave', who } : { t: 'leave' }),
+      playing: (on) => send({ t: 'playing', on }),
     });
 
     /** Keeps what the lobby says. False if it is old or came twice. */

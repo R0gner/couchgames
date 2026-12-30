@@ -12,7 +12,7 @@ async function full(browser: Browser, address: string, game: string, english: bo
   const locale = english ? 'en-GB' : 'de-DE', page = async (size: { width: number; height: number }, more = {}): Promise<Page> => listen(await (await browser.newContext({ locale, viewport: size, ...more })).newPage());
   const tv = await page({ width: 1280, height: 720 }), host = await page({ width: 360, height: 560 }, { isMobile: true, hasTouch: true });
   await tv.goto('/');
-  await tv.getByRole('button', { name: /^(Neue Runde|New game)$/ }).click();
+  await tv.getByRole('button', { name: /^(Neue Runde|New round)$/ }).click();
   const code = (await tv.locator('.lb-code').textContent())!;
   await host.goto(`/#${code}`);
   await host.locator('#name').fill('Maximiliane1');

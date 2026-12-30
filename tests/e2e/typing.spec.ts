@@ -1,12 +1,14 @@
 /** Writing with a keyboard on the start page of a TV or laptop: whatever is clicked to write in keeps the keys */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { newTv, test } from './helpers';
 
 const has = (page: Page): Promise<string> => page.evaluate(() => document.activeElement?.id ?? '');
 
-test('a click on the code or the name does not take the keys away', async ({ page }) => {
+test('a click on the code or the name does not take the keys away', async ({ page, browser }) => {
+  const { code } = await newTv(browser);
   await page.goto('/');
-  await page.locator('.start-main .button.quiet').click();
-  for (const [field, words, value] of [['far', 'wxyz', 'WXYZ'], ['name', 'Anna Lena', 'Anna Lena']] as const) {
+  await page.getByRole('button', { name: 'Mitspielen' }).click();
+  for (const [field, words, value] of [['code', 'wxyz', 'WXYZ'], ['name', 'Anna Lena', 'Anna Lena']] as const) {
     const input = page.locator(`#${field}`);
     await expect(input).toBeFocused();
     await input.click();
@@ -20,8 +22,8 @@ test('a click on the code or the name does not take the keys away', async ({ pag
     await page.mouse.move(20, 300);
     await page.waitForTimeout(3300);
     expect.soft(await has(page)).toBe(field);
-    await input.fill(field === 'far' ? 'WXYZ' : 'Anna');
+    await input.fill(field === 'code' ? code : 'Anna');
     await page.keyboard.press('Enter');
-    if (field === 'far') await page.locator('.far-with .button').first().click();
+    if (field === 'code') { await page.getByRole('button', { name: 'Nein, ich bin woanders' }).click(); await page.getByRole('button', { name: 'Nur mit diesem Computer' }).click(); }
   }
 });

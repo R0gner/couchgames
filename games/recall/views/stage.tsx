@@ -70,8 +70,6 @@ export function Count({ to, moving, say = String }: { to: number; moving: boolea
   return <>{say(now)}</>;
 }
 
-/** The page it comes from, as somebody can read it. A line may end after every slash. */
-export const pageOf = (address: string): string => { try { return decodeURI(address).replace(/^https:\/\//, '').replace(/_/g, ' ').replace(/%27/g, '’').replace(/\//g, '/\u200b'); } catch { return address; } };
 
 /** What is left for something on the page, and again whenever that changes */
 export function useSize(): { box: { current: HTMLDivElement | null }; width: number; height: number } {

@@ -10,7 +10,7 @@ import { formatNumber, formatPoints, names, text as frame } from '../../../frame
 import type { Drawn, ScreenView } from '../rules';
 import { MOVE } from '../shared';
 import { text } from '../texts/index';
-import { Count, Stage, pageOf, ratioOf } from './stage';
+import { Count, Stage, ratioOf } from './stage';
 
 type Props = ScreenProps<ScreenView>;
 
@@ -132,7 +132,6 @@ function Show({ session, view }: Props) {
       </main>
       <footer>
         {step === 3 && <p>{view.n > 1 ? `${text.total}: ${standings(byTotal(session.players, view).map((p) => ({ name: p.name, points: view.total[p.id] ?? 0 })))}` : text.why}</p>}
-        {step === 3 && solution?.from && <small>{text.from(solution.from.licence, pageOf(solution.from.page), solution.from.author)}</small>}
       </footer>
     </div>
   );

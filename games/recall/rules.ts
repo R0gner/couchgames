@@ -16,7 +16,7 @@ export type Phase = 'intro' | 'draw' | 'show' | 'end';
 export type Step = 0 | 1 | 2 | 3;
 
 /** One sign with everything a running game needs of it. The paints lie in an order that says nothing, and so do the numbers in `grid`. */
-export interface Asked { id: string; text: string; fact?: string; paints: string[]; paper?: Paper; svg: string; grid: Omit<Packed, 'hash'>; from: Sign['from'] }
+export interface Asked { id: string; text: string; fact?: string; paints: string[]; paper?: Paper; svg: string; grid: Omit<Packed, 'hash'> }
 export interface Worth { points: number; lay: Lay }
 
 export interface State {
@@ -47,7 +47,7 @@ export interface State {
 }
 
 /** The original, never before its step */
-export interface Solution { svg: string; at: Rect; fact: string | null; from: Sign['from'] }
+export interface Solution { svg: string; at: Rect; fact: string | null }
 export interface Drawn { id: PlayerId; ops: Op[]; points: number | null; lay: Lay | null }
 
 interface Both {
@@ -173,7 +173,7 @@ const drawnBy = (s: State, ctx: Context): PlayerId[] => s.order.filter((id) => c
 function solutionOf(s: State): Solution | null {
   if (s.phase !== 'show' || s.step < 1) return null;
   const sign = signOf(s);
-  return { svg: sign.svg, at: rectOf(originalIn(sign).grid, sign.paper), fact: sign.fact ?? null, from: sign.from };
+  return { svg: sign.svg, at: rectOf(originalIn(sign).grid, sign.paper), fact: sign.fact ?? null };
 }
 
 function both(s: State): Both {
@@ -219,11 +219,11 @@ export function choose(ctx: Context, count: number, kinds: readonly Sign['kind']
 }
 
 /** The paints in another order, and the original with the same numbers. Otherwise the first paint would always be the one of the largest area. */
-export function ask({ id, text, fact, paints, paper, from }: Sign, { svg, grid: { hash: _, ...grid } } = originalFor(id)): Asked {
+export function ask({ id, text, fact, paints, paper }: Sign, { svg, grid: { hash: _, ...grid } } = originalFor(id)): Asked {
   const order = paints.map((_p, i) => i).sort((a, b) => (hash(`${id} ${paints[a]!}`) < hash(`${id} ${paints[b]!}`) ? -1 : 1));
   // a is the paper. On a flag there is one more, for what is white.
   const runs = grid.runs.replace(/[a-z]/g, (letter) => { const to = order.indexOf(letter.charCodeAt(0) - 98); return to < 0 ? letter : String.fromCharCode(98 + to); });
-  return { id, text, ...(fact ? { fact: fact.text } : {}), paints: order.map((i) => paints[i]!), ...(paper ? { paper } : {}), svg, grid: { ...grid, runs }, from };
+  return { id, text, ...(fact ? { fact: fact.text } : {}), paints: order.map((i) => paints[i]!), ...(paper ? { paper } : {}), svg, grid: { ...grid, runs } };
 }
 
 export const recall: Game<State, ScreenView, PhoneView> = {

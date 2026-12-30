@@ -18,7 +18,7 @@ async function join(p: Page, code: string, name: string, what = ''): Promise<voi
 /** A new round on this TV, and its code */
 async function begin(tv: Page): Promise<string> {
   await tv.goto('/');
-  await tv.getByRole('button', { name: 'New game' }).click();
+  await tv.getByRole('button', { name: 'New round' }).click();
   return (await tv.locator('.lb-code').textContent())!;
 }
 for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as const) {
@@ -35,7 +35,7 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
       });
     });
     await screen.goto('/');
-    await expect(screen.getByRole('button', { name: 'New game' })).toBeVisible();
+    await expect(screen.getByRole('button', { name: 'New round' })).toBeVisible();
     expect(await lang(screen)).toBe('en');
     await looksRight(screen, 'start, TV');
     await shot(screen, 'en-tv-start');

@@ -107,6 +107,30 @@ test('who leaves: the lobby asks the host and the screen, and nobody twice', () 
   expect(e.visit).toBeNull();
 });
 
+test('while no match is running nobody is asked: the host and the screen take everybody along', () => {
+  for (const device of ['p1', 'screen']) {
+    const { e, game, hello } = evening(PHONES, { people: [{ name: 'Ada' }, { name: 'Ben' }, { name: 'Cem' }] });
+    e.begin();
+    hello('screen', 'p1', 'p2', 'p3');
+    for (const d of ['screen', 'p1', 'p2', 'p3']) game(d, { t: 'playing', on: false });
+    // Anybody else still leaves alone
+    game('p2', { t: 'leave' });
+    expect(e.members.map((m) => m.inside)).toEqual([true, false, true]);
+    game(device, { t: 'leave' });
+    expect(e.visit).toBeNull();
+  }
+  // A match has begun, or the page was loaded again and has not said anything yet
+  for (const again of [(d: string, g: ReturnType<typeof evening>) => g.game(d, { t: 'playing', on: true }), (d: string, g: ReturnType<typeof evening>) => g.hello(d)]) {
+    const g = evening(PHONES, { people: [{ name: 'Ada' }, { name: 'Ben' }] });
+    g.e.begin();
+    g.hello('screen', 'p1', 'p2');
+    g.game('p1', { t: 'playing', on: false });
+    again('p1', g);
+    g.game('p1', { t: 'leave' });
+    expect(g.e.device('Ada').asking).toBe('who');
+  }
+});
+
 test('what breaks the contract is written down', () => {
   const { e, game, hello, problems } = evening(PHONES);
   e.begin();
