@@ -79,4 +79,74 @@ export const LOGOS_TECH: readonly Sign[] = [
     id: 'logo-prosieben', kind: 'logo', text: 'Das Logo von ProSieben', paints: ['#ef001e'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:ProSieben_Logo_2015.svg', licence: 'public domain' },
   },
+  {
+    id: 'logo-superman', kind: 'logo', text: 'Das Zeichen von Superman', paints: ['#c80000', '#ffeb00'],
+    fact: { text: 'Die beiden Erfinder von Superman haben die Rechte an ihm für ganze 130 Dollar verkauft.', source: 'https://www.nbcnews.com/news/world/check-bought-superman-rights-130-sells-160-000-flna719598' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Superman_shield.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-batman', kind: 'logo', text: 'Das Zeichen von Batman', paints: ['#000000', '#f7cf0d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Batman_yellow_oval_logo_with_DC_copyright.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-shell', kind: 'logo', text: 'Das Logo von Shell', paints: ['#da291c', '#ffcd00'],
+    fact: { text: 'Der Vater der Gründer von Shell hat in London Muscheln verkauft, und daher hat die Firma ihren Namen.', source: 'https://en.wikipedia.org/wiki/Shell_plc' },
+    from: { page: 'https://en.wikipedia.org/wiki/File:Shell_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-opel', kind: 'logo', text: 'Das Logo von Opel', paints: ['#000000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Opel_logo_2023.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-renault', kind: 'logo', text: 'Das Logo von Renault', paints: ['#000000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Renault_2021.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-citroen', kind: 'logo', text: 'Das Logo von Citroën', paints: ['#000000'],
+    fact: { text: 'Die beiden Winkel stammen von Zahnrädern mit Pfeilverzahnung, die André Citroëns erste Firma gebaut hat.', source: 'https://carmagazine.co.uk/car-news/industry-news/citroen/new-badge-logo-2023' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Citroen_2022.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-netflix', kind: 'logo', text: 'Das N von Netflix', paints: ['#e50914'],
+    fact: { text: 'Netflix hat 25 Jahre lang auch DVDs in roten Umschlägen mit der Post verschickt.', source: 'https://www.npr.org/2023/04/18/1170740799/netflix-ends-dvd-by-mail-service' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Netflix_2016_N_logo.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-spotify', kind: 'logo', text: 'Das Logo von Spotify', paints: ['#1ed760', '#000000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Spotify_icon.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-google', kind: 'logo', text: 'Das G von Google', paints: ['#4285f4', '#34a853', '#fbbc05', '#ea4335'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Google_%22G%22_logo.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-chrome', kind: 'logo', text: 'Das Logo von Google Chrome', paints: ['#ea4335', '#fbbc05', '#34a853', '#4285f4'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Google_Chrome_icon_(February_2022).svg', licence: 'own' },
+  },
+  {
+    id: 'logo-gmail', kind: 'logo', text: 'Das Logo von Gmail', paints: ['#4285f4', '#34a853', '#fbbc04', '#ea4335'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Gmail_icon_(2020).svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-amazon', kind: 'logo', text: 'Das Zeichen von Amazon, ohne das Wort', paints: ['#ff6201'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Amazon_2024.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-snapchat', kind: 'logo', text: 'Das Logo von Snapchat', paints: ['#fffc00', '#000000'],
+    from: { page: 'https://en.wikipedia.org/wiki/File:Snapchat_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-twitter', kind: 'logo', text: 'Das frühere Logo von Twitter', paints: ['#1d9bf0'],
+    fact: { text: 'Der blaue Vogel von Twitter hatte einen Namen: Larry, nach dem Basketballstar Larry Bird.', source: 'https://www.wrtv.com/sports/pacers/did-you-know-the-twitter-logo-was-named-after-larry-bird' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Logo_of_Twitter.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-android', kind: 'logo', text: 'Das Zeichen von Android', paints: ['#a4c639'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Android_robot.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-hp', kind: 'logo', text: 'Das Logo von HP', paints: ['#0096d6'],
+    fact: { text: 'Ob die Firma Hewlett-Packard oder Packard-Hewlett heißt, haben die beiden Gründer mit einer Münze ausgelost.', source: 'https://www.hp.com/hpinfo/abouthp/histnfacts/timeline/hist_30s.html' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:HP_logo_2012.svg', licence: 'public domain' },
+  },
 ];
