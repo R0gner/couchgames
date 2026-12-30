@@ -18,4 +18,5 @@ export const words: WordsById<SignWords> = {
   'logo-vodafone': { text: 'The Vodafone sign' },
   'logo-ard': null,
   'logo-zdf': null,
+  'logo-prosieben': null,
 };

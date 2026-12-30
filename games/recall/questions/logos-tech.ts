@@ -43,7 +43,7 @@ export const LOGOS_TECH: readonly Sign[] = [
   },
   {
     id: 'logo-whatsapp', kind: 'logo', text: 'Das Zeichen von WhatsApp', paints: ['#25d366'],
-    from: { page: 'https://commons.wikimedia.org/wiki/File:WhatsApp.svg', licence: 'public domain' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:WhatsApp_Logo_green.svg', licence: 'public domain' },
   },
   {
     id: 'logo-facebook', kind: 'logo', text: 'Das Logo von Facebook', paints: ['#0866ff'],
@@ -70,5 +70,9 @@ export const LOGOS_TECH: readonly Sign[] = [
     id: 'logo-zdf', kind: 'logo', text: 'Das Logo vom ZDF', paints: ['#fa7d19'],
     fact: { text: 'Die Mainzelmännchen heißen Anton, Berti, Conni, Det, Edi und Fritzchen.', source: 'https://www.zdf.de/unternehmen/organisation/finanzen/werbung-mainzelmaennchen-108.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:ZDF_logo.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-prosieben', kind: 'logo', text: 'Das Logo von ProSieben', paints: ['#ef001e'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:ProSieben_Logo_2015.svg', licence: 'public domain' },
   },
 ];
