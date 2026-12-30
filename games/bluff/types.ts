@@ -8,7 +8,10 @@ export interface BluffQuestion {
   text: string;
   /** What belongs into the gap. So strange that a wrong answer can stand next to it. */
   truth: string;
-  /** Whatever else means the truth. Articles, endings and typing mistakes need no entry, a single telling word is enough. */
+  /**
+   * Whatever else means the truth. Articles, endings and typing mistakes need no entry, a single telling word is enough:
+   * whatever contains it is not taken. If that would forbid good inventions, "=" in front of it: "=Wäsche" is only "Wäsche", not "Wäsche aufhängen".
+   */
   also?: readonly string[];
   /** Three wrong answers that sound just as true, for whoever has no idea and to fill up */
   lies: readonly [string, string, string];

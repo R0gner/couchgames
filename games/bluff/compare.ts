@@ -35,12 +35,12 @@ const wordsOf = (s: string, language: Language): string[] => {
   const all = plain(s).split(' ').filter(Boolean), telling = all.filter((w) => !SMALL[language].has(w));
   return telling.length ? telling : all;
 };
-/** "dice" and "dices", "boxes" and "box", but not "glass" and "gla" */
-const englishStem = (word: string): string => word.replace(/(?<=.{3})(?:(?<=[sxz]|ch|sh)es|(?<!s)s)$/, '');
-/** Without umlauts and endings: "Würfeln", "Würfel" and "Wurfel" are the same */
-const germanStem = (word: string): string => {
-  const s = word.replace(/([aou])e/g, '$1');
-  return s.replace(/(?<=.{3})(en|er|em|es|e|n|s)$/, '');
+/** A word and what is left without its ending. "Pinguin" loses its n and "Pinguine" its e, so the one is found in the other. */
+const FORMS: Readonly<Record<Language, (word: string) => readonly string[]>> = {
+  /** Without umlauts: "Würfeln", "Würfel" and "Wurfel" are the same */
+  de: (word) => { const bare = word.replace(/([aou])e/g, '$1'); return [bare, bare.replace(/(?<=.{3})(en|er|em|es|e|n|s)$/, '')]; },
+  /** "dice" and "dices", "boxes" and "box", but not "glass" and "gla" */
+  en: (word) => [word, word.replace(/(?<=.{3})(?:(?<=[sxz]|ch|sh)es|(?<!s)s)$/, '')],
 };
 
 /** How many letters are wrong, missing, too many or swapped with the next one */
@@ -55,23 +55,32 @@ function mistakes(a: string, b: string): number {
   }
   return d[a.length]![b.length]!;
 }
-/** Short words turn into others with a single letter, and so do longer ones at their beginning: Molke and Wolke */
-const allowed = (a: string, b: string): number => {
-  const length = Math.min(a.length, b.length);
-  if (length < 5 || a[0] !== b[0]) return 0;
-  return length < 9 ? 1 : 2;
+/** Two neighbours swapped, or one letter twice where it belongs once: "Pingiun" and "Kafee" */
+const slipped = (a: string, b: string): boolean => {
+  const once = (s: string): string => s.replace(/(.)\1/g, '$1'), i = Array.from(a).findIndex((letter, at) => letter !== b[at]);
+  return once(a) === once(b) || (a.length === b.length && i >= 0 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
 };
-const STEM: Readonly<Record<Language, (word: string) => string>> = { de: germanStem, en: englishStem };
-const same = (a: string, b: string, language: Language): boolean => a === b || STEM[language](a) === STEM[language](b) || mistakes(a, b) <= allowed(a, b);
+/**
+ * The same word with a typing mistake. One letter turns most words into another one: Boxen and Boden, Algen and Augen, Schwein and
+ * Schein, and somebody who has invented one of them must not be told that it is the truth. So any letter may only be wrong in long ones.
+ */
+const mistyped = (a: string, b: string): boolean => {
+  const length = Math.min(a.length, b.length);
+  if (length < 5 || a[0] !== b[0]) return false;
+  return slipped(a, b) || (length > 8 && mistakes(a, b) <= (length < 12 ? 1 : 2));
+};
+const same = (a: string, b: string, language: Language): boolean => FORMS[language](a).some((form) => FORMS[language](b).includes(form)) || mistyped(a, b);
 
 /** Two answers that mean the same are shown once and belong to both */
 export function sameAnswer(a: string, b: string, language: Language = 'de'): boolean {
   const x = wordsOf(a, language), y = wordsOf(b, language);
-  return same(x.join(''), y.join(''), language) || (x.length === y.length && x.every((w, i) => same(w, y[i]!, language)));
+  // "Kaffee Maschine" is one word less than "Kaffeemaschine". With as many words each one counts, "roter Hund" is no "roter Hand".
+  return x.length === y.length ? x.every((w, i) => same(w, y[i]!, language)) : same(x.join(''), y.join(''), language);
 }
 
-/** Everything telling about the truth is in it, whatever else there is: "viele kleine Würfel" */
+/** Everything telling about the truth is in it, whatever else there is: "viele kleine Würfel". What begins with "=" has to be all there is. */
 export const tooClose = (q: Pick<BluffQuestion, 'truth' | 'also' | 'language'>, typed: string): boolean => {
   const language = q.language ?? 'de', words = wordsOf(typed, language);
-  return [q.truth, ...(q.also ?? [])].some((t) => sameAnswer(t, typed, language) || wordsOf(t, language).every((w) => words.some((x) => same(w, x, language))));
+  const inside = (t: string): boolean => !t.startsWith('=') && wordsOf(t, language).every((w) => words.some((x) => same(w, x, language)));
+  return [q.truth, ...(q.also ?? [])].some((t) => sameAnswer(t, typed, language) || inside(t));
 };

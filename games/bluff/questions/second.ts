@@ -45,7 +45,7 @@ const rows: Row[] = [
     'In einem Sketch von Monty Python singen Wikinger das Wort immer wieder.', 'Spam'],
 
   // History and customs
-  ['tycho', 'Der Astronom Tycho Brahe verlor im Duell ein Stück Nase. Es ging dabei um ...', 'eine mathematische Formel', ['Mathematik', 'Mathe', 'Formel', 'Rechnung', 'Gleichung'], ['eine Tänzerin', 'ein Pferd', 'eine Flasche Wein'],
+  ['tycho', 'Der Astronom Tycho Brahe verlor im Duell ein Stück Nase. Es ging dabei um ...', 'eine mathematische Formel', ['Mathematik', 'Mathe', '=Formel', '=Rechnung', 'Rechenaufgabe', 'Gleichung'], ['eine Tänzerin', 'ein Pferd', 'eine Flasche Wein'],
     'Sein Gegner war sein Cousin. Danach soll er eine Nase aus Gold und Silber getragen haben.', 'Tycho_Brahe'],
   ['aeschylus', 'Der Sage nach starb der Dichter Aischylos, weil ihm ... auf den Kopf fiel.', 'eine Schildkröte', [], ['ein Weinkrug', 'eine Statue', 'ein Kürbis'],
     'Ein Adler hielt seine Glatze für einen Stein und wollte das Tier darauf knacken.', 'Aischylos'],
@@ -63,7 +63,7 @@ const rows: Row[] = [
     'Dort hält man das für einen deutschen Brauch. Hier kennt ihn kaum jemand.', 'Weihnachtsgurke'],
   ['caganer', 'In Krippen aus Katalonien hockt oft versteckt ein Mann, der gerade ...', 'sein Geschäft macht', ['kackt', 'scheißt', 'aufs Klo geht', 'auf dem Klo sitzt', 'seine Notdurft verrichtet', 'pinkelt'], ['beim Kartenspiel schummelt', 'die Geschenke klaut', 'heimlich Wein trinkt'],
     'Die Figur heißt Caganer und sitzt gern in einer Ecke oder hinter einem Busch.', 'Caganer'],
-  ['log', 'In Katalonien schlagen Kinder an Weihnachten mit Stöcken auf ..., damit Geschenke kommen.', 'einen Baumstamm', ['Holzstamm', 'Baum', 'Holzklotz', 'Holz', 'Holzscheit'], ['einen Heuballen', 'ein Weinfass', 'einen Kochtopf'],
+  ['log', 'In Katalonien schlagen Kinder an Weihnachten mit Stöcken auf ..., damit Geschenke kommen.', 'einen Baumstamm', ['Holzstamm', 'Holzklotz', 'Holzscheit', 'Stück Holz', '=Baum', '=Holz'], ['einen Heuballen', 'ein Weinfass', 'einen Kochtopf'],
     'Vorher wird er gefüttert und zugedeckt, damit er sich nicht erkältet.', 'Tió_de_Nadal'],
   ['no-shoes', 'In Longyearbyen auf Spitzbergen zieht man sogar im Museum ... aus.', 'die Schuhe', ['Stiefel'], ['die Mütze', 'die Handschuhe', 'die Hose'],
     'Der Brauch kommt von den Bergleuten. Sie waren nach der Arbeit staubig und dreckig.', 'Longyearbyen'],
@@ -81,13 +81,13 @@ const rows: Row[] = [
   // Technology and things
   ['airship', 'Vor gut 100 Jahren nähte man die Gaszellen der Luftschiffe aus ...', 'Rinderdärmen', ['Därmen', 'Darm', 'Rinderdarm', 'Kuhdarm', 'Kuhdärmen', 'Blinddärmen', 'Goldschlägerhaut'], ['Fischhaut', 'Regenmänteln', 'Schlangenleder'],
     'Für eine einzige Zelle brauchte man rund 50.000 Rinder.', 'Goldschlägerhaut'],
-  ['big-ben', 'Damit die Uhr am Big Ben genau geht, legt man auf ihr Pendel ...', 'Münzen', ['Pennys', 'Penny', 'Geld', 'Geldstücke', 'Pennies', 'Kleingeld'], ['Teelöffel', 'Kieselsteine', 'Bleikugeln'],
+  ['big-ben', 'Damit die Uhr am Big Ben genau geht, legt man auf ihr Pendel ...', 'Münzen', ['Pennys', 'Penny', '=Geld', 'Geldstücke', 'Pennies', 'Kleingeld'], ['Teelöffel', 'Kieselsteine', 'Bleikugeln'],
     'Das Pendel ist fast vier Meter lang. Eine Penny-Münze ändert schon den Gang der Uhr.', 'Big_Ben'],
   ['lego', '2016 stellte keine Firma der Welt so viele ... her wie Lego.', 'Reifen', ['Autoreifen', 'Gummireifen', 'Räder'], ['Türen', 'Helme', 'Fenster'],
     'Über 730 Millionen Stück, etwa viermal so viele wie der größte normale Hersteller.', 'Lego'],
   ['monopoly', 'Der Vorläufer von Monopoly sollte 1904 warnen vor ...', 'gierigen Grundbesitzern', ['Grundbesitzern', 'Großgrundbesitzern', 'Vermietern', 'Monopolen', 'Monopol', 'Immobilienhaien', 'Landbesitz'], ['dem Glücksspiel', 'dem Alkohol', 'falschen Freunden'],
     'Elizabeth Magie hat es erfunden. Einem Verlag war es zu kompliziert und zu politisch.', 'Monopoly'],
-  ['velcro', 'Auf die Idee zum Klettverschluss kam ein Schweizer Ingenieur durch ...', 'seine Hunde', ['Hund', 'Hundefell', 'Kletten', 'Klette', 'Spaziergang', 'Spaziergänge', 'Pflanze'], ['seinen Bart', 'eine Spinne', 'seinen Teppich'],
+  ['velcro', 'Auf die Idee zum Klettverschluss kam ein Schweizer Ingenieur durch ...', 'seine Hunde', ['Hund', 'Hundefell', 'Kletten', 'Klette', 'Spaziergang', 'Spaziergänge', '=Pflanze'], ['seinen Bart', 'eine Spinne', 'seinen Teppich'],
     'Im Fell hingen oft Kletten. Er legte sie unter sein Mikroskop und sah winzige Häkchen.', 'Klettverschluss'],
   ['skylab', 'Trümmer der Raumstation Skylab fielen auf Australien. Eine Gemeinde schickte der NASA ...', 'einen Bußgeldbescheid', ['Bußgeld', 'Strafzettel', 'Rechnung', 'Knöllchen', 'Strafe', 'Geldstrafe'], ['einen Blumenstrauß', 'einen Besen', 'eine Einladung'],
     'Es ging um 400 Dollar wegen Müll. Bezahlt hat sie 2009 ein Radiosender.', 'Skylab'],
