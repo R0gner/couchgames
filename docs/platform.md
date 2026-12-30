@@ -217,6 +217,7 @@ Every message is an object with `t` and with `couchgames`, the number of the con
 | `hello` | The page listens and speaks this contract. The SDK says it, after every reload. |
 | `ready` | There is something to see, the curtain goes up |
 | `result` | A match was played to its end. The game goes on. |
+| `code` | The key H was pressed: the lobby hides its small code at the top right, or brings it back. The SDK says it, except while somebody writes. |
 | `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. If no match is running (`playing`) neither is asked, and everybody goes back. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. **Nobody is asked twice:** a game that has a question of its own, in the middle of a match, asks who stops right there and says it with `who`: `"me"` or `"everybody"`. Then the lobby does it without a word. `"everybody"` only counts from the host or a `screen`. |
 | `playing` | Optional. `on: false` in the menu and after a match, `on: true` as soon as a match begins: `lobby.playing(false)`. Then nobody is asked whether they really want to stop although nothing has begun. A game that never says it counts as running, and after every `hello` it does again until it says something else. |
 
@@ -300,7 +301,7 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 - **Full screen and keeping the screen awake belong to the lobby.** It asks for both again after a device was locked. A game asks for neither.
 - **Sound** may begin without a touch inside of the game, because somebody has touched the lobby. After a reload, or once the page was hidden for a while, a browser may want another touch. The lobby notices that at the big screen and offers it. So a game tries `resume()` again about once a second while its sound does not run and the page is visible, and never waits for a touch of its own.
 - **The back gesture** first goes back in the game, if the game has made entries in the history, and then to the lobby, which asks if a match is running. A game never has to do anything for it.
-- **At the top right of a `screen`** the lobby shows the code for people who come late: keep the last quarter of the width free there, down to 9 % of the height.
+- **At the top right of a `screen`** the lobby shows the code for people who come late, small and half transparent: keep the last 12 % of the width free there, down to 7 % of the height. A click on the code hides it, and so do the menu of the lobby (it opens while a match is running) and the key H, which bring it back. **H belongs to the lobby**, use it for nothing else. The game has the keys, so the SDK passes this one on; in a game with an older SDK only the click and the menu work.
 - A page in a frame does not know about the notch of a phone, `env(safe-area-inset-*)` is 0. The lobby keeps the frame away from it.
 - `connect()` says `hello` once, as soon as it is called. Call it right at the start and load the rest after that.
 - The storage of a game on another domain is separate inside of the frame, and Safari may empty it after a week.

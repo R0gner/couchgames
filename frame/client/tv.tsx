@@ -9,6 +9,7 @@ import { useDirections } from './buttons';
 import { useCast, useFull } from './cast';
 import { useGame } from './game';
 import { Button, COLORS } from './parts';
+import { QuietCode, useCode } from './latecode';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
 import { address } from './join';
@@ -29,8 +30,8 @@ function Extras({ code, account, onLanguage }: { code?: string; account?: Compon
   );
 }
 
-/** Where to go for whoever comes in the middle of a game */
-export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{plate ? '' : `${text.joinLate}: `}{address()}</span><b>{code}</b></div>;
+/** Where to go for whoever comes in the middle of a game, on a page of the lobby. Over a game it is QuietCode. */
+export const Late = ({ code }: { code: string }) => <div class="late"><span>{text.joinLate}: {address()}</span><b>{code}</b></div>;
 
 /** Like on a phone there are two ways: a new round, with the picture here, or into one that is there already */
 export function StartTv({ account, busy, onNew, onJoin, onLanguage }: { account?: ComponentChildren; busy: boolean; /** game: open on the shelf from the start */ onNew(game?: string): void; onJoin(): void; onLanguage(): void }) {
@@ -104,13 +105,13 @@ function Lobby({ session, sleepy, onLanguage }: { session: SessionView; sleepy: 
 }
 
 export function Tv({ session, view, sleepy, onLanguage }: { session: LobbyView; view: unknown; sleepy: boolean; onLanguage(): void }) {
-  const game = useGame(session.game);
+  const game = useGame(session.game), { hidden, toggle } = useCode(!!session.game);
   if (!session.game) return <Lobby session={session} sleepy={sleepy} onLanguage={onLanguage} />;
   if (!game || !view) return <div class="screen"><Backdrop /></div>;
   return (
     <>
       <game.Screen session={session} view={view} />
-      <Late code={session.code} />
+      {!hidden && <QuietCode code={session.code} onHide={toggle} />}
     </>
   );
 }

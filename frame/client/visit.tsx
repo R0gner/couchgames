@@ -14,12 +14,15 @@ import { useBack } from './back';
 import { useButtons } from './buttons';
 import { Connection } from './connection';
 import { GameFrame } from './gameframe';
+import { address } from './join';
+import { CodeCard, QuietCode, useCode } from './latecode';
 import { sit } from './pads';
 import { PadTaker } from './padtake';
 import { Button, Message } from './parts';
 import { pictureOf } from './picture';
 import { allowSound, soundReady } from './sound';
-import { Backdrop, Late } from './tv';
+import { Backdrop } from './tv';
+import { isFar, joinLink } from '../../lobby/client/state';
 import './visit.css';
 
 /** tv: a screen for all. far: one that somebody has for themselves. */
@@ -85,6 +88,9 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     ...Object.entries(session.phones).filter(([, s]) => s === session.screen).map(([id]) => id),
   ]);
   const alone = kind === 'far' && mine.length === 1 && atHere.size === 1;
+  // On a device of their own, or alone at a laptop, nobody comes in by looking at this screen
+  const shows = !phone && !visit.own && !alone, { hidden, toggle } = useCode(shows), flip = useRef(toggle);
+  flip.current = toggle;
   useNewcomers(session, send);
 
   const out = (everybody: boolean): void => {
@@ -119,6 +125,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, new URL(pageOf(visit.game), location.href).origin, {
       start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who), playing: (on) => { running.current = on; },
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
+      code: () => flip.current(),
     });
     talk.current = t;
     return () => t.close();
@@ -156,7 +163,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     <>
       <iframe key={turn} ref={frame} class="visit" title={nameOf(visit.game)} src={pageOf(visit.game)} allow={ALLOW} sandbox={SANDBOX} />
       {!ready && !over && <Curtain tv={!phone} game={visit.game} />}
-      {!phone && !visit.own && !alone && <Late code={session.code} plate={elsewhere.includes(visit.game)} />}
+      {shows && !hidden && <QuietCode code={session.code} onHide={() => { toggle(); hold(); }} />}
       {!phone && ready && <SoundOffer />}
       {stuck && !asking && (
         <Curtain tv={!phone} game={visit.game}>
@@ -166,12 +173,13 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
         </Curtain>
       )}
       {asking && (
-        <div class={`asking ${phone ? 'phone centered' : 'screen'}`}>
+        <div class={`asking ${phone ? 'phone centered' : 'screen with-code'}`}>
           <Message title={kind === 'far' && !single ? text.pictureOff : decides ? text.whoStops : single ? text.stop : text.stopForAll}>
             <Button onClick={() => setAsking(false)}>{text.goOn}</Button>
             {decides && <Button kind="second" onClick={() => out(true)}>{text.everybody}</Button>}
             <Button kind="second" onClick={() => out(!single)}>{decides ? (mine.length > 1 ? text.onlyUs : text.onlyMe) : single ? text.otherGames : text.yesStop}</Button>
           </Message>
+          {!phone && <CodeCard code={session.code} address={address()} link={joinLink(session.code, isFar(session) ? session.screen! : undefined)} hidden={hidden} byKey={!elsewhere.includes(visit.game)} onToggle={shows ? toggle : undefined} />}
         </div>
       )}
     </>

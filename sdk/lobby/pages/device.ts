@@ -49,7 +49,7 @@ function cover(v: DeviceView): void {
     return v.ready ? null : sheet('Opening the game', '');
   };
   const sheetNow = top();
-  over.replaceChildren(...[sheetNow, v.game && v.role === 'screen' ? el('div', { class: 'late' }, 'Join: CODE') : null].filter((e): e is HTMLElement => e !== null));
+  over.replaceChildren(...[sheetNow, v.game && v.role === 'screen' ? el('div', { class: 'late' }, 'CODE') : null].filter((e): e is HTMLElement => e !== null));
   // Keys belong to the game, unless something lies over it. At the desk there are many games, a click decides there.
   if (!sheetNow && window.top === window) frame?.focus({ preventScroll: true });
 }

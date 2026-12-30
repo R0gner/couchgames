@@ -138,3 +138,19 @@ test('a wrong result is noticed by whoever writes the game', async () => {
 });
 
 test('a game can lead into the lobby', () => { expect(lobbyLink('morituri')).toBe('https://couchgames.maxkroner.de/#play=morituri'); });
+
+test('the key of the lobby is passed on, but not while somebody writes', async () => {
+  const l = new PretendedLobby(), keys: ((e: KeyboardEvent) => void)[] = [];
+  const press = (code: string, more: object = {}, on: object = { tagName: 'CANVAS' }): void => keys.forEach((k) => k({ code, composedPath: () => [on], ...more } as unknown as KeyboardEvent));
+  const coming = connect({}, { ...l.page, document: { addEventListener: (_, listener) => { keys.push(listener); } } });
+  l.say(start());
+  await coming;
+  press('KeyH');
+  expect(l.got.slice(1)).toEqual([{ message: { t: 'code' }, to: REAL }]);
+  press('KeyJ');
+  press('KeyH', { repeat: true });
+  press('KeyH', { ctrlKey: true });
+  press('KeyH', {}, { tagName: 'INPUT' });
+  press('KeyH', {}, { tagName: 'DIV', isContentEditable: true });
+  expect(l.said).toEqual(['hello', 'code']);
+});
