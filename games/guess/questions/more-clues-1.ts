@@ -293,7 +293,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Pelé https://de.wikipedia.org/wiki/Hula-Hoop
   {
-    kind: 'year', id: 'clues-hips', year: 1958,
+    kind: 'year', id: 'clues-hips', about: 'hula-hoop', year: 1958,
     text: 'Wann wird der 17-jährige Pelé Weltmeister, während überall Hula-Hoop-Reifen kreisen und in Brüssel das Atomium steht?',
     fact: 'Das Atomium war nur für sechs Monate gebaut. Es gefiel den Leuten so gut, dass man es stehen ließ.',
     source: en('Atomium'),

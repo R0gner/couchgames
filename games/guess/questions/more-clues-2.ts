@@ -331,7 +331,7 @@ export const clues: YearQuestion[] = [
   // https://en.wikipedia.org/wiki/Ice_Bucket_Challenge (the fact)
   // en: https://en.wikipedia.org/wiki/Brazil_v_Germany_(2014_FIFA_World_Cup)
   {
-    kind: 'year', id: 'clues-cold-shower', year: 2014,
+    kind: 'year', id: 'clues-cold-shower', about: 'ice-bucket', year: 2014,
     text: 'Alle kippen sich Eiswasser über den Kopf, Conchita Wurst gewinnt den Grand Prix, und die Schotten bleiben bei den Briten. Wann war das?',
     fact: 'Das Eiswasser brachte Geld gegen die Krankheit ALS. Damit fand man sogar ein Gen, das sie auslösen kann.',
     source: wiki('Ice_Bucket_Challenge'),
@@ -340,7 +340,7 @@ export const clues: YearQuestion[] = [
   // https://www.echo24.de/sport/fussball-em-ere25906/em-2016-island-em-wahn-zr-6506324.html (the fact)
   // en: https://en.wikipedia.org/wiki/2016_Nobel_Prize_in_Literature https://www.pbs.org/newshour/arts/bob-dylan-think-twice-decides-skip-nobel-ceremony-stockholm (the fact)
   {
-    kind: 'year', id: 'clues-one-in-ten', year: 2016,
+    kind: 'year', id: 'clues-one-in-ten', about: 'pokemon-go', year: 2016,
     text: 'Auf der Straße jagen die Leute Pokémon, die Briten stimmen für den Brexit, und ganz Island ruft beim Fußball „Hu“. Welches Jahr war das?',
     fact: 'Rund 30.000 Isländer fuhren zur EM nach Frankreich. Das war fast jeder Zehnte im ganzen Land.',
     source: english('Pokémon_Go'),
