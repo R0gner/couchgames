@@ -13,6 +13,8 @@ const gretaPicture = { file: 'people-a-09.webp', author: 'Anders Hellberg', lice
 const beckenbauerPicture = { file: 'people-a-14.webp', author: 'Bert Verhoeff / Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Muller,_Beckenbauer_en_trainer_Schon_1974.jpg' };
 const bieberPicture = { file: 'people-a-25.webp', author: 'Daniel Ogren', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Justin_Bieber_at_Easter_Egg_roll_-_crop.jpg' };
 const fridaPicture = { file: 'people-a-28.webp', author: 'Guillermo Kahlo', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Guillermo_Kahlo_-_Frida_Kahlo,_June_15,_1919_-_Google_Art_Project_(restored).jpg' };
+const mandelaPicture = { file: 'people-a-40.webp', author: 'South Africa The Good News', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Nelson_Mandela-2008_(edit).jpg' };
+const fdrPicture = { file: 'people-a-46.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Franklin-Roosevelt-1884.jpg' };
 
 export const morePeople: WhoQuestion[] = [
   {
@@ -130,6 +132,35 @@ export const morePeople: WhoQuestion[] = [
     picture: { file: 'people-a-16.webp', author: 'Department of Foreign Affairs and Trade', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:(14)_1987_Bob_Hawke,_Moscow,_meeting_with_Gorbachev_(cropped).jpg' },
   },
   {
+    kind: 'who', id: 'who-mandela', about: 'person-mandela', era: 1994, text: 'Welcher Präsident lächelt hier?', answer: 'Nelson Mandela',
+    also: ['Mandela', 'Madiba'],
+    fact: 'Johannesburg, Mai 2008. Als junger Mann boxte er im Schwergewicht. Sein Vorname Rolihlahla bedeutet „Unruhestifter“.',
+    source: 'https://de.wikipedia.org/wiki/Nelson_Mandela',
+    picture: mandelaPicture,
+  },
+  {
+    kind: 'who', id: 'who-christie', about: 'person-christie', era: 1935, text: 'Wer lehnt sich hier aus dem Fenster?', answer: 'Agatha Christie',
+    options: ['Virginia Woolf', 'Coco Chanel', 'Agatha Christie', 'Beatrix Potter'],
+    fact: 'Vor etwa 110 Jahren. Im Krieg arbeitete sie in einer Apotheke. Da lernte sie viel über Gift, das half ihr bei den Krimis.',
+    source: 'https://de.wikipedia.org/wiki/Agatha_Christie',
+    picture: { file: 'people-a-42.webp', author: 'Unbekannt / Christie Archive Trust', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Agatha_Christie_as_a_young_woman.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-bud-spencer', about: 'person-bud-spencer', era: 1975, text: 'Welcher Filmstar schwimmt hier?', answer: 'Bud Spencer',
+    options: ['Kirk Douglas', 'Marcello Mastroianni', 'Burt Lancaster', 'Bud Spencer'],
+    fact: 'Das war 1950. Als erster Italiener schwamm er 100 Meter in weniger als einer Minute. Er war auch zweimal bei Olympia.',
+    source: 'https://de.wikipedia.org/wiki/Bud_Spencer',
+    picture: { file: 'people-a-44.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Carlo_Pedersoli_1950.jpg' },
+  },
+  {
+    // Dresses: https://en.wikipedia.org/wiki/Breeching_(boys)
+    kind: 'who', id: 'who-roosevelt', about: 'person-roosevelt', era: 1940, text: 'Welcher Politiker war dieses Kind?', answer: 'Franklin D. Roosevelt',
+    options: ['Winston Churchill', 'Franklin D. Roosevelt', 'Konrad Adenauer', 'Charles de Gaulle'],
+    fact: 'Das war 1884. Kleine Jungen trugen damals Kleider. Er wurde Präsident der USA und dreimal wiedergewählt.',
+    source: 'https://de.wikipedia.org/wiki/Franklin_D._Roosevelt',
+    picture: fdrPicture,
+  },
+  {
     kind: 'who', id: 'who-silvia', about: 'person-silvia', era: 1976, text: 'Wer trägt hier das Diadem?', answer: 'Königin Silvia',
     options: ['Farah Diba', 'Caroline von Monaco', 'Königin Silvia', 'Gracia Patricia'],
     fact: 'März 1977. Sie ist in Heidelberg geboren und war 1972 Hostess bei Olympia in München. Da lernte sie den König kennen.',
@@ -153,7 +184,7 @@ export const morePeople: WhoQuestion[] = [
   {
     kind: 'who', id: 'who-nina-hagen', about: 'person-nina-hagen', era: 1979, text: 'Wer steckt unter dieser Mähne?', answer: 'Nina Hagen',
     options: ['Nina Hagen', 'Cyndi Lauper', 'Kim Wilde', 'Debbie Harry'],
-    fact: 'August 1981. Ihr Lied „Du hast den Farbfilm vergessen“ spielte die Bundeswehr 2021 zum Abschied von Angela Merkel.',
+    fact: 'August 1981. Ihr Lied „Du hast den Farbfilm vergessen“ spielte die Bundeswehr zum Abschied von Angela Merkel.',
     source: 'https://de.wikipedia.org/wiki/Nina_Hagen',
     picture: { file: 'people-a-20.webp', author: 'Dirk Herbert', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:NINA_HAGEN_1981.jpg' },
   },
@@ -209,6 +240,34 @@ export const morePeople: WhoQuestion[] = [
 ];
 
 export const moreAges: AgeQuestion[] = [
+  {
+    // Born 1882-01-30, photo 1884 (the day is not known, this is his age on all but its first 29 days)
+    kind: 'age', id: 'age-roosevelt', about: 'person-roosevelt', era: 1940, text: 'Wie alt ist der spätere US-Präsident Franklin D. Roosevelt auf diesem Foto?', name: 'Franklin D. Roosevelt', answer: 2,
+    fact: 'Das war 1884. In die Schule kam er erst mit 14. Bis dahin hatte er Privatlehrer, sogar für Deutsch.',
+    source: 'https://de.wikipedia.org/wiki/Franklin_D._Roosevelt',
+    picture: fdrPicture,
+  },
+  {
+    // Born 1950-04-05, photo 1976-11-19
+    kind: 'age', id: 'age-faeltskog', about: 'person-faeltskog', era: 1976, text: 'Wie alt ist Agnetha Fältskog von ABBA auf diesem Foto?', name: 'Agnetha Fältskog', answer: 26,
+    fact: 'November 1976. Ihr erstes Lied schrieb sie mit sechs. Vor ABBA war sie Telefonistin in einer Autofirma.',
+    source: 'https://de.wikipedia.org/wiki/Agnetha_Fältskog',
+    picture: { file: 'people-a-47.webp', author: 'Bert Verhoeff / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Agnetha_Fältskog_1976.jpg' },
+  },
+  {
+    // Born 1964-09-02, photo 2019-04-03
+    kind: 'age', id: 'age-reeves', about: 'person-reeves', era: 1999, text: 'Wie alt ist Keanu Reeves auf diesem Foto?', name: 'Keanu Reeves', answer: 54,
+    fact: 'April 2019. In der Schule war er Torwart beim Eishockey. Sein Spitzname war „The Wall“, die Mauer.',
+    source: 'https://de.wikipedia.org/wiki/Keanu_Reeves',
+    picture: { file: 'people-a-49.webp', author: 'Governo do Estado de São Paulo', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019_(cropped).jpg' },
+  },
+  {
+    // Born 1918-07-18, photo 2008-05-13
+    kind: 'age', id: 'age-mandela', about: 'person-mandela', era: 1994, text: 'Wie alt ist Nelson Mandela auf diesem Foto?', name: 'Nelson Mandela', answer: 89,
+    fact: 'Mai 2008. Er saß 27 Jahre im Gefängnis und wurde danach Präsident. Den Namen Nelson bekam er in der Schule.',
+    source: 'https://de.wikipedia.org/wiki/Nelson_Mandela',
+    picture: mandelaPicture,
+  },
   {
     // Born 1938-01-31, photo 1943 (the day is not known, this is her age on all but its first 30 days). Trixie Orange: https://en.wikipedia.org/wiki/Beatrix_of_the_Netherlands
     kind: 'age', id: 'age-beatrix', about: 'person-beatrix', era: 1980, text: 'Wie alt ist Prinzessin Beatrix der Niederlande, hier in der Mitte?', name: 'Prinzessin Beatrix', answer: 5,
