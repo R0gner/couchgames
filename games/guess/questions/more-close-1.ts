@@ -9,8 +9,9 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-kastanie', about: 'closeup-kastanie', text: 'Was ist das, ganz aus der Nähe?', answer: 'Kastanie',
     options: ['Kröte', 'Kastanie', 'Kürbis', 'Quitte'],
-    fact: 'Die Osmanen gaben sie ihren Pferden zu fressen, auch gegen Husten. Daher kommt der Name Rosskastanie.',
-    source: wiki('Gewöhnliche_Rosskastanie'),
+    fact: '1557 schrieb ein Arzt aus Istanbul: Pferde mit Husten bekommen dort drei oder vier davon. Daher der Name Rosskastanie.',
+    // Quackelbeen’s letter to Mattioli, quoted there. The use as fodder and medicine: https://de.wikipedia.org/wiki/Gewöhnliche_Rosskastanie
+    source: 'https://web.archive.org/web/2016/http://arnoldia.arboretum.harvard.edu/pdf/articles/628.pdf',
     crops: [[0.58, 0.25, 0.14], [0.4, 0.12, 0.4]],
     picture: { file: 'kastanie', author: 'Dominicus Johannes Bergsma', license: 'CC BY-SA 4.0', origin: commons('Afgevallen_kastanje_van_een_paardenkastanje_(Aesculus)_10-10-2021_(d.j.b.)_02.jpg') },
   },
@@ -41,15 +42,17 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-granatapfel', about: 'closeup-granatapfel', text: 'Was glänzt hier so schön rot?', answer: 'Granatapfel',
     options: ['Johannisbeeren', 'Granatapfel', 'Lachskaviar', 'Rubine'],
-    fact: 'Nach dieser Frucht heißen gleich zwei Dinge: der rote Edelstein Granat und die Granate.',
-    source: wiki('Granatapfel'),
+    fact: 'Nach dieser Frucht heißt die Granate, und wohl auch der rote Edelstein Granat.',
+    // The gemstone, with the other possible origin: https://www.dwds.de/wb/etymwb/Granat
+    source: 'https://www.dwds.de/wb/etymwb/Granate',
     crops: [[0.3, 0.3, 0.14], [0.24, 0.24, 0.36]],
     picture: { file: 'granatapfel', author: 'Ivar Leidus', license: 'CC BY-SA 4.0', origin: commons('Pomegranate_(opened).jpg') },
   },
   {
     kind: 'close', id: 'close-golfball', about: 'closeup-golfball', text: 'Was ist das, ganz aus der Nähe?', answer: 'Golfball',
     options: ['Luftpolsterfolie', 'Seifenschaum', 'Golfball', 'Duschvorhang'],
-    fact: 'Die ersten waren glatt. Dann merkte man: Alte Bälle mit Kerben fliegen weiter. Seitdem bekommen sie Dellen.',
+    fact: 'Die ersten waren glatt. Dann merkte man: Alte Bälle mit Kerben fliegen besser. Also bekamen die neuen auch welche.',
+    // Also: https://en.wikipedia.org/wiki/Golf_ball
     source: wiki('Golfball'),
     crops: [[0.4, 0.3, 0.14], [0.28, 0.2, 0.42]],
     picture: { file: 'golfball', author: 'Brett Jordan', license: 'CC BY 2.0', origin: commons('Golf_Ball_(50557720648).jpg') },
@@ -65,7 +68,8 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-kamm', about: 'closeup-kamm', text: 'Was sieht aus der Nähe so aus?', answer: 'Kamm',
     options: ['Kamm', 'Gartenzaun', 'Reißverschluss', 'Grillrost'],
-    fact: 'Der älteste ganze Satz in einem Alphabet, den man kennt, steht auf einem Kamm: Er soll die Läuse aus Haar und Bart holen.',
+    fact: 'Auf einem uralten Kamm aus Elfenbein steht einer der ältesten Sätze in Buchstaben: Er soll die Läuse aus Haar und Bart holen.',
+    // How old exactly is open, so only "one of the oldest": https://www.smithsonianmag.com/smart-news/scientists-translate-the-oldest-sentence-written-in-the-first-alphabet-180981101/
     source: wikiEn('Canaanite_ivory_comb'),
     crops: [[0.3, 0.4, 0.15], [0.05, 0.28, 0.45]],
     picture: { file: 'kamm', author: 'Crisco 1492', license: 'CC BY-SA 4.0', origin: commons('Plastic_comb,_2015-06-07.jpg') },
@@ -79,16 +83,17 @@ export const moreCloseups1: CloseQuestion[] = [
     picture: { file: 'brot', author: 'Tomascastelazo', license: 'CC BY-SA 4.0', origin: commons('Home_made_sour_dough_bread.jpg') },
   },
   {
-    kind: 'close', id: 'close-ritzel', about: 'closeup-ritzel', text: 'Zu welchem Ding gehört das?', answer: 'Fahrrad',
+    kind: 'close', id: 'close-ritzel', about: 'closeup-ritzel', text: 'Wozu gehört das?', answer: 'Fahrrad',
     options: ['Motorsäge', 'Käsereibe', 'Fahrrad', 'Taschenuhr'],
-    fact: 'Bei der Tour de France durfte man lange nicht schalten. Erst 1937 wurden mehrere Gänge erlaubt.',
+    fact: 'Eine Gangschaltung erlaubte die Tour de France erst 1937. Vorher musste man am Berg absteigen und das Hinterrad umdrehen.',
+    // Turning the wheel around: https://www.bikeradar.com/features/tech/tour-de-france-bike-evolution
     source: wiki('Tour_de_France'),
     crops: [[0.66, 0.42, 0.14], [0.5, 0.3, 0.4]],
     picture: { file: 'ritzel', author: 'Petar Milošević', license: 'CC BY-SA 4.0', origin: commons('Shimano_Hyperglide_cassette_8-speed_CS-HG51_11-32.jpg') },
   },
   {
     kind: 'close', id: 'close-rind', about: 'closeup-rind', text: 'Wer trägt hier so lange Haare?', answer: 'Rind',
-    options: ['Orang-Utan', 'Löwe', 'Pony', 'Rind'],
+    options: ['Orang-Utan', 'Fuchs', 'Eichhörnchen', 'Rind'],
     fact: 'Das Hochlandrind trägt zwei Felle übereinander: innen weichen Flaum, außen lange, ölige Haare gegen den Regen.',
     source: wikiEn('Highland_cattle'),
     crops: [[0.5, 0.38, 0.15], [0.35, 0.22, 0.42]],
@@ -121,22 +126,24 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-tonband', about: 'closeup-tonband', text: 'Was hat hier so viele Ringe?', answer: 'Tonband',
     options: ['Schallplatte', 'Baumstamm', 'Lakritzschnecke', 'Tonband'],
-    fact: 'Das erste Tonband war aus Papier. Erfunden hat es Fritz Pfleumer um 1928 in Dresden.',
-    source: wiki('Tonband'),
+    fact: 'Fritz Pfleumer klebte 1928 in Dresden Stahlstaub auf Papier. So wurde aus einem Papierstreifen ein Tonband.',
+    // Not "the first": there were steel wires and steel bands before. Also: https://historyofinformation.com/detail.php?id=1317
+    source: wiki('Fritz_Pfleumer'),
     crops: [[0.6, 0.42, 0.14], [0.36, 0.2, 0.42]],
     picture: { file: 'tonband', author: 'CEphoto, Uwe Aranas', license: 'CC BY-SA 3.0', origin: commons('BASF-magnetic-audio-tape-01.jpg') },
   },
   {
     kind: 'close', id: 'close-zahnbuerste', about: 'closeup-zahnbuerste', text: 'Was steht hier so ordentlich in Reihe?', answer: 'Zahnbürste',
     options: ['Geburtstagskerzen', 'Trinkhalme', 'Zahnbürste', 'Seeanemone'],
-    fact: 'Die ersten mit Borsten aus Nylon kamen 1938. Sie waren so hart, dass sie das Zahnfleisch verletzen konnten.',
-    source: wiki('Zahnbürste'),
+    fact: 'Früher putzte man sich die Zähne mit Schweineborsten. Die erste mit Borsten aus Nylon gab es 1938.',
+    // Also: https://www.smithsonianmag.com/smart-news/you-can-still-buy-pig-hair-toothbrushes-180962216/
+    source: wikiEn('Toothbrush'),
     crops: [[0.2, 0.33, 0.165], [0.06, 0.25, 0.45]],
     picture: { file: 'zahnbuerste', author: 'Marie-Lan Nguyen', license: 'CC BY 2.5', origin: commons('Head_toothbrush_blue_orange_cyan.jpg') },
   },
   {
     kind: 'close', id: 'close-schaf', about: 'closeup-schaf', text: 'Wem gehört dieses Fell?', answer: 'Schaf',
-    options: ['Lama', 'Schaf', 'Eisbär', 'Hund'],
+    options: ['Wildschwein', 'Schaf', 'Eisbär', 'Waschbär'],
     fact: 'Ein Schaf kann sich die Gesichter von 50 anderen Schafen merken, und das zwei Jahre lang.',
     // Quoted there: "individual sheep can remember 50 other different sheep faces for over 2 years"
     source: wikiEn('Sheep'),
@@ -152,14 +159,6 @@ export const moreCloseups1: CloseQuestion[] = [
     picture: { file: 'romanesco', author: 'Ivar Leidus', license: 'CC BY-SA 4.0', origin: commons('Romanesco_broccoli_(Brassica_oleracea).jpg') },
   },
   {
-    kind: 'close', id: 'close-korkenzieher', about: 'closeup-korkenzieher', text: 'Zu welchem Gerät gehört das?', answer: 'Korkenzieher',
-    options: ['Nussknacker', 'Fahrradbremse', 'Korkenzieher', 'Dosenöffner'],
-    fact: 'Das erste Patent für einen Korkenzieher bekam 1795 ein Pfarrer aus Oxford.',
-    source: wiki('Korkenzieher'),
-    crops: [[0.2, 0.68, 0.17], [0.1, 0.45, 0.5]],
-    picture: { file: 'korkenzieher', author: 'Andrew Basterfield', license: 'CC BY-SA 2.0', origin: commons('Corkscrew_(5536160052).jpg') },
-  },
-  {
     kind: 'close', id: 'close-litschi', about: 'closeup-litschi', text: 'Was ist das, ganz aus der Nähe?', answer: 'Litschi',
     options: ['Koralle', 'Salami', 'Drachenfrucht', 'Litschi'],
     fact: 'Ein Kaiser von China ließ sie für viel Geld in die Hauptstadt bringen, weil seine Geliebte sie so gern aß.',
@@ -168,9 +167,10 @@ export const moreCloseups1: CloseQuestion[] = [
     picture: { file: 'litschi', author: 'Ivar Leidus', license: 'CC BY-SA 4.0', origin: commons('Lychee_fruits_and_seed.jpg') },
   },
   {
-    kind: 'close', id: 'close-strohhut', about: 'closeup-strohhut', text: 'Was ist hier so schön geflochten?', answer: 'Strohhut',
-    options: ['Fußmatte', 'Strohhut', 'Brotkorb', 'Gartenstuhl'],
-    fact: 'Wer 1922 in New York nach dem 15. September noch einen trug, dem schlugen Jugendliche ihn vom Kopf. Acht Tage lang.',
+    kind: 'close', id: 'close-strohhut', about: 'closeup-strohhut', text: 'Was ist das, ganz aus der Nähe?', answer: 'Strohhut',
+    options: ['Wollpullover', 'Strohhut', 'Hefezopf', 'Hängematte'],
+    fact: 'Nach dem 15. September trug man in New York keinen mehr. 1922 schlugen Jugendliche sie den Leuten tagelang vom Kopf.',
+    // It began two days before that date: https://www.slate.com/blogs/crime/2013/04/03/straw_hat_riot_remembering_one_of_the_weirdest_crime_sprees_in_american.html
     source: wikiEn('Straw_Hat_Riot'),
     crops: [[0.62, 0.7, 0.16], [0.4, 0.5, 0.45]],
     picture: { file: 'strohhut', author: 'SKas', license: 'CC BY-SA 4.0', origin: commons('Texas_straw_hat_with_the_ornament_made_of_a_rattlesnake%27s_skin.jpg') },
@@ -178,7 +178,7 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-kaktus', about: 'closeup-kaktus', text: 'Wer ist hier so stachelig?', answer: 'Kaktus',
     options: ['Seeigel', 'Vogelspinne', 'Distel', 'Kaktus'],
-    fact: 'Seine Stacheln sind umgewandelte Blätter. Aus manchen macht man sogar Angelhaken.',
+    fact: 'Seine Stacheln sind umgewandelte Blätter. Aus manchen machte man früher sogar Angelhaken.',
     source: wiki('Kakteen'),
     crops: [[0.42, 0.46, 0.15], [0.28, 0.3, 0.42]],
     picture: { file: 'kaktus', author: 'Alvesgaspar', license: 'CC BY-SA 4.0', origin: commons('Mammillaria_August_2026-2.jpg') },
@@ -210,9 +210,8 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-garnrolle', about: 'closeup-garnrolle', text: 'Was hat hier so feine Rillen?', answer: 'Garnrolle',
     options: ['Jalousie', 'Gitarrensaite', 'Cordhose', 'Garnrolle'],
-    fact: 'Genäht wird schon lange: Die älteste Nadel mit einem Öhr ist über 40.000 Jahre alt.',
-    // The page says at least 43,000 years
-    source: wiki('Nähnadel'),
+    fact: 'Genäht wird schon lange: Nadeln mit einem Öhr gab es schon vor rund 40.000 Jahren.',
+    source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11212769/',
     crops: [[0.42, 0.62, 0.14], [0.3, 0.45, 0.42]],
     picture: { file: 'garnrolle', author: 'W.carter', license: 'CC BY-SA 4.0', origin: commons('Wooden_spools_of_sewing_thread_in_different_colors_6.jpg') },
   },
@@ -226,9 +225,9 @@ export const moreCloseups1: CloseQuestion[] = [
   },
   {
     kind: 'close', id: 'close-streichholz', about: 'closeup-streichholz', text: 'Was ist das, ganz aus der Nähe?', answer: 'Streichholz',
-    options: ['Streichholz', 'Trüffel', 'Grillkohle', 'Vulkangestein'],
-    fact: 'Das Feuerzeug ist älter: Eines mit Gas gab es schon 1823. Das Streichholz zum Anreiben kam erst danach.',
-    // The first real friction match (1824): https://de.wikipedia.org/wiki/Streichholz
+    options: ['Streichholz', 'Trüffel', 'Badeschwamm', 'Vulkangestein'],
+    fact: 'Das Feuerzeug ist älter: Eines mit Gas gab es schon 1823. Reibhölzer verkaufte ein Apotheker in England erst 1827.',
+    // The first sale in the pharmacist’s book, 7 April 1827: https://www.nature.com/articles/119495a0
     source: wiki('Feuerzeug'),
     crops: [[0.42, 0.1, 0.17], [0.22, 0.02, 0.5]],
     picture: { file: 'streichholz', author: 'Krigore', license: 'CC BY-SA 4.0', origin: commons('A_match_burning_out.jpg') },
@@ -252,15 +251,16 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-jojo', about: 'closeup-jojo', text: 'Was ist hier so schön bunt?', answer: 'Jo-Jo',
     options: ['Zielscheibe', 'Lutscher', 'Kreisel', 'Jo-Jo'],
-    fact: 'Auf einer griechischen Schale spielt ein Junge damit. Sie ist fast 2.500 Jahre alt.',
-    source: wikiEn('Yo-yo'),
+    fact: 'Astronauten haben es ausprobiert: Im Weltall dreht es sich nicht unten an der Schnur weiter. Nichts hält es dort unten.',
+    source: 'https://www.nasa.gov/pdf/151730main_International.Toys.In.Space.pdf',
     crops: [[0.49, 0.33, 0.14], [0.34, 0.26, 0.42]],
     picture: { file: 'jojo', author: 'Tomas Castelazo', license: 'CC BY-SA 3.0', origin: commons('Mexican_yoyos.jpg') },
   },
   {
     kind: 'close', id: 'close-farn', about: 'closeup-farn', text: 'Was ist hier so schön grün?', answer: 'Farn',
     options: ['Salatblatt', 'Farn', 'Minze', 'Brennnessel'],
-    fact: 'Vor über 300 Millionen Jahren gab es ganze Wälder davon. Daraus wurde ein großer Teil unserer Steinkohle.',
+    fact: 'Vor über 300 Millionen Jahren wurden manche so hoch wie ein Haus. Aus den Wäldern von damals entstand viel Steinkohle.',
+    // How tall: https://en.wikipedia.org/wiki/Psaronius
     source: wiki('Farne'),
     crops: [[0.24, 0.32, 0.16], [0.12, 0.2, 0.42]],
     picture: { file: 'farn', author: 'The Cosmonaut', license: 'CC BY-SA 2.5 ca', origin: commons('Matteuccia_struthiopteris_fiddleheads.jpg') },
@@ -268,14 +268,14 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-gitarre', about: 'closeup-gitarre', text: 'Was ist hier so fein verziert?', answer: 'Gitarre',
     options: ['Gitarre', 'Kuckucksuhr', 'Schmuckkästchen', 'Schachbrett'],
-    fact: 'Stradivari baute nicht nur Geigen. Man kennt auch fünf Gitarren von ihm.',
-    source: wikiEn('Stradivarius'),
+    fact: 'Stradivari baute nicht nur Geigen. Eine seiner Gitarren, von 1679, kann man heute noch spielen.',
+    source: 'https://www.thestrad.com/galleries/the-sabionari-stradivarius-guitar-1679/7908.article',
     crops: [[0.555, 0.72, 0.14], [0.4, 0.5, 0.45]],
     picture: { file: 'gitarre', author: 'Baka9k', license: 'CC BY-SA 3.0', origin: commons('Acoustic_guitar_strings.jpg') },
   },
   {
     kind: 'close', id: 'close-kette', about: 'closeup-kette', text: 'Was ist das, ganz aus der Nähe?', answer: 'Eisenkette',
-    options: ['Baumrinde', 'Herbstlaub', 'Eisenkette', 'Schokoladenkuchen'],
+    options: ['Blätterteig', 'Herbstlaub', 'Eisenkette', 'Schokoladenkuchen'],
     fact: 'Rost braucht mehr Platz als Eisen. Deshalb platzt er in solchen Schuppen ab.',
     source: wiki('Rost'),
     crops: [[0.35, 0.38, 0.17], [0.2, 0.2, 0.48]],
@@ -300,7 +300,8 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-tennisball', about: 'closeup-tennisball', text: 'Was ist hier so flauschig?', answer: 'Tennisball',
     options: ['Tennisball', 'Küken', 'Filzhut', 'Moos'],
-    fact: 'Früher waren sie meistens weiß. Gelb sind sie seit 1972, weil man sie so im Fernsehen besser sieht.',
+    fact: 'Früher waren sie meistens weiß. In Wimbledon kamen die gelben erst 1986. Man sieht sie im Fernsehen besser.',
+    // Wimbledon: https://espnpressroom.com/feature/30-years-ago-this-summer-wimbledon-turned-yellow/
     source: wikiEn('Tennis_ball'),
     crops: [[0.2, 0.58, 0.17], [0.12, 0.3, 0.46]],
     picture: { file: 'tennisball', author: 'Miscellaneous contributor', license: 'CC0', origin: commons('Closeup_of_a_tennis_ball_(2).jpg') },
@@ -308,22 +309,22 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-zimt', about: 'closeup-zimt', text: 'Was rollt sich hier zusammen?', answer: 'Zimtstange',
     options: ['Tabakblatt', 'Altes Pergament', 'Zimtstange', 'Schokoraspel'],
-    fact: 'Sie ist ein Stück Rinde. Kaum ist die vom Holz gelöst, rollt sie sich von selbst zusammen.',
-    source: wiki('Zimt'),
+    fact: 'Sie ist ein Stück Rinde. Beim Trocknen rollt sie sich von selbst zusammen.',
+    source: wikiEn('Cinnamon'),
     crops: [[0.23, 0.61, 0.155], [0.12, 0.42, 0.42]],
     picture: { file: 'zimt', author: 'Simon A. Eugster', license: 'CC BY-SA 3.0', origin: commons('Cinnamomum_verum_spices.jpg') },
   },
   {
     kind: 'close', id: 'close-bohrer', about: 'closeup-bohrer', text: 'Was ist hier so schön gedreht?', answer: 'Bohrer',
     options: ['Drahtseil', 'Bohrer', 'Stoßdämpfer', 'Schraube'],
-    fact: 'Zähne wurden schon vor 9.000 Jahren gebohrt. Den Bohrer drehte man mit der Schnur eines Bogens.',
-    source: wikiEn('Dental_drill'),
+    fact: 'Zähne bohrte man schon in der Steinzeit, mit Spitzen aus Feuerstein. Die Löcher sind mindestens 7.500 Jahre alt.',
+    source: 'https://www.nature.com/articles/440755a',
     crops: [[0.55, 0.38, 0.14], [0.4, 0.3, 0.4]],
     picture: { file: 'bohrer', author: 'George Chernilevsky', license: 'Public domain', origin: commons('Drill_bits_2017_G1.jpg') },
   },
   {
     kind: 'close', id: 'close-korb', about: 'closeup-korb', text: 'Was ist das, ganz aus der Nähe?', answer: 'Korb',
-    options: ['Schaukelstuhl', 'Gartenzaun', 'Vogelnest', 'Korb'],
+    options: ['Holzstapel', 'Gartenzaun', 'Vogelnest', 'Korb'],
     fact: 'Der erste Basketballkorb war ein Korb für Pfirsiche, mit Boden. Nach jedem Treffer musste man den Ball herausholen.',
     source: wikiEn('Basketball'),
     crops: [[0.38, 0.62, 0.17], [0.24, 0.42, 0.5]],
@@ -332,7 +333,7 @@ export const moreCloseups1: CloseQuestion[] = [
   {
     kind: 'close', id: 'close-klavier', about: 'closeup-klavier', text: 'Was ist hier so staubig?', answer: 'Klavier',
     options: ['Treppenstufen', 'Schreibmaschine', 'Klavier', 'Alte Truhe'],
-    fact: 'In einem großen Flügel ziehen die Saiten alle zusammen mit mehr als 20 Tonnen.',
+    fact: 'Am Anfang hieß es „Cembalo mit leise und laut“. Vom italienischen Wort für leise kommt der Name Piano.',
     source: wikiEn('Piano'),
     crops: [[0.4, 0.4, 0.15], [0.2, 0.2, 0.45]],
     picture: { file: 'klavier', author: 'eflon', license: 'CC BY 2.0', origin: commons('Dirty_Piano_Keys.jpg') },
