@@ -26,7 +26,7 @@ export const closeups: CloseQuestion[] = [
     options: ['Hund', 'Maulwurf', 'Igel', 'Fuchs'],
     fact: 'Seine Stacheln sind hohle Haare. Bei der Geburt sind sie noch weich, zum Glück für die Mutter.',
     source: wiki('Igel'),
-    crops: [[0.765, 0.5, 0.11], [0.6, 0.4, 0.27]],
+    crops: [[0.765, 0.5, 0.11], [0.62, 0.39, 0.27]],
     picture: { file: 'igel', author: 'George Chernilevsky', license: 'Public domain', origin: commons('Erinaceus_roumanicus_2020_G2.jpg') },
   },
   {

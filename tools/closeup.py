@@ -51,6 +51,8 @@ def main():
     height = width * h / w
     if left + width > photo.width + 1 or top + height > photo.height + 1:
         raise SystemExit('The whole picture is larger than the photo')
+    if any(a.near[i] < a.wider[i] or a.near[i] + a.near[2] > a.wider[i] + a.wider[2] for i in (0, 1)):
+        raise SystemExit('The nearest part has to be inside of the wider one')
     for n, (x, y, size) in enumerate((a.near, a.wider, (0, 0, 1)), 1):
         if x + size > 1 or y + size > 1:
             raise SystemExit(f'Part {n} is not inside of the whole picture')
