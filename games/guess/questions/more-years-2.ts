@@ -84,7 +84,7 @@ const rows: Row[] = [
   ['draisine', 'In welchem Jahr stellte Karl von Drais sein Laufrad vor, den Vorläufer vom Fahrrad?', 1817,
     'Pedale hatte es noch keine. Man stieß sich mit den Füßen ab.', wiki('Draisine_(Laufmaschine)')],
   ['silent-night', 'In welchem Jahr wurde bei Salzburg zum ersten Mal „Stille Nacht“ gesungen?', 1818,
-    'Das war an Heiligabend in Oberndorf. Heute steht dort eine kleine Kapelle.', wiki('Stille_Nacht,_heilige_Nacht')],
+    'Das war an Heiligabend in Oberndorf. Heute steht dort eine kleine Kapelle.', wiki('Stille_Nacht,_heilige_Nacht'), 'music-silent-night'],
   ['zugspitze', 'In welchem Jahr stand Josef Naus auf der Zugspitze, als Erster, den man beim Namen kennt?', 1820,
     'Er war Leutnant und sollte eigentlich das Land vermessen.', wiki('Zugspitze')],
   ['beethoven-ninth', 'In welchem Jahr wurde in Wien zum ersten Mal Beethovens Neunte gespielt?', 1824,

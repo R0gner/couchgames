@@ -107,7 +107,8 @@ const more: Readonly<Record<string, Recording>> = {
   'tannenbaum': { file: 'music-tannenbaum.mp3', seconds: 10.5, author: 'United States Air Force Band (Singing Sergeants)', license: 'Public domain', origin: commons('O Tannenbaum - Singing Sergeants - United States Air Force Band.mp3') },
   '1812': { file: 'music-1812.mp3', seconds: 10.4, author: 'United States Marine Band', license: 'Public domain', origin: commons('1812 Overture - United States Marine Band.opus') },
   'cavalry': { file: 'music-cavalry.mp3', seconds: 8.4, author: 'United States Marine Band', license: 'Public domain', origin: commons('Overture to Light Cavalry - U.S. Marine Band.ogg') },
-  'greensleeves': { file: 'music-greensleeves.mp3', seconds: 9.8, author: 'Emilio Villalba, Sara Marina', license: 'CC BY 3.0', origin: commons('Greensleeves. La Juglaresa.opus') },
+  // Published by those who recorded it at https://zenodo.org/records/3601074 (there CC BY 4.0)
+  'greensleeves': { file: 'music-greensleeves.mp3', seconds: 10.5, author: 'Dieter Leckschat, Hochschule Düsseldorf', license: 'CC BY-SA 4.0', origin: commons('Greensleeves for solo piano.wav') },
   'jesus': { file: 'music-jesus.mp3', seconds: 10.5, author: 'Orchestra Gli Armonici', license: 'CC0', origin: commons('Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg') },
 };
 /** Played by ourselves, see tools/melodies.py: how many seconds each of them is long */
@@ -296,7 +297,7 @@ export const tunes: SoundQuestion[] = [
   {
     kind: 'sound', id: 'music-cucaracha-title', about: 'music-cucaracha', text: 'Dieses Lied heißt „La Cucaracha“. Was für ein Tier ist das?', answer: 'Eine Kakerlake',
     options: ['Eine Kakerlake', 'Ein Esel', 'Ein Huhn', 'Ein Papagei'],
-    fact: 'Ein altes Volkslied auf Spanisch. Das Tier kann nicht mehr laufen: In dieser Fassung fehlt ihm das wichtigste Bein.',
+    fact: 'Ein altes spanisches Volkslied. Das Tier kann nicht mehr laufen: In dieser Fassung fehlt ihm das wichtigste Bein.',
     source: commons('La Cucaracha.ogg'), ...recording('cucaracha'),
   },
   {
@@ -378,14 +379,14 @@ export const tunes: SoundQuestion[] = [
   {
     kind: 'sound', id: 'music-amazing-grace-job', about: 'music-amazing-grace', text: 'Den Text zu diesem Lied schrieb ein Pfarrer. Womit verdiente er früher sein Geld?', answer: 'Mit Sklavenhandel',
     options: ['Mit Sklavenhandel', 'Mit Boxkämpfen', 'Mit Whisky', 'Mit Kartenspielen'],
-    fact: '„Amazing Grace“ von John Newton. Später kämpfte er gegen den Sklavenhandel und erlebte noch, wie England ihn 1807 verbot.',
+    fact: '„Amazing Grace“ von John Newton. Später kämpfte er gegen den Sklavenhandel und erlebte noch, wie Großbritannien ihn 1807 verbot.',
     source: wiki('John_Newton'), ...recording('amazing-grace'),
   },
   // also: https://www.rbo.org.uk/opera-essentials-carmen https://www.cmuse.org/?p=11277
   {
     kind: 'sound', id: 'music-toreador-work', about: 'music-carmen', text: 'Das ist aus der Oper „Carmen“. Wo arbeitet Carmen?', answer: 'In einer Zigarettenfabrik',
     options: ['In einer Zigarettenfabrik', 'In einem Wirtshaus', 'In einer Wäscherei', 'In einem Blumenladen'],
-    fact: 'Hier singt der Torero. Die Oper spielt in Spanien, aber der Komponist Georges Bizet war nie dort.',
+    fact: 'Das Lied des Toreros. Die Oper spielt in Spanien, aber der Komponist Georges Bizet war nie dort.',
     source: wiki('Carmen'), ...recording('toreador'),
   },
   // also: https://www.cmuse.org/?p=11277
@@ -402,31 +403,31 @@ export const tunes: SoundQuestion[] = [
     fact: 'Das Trinklied von Verdi. Die Heldin hatte ein Vorbild in Paris: Der Dichter Alexandre Dumas der Jüngere war ihr Geliebter.',
     source: 'https://de.wikipedia.org/wiki/La_traviata', ...recording('brindisi'),
   },
-  // also: https://www.chambermusicsociety.org/about-the-music/compositions/pachelbel-canon (28 times) https://www.classicfm.com/composers/pachelbel/music/pachelbels-canon-d-facts/
+  // also: https://www.classicfm.com/composers/pachelbel/music/pachelbels-canon-d-facts/ (weddings) https://www.chambermusicsociety.org/about-the-music/compositions/pachelbel-canon (28 times)
   {
-    kind: 'sound', id: 'music-canon-times', about: 'music-canon', text: 'Im Original spielt das Cello immer dieselben acht Töne. Wie oft nacheinander?', answer: '28-mal',
-    options: ['28-mal', '8-mal', '14-mal', '99-mal'],
-    fact: 'Der Kanon von Pachelbel. Er war lange vergessen. Erst eine Schallplatte von 1968 machte ihn berühmt.',
+    kind: 'sound', id: 'music-canon-when', about: 'music-canon', text: 'Bei welchem Fest hört man das besonders oft?', answer: 'Bei der Hochzeit',
+    options: ['Bei der Hochzeit', 'Bei der Taufe', 'An Silvester', 'An Ostern'],
+    fact: 'Der Kanon von Pachelbel, lange vergessen. Im Original spielt das Cello immer dieselben acht Töne, 28-mal nacheinander.',
     source: wiki("Pachelbel's_Canon"), ...recording('canon'),
   },
   // also: https://sslh.org.uk/2023/05/05/the-red-flag-and-the-white-cockade/
   {
-    kind: 'sound', id: 'music-tannenbaum-labour', about: 'music-tannenbaum', text: 'Die Labour-Partei in England singt zu „O Tannenbaum“ einen anderen Text. Worüber?', answer: 'Über eine rote Fahne',
+    kind: 'sound', id: 'music-tannenbaum-labour', about: 'music-tannenbaum', text: 'Die britische Labour-Partei singt zu „O Tannenbaum“ einen anderen Text. Worüber?', answer: 'Über eine rote Fahne',
     options: ['Über eine rote Fahne', 'Über eine rote Rose', 'Über eine alte Eiche', 'Über den König'],
     fact: '„The Red Flag“, von 1889. Der Dichter hatte sich eine andere Melodie gewünscht. Diese klang ihm zu sehr nach Kirche.',
     source: wiki('The_Red_Flag'), ...recording('tannenbaum'),
   },
   // also: https://en.tchaikovsky-research.net/pages/1812
   {
-    kind: 'sound', id: 'music-1812-own-words', about: 'music-1812', text: 'Wie fand der Komponist Tschaikowski selbst dieses Stück?', answer: 'Sehr laut und lärmend',
-    options: ['Sehr laut und lärmend', 'Zart und verträumt', 'Viel zu kurz', 'Zum Tanzen gut'],
-    fact: 'Die Ouvertüre „1812“ erinnert an den Sieg über Napoleon. Manchmal schießt man dazu mit echten Kanonen.',
+    kind: 'sound', id: 'music-1812-own-words', about: 'music-1812', text: 'Was schrieb der Komponist Tschaikowski selbst über dieses Stück?', answer: 'Sehr laut und lärmend',
+    options: ['Sehr laut und lärmend', 'Mein bestes Werk', 'Viel zu kurz', 'Kaum zu spielen'],
+    fact: 'Die Ouvertüre „1812“ feiert den Sieg über Napoleon. Tschaikowski schrieb sie „ohne Liebe“. Manchmal donnern echte Kanonen mit.',
     source: wiki('1812_Overture'), ...recording('1812'),
   },
   // also: https://thetvdb.com/movies/symphony-hour
   {
     kind: 'sound', id: 'music-cavalry-conductor', about: 'music-cavalry', text: 'In einem Trickfilm von 1942 dirigiert jemand diese Ouvertüre. Wer?', answer: 'Micky Maus',
-    options: ['Micky Maus', 'Bugs Bunny', 'Tom und Jerry', 'Popeye'],
+    options: ['Micky Maus', 'Bugs Bunny', 'Donald Duck', 'Popeye'],
     fact: '„Leichte Kavallerie“ von Franz von Suppè. Goofy lässt vorher alle Instrumente unter einen Aufzug fallen. So klingt es dann auch.',
     source: wiki('Symphony_Hour'), ...recording('cavalry'),
   },
@@ -439,7 +440,7 @@ export const tunes: SoundQuestion[] = [
   },
   // also: https://www.europadisc.co.uk/blog/108/300-Years-Ago-in-Leipzig....htm https://indianapublicmedia.org/harmonia/leipzig-job-ads/
   {
-    kind: 'sound', id: 'music-jesus-first-choice', about: 'music-jesus', text: 'Das schrieb Bach in Leipzig. Die Stadt hatte zuerst einen anderen gewollt. Wen?', answer: 'Telemann',
+    kind: 'sound', id: 'music-jesus-first-choice', about: 'music-jesus', text: 'Das schrieb Bach in Leipzig. Eigentlich wollte die Stadt einen anderen. Wen?', answer: 'Telemann',
     options: ['Telemann', 'Händel', 'Vivaldi', 'Haydn'],
     fact: '„Jesus bleibet meine Freude“, von 1723. Telemann sagte ab, weil Hamburg ihm mehr Geld gab.',
     source: wiki('Georg_Philipp_Telemann'), ...recording('jesus'),

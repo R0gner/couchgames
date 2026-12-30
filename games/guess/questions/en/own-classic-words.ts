@@ -72,8 +72,11 @@ const seventiesEighties: Row[] = [
   ['build-it', 1989, 'Field of Dreams: If you build it, ...', 'he will come', 'Most people remember it as “they will come”. That counts too.', 'Field of Dreams', ['they will come']],
 ];
 
+/** Others ask about the same piece of music */
+const abouts: Readonly<Record<string, string>> = { 'river-kwai': 'music-bogey' };
+
 const make = (rows: Row[]): WordQuestion[] => rows.map(([id, era, text, answer, fact, title, also]) => ({
-  kind: 'word', id: `word-en-${id}`, era, text, answer, fact, source: page(title), ...(also ? { also } : {}),
+  kind: 'word', id: `word-en-${id}`, about: abouts[id], era, text, answer, fact, source: page(title), ...(also ? { also } : {}),
 }));
 
 export const ownClassicWords: WordQuestion[] = [...make(fiftiesSixties), ...make(seventiesEighties)];
