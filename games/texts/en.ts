@@ -1,5 +1,5 @@
 export const gameTexts = {
-  guess: { name: 'Take a Guess', about: 'Questions nobody knows exactly. The closest guess wins.' },
+  guess: { name: 'Know-It-Alls', about: 'Questions nobody knows exactly. The closest guess wins.' },
   bluff: { name: 'Who’s Fibbing?', about: 'Everybody makes something up. Who can find the truth?' },
   painter: { name: 'Masterpiece', about: 'Everybody paints the same thing, then come the grades. For three or more.' },
 };

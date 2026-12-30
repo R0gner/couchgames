@@ -7,7 +7,7 @@ export const decimal = (n: number) => String(Math.round(n * 10) / 10);
 const years = (n: number) => (n === 1 ? '1 year' : `${formatNumber(n)} years`);
 
 export const text: typeof german = {
-  name: 'Take a Guess',
+  name: 'Know-It-Alls',
   intro: ['A question appears here.', 'You type your guess into your phone.', 'The closer you are, the more points you get.'],
   introPhone: 'The first question is coming up. You will see it on the TV and here.',
   introNext: 'Got it, go on',

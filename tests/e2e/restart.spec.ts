@@ -11,7 +11,7 @@ test.afterEach(async ({ request }) => { await request.post('/restart?version=e2e
 test('a restart of the server in the middle of a game: everybody goes on in their seat', async ({ browser }) => {
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Ute', 640, 320)] as const;
   const restart = async (how = '') => expect((await screen.request.post(`/restart?${how}`, { timeout: 120_000 })).ok()).toBe(true);
-  const [tv, max, ute] = await enter('Schätz mal', phones[0], screen, ...phones), all = [tv, max, ute];
+  const [tv, max, ute] = await enter('Schlaumeier', phones[0], screen, ...phones), all = [tv, max, ute];
   await start(max);
   await max.getByRole('button', { name: 'Verstanden' }).tap();
   await answer(max, '300');

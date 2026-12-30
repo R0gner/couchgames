@@ -22,7 +22,7 @@ lobby/            the lobby as a library of games
 games/
   index.ts        list for the server: rules only
   views.ts        list for the browser: loads the views of a game when it is played
-  guess/          "Schätz mal"
+  guess/          "Schlaumeier"
     rules.ts      state, moves, points. No DOM.
     screen.tsx    the TV
     phone.tsx     the phone

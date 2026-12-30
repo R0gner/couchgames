@@ -293,7 +293,7 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   await phone.locator('[data-person=p1]').tap();
   await phone.getByRole('button', { name: 'Ja, Max' }).tap();
   await expect(far.locator('.lb-go')).toHaveCount(0);
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   for (const page of [tv, max, far, phone]) await expect(page.locator('iframe.visit')).toBeVisible();
   // Both screens show the picture for people looking at them, so both keep the code
   await expect(tv.locator('.late')).toBeVisible();

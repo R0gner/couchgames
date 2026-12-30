@@ -49,7 +49,7 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
     await expect(phones[0].getByRole('heading', { name: 'Ready for you' })).toBeVisible();
     await expect(phones[1].getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
     for (const p of [screen, ...phones]) await looksRight(p, 'library');
-    const [tv, host, guest] = await enter('Take a Guess', phones[0], screen, ...phones);
+    const [tv, host, guest] = await enter('Know-It-Alls', phones[0], screen, ...phones);
     await expect(tv.getByText('Maximiliane1 is choosing what you play.')).toBeVisible();
     await expect(guest.getByText('Maximiliane1 sucht aus')).toBeVisible();
     await looksRight(guest, 'waiting in the menu');

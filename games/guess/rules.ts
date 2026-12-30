@@ -1,4 +1,4 @@
-/** "Schätz mal": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
+/** "Schlaumeier": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
 import { type Context, type Game, type PlayerId } from '../../frame/game';
 import { amountMaker } from './amounts/make';
 import { LIMITS, TIME } from './shared';
