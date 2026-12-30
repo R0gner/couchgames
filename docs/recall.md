@@ -47,7 +47,7 @@ looks at everything in `questions/roads.ts`, says what is wrong, writes `origina
 
 1 to 8 players, 3, 5 or 8 rounds. The rules are in `rules.ts`, with four phases: `intro`, `draw`, `show`, `end`.
 
-- **What comes** (`choose()`): first what no device in the room has seen, then what was the longest ago. The kinds the host has left on take turns as evenly as there is of them. If there is nothing at all in them, all kinds count. If there are fewer signs than rounds, there are fewer rounds.
+- **What comes** (`choose()`): first what no device in the room has seen, then what was the longest ago. The kinds the host has left on take turns as evenly as there is of them. If there is nothing at all in them, all kinds count. The pictures of the kinds (`choices/`) show nothing that could be asked. If there are fewer signs than rounds, there are fewer rounds.
 - **Drawing.** The paper is a square, or has the shape of the flag. The paints lie in an order made by a hash (`ask()`), because the first one of the original is always the one with the largest area. "Weiß ich nicht" stands where "Fertig" comes with the first stroke. After "Fertig" one can go on as long as somebody else still draws.
 - **Sending** is the same as in "Meisterwerk": `frame/strokes.ts` and `frame/client/sheet.ts`. Poured paint is one more kind of operation (`ops.ts` checks both), at most 200 of them.
 - **Scoring** takes 100 to 200 ms for each drawing, so the clock of the rules does one at a time: that of whoever is done, and the rest while all drawings hang there without points. Whoever changes something is scored again.
