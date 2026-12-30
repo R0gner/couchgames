@@ -1,6 +1,6 @@
 /** The real lobby as a library: what somebody does on one device arrives on all others, and it fits everywhere (#27, #32). */
 import { expect, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, phoneContext, problems, shot, looksRight, test } from './helpers';
+import { choose, join, listen, newTv, onShelf, phoneContext, problems, shot, looksRight, test } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `lobby-${what}`); await looksRight(page, what); };
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -30,7 +30,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await expect(wishes(max, 'bluff')).toHaveCount(1);
     await fine(ute, `wish-${width}`);
     // What the host opens is open on the TV, and the other way round
-    await max.locator('[data-game=painter]').tap();
+    await (await onShelf(max, max.locator('.lb-tile[data-game=painter]'))).tap();
     await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', 'painter');
     await expect(max.getByText('Eine Person fehlt noch')).toBeVisible();
     await fine(tv, 'tv-few');

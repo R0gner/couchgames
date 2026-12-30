@@ -1,5 +1,5 @@
 import { basename } from 'node:path';
-import { expect, test as base, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test as base, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import WebSocket from 'ws';
 import { Surfaces, surfaceText } from '../../sdk/lobby/surface';
 import { COLORS } from '../../frame/colors';
@@ -44,6 +44,14 @@ export async function join(browser: Browser, code: string, name: string, width =
   return page;
 }
 
+/** On a phone that lies the shelf has pages: turns them until this game is there */
+export async function onShelf(phone: Page, tile: Locator): Promise<Locator> {
+  await phone.locator('.lb-tile').first().waitFor();
+  for (const way of ['last', 'first'] as const) {
+    for (const turn = phone.locator('.lb-turn button')[way](); !await tile.count() && await turn.count() && await turn.isEnabled();) await turn.tap();
+  }
+  return tile;
+}
 /** A phone that begins a round, without any TV */
 export async function without(browser: Browser, name: string, width = 360, height = 560): Promise<{ page: Page; code: string }> {
   const page = listen(await (await phoneContext(browser, width, height)).newPage());
@@ -64,7 +72,7 @@ export async function newTv(browser: Browser, size = { width: 1280, height: 720 
 }
 /** On the phone of the host: the box on the shelf, and the large button */
 export async function choose(host: Page, game: string | RegExp): Promise<void> {
-  await host.locator('.lb-tile', { hasText: game }).tap();
+  await (await onShelf(host, host.locator('.lb-tile', { hasText: game }))).tap();
   await host.getByRole('button', { name: /^(Los geht|Noch einmal|Let’s go)/ }).tap();
 }
 
