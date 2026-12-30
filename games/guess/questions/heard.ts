@@ -199,7 +199,7 @@ export const heard: CountryQuestion[] = [
     kind: 'country', id: 'anthem-kr', show: 'anthem', country: 'KR', name: 'Südkorea', text: ANTHEM,
     fact: 'Früher sang man den Text zu einer Melodie aus Schottland: „Auld Lang Syne“, das Lied zum Abschied.',
     colors: ['black', 'blue', 'red', 'white'], source: wiki('Aegukga'),
-    sound: { file: 'anthem-kr.mp3', seconds: 11.4, author: 'Seoul Philharmonic Orchestra, music by Ahn Eak-tai, arranged by Park In-young', license: 'CC BY 4.0', origin: 'https://gongu.copyright.or.kr/gongu/singl/wrtContent/koreaAnthem.do?menuNo=200320' },
+    sound: { file: 'anthem-kr.mp3', seconds: 11.4, author: 'Seoul Philharmonic Orchestra, music by Ahn Eak-tai, arranged by Park In-young', license: 'CC BY', origin: 'https://gongu.copyright.or.kr/gongu/singl/wrtContent/koreaAnthem.do?menuNo=200320' },
   },
   // František Škroup, died 1862, words by Josef Kajetán Tyl, died 1856. A record of 1908: the version of today is by Otakar Jeremiáš, died 1962
   {
