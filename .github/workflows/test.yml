@@ -54,9 +54,13 @@ jobs:
           - { part: own-guess-2, only: '--project=games own-guess.spec --grep "eight people, (tall|wide|English)"' }
           - { part: own-guess-3, only: '--project=games own-guess.spec --grep-invert "eight people"' }
           - { part: own-painter, only: '--project=games own-painter.spec' }
+          - { part: recall, only: '--project=games /recall.spec' }
+          - { part: own-recall-1, only: '--project=games own-recall.spec --grep "eight people, (upright|lying|laptop)"' }
+          - { part: own-recall-2, only: '--project=games own-recall.spec --grep-invert "eight people, (upright|lying|laptop)"' }
           - { part: tv, only: '--project=games tv.spec painter.spec ready.spec surfaces.spec' }
-          - { part: tv-full, only: '--project=games tv-full.spec' }
-          - { part: others, only: '--grep-invert "(tv|tv-full|phone-full|painter|ready|surfaces|own|own-guess|own-painter|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
+          - { part: tv-full, only: '--project=games tv-full.spec --grep-invert "Aus dem Kopf"' }
+          - { part: tv-full-recall, only: '--project=games tv-full.spec --grep "Aus dem Kopf"' }
+          - { part: others, only: '--grep-invert "(tv|tv-full|phone-full|painter|ready|surfaces|own|own-guess|own-painter|recall|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

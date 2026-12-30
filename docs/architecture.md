@@ -10,6 +10,8 @@ frame/            what all games share, knows none of them
   protocol.ts     messages between browser and server
   server/         the server of the lobby: sessions, codes, connections
   client/         connection, start page, joining, waiting, points, shared parts like the keypad
+    sheet.ts      the paper under a finger: every stroke is sent until it has arrived
+  strokes.ts      what a stroke is, how much of it may come, how a drawing goes on after a piece got lost
 server/           the one process: starts the lobby and the engine side by side, writes both down
 sdk/              the contract for games from anywhere (docs/platform.md)
   rounds/         the engine for games in rounds, see below
@@ -60,11 +62,11 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## The engine for games in rounds
 
-`sdk/rounds/`. With it our three games are pages of their own that only know the contract: `/games/guess/`, `/games/bluff/` and `/games/painter/`, each with a `couchgame.json`. The lobby shows them in a frame. The old way, inside of `frame/`, is still there until a whole evening was played with the new one (step 6 in #26): `ways` in `games/index.ts` says for each game which one counts, and `/?old` on the TV takes the old way for one evening. Both ways use the same rules, the same views and the same `Play` (`play.ts`, `clock.ts`), so a change of a game is a change in both.
+`sdk/rounds/`. With it our four games are pages of their own that only know the contract: `/games/guess/`, `/games/bluff/`, `/games/painter/` and `/games/recall/`, each with a `couchgame.json`. The lobby shows them in a frame. The old way, inside of `frame/`, is still there until a whole evening was played with the new one (step 6 in #26): `ways` in `games/index.ts` says for each game which one counts, and `/?old` on the TV takes the old way for one evening. Both ways use the same rules, the same views and the same `Play` (`play.ts`, `clock.ts`), so a change of a game is a change in both.
 
 - **Server** at `/ws?rounds`, in the same process as the lobby and without knowing it. A `Room` is one visit: it is opened by the first page that brings its id. The pages bring the list of people, the highest `revision` is right. A newer list counts from a device of somebody who was here before and is in the list before it; only when nobody like that is there, any device's counts. An id belongs to the first key that came with it for as long as the room lives. A room where nobody has played goes a minute after the last device.
 - **What a device remembers:** as soon as a question is there, every phone and every screen is told so and adds it to a list in its browser (`frame/client/known.ts`): the hash of the id, because an id often says the answer, and the day. Nothing in it gets too old. Every device brings its list into a room, in pieces, because no message may have more than 64 KB. A game gets all of them as one, the last day counts: first comes what nobody there has seen, then what was the longest ago for everybody. So it does not matter which TV they sit at, or whether that one forgets everything when it is switched off. A device that was away gets what it has missed, somebody new only what came after them. What is worth remembering is `known` in `games/index.ts`, not what chance makes up.
-- **Everything on one page** (`own`, #33): such a device gets the view of the screen and that of its person in the same message. A game has a third view for it, `Own` in `games/views.ts`, with the one of the screen as `picture`. Who gets it is decided in `mix()` in `lobby/fits.ts`, for the lobby and for a running game. "Wer flunkert?" has one, the other two follow.
+- **Everything on one page** (`own`, #33): such a device gets the view of the screen and that of its person in the same message. A game has a third view for it, `Own` in `games/views.ts`, with the one of the screen as `picture`. Who gets it is decided in `mix()` in `lobby/fits.ts`, for the lobby and for a running game. All four games have one.
 - **In a room:** the menu with the choices of the host, any number of matches, the standing over all of them, and a `result` for every match that was played to its end. If too few are left it goes back to the menu.
 - **A device can show the picture for all, the views of people who sit at it, or both.** Several devices can show the picture.
 - **The way out** is in the menu, after a match, and in a strip on the phone while they play. A phone of 360 x 560 has no room for the strip.

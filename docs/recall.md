@@ -31,6 +31,8 @@ English gets its own words in `questions/en/<file>.ts`, `null` for what only Ger
 
 `signs/<id>.svg`, drawn as plain shapes with one flat colour each: no text, no gradient, no picture inside, no opacity, at most 12 KB, `width` and `height` of about 600 and a `viewBox` that lies close around it. For a flag exactly its official proportions. White is the paper: what is white in the original stays empty or is filled with white. A thin edge that is only there because of a background is left out.
 
+Every solution says in small letters where the picture comes from, and the last page that all marks belong to their owners.
+
 Copyright: only what Wikimedia Commons calls public domain or CC0 (nearly every plain logo is "too simple" there), traffic signs of German law (public domain by § 5 UrhG), and simple shapes drawn by ourselves after the official measures (`licence: 'own'`, and `page` shows the original). A logo stays a trademark of its owner. We only ask how well somebody remembers it, and we say so where the pictures are credited. No logo that is a work of art by itself, like a drawn animal or a character.
 
 ### The tool
@@ -40,6 +42,25 @@ node tools/signs.mjs roads --sheet /tmp/roads.png
 ```
 
 looks at everything in `questions/roads.ts`, says what is wrong, writes `originals/roads.json` for the scoring, and draws a sheet of all of them. **Look at that sheet yourself**, every single one, beside the page it comes from. The unit tests check that nothing was forgotten.
+
+## How it goes
+
+1 to 8 players, 3, 5 or 8 rounds. The rules are in `rules.ts`, with four phases: `intro`, `draw`, `show`, `end`.
+
+- **What comes** (`choose()`): first what no device in the room has seen, then what was the longest ago. The kinds the host has left on take turns as evenly as there is of them. If there is nothing at all in them, all kinds count. If there are fewer signs than rounds, there are fewer rounds.
+- **Drawing.** The paper is a square, or has the shape of the flag. The paints lie in an order made by a hash (`ask()`), because the first one of the original is always the one with the largest area. "Weiß ich nicht" stands where "Fertig" comes with the first stroke. After "Fertig" one can go on as long as somebody else still draws.
+- **Sending** is the same as in "Meisterwerk": `frame/strokes.ts` and `frame/client/sheet.ts`. Poured paint is one more kind of operation (`ops.ts` checks both), at most 200 of them.
+- **Scoring** takes 100 to 200 ms for each drawing, so the clock of the rules does one at a time: that of whoever is done, and the rest while all drawings hang there without points. Whoever changes something is scored again.
+- **The solution** has four steps (`step`): all drawings side by side, the original alone, it lies down on every drawing while the points count up, and then all of it stays until the host goes on, or 25 seconds. Whoever has drawn nothing has no card. If nobody has, it begins with the original. The closest one is only marked if there are several.
+- **Secret until its step:** picture, place, fact, kind and id of a sign. Phones and the TV only get the words, the paints and the shape of the paper. `games/private.test.ts` looks for all of it in every message.
+
+`stage.ts` turns the `place` of the score into numbers for the views: how a drawing has to be stretched and moved so that the original fits on it. `views/stage.tsx` draws both, with the original as a picture out of its text: nobody can see an address of it.
+
+### Everything on one page
+
+For whoever has no TV in front of them (`views/own.tsx`). While they draw it is the page of the phone. At the solution there are my drawing and the original apart from each other, my drawing with the original on top, and the drawings of the others with their points below or beside that, as many next to each other as make them the largest. Nothing scrolls.
+
+`tests/e2e/recall.spec.ts` plays a whole game with a TV and two phones, `own-recall.spec.ts` without a TV and shows the fullest page in every size, `tv-full.spec.ts` the TV with eight people.
 
 ## The points
 
@@ -53,3 +74,5 @@ looks at everything in `questions/roads.ts`, says what is wrong, writes `origina
 The numbers were tuned with twelve real drawings by somebody who said for each whether the points were fair, and with about ninety made ones. First version, second version: an apple with its leaf but without the bite 0, now 38 ("that did look like it"). Three level bars for the three slanted ones of Adidas 54, now 26. The tests in `signs.test.ts` keep the most important of that.
 
 `grid.ts` turns strokes and poured paint into a grid of colours, on the phone and on the server alike, so both agree on where the paint went. A small gap in a line does not let it out.
+
+On paper in the shape of a flag, paint may well reach the edge. So there it does not matter whether a line lets paint out to the edge, only whether two areas hang together through a gap: each point belongs to the area it is closest to (`part()`), and the paint stays in its own.
