@@ -222,6 +222,25 @@ export const heard: CountryQuestion[] = [
     colors: ['blue', 'red', 'white'], source: wiki('Kde_domov_můj'),
     sound: { file: 'anthem-cz.mp3', seconds: 10.0, author: 'František Pácal', license: 'Public domain', origin: commons('Frantisek Pacal 1908.ogg') },
   },
+  // A folk tune, words by Richard Dybeck, died 1877. The arranger is alive and published his version under this licence himself
+  {
+    kind: 'country', id: 'anthem-se', show: 'anthem', country: 'SE', name: 'Schweden', text: ANTHEM,
+    fact: 'Im Jahr 2000 sollte sie offiziell die Hymne werden. Das Parlament sagte Nein: Das sei sie doch schon lange.',
+    colors: ['blue', 'yellow'], source: wiki('Du_gamla,_du_fria'),
+    sound: { file: 'anthem-se.mp3', seconds: 9.3, author: 'Harmonica choir, Sofie Sigrinn, arranged by Anders Ewaldz', license: 'CC BY-SA 4.0', origin: commons('Du gamla du fria.mp3') },
+  },
+  // Patrick Heeney, died 1911, and Peadar Kearney, died 1942
+  {
+    kind: 'country', id: 'anthem-ie', show: 'anthem', country: 'IE', name: 'Irland', text: ANTHEM,
+    fact: 'Der Komponist spielte sie zuerst auf einer Ziehharmonika. Der Text war englisch, heute singt man ihn meist auf Irisch.',
+    colors: ['green', 'orange', 'white'], source: wiki('Amhrán_na_bhFiann'), sound: navy('anthem-ie.mp3', 9.5, 'United States Navy Band - Amhrán na bhFiann.ogg'),
+  },
+  // An Italian tune from around 1600, in the version of Samuel Cohen, died 1940
+  {
+    kind: 'country', id: 'anthem-il', show: 'anthem', country: 'IL', name: 'Israel', text: ANTHEM,
+    fact: 'Die Melodie ist aus Italien und über 400 Jahre alt. Auch in „Die Moldau“ von Smetana steckt sie.',
+    colors: ['blue', 'white'], source: wiki('Hatikvah'), sound: navy('anthem-il.mp3', 14.0, 'Hatikvah instrumental.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
