@@ -29,8 +29,6 @@ export const words: WordsById<BluffWords> = {
     'In 1920 he had stolen the Olympic flag. It was in his suitcase for 77 years. Now he gave it back.'],
   'bluff-andersen': ['The storyteller Hans Christian Andersen was afraid of being ... one day. A note calmed his fear.', 'buried alive', ['buried', 'in a coffin', 'taken for dead', 'thought dead', 'declared dead', 'mistaken for dead', '=dead'], ['turned into a frog', 'kissed in his sleep', 'mistaken for Shakespeare'],
     'He wrote on it: “I only seem to be dead.” Shortly before he died, it still made him smile.'],
-  'bluff-adenauer': ['In World War I Konrad Adenauer, later the German chancellor, applied for a patent for ...', 'a soy sausage', ['sausage', 'sausages', 'soy', 'soya', 'loaf', 'meat substitute', '=bread', '=new bread', 'corn bread', 'rye bread', 'black bread', 'fake meat'], ['a hat with a secret pocket', 'a folding bicycle', 'an alarm clock for hens'],
-    'Meat was scarce. He also invented a darning egg with a light inside. Only his wife ever used it.'],
   'bluff-mary-smith': ['Mary Smith of London made her living with a pea-shooter. She was paid to shoot dried peas at ...', 'people’s windows', ['window', 'windows', 'windowpanes', 'sleepers', 'sleeping people', 'late sleepers', 'people in bed'], ['cheeky pigeons', 'terrible actors', 'the hats of fine ladies'],
     'That was how she woke people up around 1930. It cost them a few pence a week.'],
   'bluff-keepsake': ['To remember Thomas Edison by, Henry Ford was given a sealed test tube. It is said to contain ...', 'his last breath', ['breath', 'last breath', '=air', 'exhaled air', 'air from his room', 'air from his lungs'], ['a piece of birthday cake', 'the first light bulb', 'ink from his fountain pen'],
