@@ -40,14 +40,20 @@ test('every sign is written down as it should be', () => {
 const circle = (x: number, y: number, r: number): number[] => Array.from({ length: 41 }, (_, i) => [Math.round(x + r * Math.cos(i / 6.4)), Math.round(y + r * Math.sin(i / 6.4))]).flat();
 const points = (id: string, ops: Op[]): number => { const s = signs.find((q) => q.id === id)!; return score(originalOf(s, packed[id]!), compared(s, gridOf(ops))).points; };
 
-test('a good drawing gets a lot, a poor one something, a box or a scribble next to nothing', () => {
+test('a good drawing gets a lot, a poor one something, nothing for nothing', () => {
   const rings = [170, 390, 610, 830].map((x): Op => ({ c: 1, b: 1, p: circle(x, 500, 140) }));
   expect(points('logo-audi', rings)).toBeGreaterThan(75);
   expect(points('logo-audi', rings.slice(1))).toBeLessThan(points('logo-audi', rings));
   expect(points('logo-audi', [{ c: 1, b: 1, p: circle(500, 500, 300) }])).toBeLessThan(30);
   expect(points('logo-audi', [])).toBe(0);
-  const scribble: Op = { c: 1, b: 1, p: Array.from({ length: 160 }, (_, i) => [Math.round(500 + 400 * Math.sin(i * 0.31) * Math.cos(i * 0.07)), Math.round(500 + 370 * Math.sin(i * 0.43 + 1))]).flat() };
-  for (const s of signs) expect(points(s.id, [scribble]), s.id).toBeLessThan(40);
+});
+
+const scribble: Op = { c: 1, b: 1, p: Array.from({ length: 160 }, (_, i) => [Math.round(500 + 400 * Math.sin(i * 0.31) * Math.cos(i * 0.07)), Math.round(500 + 370 * Math.sin(i * 0.43 + 1))]).flat() };
+// Each comparison takes a tenth of a second and there are many signs, so one kind after the other
+test.each(['logo', 'road', 'flag', 'symbol'] as const)('a scribble is next to nothing, whatever it should have been: %s', (kind) => {
+  const some = signs.filter((s) => s.kind === kind);
+  expect(some.length).toBeGreaterThan(20);
+  for (const s of some) expect(points(s.id, [scribble]), s.id).toBeLessThan(40);
 });
 
 test('where and how big somebody draws makes no difference', () => {
