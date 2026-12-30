@@ -201,6 +201,27 @@ export const heard: CountryQuestion[] = [
     colors: ['black', 'blue', 'red', 'white'], source: wiki('Aegukga'),
     sound: { file: 'anthem-kr.mp3', seconds: 11.4, author: 'Seoul Philharmonic Orchestra, music by Ahn Eak-tai, arranged by Park In-young', license: 'CC BY 4.0', origin: 'https://gongu.copyright.or.kr/gongu/singl/wrtContent/koreaAnthem.do?menuNo=200320' },
   },
+  // Nikolaos Mantzaros, died 1872. A record of 1919: the version that bands play today is by Margaritis Kastellis, died 1979
+  {
+    kind: 'country', id: 'anthem-gr', show: 'anthem', country: 'GR', name: 'Griechenland', text: ANTHEM,
+    fact: 'Zypern hat dieselbe Hymne. Man hört sie auch am Ende aller Olympischen Spiele. Diese Aufnahme ist von 1919.',
+    colors: ['blue', 'white'], source: wiki('Hymn_to_Liberty'),
+    sound: { file: 'anthem-gr.mp3', seconds: 9.1, author: 'Unknown', license: 'Public domain', origin: commons('Ὕμνος εἰς τὴν Ἐλευθερίαν (Hymn to Liberty) - National Anthem of the Kingdom of Greece (1919 Record).ogg') },
+  },
+  // A tune from the 16th century. A record of 1899, older than the official version of today
+  {
+    kind: 'country', id: 'anthem-nl', show: 'anthem', country: 'NL', name: 'Niederlande', text: ANTHEM,
+    fact: 'Keine Hymne von heute ist älter: Es gibt sie seit über 450 Jahren. Diese Aufnahme ist von 1899.',
+    colors: ['blue', 'red', 'white'], source: wiki('Wilhelmus'),
+    sound: { file: 'anthem-nl.mp3', seconds: 13.5, author: 'Unknown', license: 'Public domain', origin: commons('Het Wilhelmus (first recording 1899).ogg') },
+  },
+  // František Škroup, died 1862, words by Josef Kajetán Tyl, died 1856. A record of 1908: the version of today is by Otakar Jeremiáš, died 1962
+  {
+    kind: 'country', id: 'anthem-cz', show: 'anthem', country: 'CZ', name: 'Tschechien', text: ANTHEM,
+    fact: 'Das Lied ist aus einem lustigen Theaterstück von 1834. Es fragt: Wo ist meine Heimat? Diese Aufnahme ist von 1908.',
+    colors: ['blue', 'red', 'white'], source: wiki('Kde_domov_můj'),
+    sound: { file: 'anthem-cz.mp3', seconds: 10.0, author: 'František Pácal', license: 'Public domain', origin: commons('Frantisek Pacal 1908.ogg') },
+  },
 
   // The page of the file has the words and an English translation
   {
