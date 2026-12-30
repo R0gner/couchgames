@@ -27,6 +27,7 @@ class Swing {
   private end = 0;
   private began = 0;
   private readonly times: number[] = [];
+  private readonly ways: number[] = [];
   readonly leg = { long: 0, first: 0 };
   constructor(value: number) { this.end = this.began = value; }
   /** true: it has turned back so often in so short a time */
@@ -35,14 +36,20 @@ class Swing {
     if (!this.way) { if (Math.abs(back) > seen) { this.way = back < 0 ? 1 : -1; this.end = value; } return false; }
     if (back * this.way <= 0) { this.end = value; return false; }
     if (Math.abs(back) <= seen) return false;
-    this.leg.long = Math.min(Math.abs(this.end - this.began), Math.abs(back));
+    this.ways.push(Math.abs(this.end - this.began));
+    if (this.ways.length > often) this.ways.shift();
     this.began = this.end;
     this.end = value;
     this.way = -this.way;
     this.times.push(time);
     if (this.times.length > often) this.times.shift();
     this.leg.first = this.times[0]!;
-    return this.times.length === often && time - this.leg.first <= within;
+    if (this.times.length < often || time - this.leg.first > within) return false;
+    // Of the whole ways to and those fro the one in the middle, and of these two the smaller: neither how quickly it goes on meanwhile
+    // nor a single blow makes a small shaking a large one
+    const middle = (side: number): number => this.ways.filter((_, i) => i % 2 === side).sort((a, b) => a - b)[often >> 2]!;
+    this.leg.long = Math.min(middle(0), middle(1));
+    return true;
   }
 }
 
@@ -186,8 +193,9 @@ export class Watch {
     for (let i = 0; i < ALL; i++) {
       const light = i === OPACITY, turns = i >= TURN && i < SIZE, seen = light ? 0.3 : turns ? turn : i === SIZE ? size / 20 : place, swing = track.swings[i]!;
       if (!swing.next(track.now[i]!, seen, time, light ? FLASHES : SHAKES)) continue;
-      const by = turns ? DEGREES : 1, open = this.goesOn(track.open, light ? 'light' : 'swing', time, () => ({ rule: light ? 'flicker' : 'back-and-forth', thing: id, kind: track.kind, what: NAMES[i]!, from: swing.leg.first, until: time, found: 0, limit: seen * by, unit: turns ? 'degrees' : '' }));
-      if (open.what === NAMES[i]) open.found = Math.max(open.found, swing.leg.long * by);
+      // One finding for each sort: a small one must not stand for a large one of another unit
+      const sort = light ? 'light' : turns ? 'turn' : i === SIZE ? 'size' : 'place', by = turns ? DEGREES : 1, open = this.goesOn(track.open, sort, time, () => ({ rule: light ? 'flicker' : 'back-and-forth', thing: id, kind: track.kind, what: NAMES[i]!, from: swing.leg.first, until: time, found: 0, limit: seen * by, unit: turns ? 'degrees' : '' }));
+      if (swing.leg.long * by > open.found) { open.found = swing.leg.long * by; open.what = NAMES[i]!; }
     }
   }
 
@@ -201,7 +209,6 @@ export class Watch {
       if (far <= most) continue;
       this.tell(track, { rule: 'jump', thing: id, what: from === 0 ? 'place' : NAMES[from]!, from: at, until: at, found: far * by, limit: most * by, unit });
       track.quiet = CELLS - 1;
-      return;
     }
   }
 

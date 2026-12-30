@@ -72,7 +72,7 @@ All of them measure time and not pictures, so a fault is the same at every rate.
 | `count` | More than its limit in `counts` | |
 | `unused-exception` | An exception that nothing needs any more | |
 
-**An exception** is for one kind or one `id`, one rule, and one stretch: steps `from` and `to`, or an event `on` with `within` and `before` in seconds. It needs a `reason`, and `most` keeps it from hiding something worse. Take events rather than steps: step numbers are others as soon as the rules change. If the game has no event for it, the adapter can make one. A known fault is declared the same way, and the check asks for its exception to be taken out once it is repaired.
+**An exception** is for one kind or one `id`, one rule, and one stretch: steps `from` and `to`, or an event `on` with `within` and `before` in seconds. It needs a `reason`, and a limit keeps it from hiding something worse: `most` for place and size, `mostTurn` for degrees, as with `back` and `backTurn`. Set them close to what is really there. With only one of the two the other sort is not covered at all: `mostTurn: 1.5` alone lets no shaking to and fro through. Take events rather than steps: step numbers are others as soon as the rules change. If the game has no event for it, the adapter can make one. A known fault is declared the same way, and the check asks for its exception to be taken out once it is repaired.
 
 **A check that sees nothing is broken, not fine:** no things at all, a kind in `kinds` that never comes, a limit for a count nobody gives, two things with one id.
 

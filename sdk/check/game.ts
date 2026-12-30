@@ -83,8 +83,10 @@ export type Exception = {
   reason: string;
   /** Only in this play */
   play?: string;
-  /** No more than that, in the unit of the finding: what is worse is found all the same */
+  /** No more than that, place and size, or whatever else the finding is measured in but degrees: what is worse is found all the same */
   most?: number;
+  /** The same for turning, in degrees. Whoever names only one of the two covers nothing of the other sort. */
+  mostTurn?: number;
 } & ({ kind: string; id?: undefined } | { id: string; kind?: undefined })
   & ({ /** Steps, both included */ from: number; to: number; on?: undefined; within?: undefined; before?: undefined } | { /** Name of an event */ on: string; /** Seconds after it, default 0.25 */ within?: number; /** Seconds before it, default: two steps */ before?: number; from?: undefined; to?: undefined });
 

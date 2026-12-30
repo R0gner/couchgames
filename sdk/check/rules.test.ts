@@ -108,6 +108,47 @@ test('an exception covers one thing or kind, one rule and one stretch, and nothi
   expect(found(await check(subjectOf(() => ({}), { exceptions: [{ ...RULE, kind: 'ball', from: 0, to: 9 }] }), { rates: [60] }))).toEqual([]);
 });
 
+test('an exception for turning does not hide a way, and the other way round', async () => {
+  const shake = (t: number, far: number): number => (t > 0.5 && t < 1.5 ? far * Math.sin(t * 2 * Math.PI * 18) : 0), at = (far: number): Look => (t) => ({ at: [shake(t, far), 0] }), turn = (degrees: number): Look => (t) => ({ turn: shake(t, degrees / 57.3) });
+  const both: Look = (t, step) => ({ ...at(0.15)(t, step), ...turn(2)(t, step) }), first: Look = (t, step) => ({ ...turn(2)(t, step), at: [t > 0.8 ? shake(t, 0.15) : 0, 0] });
+  const left = async (look: Look, limits: Pick<Exception, 'most' | 'mostTurn'>) => (await check(subjectOf(look, { exceptions: [{ rule: 'back-and-forth', kind: 'ball', from: 20, to: 100, reason: 'known', ...limits }] }))).findings.map((f) => f.rule === 'unused-exception' ? f.rule : f.unit || f.what);
+  // Whoever means 5 degrees does not mean 5 metres
+  expect(await left(at(0.15), { mostTurn: 5 })).toEqual(['x', 'unused-exception']);
+  expect(await left(turn(2), { most: 5 })).toEqual(['degrees', 'unused-exception']);
+  // Each counts for its own unit
+  expect(await left(at(0.15), { most: 0.4, mostTurn: 0.01 })).toEqual([]);
+  expect(await left(at(0.15), { most: 0.1, mostTurn: 90 })).toEqual(['x', 'unused-exception']);
+  expect(await left(turn(2), { most: 0.001, mostTurn: 5 })).toEqual([]);
+  expect(await left(turn(2), { most: 90, mostTurn: 0.6 })).toEqual(['degrees', 'unused-exception']);
+  // Both at the same time are two findings, also if the turn was first
+  for (const look of [both, first]) {
+    expect(await left(look, { mostTurn: 5 })).toEqual(['x']);
+    expect(await left(look, { most: 0.4 })).toEqual(['degrees']);
+    expect(await left(look, { most: 0.4, mostTurn: 5 })).toEqual([]);
+    expect(await left(look, {})).toEqual([]);
+  }
+  // A small way in one direction does not stand for a large one in another
+  expect(await left((t) => ({ at: [shake(t, 0.02), t > 0.8 ? shake(t, 0.15) : 0] }), { most: 0.05 })).toEqual(['y', 'unused-exception']);
+});
+
+test('how far something shakes is about the same at every rate', async () => {
+  const found = await Promise.all(RATES.map(async (rate) => (await check(subjectOf((t) => ({ at: [0.15 * Math.sin(t * 2 * Math.PI * 18), 0] })), { rates: [rate] })).findings[0]!.found));
+  for (const far of found) expect(Math.abs(far - 0.3)).toBeLessThan(0.06);    // at 60 the pictures miss the ends a little
+  // Nor does it matter how quickly it goes on meanwhile
+  const walks = await check(subjectOf((t) => ({ at: [0.05 * Math.sin(t * 2 * Math.PI * 18) + 2 * t, 0] })));
+  expect(walks.findings.map((f) => [f.rule, f.found < 0.1])).toEqual([['back-and-forth', true]]);
+  // A blow in the middle of a small shaking does not make it a large one
+  const blow = await check(subjectOf((t) => ({ at: [0.02 * Math.sin(t * 2 * Math.PI * 18) + (t > 1 ? Math.exp(-(t - 1) * 8) : 0), 0] }), { kinds: { ball: { jump: 5 } } }));
+  expect(blow.findings.map((f) => [f.rule, f.found < 0.05])).toEqual([['back-and-forth', true]]);
+});
+
+test('a jump and a turn in the same moment are two findings', async () => {
+  const look: Look = (t) => ({ at: [t < 1 ? 0 : 3, 0], turn: t < 1 ? 0 : 2 });
+  expect((await check(subjectOf(look))).findings.map((f) => [f.unit, f.rates.length])).toEqual([['', 4], ['degrees', 4]]);
+  const { findings } = await check(subjectOf(look, { exceptions: [{ ...RULE, kind: 'ball', from: 55, to: 65, most: 3.1 }] }));
+  expect(findings.map((f) => f.unit)).toEqual(['degrees']);
+});
+
 test('what cannot say anything is broken, not fine', async () => {
   const none = { ...subjectOf(() => ({})), begin: () => ({ step() {}, state: () => ({}), picture: () => ({ things: [] }) }) };
   const twice = { ...none, begin: () => ({ step() {}, state: () => ({}), picture: (): Moment => ({ things: [1, 2].map(() => ({ id: 'x', kind: 'ball', at: [0, 0], size: 1 })) }) }) };

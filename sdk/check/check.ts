@@ -68,10 +68,16 @@ function recordingOf<I>({ name: game, plays }: Subject<I>, name: string): Record
   return there;
 }
 
+/** Metres and degrees are never held against the same number. With only one of the two limits the other sort is not meant at all. */
+function small({ most, mostTurn }: Exception, { found, unit }: Seen): boolean {
+  if (most === undefined && mostTurn === undefined) return true;
+  const limit = unit === 'degrees' ? mostTurn : most;
+  return limit !== undefined && found <= limit;
+}
 /** An event, by the steps in which it counts */
 interface Stretch { name: string; of?: readonly string[]; time: number }
 function covers(e: Exception, f: Seen, play: string, step: number, events: readonly Stretch[], steps: (time: number) => number): boolean {
-  if (e.rule !== f.rule || (e.play !== undefined && e.play !== play) || (e.kind !== undefined ? e.kind !== f.kind : e.id !== f.thing) || (e.most !== undefined && f.found > e.most)) return false;
+  if (e.rule !== f.rule || (e.play !== undefined && e.play !== play) || (e.kind !== undefined ? e.kind !== f.kind : e.id !== f.thing) || !small(e, f)) return false;
   // What goes on for longer than it was declared for is found
   if (e.on === undefined) return steps(f.from) >= e.from && steps(f.until) <= e.to;
   // A little before it: what is measured begins there
@@ -88,7 +94,7 @@ export async function check<I>(subject: Subject<I>, options: Options = {}): Prom
   const steps = (time: number): number => stepsIn(time, subject.step), length = subject.step / 1000;
   const add = (f: Seen, play: string, rate: number): void => {
     const step = steps(f.from), until = steps(f.until);
-    const same = findings.find((o) => o.rule === f.rule && o.thing === f.thing && o.play === play && !o.rates.includes(rate) && step <= o.until + SAME / length && until >= o.step - SAME / length);
+    const same = findings.find((o) => o.rule === f.rule && o.thing === f.thing && o.play === play && o.unit === f.unit && (o.what === 'size') === (f.what === 'size') && !o.rates.includes(rate) && step <= o.until + SAME / length && until >= o.step - SAME / length);
     if (same) { same.rates.push(rate); return; }
     findings.push({ rule: f.rule, thing: f.thing, kind: f.kind, what: f.what, play, rates: [rate], step, until, found: f.found, limit: f.limit, unit: f.unit });
   };
