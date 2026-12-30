@@ -59,28 +59,28 @@ export const heard: CountryQuestion[] = [
   // Speech recognition heard the whole recording and the clip, both agree. The country is named earlier in the recording
   {
     kind: 'country', id: 'speech-hu', show: 'speech', country: 'HU', name: 'Ungarn', text: SPEECH,
-    fact: 'Geschwärmt wird vom Kosovo: ein guter Ort mit netten Menschen. Unser Wort „Kutsche“ kommt wohl vom ungarischen Ort Kocs.',
+    fact: 'Hier schwärmt jemand vom Kosovo: ein guter Ort mit netten Menschen. Unser Wort „Kutsche“ kommt wohl vom ungarischen Ort Kocs.',
     source: wiki('Coach_(carriage)'),
     sound: { file: 'speech-hu.mp3', seconds: 23.7, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Orsolya speaking Hungarian.webm') },
   },
   // Speech recognition heard the whole recording and the clip, both agree. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-pl', show: 'speech', country: 'PL', name: 'Polen', text: SPEECH,
-    fact: 'Geklagt wird über die vielen Ausnahmen der eigenen Sprache. Unser Wort „Grenze“ stammt aus ihr: „granica“.',
+    fact: 'Hier klagt jemand über die vielen Ausnahmen im Polnischen. Unser Wort „Grenze“ stammt von dort: „granica“.',
     source: 'https://de.wikipedia.org/wiki/Grenze',
     sound: { file: 'speech-pl.mp3', seconds: 25.2, author: 'Wikitongues, Marta Sawicka', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Marta speaking Polish.webm') },
   },
   // Speech recognition heard the whole recording and the clip, both agree. The city is named just before. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-gr', show: 'speech', country: 'GR', also: ['CY'], name: 'Griechenland', text: SPEECH,
-    fact: 'Heimweh nach Athen und den Freunden dort. Aufgeschrieben wird diese Sprache seit mindestens 3.400 Jahren.',
+    fact: 'Hier hat jemand Heimweh nach Athen und den Freunden dort. Aufgeschrieben wird diese Sprache seit mindestens 3.400 Jahren.',
     source: wiki('Greek_language'),
     sound: { file: 'speech-gr.mp3', seconds: 20.4, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Kostas speaking Greek.webm') },
   },
   // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about honey products
   {
     kind: 'country', id: 'speech-tr', show: 'speech', country: 'TR', also: ['CY'], name: 'Türkei', text: SPEECH,
-    fact: 'Was man aus Honig alles macht: Essig, Seife, sogar Duftwasser. Bis 1928 schrieb man Türkisch mit arabischen Buchstaben.',
+    fact: 'Hier hört man, was man aus Honig alles macht: Essig, Seife, sogar Duftwasser. Bis 1928 schrieb man Türkisch mit arabischen Buchstaben.',
     source: wiki('Turkish_language'),
     sound: { file: 'speech-tr.mp3', seconds: 22.0, author: 'beykozunsesi', license: 'CC BY 4.0', origin: youtube('4l817WN01qw') },
   },
@@ -115,14 +115,14 @@ export const heard: CountryQuestion[] = [
   // Speech recognition heard the whole recording and the clip, both agree. What the pavilion is for is said just before
   {
     kind: 'country', id: 'speech-pt', show: 'speech', country: 'PT', also: ['BR', 'AO', 'MZ', 'GW', 'CV', 'ST', 'TL'], name: 'Portugal', text: SPEECH,
-    fact: 'Eingeladen wird in einen Pavillon der Sprachen. „Marmelade“ kommt vom portugiesischen „marmelo“, der Quitte.',
+    fact: 'Hier wird man in einen Pavillon der Sprachen eingeladen. „Marmelade“ kommt vom portugiesischen „marmelo“, der Quitte.',
     source: wiki('Marmalade'),
     sound: { file: 'speech-pt.mp3', seconds: 17.0, author: 'Wikitongues, Guillem Belmar', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Sara speaking Portuguese.webm') },
   },
   // The page of the file has an English translation. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-nl', show: 'speech', country: 'NL', also: ['BE', 'SR'], name: 'Niederlande', text: SPEECH,
-    fact: 'Erst in Amerika fiel auf, was von zu Hause fehlt. Brooklyn in New York heißt nach dem niederländischen Ort Breukelen.',
+    fact: 'Erst in Amerika merkte diese Person, was ihr von zu Hause fehlt. Brooklyn in New York heißt nach dem niederländischen Ort Breukelen.',
     source: wiki('Brooklyn'),
     sound: { file: 'speech-nl.mp3', seconds: 19.5, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Eva speaking Dutch.webm') },
   },
