@@ -347,7 +347,7 @@ const Fact = ({ picture, room }: { picture: ScreenView; room: number }) => (
 function Question(props: Asked) {
   const { view, picture, move, q } = props, showing = view.phase === 'show', scored = showing && view.step === 2;
   const open = !showing && (view.mine === null || view.editing), looking = open && !!q.visible, over = open && !looking && view.left === 0, asking = open && !looking && !over;
-  const { page, room } = useRoom(`${view.n} ${showing ? `show ${scored}` : asking}`, '.own-body, header, footer');
+  const { page, room } = useRoom(`${view.n} ${showing ? `show ${scored}` : asking}`, '.own-body, header, footer, .listens > .own-pic');
   useArrows(page);
   const time = view.left === null ? null : <TimeLeft seconds={view.left} />, foot = <Foot {...props} />;
   const input = { q, start: view.draft ?? view.mine, onSend: (value: Guess) => move({ t: 'guess', value }), onDraft: (value: Guess | null) => { if (view.limit) move({ t: 'draft', value }); } };

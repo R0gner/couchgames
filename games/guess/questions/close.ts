@@ -95,7 +95,7 @@ export const closeups: CloseQuestion[] = [
   },
   {
     kind: 'close', id: 'close-wolle', about: 'closeup-wolle', text: 'Was leuchtet hier so bunt?', answer: 'Wollknäuel',
-    options: ['Wollknäuel', 'Perücke', 'Papageienfeder', 'Malerpinsel'],
+    options: ['Wollknäuel', 'Hängematte', 'Teppichfransen', 'Schnürsenkel'],
     fact: 'Im 16. Jahrhundert war Stricken Männersache. Man lernte es sechs Jahre lang und strickte am Ende einen Teppich.',
     source: wiki('Stricken'),
     crops: [[0.46, 0.22, 0.1], [0.4, 0.02, 0.35]],

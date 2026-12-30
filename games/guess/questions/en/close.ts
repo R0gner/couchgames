@@ -24,6 +24,6 @@ export const words: WordsById<WordsOf['close']> = {
     'The first dry shaver, from 1915, needed no electricity. You had to wind it up like a clock.'],
   'close-sonnenblume': ['What is this, seen from very close up?', ['Coral', 'Sunflower', 'Dandelion', 'Pineapple'],
     'It is not one flower but a whole bouquet: often there are more than a thousand tiny ones.'],
-  'close-wolle': ['What is so bright and colorful here?', ['Ball of yarn', 'Wig', 'Parrot feather', 'Paintbrush'],
+  'close-wolle': ['What is so bright and colorful here?', ['Ball of yarn', 'Hammock', 'Rug fringe', 'Shoelaces'],
     'In the 16th century, knitting was a man’s job. It took six years to learn, and at the end you had to knit a carpet.'],
 };
