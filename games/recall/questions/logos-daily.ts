@@ -60,4 +60,8 @@ export const LOGOS_DAILY: readonly Sign[] = [
     id: 'logo-sparkasse', kind: 'logo', text: 'Das Logo der Sparkasse', paints: ['#ee0000'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Sparkasse.svg', licence: 'public domain' },
   },
+  {
+    id: 'logo-post', kind: 'logo', text: 'Das Posthorn der Deutschen Post', paints: ['#000000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Posthorn-Deutschland.svg', licence: 'public domain' },
+  },
 ];

@@ -15,4 +15,5 @@ export const words: WordsById<SignWords> = {
   'logo-dm': null,
   'logo-hm': { text: 'The H&M logo', fact: 'Hennes is Swedish for “hers”, as it first sold only women’s clothes. The M came from a shop for hunting clothes.' },
   'logo-sparkasse': null,
+  'logo-post': { text: 'The post horn of the German post' },
 };
