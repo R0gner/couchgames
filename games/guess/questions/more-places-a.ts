@@ -32,7 +32,7 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-moselschleife', text: 'Wo macht der Fluss so eine enge Kurve um die Weinberge?', lat: 50.1019, lon: 7.1122, name: 'Moselschleife bei Bremm',
-    fact: 'Ein Weinberg hier ist rund 65 Grad steil. Das ist einer der steilsten in ganz Europa.',
+    fact: 'Ein Weinberg hier ist rund 65 Grad steil. Er gehört zu den steilsten in ganz Europa.',
     source: 'https://de.wikipedia.org/wiki/Bremm',
     picture: { file: 'flusskurve.webp', author: 'Kora27', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Moselschleife_bei_Bremm_(Mosel)._Rhreinland-Pfalz_2H1A9983WI.jpg' },
   },
@@ -104,7 +104,7 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-grossglockner-strasse', text: 'Kurve um Kurve in die Berge hinauf. Wo ist diese Straße?', lat: 47.0833, lon: 12.8428, name: 'Großglockner-Hochalpenstraße, Österreich',
-    fact: 'Der Bau sollte 3200 Arbeitslosen Arbeit geben und sich über die Maut bezahlen. Die kostet es bis heute.',
+    fact: 'Mit dem Bau wollte man 3200 Arbeitslosen Arbeit geben. Das Geld sollte die Maut wieder einbringen.',
     source: 'https://en.wikipedia.org/wiki/Grossglockner_High_Alpine_Road',
     picture: { file: 'kurvenstrasse.webp', author: 'Arne Müseler', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Grossglockner_hochalpenstrasse_4_2016.jpg' },
   },

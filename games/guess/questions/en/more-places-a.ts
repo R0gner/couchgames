@@ -36,7 +36,7 @@ export const words: WordsById<WordsOf['place']> = {
   'place-podersdorf': ['A lighthouse, but no sea. On which lake is it?', 'Podersdorf on Lake Neusiedl, Austria',
     'From 1864 to 1870 the lake was dry. People even grew rice on the lake bed.'],
   'place-grossglockner-strasse': ['Bend after bend up into the mountains. Where is this road?', 'Grossglockner High Alpine Road, Austria',
-    'It was built to give 3200 jobless people work. The toll was meant to pay for it, and there still is one today.'],
+    'It was built to give 3200 jobless people work. The toll was meant to bring the money back in.'],
   'place-kunsthaus-graz': ['A blue bubble among red roofs. In which city did it land?', 'Kunsthaus Graz, Austria',
     'Its architects call it the “Friendly Alien.” Inside there is art to see.'],
   'place-innsbruck': ['Colorful houses with snow behind them. Which city does this river run through?', 'Innsbruck, Austria',
