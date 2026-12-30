@@ -1,16 +1,18 @@
 /**
  * What the presenter says about the questions of questions/second.ts, by the full id: `ask` before anybody writes, `tell` once the
- * truth is on the screen. Only in German. The two questions that are missing here have their words in questions/aloud.ts.
+ * truth is on the screen. Only in German. The two questions that are missing here have their words in chosen.ts.
  */
-export const old2: Record<string, { ask: string; tell: string }> = {
+import type { Spoken } from '../types.ts';
+
+export const old2: Readonly<Record<string, Spoken>> = {
   // Animals
   'bluff-sea-otter': {
     ask: 'Ein Seeotter fängt eine Krabbe, aber er will sie erst später essen. Was macht er mit ihr, damit sie nicht wegläuft?',
     tell: 'Der Seeotter fesselt die Krabbe mit Seetang. Sich selbst wickelt er auch darin ein, dann treibt er nicht ab.',
   },
   'bluff-sloth': {
-    ask: 'Das Faultier nascht gern, und dafür muss es nicht einmal aufstehen. Denn etwas Essbares wächst ihm im Fell. Und zwar … was?',
-    tell: 'Im Fell der Faultiere wachsen Algen, und bei der Fellpflege werden sie gefressen. Nebenbei tarnen sie auch noch.',
+    ask: 'Im Fell eines Faultiers wohnen Motten. Und je mehr es sind, desto stärker verändert sich das Faultier. Wie wird es denn?',
+    tell: 'Das Faultier wird immer grüner. Durch die Motten wachsen mehr Algen im Fell. Die tarnen gut, und das Faultier frisst sie sogar.',
   },
   'bluff-guinea-pig': {
     ask: 'Manchmal springt ein Meerschweinchen vor lauter Freude in die Luft. Seine Halter haben dafür ein eigenes Wort. Wie heißt es?',
@@ -30,8 +32,8 @@ export const old2: Record<string, { ask: string; tell: string }> = {
   },
   'bluff-polar-bear': {
     // Churchill
-    ask: 'Tschörtschill ist eine kleine Stadt in Kanada, und sie hat ein besonderes Gefängnis. Wer wird dort eingesperrt?',
-    tell: 'In diesem Gefängnis sitzen Eisbären, die sich am Ort herumtreiben. Sobald die Bucht zufriert, werden sie entlassen.',
+    ask: 'Tschörtschill in Kanada hat ein Gefängnis, und darin sitzen Eisbären. Irgendwann dürfen sie wieder hinaus. Worauf müssen sie so lange warten?',
+    tell: 'Die Eisbären warten, bis die Bucht zufriert. Dann können sie draußen auf dem Eis wieder Robben jagen.',
   },
   'bluff-cher-ami': {
     // Cher Ami
@@ -53,9 +55,9 @@ export const old2: Record<string, { ask: string; tell: string }> = {
     tell: 'Oft kam Fisch in den Ketchup. Das erste Rezept mit Tomaten erschien erst 1812, in den USA.',
   },
   'bluff-pizza-hawaii': {
-    ask: 'Die Pizza Hawaii kommt nicht aus Hawaii. Sie wurde 1962 ganz woanders erfunden. Wer war es, und wo?',
     // Panopoulos
-    tell: 'Ein Grieche in Kanada hat sie erfunden, Sam Panópulos. Hawaii stand angeblich nur auf der Dose mit der Ananas.',
+    ask: 'Die Pizza Hawaii kommt gar nicht aus Hawaii. Sie wurde 1962 in Kanada erfunden. Und von wem?',
+    tell: 'Ein Grieche hat sie erfunden, Sam Panópulos. Hawaii stand angeblich nur auf der Dose mit der Ananas.',
   },
   'bluff-lollipop': {
     ask: 'Salvador Dalí war ein berühmter Maler. Im Jahr 1969 entwarf er aber auch ein Logo. Wofür wohl?',
@@ -128,8 +130,8 @@ export const old2: Record<string, { ask: string; tell: string }> = {
     tell: 'Gewonnen hat er mit einem Gedicht. Für Literatur, Musik und Malerei gab es damals auch Medaillen, bis 1948.',
   },
   'bluff-tour': {
-    ask: 'Die Tour de France im Jahr 1904. Zweihundert Fans versperren die Straße, und nichts geht mehr. Womit schafft die Rennleitung wieder Platz?',
-    tell: 'Die Rennleitung schoss in die Luft. Auch sonst ging es wild zu: Mancher Fahrer nahm heimlich das Auto oder die Eisenbahn.',
+    ask: 'Die Tour de France im Jahr 1904. Zweihundert Fans wollen die Fahrer aufhalten. Womit schafft die Rennleitung wieder Ordnung?',
+    tell: 'Die Rennleitung gab Schüsse in die Luft ab. Auch sonst ging es wild zu: Mancher Fahrer nahm das Auto oder die Eisenbahn.',
   },
   'bluff-chess': {
     ask: 'Schachboxen gibt es wirklich: eine Runde Schach, eine Runde Boxen, immer im Wechsel. Woher stammt diese Idee?',
@@ -146,8 +148,8 @@ export const old2: Record<string, { ask: string; tell: string }> = {
     tell: 'Auf dem Pendel liegen Münzen. Es ist fast vier Meter lang, und trotzdem ändert schon ein einziger Penny den Gang der Uhr.',
   },
   'bluff-lego': {
-    ask: 'Der Gründer von Lego hat nicht gleich mit Spielzeug angefangen. Vorher verkaufte er vor allem … was?',
-    tell: 'Er verkaufte Leitern und Bügelbretter, denn er war Tischler. Als den Kunden das Geld ausging, baute er Spielzeug aus Holz.',
+    ask: 'Der Gründer von Lego hat nicht gleich mit Spielzeug angefangen. Vorher verkaufte er vor allem Leitern und … was noch?',
+    tell: 'Es waren Bügelbretter, denn der Mann war Tischler. Als den Kunden das Geld ausging, baute er billiges Spielzeug aus Holz.',
   },
   'bluff-monopoly': {
     ask: 'Aus dem Spiel einer Amerikanerin wurde später Monopoly. Einmal gab sie eine Anzeige in der Zeitung auf. Was stand da zum Verkauf?',
