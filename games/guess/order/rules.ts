@@ -12,15 +12,22 @@ const PAIRS: readonly (readonly [number, number])[] = [[0, 1], [0, 2], [0, 3], [
 /** How many of the six pairs are the right way round. places: where each thing belongs, in the order that somebody has made. */
 const pairs = (places: readonly number[]): number => PAIRS.filter(([a, b]) => places[a]! < places[b]!).length;
 
-/**
- * Where the things of the list on the phones belong. The same for everybody and every time. Just half of the pairs are right at the
- * beginning, so that nobody gets much for leaving it as it is, and it is never the answer.
- */
-export function mixed({ id }: Pick<OrderQuestion, 'id'>): number[] {
+function mix(id: string): readonly number[] {
   for (let n = 0; ; n++) {
     const places = [0, 1, 2, 3].sort((a, b) => (hash(`${id} ${n} ${a}`) < hash(`${id} ${n} ${b}`) ? -1 : 1));
     if (pairs(places) === 3) return places;
   }
+}
+/** Asked for with every picture for everybody, several times a second, so it is worked out once */
+const known = new Map<string, readonly number[]>();
+/**
+ * Where the things of the list on the phones belong. The same for everybody and every time. Just half of the pairs are right at the
+ * beginning, so that nobody gets much for leaving it as it is, and it is never the answer.
+ */
+export function mixed({ id }: Pick<OrderQuestion, 'id'>): readonly number[] {
+  const places = known.get(id) ?? mix(id);
+  known.set(id, places);
+  return places;
 }
 /** The guess that is right */
 export const rightOrder = (q: Pick<OrderQuestion, 'id'>): string => { const places = mixed(q); return [0, 1, 2, 3].map((place) => places.indexOf(place)).join(''); };
