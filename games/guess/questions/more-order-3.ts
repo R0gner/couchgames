@@ -6,7 +6,7 @@ const en = (page: string) => `https://en.wikipedia.org/wiki/${encodeURI(page)}`;
 /** Sport, music, film, people, travel, countries, money, books, games, records and stories. `source` proves the thing nobody expects, the lines with "also" the other values and the fact. */
 export const moreOrders3: OrderQuestion[] = [
   // --- Sport
-  // The gold medal: 529 g. also: https://de.wikipedia.org/wiki/Kugelstoßen (7.26 kg) https://de.wikipedia.org/wiki/Speerwurf (800 g) https://en.wikipedia.org/wiki/Tennis_ball (56 to 59.4 g) https://www.npr.org/2024/02/09/1230330335/paris-olympics-medals-eiffel-tower (the fact)
+  // The gold medal: 529 g. also: https://de.wikipedia.org/wiki/Kugelstoßen (7.26 kg) https://de.wikipedia.org/wiki/Speerwurf (800 g) https://en.wikipedia.org/wiki/Tennis_ball (56 to 59.4 g) https://en.wikipedia.org/wiki/2024_Summer_Olympics (the fact)
   {
     kind: 'order', id: 'order-sport-gear', by: 'weight', text: 'Sortiere diese Dinge aus dem Sport nach dem Gewicht', ends: ['am schwersten', 'am leichtesten'],
     things: [
@@ -16,7 +16,7 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Tennisball', value: 58, shown: '58 Gramm' },
     ],
     fact: 'In jeder Medaille von Paris 2024 steckt ein kleines Stück Eisen. Es stammt vom Eiffelturm.',
-    source: en('2024_Summer_Olympics'),
+    source: 'https://www.kitco.com/news/article/2024-07-26/paris-olympics-gold-medals-contain-only-six-grams-gold',
   },
   // The race of the men with all four on board, 630 kg at most. also: https://en.wikipedia.org/wiki/Ōrora_Satoshi (292.6 kg, the heaviest one ever) https://en.wikipedia.org/wiki/MotoGP (157 kg, minimum) https://en.wikipedia.org/wiki/Racing_bicycle (6.8 kg, minimum) https://en.wikipedia.org/wiki/Sumo (the fact)
   {
@@ -152,14 +152,14 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'In Haydns „Abschiedssinfonie“ hört ein Musiker nach dem anderen auf, löscht seine Kerze und geht.',
     source: en('Joseph_Haydn'),
   },
-  // also: https://en.wikipedia.org/wiki/The_Phantom_of_the_Opera_(1986_musical) (13,981) https://en.wikipedia.org/wiki/Cats_(musical) (8,949) https://en.wikipedia.org/wiki/My_Fair_Lady (2,717)
+  // The first run of the musicals (Cats and My Fair Lady came back later, the order stays), The Phantom of the Opera and The Mousetrap still go on: 16,000 and 30,700 at the end of 2026. also: https://en.wikipedia.org/wiki/List_of_the_longest-running_West_End_shows https://en.wikipedia.org/wiki/Cats_(musical) https://en.wikipedia.org/wiki/My_Fair_Lady (2,281)
   {
-    kind: 'order', id: 'order-performances', by: 'performances', text: 'Sortiere danach, wie oft es in dieser Stadt gespielt wurde', ends: ['am häufigsten', 'am seltensten'],
+    kind: 'order', id: 'order-performances', by: 'performances', text: 'Sortiere danach, wie oft es bis jetzt in London gespielt wurde', ends: ['am häufigsten', 'am seltensten'],
     things: [
-      { name: 'Die Mausefalle, London', value: 30000, shown: 'über 30.000-mal' },
-      { name: 'Das Phantom, New York', value: 13981, shown: '13.981-mal' },
-      { name: 'Cats, London', value: 8949, shown: '8.949-mal' },
-      { name: 'My Fair Lady, New York', value: 2717, shown: '2.717-mal' },
+      { name: 'Die Mausefalle', value: 30000, shown: 'über 30.000-mal' },
+      { name: 'Phantom der Oper', value: 15500, shown: 'über 15.000-mal' },
+      { name: 'Cats', value: 8949, shown: 'über 8.900-mal' },
+      { name: 'My Fair Lady', value: 2281, shown: 'über 2.200-mal' },
     ],
     fact: '„Die Mausefalle“ ist ein Krimi und läuft seit 1952. Am Ende bittet man die Zuschauer, den Mörder nicht zu verraten.',
     source: en('The_Mousetrap'),
@@ -201,12 +201,12 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Die Beatles', value: 10, shown: '10 Jahre' },
       { name: 'Der Pony-Express, USA', value: 1.5, shown: '18 Monate' },
     ],
-    fact: 'Dann kam das Telegramm. Zwei Tage nachdem die Leitung quer durch Amerika stand, war es mit den Reitern vorbei.',
+    fact: 'Dann kam der Telegraf. Zwei Tage nachdem die Leitung quer durch Amerika fertig war, hörten die Reiter auf.',
     source: en('Pony_Express'),
   },
   // Solomon in the Bible, 1 Kings 11. also: https://de.wikipedia.org/wiki/Salomo (700 and 300 more) https://en.wikipedia.org/wiki/Zsa_Zsa_Gabor (9, one of them annulled) https://en.wikipedia.org/wiki/Wives_of_Henry_VIII (6)
   {
-    kind: 'order', id: 'order-marriages', by: 'marriages', text: 'Sortiere danach, mit wie vielen sie verheiratet waren', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-marriages', by: 'marriages', text: 'Sortiere danach, wie viele Ehepartner sie hatten', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'König Salomo (Bibel)', value: 700, shown: '700 Frauen' },
       { name: 'Zsa Zsa Gabor', value: 9, shown: '9 Männer' },
@@ -254,12 +254,12 @@ export const moreOrders3: OrderQuestion[] = [
   },
   // The suit of Apollo 14 with the backpack. also: https://artsandculture.google.com/asset/pressure-suit-a7-l-shepard-apollo-14-flown/4QHS3kbGMFbScQ (82 kg) https://en.wikipedia.org/wiki/Mask_of_Tutankhamun (10.2 kg) https://en.wikipedia.org/wiki/St_Edward's_Crown (2.23 kg)
   {
-    kind: 'order', id: 'order-worn', by: 'weight', text: 'Sortiere danach, wie schwer man daran trägt', ends: ['am schwersten', 'am leichtesten'],
+    kind: 'order', id: 'order-worn', by: 'weight', text: 'Sortiere danach, wie schwer es ist, wenn man es trägt', ends: ['am schwersten', 'am leichtesten'],
     things: [
       { name: 'Anzug für den Mond', value: 82, shown: '82 Kilo' },
       { name: 'Rüstung eines Ritters', value: 20, shown: '15 bis 25 Kilo' },
       { name: 'Maske von Tutanchamun', value: 10.2, shown: '10 Kilo' },
-      { name: 'Krone in England', value: 2.23, shown: '2,2 Kilo' },
+      { name: 'Krone von König Charles', value: 2.23, shown: '2,2 Kilo' },
     ],
     fact: 'Eine Rüstung war gut am Körper verteilt. Ein Ritter konnte darin rennen und springen.',
     source: en('Plate_armour'),
@@ -343,7 +343,7 @@ export const moreOrders3: OrderQuestion[] = [
     kind: 'order', id: 'order-area-cities', by: 'area', text: 'Sortiere danach, wie viel Fläche es hat', ends: ['am größten', 'am kleinsten'],
     things: [
       { name: 'Flughafen von Denver', value: 135.7, shown: '136 km²' },
-      { name: 'Die Stadt Paris', value: 105.4, shown: '105 km²' },
+      { name: 'Paris ohne Vororte', value: 105.4, shown: '105 km²' },
       { name: 'Manhattan in New York', value: 59, shown: '59 km²' },
       { name: 'Die Insel Capri', value: 10.4, shown: '10 km²' },
     ],
@@ -376,7 +376,7 @@ export const moreOrders3: OrderQuestion[] = [
   },
   // The year it was finished or opened. also: https://en.wikipedia.org/wiki/White_House https://en.wikipedia.org/wiki/London_Underground https://en.wikipedia.org/wiki/Golden_Gate_Bridge
   {
-    kind: 'order', id: 'order-older-building', by: 'year', text: 'Sortiere danach, was am ältesten ist', ends: ['am ältesten', 'am jüngsten'],
+    kind: 'order', id: 'order-older-building', by: 'year', text: 'Sortiere diese Bauwerke nach dem Alter', ends: ['am ältesten', 'am jüngsten'],
     things: [
       { name: 'Das Weiße Haus', value: 1800, shown: 'fertig 1800' },
       { name: 'U-Bahn in London', value: 1863, shown: 'eröffnet 1863' },
@@ -533,10 +533,10 @@ export const moreOrders3: OrderQuestion[] = [
       { name: 'Asterix', value: 120, shown: 'rund 120' },
       { name: 'Harry Potter', value: 85, shown: 'rund 85' },
     ],
-    fact: 'Dialekte sind mitgezählt. Harry Potter gibt es dafür sogar auf Latein und auf Altgriechisch.',
+    fact: 'Dialekte sind mitgezählt. Harry Potter gibt es sogar auf Latein und auf Altgriechisch.',
     source: en('The_Little_Prince'),
   },
-  // Goethe: the words in his writings, 90,000. A grown-up: 12,000 to 16,000 in use. A child of two: about 200, sources from 50 to 350. also: https://en.hadw-bw.de/gwb https://flexikon.doccheck.com/de/Wortschatz
+  // Goethe: the words in his writings, 90,000. A grown-up: 12,000 to 16,000 in use. A child of two: about 200, sources from 50 to 350. also: https://en.hadw-bw.de/gwb https://www.duden.de/sprachwissen/sprachratgeber/Zum-Umfang-des-deutschen-Wortschatzes https://flexikon.doccheck.com/de/Wortschatz
   {
     kind: 'order', id: 'order-vocabulary', by: 'vocabulary', text: 'Sortiere danach, wer die meisten Wörter kann', ends: ['am meisten', 'am wenigsten'],
     things: [
@@ -628,7 +628,7 @@ export const moreOrders3: OrderQuestion[] = [
   {
     kind: 'order', id: 'order-body-records', by: 'length', text: 'Sortiere diese Weltrekorde nach der Länge', ends: ['am längsten', 'am kürzesten'],
     things: [
-      { name: 'Zehn Nägel zusammen', value: 13.07, shown: '13 Meter' },
+      { name: 'Alle zehn Fingernägel', value: 13.07, shown: '13 Meter' },
       { name: 'Längster Bart', value: 5.33, shown: '5,33 Meter' },
       { name: 'Größter Mann', value: 2.72, shown: '2,72 Meter' },
       { name: 'Kleinster Mann', value: 0.546, shown: '55 cm' },
@@ -662,12 +662,12 @@ export const moreOrders3: OrderQuestion[] = [
     fact: 'Einen Robinson gab es wirklich: Der Schotte Alexander Selkirk war vier Jahre und vier Monate allein auf einer Insel.',
     source: en('Robinson_Crusoe'),
   },
-  // also: https://en.wikipedia.org/wiki/Methuselah https://en.wikipedia.org/wiki/Bilbo_Baggins (his birthday in "The Lord of the Rings") https://en.wikipedia.org/wiki/Pippi_Longstocking
+  // Papa Smurf: 542, 546 or 553, it depends on the source. also: https://en.wikipedia.org/wiki/The_Smurfs (the fact) https://en.wikipedia.org/wiki/Methuselah https://en.wikipedia.org/wiki/Bilbo_Baggins (his birthday in "The Lord of the Rings") https://en.wikipedia.org/wiki/Pippi_Longstocking
   {
     kind: 'order', id: 'order-story-age', by: 'age', text: 'Sortiere danach, wie alt sie in der Geschichte sind', ends: ['am ältesten', 'am jüngsten'],
     things: [
       { name: 'Methusalem (Bibel)', value: 969, shown: '969 Jahre' },
-      { name: 'Papa Schlumpf', value: 542, shown: '542 Jahre' },
+      { name: 'Papa Schlumpf', value: 542, shown: 'über 540 Jahre' },
       { name: 'Bilbo, Herr der Ringe', value: 111, shown: '111 Jahre' },
       { name: 'Pippi Langstrumpf', value: 9, shown: '9 Jahre' },
     ],
