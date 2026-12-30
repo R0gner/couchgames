@@ -1,6 +1,6 @@
 # Couchgames
 
-A collection of games for people who sit in one room: the picture is on the TV, everybody plays with their own phone. No app, no account, one code for the whole evening.
+A collection of games for people who sit in one room: the picture is on the TV, everybody plays with their own phone. No app, no account needed, one code for the whole evening.
 
 - **Site:** https://couchgames.maxkroner.de
 - **One session, many games:** the group belongs to the session, not to the game. Whoever has joined once plays the next game with the same code.
@@ -11,6 +11,7 @@ A collection of games for people who sit in one room: the picture is on the TV, 
 | **Schlaumeier** (`games/guess`) | Twenty kinds of questions: numbers, places, years, sounds, people, things to put in order. The closer, the more points. |
 | **Wer flunkert?** (`games/bluff`) | Invent an answer that the others believe, and find the true one. |
 | **Meisterwerk** (`games/painter`) | Paint on the phone, and the group gives points for every picture. |
+| **Aus dem Kopf** (`games/recall`) | Draw a well-known sign from memory, then the original lies down on top of it. |
 | [Rotbox](https://github.com/R0gner/rotbox) | Zombie roguelike for 1 to 4 players, has a repository of its own and is played in the frame of the lobby. |
 
 How it is built is in `docs/architecture.md`, the rules for working on it in `AGENTS.md`.

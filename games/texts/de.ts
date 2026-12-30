@@ -2,6 +2,7 @@ export const gameTexts = {
   guess: { name: 'Schlaumeier', about: 'Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt.' },
   bluff: { name: 'Wer flunkert?', about: 'Alle erfinden etwas Falsches. Wer findet die Wahrheit?' },
   painter: { name: 'Meisterwerk', about: 'Alle malen dasselbe, dann gibt es Noten. Ab drei Personen.' },
+  recall: { name: 'Aus dem Kopf', about: 'Das Logo von Nike, das Stoppschild: Kennt jeder. Aber wer kann es zeichnen?' },
 };
 
 export const timeLimit = {
@@ -64,11 +65,50 @@ export const guessKinds = {
   title: 'Was soll drankommen?',
   several: (on: number, of: number) => (on === of ? 'Alle Arten' : on === 1 ? 'Nur eine Art' : `${on} von ${of} Arten`),
   options: [
-    { value: 'numbers', name: 'Zahlen und Jahre' },
-    { value: 'places', name: 'Orte und Länder' },
-    { value: 'sounds', name: 'Alles zum Hören' },
-    { value: 'people', name: 'Wer oder was ist das?' },
-    { value: 'words', name: 'Sprüche und Filme' },
-    { value: 'extras', name: 'Zeichnen und Zählen' },
+    { value: 'numbers', name: 'Zahlen und Jahre', parts: [
+      { value: 'number', name: 'Zahlen schätzen' }, { value: 'year', name: 'In welchem Jahr?' }, { value: 'then', name: 'Jahr zu einem Foto' },
+      { value: 'clues', name: 'Jahr aus drei Hinweisen' }, { value: 'order', name: 'Sortieren' },
+    ] },
+    { value: 'places', name: 'Orte und Länder', parts: [
+      { value: 'photo', name: 'Fotos von Orten' }, { value: 'town', name: 'Orte auf der Karte' }, { value: 'riddle', name: 'Orte als Rätsel' }, { value: 'country', name: 'Flaggen und Umrisse' },
+    ] },
+    { value: 'sounds', name: 'Alles zum Hören', parts: [
+      { value: 'sound', name: 'Geräusche' }, { value: 'music', name: 'Musik' }, { value: 'speech', name: 'Sprachen' }, { value: 'anthem', name: 'Hymnen' },
+    ] },
+    { value: 'people', name: 'Wer oder was ist das?', parts: [
+      { value: 'who', name: 'Wer ist das?' }, { value: 'age', name: 'Wie alt auf dem Foto?' }, { value: 'close', name: 'Ganz nah dran' },
+    ] },
+    { value: 'word', name: 'Sprüche und Filme' },
+    { value: 'extras', name: 'Zeichnen und Zählen', parts: [
+      { value: 'draw', name: 'Formen nachzeichnen' }, { value: 'amount', name: 'Mengen schätzen' }, { value: 'seconds', name: 'Sekunden zählen' },
+    ] },
+  ],
+};
+
+export const recallRounds = {
+  title: 'Wie lange wollt ihr spielen?',
+  options: [
+    { value: 3, name: 'Kurz: 3 Runden', short: '3 Runden' },
+    { value: 5, name: 'Mittel: 5 Runden', short: '5 Runden', usual: true },
+    { value: 8, name: 'Lang: 8 Runden', short: '8 Runden' },
+  ],
+};
+export const recallLimit = {
+  title: 'Wie viel Zeit für jede Zeichnung?',
+  options: [
+    { value: 0, name: 'So viel jeder braucht', short: 'Ohne Zeitlimit', usual: true },
+    { value: 180, name: '3 Minuten', short: '3 Minuten Zeit' },
+    { value: 120, name: '2 Minuten', short: '2 Minuten Zeit' },
+    { value: 60, name: '1 Minute', short: '1 Minute Zeit' },
+  ],
+};
+export const recallKinds = {
+  title: 'Was soll drankommen?',
+  several: (on: number, of: number) => (on === of ? 'Alle Arten' : on === 1 ? 'Nur eine Art' : `${on} von ${of} Arten`),
+  options: [
+    { value: 'logo', name: 'Logos' },
+    { value: 'road', name: 'Verkehrsschilder' },
+    { value: 'flag', name: 'Flaggen' },
+    { value: 'symbol', name: 'Andere Zeichen' },
   ],
 };

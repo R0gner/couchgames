@@ -1,0 +1,47 @@
+/** The account of this browser, with everything around it that is real */
+import { useEffect, useState } from 'preact/hooks';
+import { known, replace } from '../../frame/client/known';
+import type { Me } from '../protocol';
+import { Account, type World } from './account';
+
+const PATIENCE_MS = 15_000;
+/** More does not go along with a page that is being left */
+const MOST_LAST = 60_000;
+
+const ask: World['ask'] = async <T>(path: string, body?: object, last?: boolean): Promise<T> => {
+  const gives = new AbortController(), timer = setTimeout(() => gives.abort(), PATIENCE_MS), text = body && JSON.stringify(body);
+  try {
+    const res = await fetch(`/account/${path}`, {
+      cache: 'no-store', credentials: 'same-origin', signal: gives.signal, keepalive: !!last && (text ?? '').length < MOST_LAST,
+      ...(text ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: text } : {}),
+    });
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json() as T;
+  } finally { clearTimeout(timer); }
+};
+export const account = new Account({ ask, known, replace, now: Date.now });
+
+/** For as long as the page of the lobby is open */
+export function useAccount(): Me {
+  const [me, setMe] = useState(account.me);
+  useEffect(() => {
+    const off = account.listen(() => setMe(account.me));
+    // Only comes from other pages: the game in its frame, or a second window
+    const stored = (e: StorageEvent): void => { if (e.key === 'couch.known') account.changed(); };
+    const seen = (): void => { if (document.visibilityState === 'hidden') account.leaves(); else account.woke(); };
+    const online = (): void => account.woke();
+    window.addEventListener('storage', stored);
+    document.addEventListener('visibilitychange', seen);
+    window.addEventListener('pageshow', seen);
+    window.addEventListener('online', online);
+    void account.look();
+    return () => {
+      off();
+      window.removeEventListener('storage', stored);
+      document.removeEventListener('visibilitychange', seen);
+      window.removeEventListener('pageshow', seen);
+      window.removeEventListener('online', online);
+    };
+  }, []);
+  return me;
+}

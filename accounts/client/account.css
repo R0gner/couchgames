@@ -1,0 +1,48 @@
+/* The account. The base (colours, .phone, .button, .message, 1rem on the big screen) is style.css of the site. */
+.account-entry { min-height: 64px; padding: 4px 24px; border-radius: 32px; font-size: 21px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .45); }
+.extras .account-entry { min-height: 5rem; padding: .4rem 1.8rem; border-radius: 2.5rem; font-size: 1.7rem; background: rgba(255, 255, 255, .6); }
+a.account-entry { display: flex; align-items: center; color: inherit; text-decoration: none; }
+
+/* Google's light button, 1.6 times as large as theirs: #747775 around it, #1f1f1f and a medium weight for the letters */
+.google { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 68px; padding: 8px 20px; border: 1px solid #747775; border-radius: 34px; background: #fff; color: #1f1f1f; font-family: "Google Sans", Roboto, Arial, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.2; }
+.google img { display: block; width: 32px; height: 32px; margin-right: 16px; }
+.google:active:not(:disabled) { background: #f2f2f2; }
+.google:disabled { opacity: .5; }
+.google:focus-visible, .account-entry:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
+
+.account-note { font-weight: 700; }
+.account .pair .button { padding: 6px; font-size: 20px; }
+.account-data { grid-template-rows: 1fr auto; justify-items: center; }
+.account-data > * { width: 100%; max-width: 560px; }
+.account-data small { display: block; font-size: 20px; }
+.account-data h1 { margin-top: 2px; }
+.account-data p { margin-top: 12px; white-space: pre-line; }
+/* The language is in the corner, where the pages are counted */
+.account-alone .language { position: fixed; z-index: 1; right: 12px; top: 8px; min-height: 64px; padding: 4px 20px; border-radius: 32px; font-size: 21px; font-weight: 700; background: rgba(255, 255, 255, .45); }
+.account-alone .language b { display: none; }
+.account-alone .account-data small { height: 64px; line-height: 56px; }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  /* The question is long, but below everything else there is room */
+  .form .account-entry { position: absolute; right: 12px; bottom: 8px; }
+  .account-alone .account-data small { height: auto; line-height: inherit; }
+  .account-alone .language { top: 4px; }
+  .account-data > * { max-width: 760px; }
+  .account-data p { margin-top: 7px; }
+  .account .message { max-width: 700px; }
+}
+
+/* Somebody sits at a laptop, or stands at the TV with a mouse */
+html.tv .account { font-size: 2.3rem; }
+html.tv .account h1 { font-size: 4rem; }
+html.tv .account .message { max-width: 62rem; }
+html.tv .account .message-words > * + * { margin-top: 1.8rem; }
+html.tv .account .button { min-height: 7rem; border-radius: 3.5rem; font-size: 2.6rem; }
+html.tv .account .button.quiet { min-height: 5.6rem; font-size: 2.2rem; }
+html.tv .account .pair { grid-gap: 1.4rem; }
+html.tv .account .google { min-height: 7rem; border-radius: 3.5rem; font-size: 2.5rem; border-width: .1rem; }
+html.tv .account .google img { width: 3.4rem; height: 3.4rem; margin-right: 1.8rem; }
+html.tv .account-data { padding: 4rem; }
+html.tv .account-data > * { max-width: 70rem; }
+html.tv .account-data small { font-size: 2rem; }
+html.tv .account-data p { margin-top: 1.6rem; }

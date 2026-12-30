@@ -24,6 +24,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await expect(inside(tv).locator('.couch-seat')).toHaveCount(2);
   await expect(tv.locator('.late')).toContainText(code);
   await shot(tv, 'frames-menu-tv');
+  await unhurried(inside(max));
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
   await asked(inside(ute));

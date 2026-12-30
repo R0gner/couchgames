@@ -2,6 +2,7 @@ export const gameTexts = {
   guess: { name: 'Know-It-Alls', about: 'Questions nobody knows exactly. The closest guess wins.' },
   bluff: { name: 'Who’s Fibbing?', about: 'Everybody makes something up. Who can find the truth?' },
   painter: { name: 'Masterpiece', about: 'Everybody paints the same thing, then come the grades. For three or more.' },
+  recall: { name: 'From Memory', about: 'The Nike logo, a stop sign: you know them all. But can you draw them?' },
 };
 
 export const timeLimit = {
@@ -62,11 +63,50 @@ export const guessKinds = {
   title: 'What should come up?',
   several: (on: number, of: number) => (on === of ? 'All kinds' : on === 1 ? 'Only one kind' : `${on} of ${of} kinds`),
   options: [
-    { value: 'numbers', name: 'Numbers and years' },
-    { value: 'places', name: 'Places and countries' },
-    { value: 'sounds', name: 'Things to hear' },
-    { value: 'people', name: 'Who or what is this?' },
-    { value: 'words', name: 'Sayings and movies' },
-    { value: 'extras', name: 'Drawing and counting' },
+    { value: 'numbers', name: 'Numbers and years', parts: [
+      { value: 'number', name: 'Guess the number' }, { value: 'year', name: 'What year was it?' }, { value: 'then', name: 'The year of a photo' },
+      { value: 'clues', name: 'A year from three clues' }, { value: 'order', name: 'Sorting' },
+    ] },
+    { value: 'places', name: 'Places and countries', parts: [
+      { value: 'photo', name: 'Photos of places' }, { value: 'town', name: 'Places on the map' }, { value: 'riddle', name: 'Places as riddles' }, { value: 'country', name: 'Flags and outlines' },
+    ] },
+    { value: 'sounds', name: 'Things to hear', parts: [
+      { value: 'sound', name: 'Sounds' }, { value: 'music', name: 'Music' }, { value: 'speech', name: 'Languages' }, { value: 'anthem', name: 'Anthems' },
+    ] },
+    { value: 'people', name: 'Who or what is this?', parts: [
+      { value: 'who', name: 'Who is this?' }, { value: 'age', name: 'How old in the photo?' }, { value: 'close', name: 'Close up' },
+    ] },
+    { value: 'word', name: 'Sayings and movies' },
+    { value: 'extras', name: 'Drawing and counting', parts: [
+      { value: 'draw', name: 'Drawing shapes' }, { value: 'amount', name: 'Guessing how many' }, { value: 'seconds', name: 'Counting seconds' },
+    ] },
+  ],
+};
+
+export const recallRounds = {
+  title: 'How long do you want to play?',
+  options: [
+    { value: 3, name: 'Short: 3 rounds', short: '3 rounds' },
+    { value: 5, name: 'Medium: 5 rounds', short: '5 rounds', usual: true },
+    { value: 8, name: 'Long: 8 rounds', short: '8 rounds' },
+  ],
+};
+export const recallLimit = {
+  title: 'How much time for each drawing?',
+  options: [
+    { value: 0, name: 'As long as you need', short: 'No time limit', usual: true },
+    { value: 180, name: '3 minutes', short: '3 minutes each' },
+    { value: 120, name: '2 minutes', short: '2 minutes each' },
+    { value: 60, name: '1 minute', short: '1 minute each' },
+  ],
+};
+export const recallKinds = {
+  title: 'What should come up?',
+  several: (on: number, of: number) => (on === of ? 'All kinds' : on === 1 ? 'Only one kind' : `${on} of ${of} kinds`),
+  options: [
+    { value: 'logo', name: 'Logos' },
+    { value: 'road', name: 'Traffic signs' },
+    { value: 'flag', name: 'Flags' },
+    { value: 'symbol', name: 'Other signs' },
   ],
 };

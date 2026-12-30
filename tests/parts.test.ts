@@ -39,5 +39,5 @@ test('the engine does not know the lobby, and what they share knows neither', ()
 });
 
 test('no game knows another one', () => {
-  for (const id of ['guess', 'bluff', 'painter']) expect(into(imports(filesIn(`games/${id}`)), new RegExp(`^games/(?!${id}\\b|views|texts)`))).toEqual([]);
+  for (const id of ['guess', 'bluff', 'painter', 'recall']) expect(into(imports(filesIn(`games/${id}`)), new RegExp(`^games/(?!${id}\\b|views|texts)`))).toEqual([]);
 });

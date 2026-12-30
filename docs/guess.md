@@ -38,11 +38,11 @@ In English "Know-It-Alls". Until December 2026 it was called "Schätz mal" and "
 | who | who is this? Typed (typing mistakes do not matter, a surname is enough: `also`), or four answers | on |
 | close | something from very near, and four answers. When everybody has guessed the picture slowly gets wider until all of it is there. | on |
 
-The host can switch six groups on and off before the start, all of them are on usually (`CHOSEN_AS` in `rules.ts`, their pictures in `choices/`): numbers and years with the sorting, places and countries, everything there is to hear (for whoever has no sound), who or what is this, sayings and movies, drawing and counting. Twenty single kinds would be too much to look through. With few groups the kinds in them come evenly, and what is seldom otherwise comes more often. A kind with fewer questions than the game is long gives a shorter game.
+The host can switch every kind on and off before the start, all of them are on usually. Twenty in one list would be too much to look through, so they stand in six groups (`guessKinds` in `games/texts`, their pictures in `choices/`), and one tap switches a whole group. Whoever wants to leave out a single kind folds its group out. The groups: numbers and years with the sorting, places and countries, everything there is to hear (for whoever has no sound), who or what is this, sayings and movies, drawing and counting. With few kinds they come evenly, and what is seldom otherwise comes more often. A kind with fewer questions than the game is long gives a shorter game.
 
 ## Time limit
 
-The host may choose 90, 60 or 30 seconds for every question, usually there is no limit. `State.left` counts down in the rules, from when a question can be answered: after the picture that is visible for some seconds is gone, after a sound was there once. To count seconds in the head they come on top. A phone tells the server what is typed while it is typed (`draft`), so it counts when the time is over, also from a phone that has fallen asleep. Whoever was changing their answer and has nothing new keeps the old one. While all phones are gone the time stands still.
+Usually there are 60 seconds for every question. The host may choose 90, 30 or as long as everybody needs. `State.left` counts down in the rules, from when a question can be answered: after the picture that is visible for some seconds is gone, after a sound was there once. To count seconds in the head they come on top. A phone tells the server what is typed while it is typed (`draft`), so it counts when the time is over, also from a phone that has fallen asleep. Whoever was changing their answer and has nothing new keeps the old one. While all phones are gone the time stands still.
 
 ## The picture on the phone
 

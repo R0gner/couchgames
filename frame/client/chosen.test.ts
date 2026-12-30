@@ -33,6 +33,17 @@ test('several kinds that have become one are off only if all of them were', () =
   expect(chosen(now, keep(now, ['c'], {}))).toEqual(['c']);
 });
 
+test('of a group every single one is chosen, and earlier only the group could be', () => {
+  const part = (value: string, ...before: string[]) => ({ value, name: '', before: ['ab', ...before] });
+  const now: Choice = { ...kinds(), options: [{ value: 'ab', name: '', parts: [part('a'), part('b', 'a')] }, { value: 'c', name: '' }] };
+  expect(chosen(now, {})).toEqual(['a', 'b', 'c']);
+  expect(chosen(now, keep(kinds('ab', 'c'), ['ab'], {}))).toEqual(['a', 'b']);
+  expect(chosen(now, keep(kinds('ab', 'c'), ['c'], {}))).toEqual(['c']);
+  // b was a part of a once, and is something of its own now
+  expect(chosen(now, keep(kinds('a', 'c'), ['a'], {}))).toEqual(['a', 'b']);
+  expect(chosen(now, keep(now, ['a', 'c'], {}))).toEqual(['a', 'c']);
+});
+
 const limit = (usual: number, formerly?: number): Choice => ({ key: 'limit', title: '', options: [0, 60, 30].map((value) => ({ value, name: '', usual: value === usual })), ...(formerly === undefined ? {} : { formerly }) });
 
 test('a new usual one reaches every phone that has never chosen another one', () => {

@@ -40,6 +40,8 @@ export const text: typeof german = {
   back: 'Back',
   done: 'Done',
   oneStays: 'One of them has to stay on',
+  /** How many in a group are switched on */
+  someOf: (on: number, of: number) => `${on} of ${of}`,
   needs: (n: number) => `needs ${n} people`,
   waitFor: (name: string) => `${name} is about to start the game.`,
   nothingToDo: 'There is nothing you need to do.',

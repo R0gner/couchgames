@@ -41,17 +41,14 @@ for (const [width, height] of [[360, 640], [384, 722], [915, 412]] as const) {
     const size = `${width}x${height}`;
     const { tv: screen, code } = await newTv(browser);
     const phonePage = await join(browser, code, 'Max', width, height);
-    // The host chooses whole groups of kinds, and this needs the one that has a photo and a keypad
-    await phonePage.routeWebSocket(/\/ws\?rounds/, (socket) => { const server = socket.connectToServer(); socket.onMessage((m) => server.send(String(m).replace('"kinds":["people"]', '"kinds":["age"]'))); });
     const [, host] = await enter('Schlaumeier', phonePage, screen, phonePage);
 
-    // A timed age question, so every round has a photo and a visible clock
-    await change(host, 'Zeitlimit', '90 Sekunden');
+    // Only timed questions about somebody's age, so every round has a photo, a keypad and a visible clock
+    await change(host, 'Zeit', '90 Sekunden');
     await host.locator('.ready-choices button', { hasText: 'Arten' }).tap();
-    const kinds = host.locator('.several-all button[aria-pressed]');
-    for (const kind of await kinds.all()) {
-      if ((await kind.textContent()) !== 'Wer oder was ist das?') await kind.tap();
-    }
+    for (const group of await host.locator('.several-head .several-one').all()) if ((await group.textContent()) !== 'Wer oder was ist das?') await group.tap();
+    await host.getByRole('button', { name: 'Wer oder was ist das?: 3 von 3' }).tap();
+    for (const kind of ['Wer ist das?', 'Ganz nah dran']) await host.getByRole('button', { name: kind, exact: true }).tap();
     await host.getByRole('button', { name: 'Fertig' }).tap();
     await host.getByRole('button', { name: 'Los geht' }).tap();
     await host.getByRole('button', { name: 'Verstanden' }).tap();

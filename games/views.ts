@@ -1,7 +1,8 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
 import { pictureOf } from './guess/choices/pictures';
-import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
+import { pictureOf as recallPicture } from './recall/choices/pictures';
+import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, recallKinds, recallLimit, recallRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -27,8 +28,10 @@ export interface Option {
   usual?: boolean;
   /** Address of its picture, only where several can be on */
   picture?: string;
-  /** What it was called earlier, or in how many parts it was: it is off if all of them were switched off on this phone */
+  /** What it was called earlier, or what it was a part of: it is off if all of them were switched off on this phone */
   before?: readonly string[];
+  /** A group, where several can be on: what is in it, two at least. The game gets those that are on, never the group. */
+  parts?: readonly Option[];
 }
 /** One thing the host decides before the start */
 export interface Choice {
@@ -61,8 +64,14 @@ const named = (id: keyof typeof gameTexts, rest: Omit<GameEntry, 'id' | 'name' |
   ...rest, id, get name() { return gameTexts[id].name; }, get about() { return gameTexts[id].about; }, get choices() { return choices?.(); },
 });
 
-/** There were ten kinds to choose from once, and phones remember which of them were off */
-const KINDS_BEFORE: Readonly<Record<string, readonly string[]>> = { numbers: ['number', 'year', 'order'], places: ['place', 'country'], sounds: ['sound'], people: ['age'], words: ['word'], extras: ['draw', 'amount'] };
+/** There were ten kinds to choose from once, then only the groups, and phones remember which of them were off */
+const KINDS_BEFORE: Readonly<Record<string, readonly string[]>> = {
+  then: ['year'], clues: ['year'], photo: ['place'], town: ['place'], riddle: ['place'], music: ['sound'], speech: ['sound'], anthem: ['sound'], who: ['age'], seconds: ['amount'], word: ['words'],
+};
+const kindGroups = (): Option[] => guessKinds.options.map((group) => ({
+  ...group, picture: pictureOf(group.value),
+  ...(group.parts ? { parts: group.parts.map((o) => ({ ...o, before: [group.value, ...(KINDS_BEFORE[o.value] ?? [])] })) } : { before: KINDS_BEFORE[group.value] ?? [] }),
+}));
 
 /** The same choice with another usual one */
 const usually = <C extends { options: readonly Option[] }>(choice: C, value: Option['value']): C => ({ ...choice, options: choice.options.map((o) => ({ ...o, usual: o.value === value })) });
@@ -72,9 +81,11 @@ export const entries: readonly GameEntry[] = [
   named('guess', {
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
-  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, options: guessKinds.options.map((o) => ({ ...o, picture: pictureOf(o.value), before: KINDS_BEFORE[o.value] ?? [] })) }]),
+  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...usually(timeLimit, 60), formerly: 0 }, { key: 'kinds', ...guessKinds, options: kindGroups() }]),
   named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...usually(timeLimit, 60), formerly: 0 }, { key: 'show', ...bluffShow, formerly: 'off' }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
+  named('recall', { load: () => import('./recall/views/index').then((m) => m.views as unknown as GameViews) },
+    () => [{ key: 'rounds', ...recallRounds }, { key: 'limit', ...recallLimit }, { key: 'kinds', ...recallKinds, options: recallKinds.options.map((o) => ({ ...o, picture: recallPicture(o.value) })) }]),
 ];

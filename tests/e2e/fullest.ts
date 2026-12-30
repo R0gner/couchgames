@@ -1,4 +1,6 @@
 /** What the games can show at the most: the longest texts, the widest numbers, answers of eight people */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { first } from '../../games/bluff/questions/first';
 import { second } from '../../games/bluff/questions/second';
 import { third } from '../../games/bluff/questions/third';
@@ -8,6 +10,11 @@ import { close } from '../../games/guess/questions/examples';
 import { hash } from '../../games/guess/shared';
 import { words as EN_THINGS } from '../../games/painter/questions/en/things';
 import { THINGS } from '../../games/painter/questions/things';
+import { gridOf, highOf, wideOf, type Op, type Paper } from '../../games/recall/grid';
+import { compared, originalOf, type Packed } from '../../games/recall/original';
+import { FIRST as FIRST_SIGNS } from '../../games/recall/questions/first';
+import { score } from '../../games/recall/score';
+import { layOf, rectOf, type Lay } from '../../games/recall/stage';
 
 // ---- "Schlaumeier"
 export interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; ends?: [string, string]; drawn?: object; shape?: string; crops?: object; wider?: string[]; at?: number; colors?: string[] }
@@ -60,3 +67,43 @@ export const TYPED = ['Wwww', 'Mmmm', 'Gggg', 'Oooo', 'Qqqq', 'Dddd', 'Hhhh', 'B
 // ---- "Meisterwerk"
 export const thing = (english: boolean): string => most(english ? Object.values(EN_THINGS).map(String) : THINGS.map((t) => t.text));
 export const snowman = [{ c: 6, b: 0, p: [500, 100, 620, 200, 500, 320, 380, 200, 500, 100] }, { c: 6, b: 0, p: [500, 330, 760, 600, 500, 900, 240, 600, 500, 330] }, { c: 2, b: 1, p: [380, 330, 620, 330, 680, 480] }, { c: 0, b: 1, p: [460, 180] }, { c: 0, b: 1, p: [540, 180] }];
+
+// ---- "Aus dem Kopf"
+interface Sketch { ops: Op[]; points: number; lay: Lay }
+export interface Recalled { name: string; text: string; paints: readonly string[]; paper: Paper | null; solution: { svg: string; at: readonly number[]; fact: string; from: object }; drawn: Sketch[] }
+const file = (path: string): string => readFileSync(join(import.meta.dirname, '../../games/recall', path), 'utf8');
+const round = (x: number, y: number, r: number, n = 28): number[] => Array.from({ length: n + 1 }, (_, i) => [Math.round(x + r * Math.cos((2 * Math.PI * i) / n)), Math.round(y + r * (1 + 0.1 * Math.sin(i)) * Math.sin((2 * Math.PI * i) / n))]).flat();
+/** Eight people and the olympic rings: too few, too many, the wrong order, poured paint. Scored as the server does it. */
+function rings(): Omit<Recalled, 'name' | 'text'> {
+  const sign = FIRST_SIGNS.find((s) => s.id === 'logo-olympia')!, packed = (JSON.parse(file('originals/first.json')) as Record<string, Packed>)[sign.id]!, original = originalOf(sign, packed);
+  const at = [[250, 400], [500, 400], [750, 400], [375, 530], [625, 530]] as const, order = [1, 2, 3, 4, 5];
+  const drawn = Array.from({ length: 8 }, (_, i): Sketch => {
+    const ring = (n: number): Op => ({ c: i === 2 ? order[(n + 2) % 5]! : order[n]!, b: i % 3 ? 1 : 0, p: round(at[n]![0] + 9 * i, at[n]![1] - 14 * i, 118 - 7 * i) });
+    const ops: Op[] = [...order.slice(0, i === 4 ? 3 : 5).map((_x, n) => ring(n)), ...(i === 5 ? [{ c: 4, x: 5, y: 5 }] : []), ...(i === 6 ? order.map((c, n) => ({ c, x: at[n]![0] - 40 + 9 * i, y: at[n]![1] - 14 * i })) : [])];
+    const grid = compared(sign, gridOf(ops)), { points, place } = score(original, grid);
+    return { ops, points, lay: layOf(grid, place) };
+  });
+  return { paints: sign.paints, paper: null, solution: { svg: file(`signs/${sign.id}.svg`), at: rectOf(original.grid), fact: '', from: {} }, drawn };
+}
+/** A flag of this shape, with stripes, a bar and a disc */
+function flag(paper: Paper): Omit<Recalled, 'name' | 'text'> {
+  const [w, h] = [wideOf(paper), highOf(paper)], paints = ['#003082', '#289728', '#ffce00', '#d21034'];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><path fill="#fff" d="M0 0h${w}v${h}H0z"/>${['#003082', '#fff', '#289728', '#ffce00'].map((c, i) => `<path fill="${c}" d="M0 ${(i * h) / 4}h${w}v${h / 4}H0z"/>`).join('')}<path fill="#d21034" d="M${w * 0.42} 0h${w * 0.16}v${h}H${w * 0.42}z"/><circle cx="${w * 0.15}" cy="${h / 8}" r="${h / 11}" fill="#ffce00"/></svg>`;
+  const drawn = Array.from({ length: 8 }, (_, i): Sketch => {
+    const y = (n: number): number => Math.round((n * h) / 4 + 6 * (i % 4) - 9), lines = [1, 2, 3].map((n): Op => ({ c: 2, b: 0, p: [0, y(n), Math.round(w / 2), y(n) + 12, Math.round(w), y(n) - 5] }));
+    const pours: Op[] = [[1, 0.5], [2, 2.5], [3, 3.5]].map(([c, n]) => ({ c: i === 3 ? 4 - c! : c!, x: Math.round(w * 0.3), y: Math.round((n! * h) / 4) }));
+    return { ops: [...lines, ...pours.slice(0, i === 5 ? 1 : 3), ...(i === 6 ? [] : [{ c: 4, b: 1, p: [Math.round(w / 2), 0, Math.round(w / 2) + 10 * (i % 3), Math.round(h)] }])], points: 100 - 13 * i, lay: [1 + i / 200, 1, 3 * i, -2 * i] };
+  });
+  return { paints, paper, solution: { svg, at: [0, 0, w, h], fact: '', from: {} }, drawn };
+}
+/** The longest there may be (games/recall/signs.test.ts), a square paper with all its paints, and flags of every shape there is */
+export const recalled = (english: boolean): Recalled[] => {
+  const fact = long(150, '.', english ? EN : DE), from = { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_306_-_Vorfahrtstraße,_StVO_1970.svg', licence: 'public domain', author: 'Bundesanstalt für Straßenwesen' };
+  const whole = (name: string, text: string, x: Omit<Recalled, 'name' | 'text'>): Recalled => ({ ...x, name, text, solution: { ...x.solution, fact, from } });
+  return [
+    whole('rings', english ? 'The sign “No entry for vehicles of every kind xy”' : 'Das Schild „Verbot für Fahrzeuge aller Art, usw“', rings()),
+    whole('flag', english ? 'The flag of the Central African Republic and Co' : 'Die Flagge der Zentralafrikanischen Republik ABC', flag([3, 2])),
+    whole('wide', english ? 'The flag of Qatar' : 'Die Flagge von Katar', flag([28, 11])),
+    whole('high', english ? 'The flag of Nepal' : 'Die Flagge von Nepal', flag([82, 100])),
+  ].filter((c) => !ONLY.length || ONLY.includes(c.name));
+};
