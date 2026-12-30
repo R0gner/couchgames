@@ -5,6 +5,7 @@ export const words: WordsById<SignWords> = {
   'logo-bmw': { text: 'The BMW logo', fact: 'The BMW badge does not actually show a propeller, its blue and white are the colours of Bavaria.' },
   'logo-toyota': { text: 'The Toyota logo', fact: 'Toyoda became Toyota partly because in Japanese it takes eight strokes to write, and eight is lucky.' },
   'logo-mitsubishi': { text: 'The Mitsubishi logo' },
+  'logo-honda': { text: 'The Honda H' },
   'logo-hyundai': { text: 'The Hyundai logo' },
   'logo-tesla': { text: 'The Tesla logo' },
   'logo-suzuki': { text: 'The Suzuki logo' },

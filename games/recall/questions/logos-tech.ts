@@ -17,6 +17,10 @@ export const LOGOS_TECH: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Mitsubishi_logo.svg', licence: 'public domain' },
   },
   {
+    id: 'logo-honda', kind: 'logo', text: 'Das H von Honda', paints: ['#da251d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Honda.svg', licence: 'public domain' },
+  },
+  {
     id: 'logo-hyundai', kind: 'logo', text: 'Das Logo von Hyundai', paints: ['#002c5f'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Hyundai_Motor_Company_logo.svg', licence: 'public domain' },
   },
