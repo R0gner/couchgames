@@ -2,7 +2,7 @@
 
 `couchgames-sdk/check` plays a game without a clock and without drawing it, looks at what would be seen, and says what is wrong as text: which rule, which thing, which step, and what to do next. It also says where two versions of a game go apart. It is an offer, not a part of the contract.
 
-**On trial:** Morituri is the first game that uses it. Until a second one does, the interface may change with every beta (#73).
+**On trial:** Morituri uses it, in 3D and with a few dozen things, and Rotbox, in 2D and with hundreds. The interface may still change with a beta (#73).
 
 ## What a game gives
 
@@ -41,7 +41,9 @@ export default subject;
 
 - **`picture` has to go the same way as on a screen**, with the blending between two steps. Most faults are there and not in the rules. Take the places where they are drawn, not from the state.
 - **`id`** is the same for the same thing in every picture, `size` is about how large it is across. What counts as a jump comes from it, in whatever unit the game has.
-- `turn` is an angle or a quaternion, `at` has two or three numbers. `screen` (0 to 1) is only for what has to stay in the picture. `around` says how large the arena is if things go out at one side and come in at the other.
+- `turn` is an angle or a quaternion, `at` has two or three numbers. `screen` (0 to 1) is for what has to stay in the picture, and with the limit `outside: Infinity` for what may leave it: beyond the edge nothing is suddenly there or gone. What may leave gives the point of it nearest to the middle of the picture, so that half of it is not gone unseen. `around` says how large the arena is if things go out at one side and come in at the other.
+- A kind that not every set of plays has to show is `rare: true` in `kinds`.
+- **`Math.random()` is held still:** while a play begins, does its steps and makes its pictures, it is replaced by a row that begins with the same number every time, and afterwards the real one is back, also after an error. So sparks and shaking are the same in every run, and the adapter need not do anything for it. Limits have to hold for other rows as well: try many of them once, see below, before the check goes into a test. Time that a game takes from `performance.now()` is not held still.
 - What is drawn by hundreds need not be objects of the engine: any list will do, as long as every thing keeps its id.
 
 ## In a test
@@ -55,7 +57,7 @@ test('nothing looks wrong at any picture rate', async () => {
 }, 60_000);
 ```
 
-That is what stops a merge. `check` plays every recording at 60, 75, 144 and 165 pictures per second, slightly uneven as browsers are.
+That is what stops a merge. `check` plays every recording at 60, 75, 144 and 165 pictures per second, slightly uneven as browsers are. `check(subject, { chance: 7 })` takes another row of chance than the default, `chance: [1, 2, 3]` several one after the other. The same fault in several rows is one finding that names them.
 
 ## The rules
 
@@ -72,7 +74,7 @@ All of them measure time and not pictures, so a fault is the same at every rate.
 | `count` | More than its limit in `counts` | |
 | `unused-exception` | An exception that nothing needs any more | |
 
-**An exception** is for one kind or one `id`, one rule, and one stretch: steps `from` and `to`, or an event `on` with `within` and `before` in seconds. It needs a `reason`, and a limit keeps it from hiding something worse: `most` for place and size, `mostTurn` for degrees, as with `back` and `backTurn`. Set them close to what is really there. With only one of the two the other sort is not covered at all: `mostTurn: 1.5` alone lets no shaking to and fro through. Take events rather than steps: step numbers are others as soon as the rules change. If the game has no event for it, the adapter can make one. A known fault is declared the same way, and the check asks for its exception to be taken out once it is repaired.
+**An exception** is for one kind or one `id`, one rule, and one stretch: steps `from` and `to`, or an event `on` with `within` and `before` in seconds. It needs a `reason`, and a limit keeps it from hiding something worse: `most` for place and size, `mostTurn` for degrees, as with `back` and `backTurn`. Set them close to what is really there. The report says how much each of them has really covered, `up to 3.2`. With only one of the two the other sort is not covered at all: `mostTurn: 1.5` alone lets no shaking to and fro through. Take events rather than steps: step numbers are others as soon as the rules change. If the game has no event for it, the adapter can make one. Something that goes on, somebody who blinks for a second for example, is an event that the adapter says in every step: it covers everything from the first to the last time. A known fault is declared the same way, and the check asks for its exception to be taken out once it is repaired.
 
 **A check that sees nothing is broken, not fine:** no things at all, a kind in `kinds` that never comes, a limit for a count nobody gives, two things with one id.
 
@@ -89,10 +91,11 @@ A game with the `Rules` of `couchgames-sdk/net` gets `step` and `begin` for this
 ```
 couchgames-check dist-check/adapter.js --build "node tools/check.mjs"
 couchgames-check dist-check/adapter.js --build "node tools/check.mjs" --against origin/main
+couchgames-check dist-check/adapter.js --build "node tools/check.mjs" --chances 20
 couchgames-check dist-check/adapter.js --play "a whole round" --rate 144 --thing "tank 3" --at 412
 ```
 
-`--build` makes one JavaScript file out of the adapter, in whatever way the game is built anyway. `--against` takes a branch, a commit or a folder, builds the adapter there as well and says the first difference. Its files lie in `node_modules/.cache` and are gone afterwards. The last line shows one thing picture by picture: every finding says how to call it. `--json` gives data, `--help` the rest.
+`--build` makes one JavaScript file out of the adapter, in whatever way the game is built anyway. `--against` takes a branch, a commit or a folder, builds the adapter there as well and says the first difference. Its files lie in `node_modules/.cache` and are gone afterwards. `--chances 20` looks at every play with the rows of chance 1 to 20, `--chance 7` only with that one. The last line shows one thing picture by picture: every finding says how to call it. `--json` gives data, `--help` the rest.
 
 Exit code 0: nothing found, 1: something found, 2: the check itself is broken.
 
@@ -103,4 +106,4 @@ back-and-forth: head 1 goes back and forth in y by 0.00395, 0.0025 is fine. "eig
 
 ## What it cannot see
 
-Faults of a graphics driver, shaders, and whether something is beautiful. A few browser tests with a real picture stay.
+Faults of a graphics driver, shaders, and whether something is beautiful. A place that is wrong for a single step and right again in the next one is mostly not found: it is no jump, because nothing stays there, and no going back and forth, because it happens once. A few browser tests with a real picture stay.

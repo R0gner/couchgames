@@ -1,5 +1,6 @@
 /** What was found, for people and for agents: which rule, which thing, when, and what to do next */
 import type { Finding, Report } from './check';
+import { CHANCE } from './chance';
 import type { Rule, Subject } from './game';
 import { pictures } from './check';
 import type { Difference } from './play';
@@ -24,22 +25,27 @@ const SAYS: Readonly<Record<Rule, (f: Finding) => string>> = {
   'unused-exception': (f) => `was never needed. Its reason was: ${f.what}`,
 };
 const unit = (f: Finding): string => (f.unit ? `${f.unit.startsWith('%') ? '' : ' '}${f.unit}` : ''), WITHOUT = new Set<Rule>(['no-number', 'unused-exception']);
+/** Only worth a word if it is not the usual row */
+const rowsOf = (chances: readonly number[]): string => (chances.length === 1 && chances[0] === CHANCE ? '' : `, with chance ${chances.slice(0, 5).join(', ')}${chances.length > 5 ? ` and ${chances.length - 5} more` : ''}`);
 export function line(f: Finding, step: number): string {
   if (f.rule === 'unused-exception') return `${f.rule}: ${f.thing} ${SAYS[f.rule](f)}`;
   const when = f.until > f.step ? `steps ${f.step} to ${f.until}` : `step ${f.step}`;
-  return `${f.rule}: ${f.thing} ${SAYS[f.rule](f)}${WITHOUT.has(f.rule) ? '' : `${unit(f)}, ${num(f.limit)} is fine`}. "${f.play}", ${when} (${((f.step * step) / 1000).toFixed(2)} s), at ${f.rates.join(', ')} pictures per second`;
+  return `${f.rule}: ${f.thing} ${SAYS[f.rule](f)}${WITHOUT.has(f.rule) ? '' : `${unit(f)}${f.worst > f.found ? ` and up to ${num(f.worst)}` : ''}, ${num(f.limit)} is fine`}. "${f.play}", ${when} (${((f.step * step) / 1000).toFixed(2)} s), at ${f.rates.join(', ')} pictures per second${rowsOf(f.chances)}`;
 }
+/** Whatever is suddenly there is always there with nearly everything */
+const MEASURED = new Set<Rule>(['back-and-forth', 'jump', 'outside', 'count']);
+const upTo = ({ most, mostTurn }: Report['excepted'][number]): string => { const all = [...(most === undefined ? [] : [num(most)]), ...(mostTurn === undefined ? [] : [`${num(mostTurn)} degrees`])]; return all.length ? `, up to ${all.join(' and ')}` : ''; };
 /** Empty findings: one line that says what was looked at. Otherwise the findings by rule, each rule with what to do next. */
 export function textOf(report: Report, { step }: Pick<Subject, 'step'>, most = 10): string {
   const { findings, checked, excepted } = report, rules = [...new Set(findings.map((f) => f.rule))];
-  const looked = `${checked.things} things in ${checked.pictures} pictures, ${checked.plays} ${checked.plays === 1 ? 'play' : 'plays'} at ${checked.rates.join(', ')} pictures per second. The most there was: ${Object.entries(report.most).map(([k, n]) => `${k} ${num(n)}`).join(', ')}`;
-  const known = excepted.map((e) => `  declared: ${e.rule} of ${e.thing}, ${e.times} times: ${e.reason}`);
+  const looked = `${checked.things} things in ${checked.pictures} pictures, ${checked.plays} ${checked.plays === 1 ? 'play' : 'plays'} at ${checked.rates.join(', ')} pictures per second${rowsOf(checked.chances)}. The most there was: ${Object.entries(report.most).map(([k, n]) => `${k} ${num(n)}`).join(', ')}`;
+  const known = excepted.map((e) => `  declared: ${e.rule} of ${e.thing}, ${e.times} times${MEASURED.has(e.rule) ? upTo(e) : ''}: ${e.reason}`);
   const found = rules.flatMap((rule) => {
     const all = findings.filter((f) => f.rule === rule);
     return [...all.slice(0, most).map((f) => line(f, step)), ...(all.length > most ? [`  and ${all.length - most} more`] : []), `  Next: ${NEXT[rule]}`];
   });
   const first = findings.find((f) => f.play && f.kind !== f.thing);
-  if (first) found.push(`  To see it in numbers: --play "${first.play}" --rate ${first.rates[0]} --thing "${first.thing}" --at ${first.step}`);
+  if (first) found.push(`  To see it in numbers: --play "${first.play}" --rate ${first.rates[0]}${first.chances[0] === CHANCE ? '' : ` --chance ${first.chances[0]}`} --thing "${first.thing}" --at ${first.step}`);
   return [...found, `${report.game}: ${findings.length ? `${findings.length} found` : 'nothing found'} in ${looked}`, ...known].join('\n');
 }
 export function textOfDifference(play: string, d: Difference | null, steps: number, before: string, after: string): string {
@@ -50,10 +56,10 @@ export function textOfDifference(play: string, d: Difference | null, steps: numb
 }
 
 /** One thing around one step, picture by picture: to see what a finding means */
-export async function trace<I>(subject: Subject<I>, { play, rate, thing, at, around = 12 }: { play: string; rate: number; thing: string; at: number; around?: number }): Promise<string> {
+export async function trace<I>(subject: Subject<I>, { play, rate, thing, at, around = 12, chance }: { play: string; rate: number; thing: string; at: number; around?: number; chance?: number }): Promise<string> {
   const rows: string[] = [];
   let last: readonly number[] | null = null;
-  for await (const { time, step, moment } of pictures(subject, play, rate)) {
+  for await (const { time, step, moment } of pictures(subject, play, rate, chance)) {
     if (step > at + around) break;
     const t = moment.things.find((o) => o.id === thing), was = last;
     last = t?.at ?? null;

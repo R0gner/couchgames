@@ -66,6 +66,7 @@ class Track {
   seen = 0;                                         // the picture in which it was there last
   gone = -1;                                        // since when it is not there
   outside = -1;
+  away = false;                                     // out of the picture just now, whether it may be there or not
   cell = 0;                                         // time of the last place in it
   quiet = 0;                                        // so many places after a jump none is looked for
   first = { opacity: 1, size: 1 };
@@ -146,7 +147,8 @@ export class Watch {
 
   private thing(t: Thing, time: number, around: Moment['around']): void {
     this.looked++;
-    const old = this.tracks.get(t.id), track = old && old.kind === t.kind ? old : new Track(t.kind, time, time, this.fresh), { now } = track, limits = this.limits[t.kind] ?? {}, opacity = t.opacity ?? 1, before = now[OPACITY]!;
+    const old = this.tracks.get(t.id), track = old && old.kind === t.kind ? old : new Track(t.kind, time, time, this.fresh), { now } = track, limits = this.limits[t.kind] ?? {}, opacity = t.opacity ?? 1, before = now[OPACITY]!, wasAway = track.away;
+    track.away = isOut(t, 0) > 0;
     if (track !== old) {
       this.tracks.set(t.id, track);
       for (let i = 0; i < 3; i++) now[i] = t.at[i] ?? 0;
@@ -162,12 +164,14 @@ export class Watch {
     track.seen = this.picture;
     if (track !== old) {
       track.first = { opacity, size: t.size };
+      // Nobody sees what happens beyond the edge: whoever comes in from there is not suddenly there
+      if (track.away) track.told = true;
       for (let i = 0; i < ALL; i++) track.swings.push(new Swing(now[i]!));
       track.land(time);
     } else if (track.gone >= 0) {
       const away = time - track.gone;
       // Light that goes down to nothing and comes back softly is no flicker
-      if (Math.min(before, opacity) > AT_ONCE) this.tell(track, { rule: 'flicker', thing: t.id, what: 'was away', from: track.gone, until: time, found: away * 1000, limit: GONE * 1000, unit: 'ms' });
+      if (Math.min(before, opacity) > AT_ONCE && !wasAway && !track.away) this.tell(track, { rule: 'flicker', thing: t.id, what: 'was away', from: track.gone, until: time, found: away * 1000, limit: GONE * 1000, unit: 'ms' });
       track.gone = -1;
       track.land(time);
     } else track.fill(time, () => this.jumps(t, track, limits));
@@ -240,7 +244,7 @@ export class Watch {
     if (time - track.gone <= GONE) return;
     this.tracks.delete(id);
     if (!track.told) this.came(id, track);
-    if (track.outside >= 0) return;
+    if (track.outside >= 0 || track.away) return;
     const { now, row } = track, there = now[OPACITY]! * Math.min(1, now[SIZE]! / (row[0]?.[SIZE] ?? now[SIZE]!));
     if (there > AT_ONCE) this.tell(track, { rule: 'suddenly-gone', thing: id, what: 'opacity and size', from: track.gone, until: track.gone, found: there * 100, limit: AT_ONCE * 100, unit: '%' });
   }

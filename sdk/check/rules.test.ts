@@ -1,5 +1,6 @@
 /** Every rule finds its fault at every picture rate, and leaves alone what only looks similar */
 import { expect, test } from 'vitest';
+import { pictures } from './check';
 import { check, RATES, textOf, type Exception, type Moment, type Report, type Subject, type Thing } from './index';
 
 const STEP = 1 / 60;
@@ -78,6 +79,17 @@ test.each(Object.entries(FINE))('%s is fine', async (_, [look, more, moment]) =>
   expect(report.checked.things).toBeGreaterThan(400);
 });
 
+test('beyond the edge of the picture nothing is suddenly there or gone, in it everything is', async () => {
+  const walks = (from: number, to: number): Look => (t) => { const x = 1.3 - t * 0.5; return x < from && x > to ? { at: [x * 1000, 0], size: 20, screen: [x, 0.5] } : null; }, may = { kinds: { ball: { outside: Infinity } } };
+  expect(found(await check(subjectOf(walks(1.1, 0.5), may)))).toEqual(['suddenly-gone b']);
+  expect(found(await check(subjectOf(walks(0.9, 0.5), may)))).toEqual(['suddenly-there b', 'suddenly-gone b']);
+  expect(found(await check(subjectOf((t) => { const x = 0.5 - t * 0.5; return x > -0.1 ? { at: [x * 1000, 0], size: 20, screen: [x, 0.5] } : null; }, may)))).toEqual([]);
+  // Left out for a moment: only seen where it can be seen
+  const blinks = (x: number): Look => (t) => (t > 1 && t < 1.05 ? null : { screen: [x, 0.5] });
+  expect(found(await check(subjectOf(blinks(1.05), may)))).toEqual([]);
+  expect(found(await check(subjectOf(blinks(0.95), may)))).toEqual(['flicker b']);
+});
+
 test('counts have limits, and a fault goes on until it ends', async () => {
   const shots = (t: number): Partial<Moment> => ({ counts: { calls: t > 1 && t < 1.5 ? 90 : 10 } });
   const { findings: [f, ...rest], most } = await check(subjectOf(() => ({}), { counts: { calls: 50, things: 2 } }, shots));
@@ -93,11 +105,14 @@ test('an exception covers one thing or kind, one rule and one stretch, and nothi
   for (const e of [{ ...RULE, kind: 'ball', from: 55, to: 65 }, { ...RULE, id: 'b', from: 55, to: 65, play: 'one', most: 3.1 }, { ...RULE, kind: 'ball', on: 'thrown' }] as Exception[]) {
     const report = await withOne(e, [{ name: 'thrown', of: ['b'] }]);
     expect(found(report)).toEqual([]);
-    expect(report.excepted).toEqual([{ reason: RULE.reason, rule: 'jump', thing: 'kind' in e ? 'ball' : 'b', times: 4 }]);
+    expect(report.excepted).toEqual([{ reason: RULE.reason, rule: 'jump', thing: 'kind' in e ? 'ball' : 'b', times: 4, most: expect.closeTo(3, 5) }]);
   }
   // An event that comes only after it, for as long as the exception says
   const later = (before?: number) => check(subjectOf(jumping, { exceptions: [{ ...RULE, kind: 'ball', on: 'lands', before }] }, (t) => (t >= 1.1 && t < 1.12 ? { events: [{ name: 'lands' }] } : {})));
   expect([found(await later(0.2)), found(await later()).length]).toEqual([[], 2]);
+  // One that is said again and again goes on: this ball blinks for a second, and no single event is that long
+  const blinking = (until: number, on: string) => check(subjectOf((t) => ({ opacity: t > 0.5 && t < 1.5 && (t * 8) % 1 < 0.5 ? 0.4 : 1 }), { exceptions: [{ rule: 'flicker', kind: 'ball', on, reason: 'it was hit' }] }, (t) => ({ events: t > 0.5 && t < until ? [{ name: 'is spared', of: ['b'] }] : [] })));
+  expect([found(await blinking(1.5, 'is spared')), found(await blinking(0.6, 'is spared')).length]).toEqual([[], 2]);
   const others: [Exception, Moment['events']?][] = [
     [{ ...RULE, kind: 'floor', from: 55, to: 65 }], [{ ...RULE, kind: 'ball', from: 0, to: 40 }], [{ ...RULE, kind: 'ball', from: 55, to: 65, most: 1 }], [{ ...RULE, rule: 'flicker', kind: 'ball', from: 0, to: 120 }],
     [{ ...RULE, kind: 'ball', on: 'thrown' }], [{ ...RULE, kind: 'ball', on: 'thrown' }, [{ name: 'thrown', of: ['floor'] }]],
@@ -155,6 +170,7 @@ test('what cannot say anything is broken, not fine', async () => {
   await expect(check(none)).rejects.toThrow(/Not a single thing/);
   await expect(check(twice)).rejects.toThrow(/id of its own/);
   await expect(check(subjectOf(() => null))).rejects.toThrow(/No ball was seen/);
+  expect(found(await check(subjectOf(() => null, { kinds: { ball: { rare: true }, floor: {} } })))).toEqual([]);
   await expect(check(subjectOf(() => ({}), { plays: {} }))).rejects.toThrow(/no plays/);
   await expect(check(subjectOf(() => ({}), { counts: { triangles: 5 } }))).rejects.toThrow(/triangles/);
   await expect(check(subjectOf(() => ({}), { exceptions: [{ rule: 'jump', kind: 'ball', from: 0, to: 1, reason: ' ' }] }))).rejects.toThrow(/no reason/);
@@ -166,6 +182,63 @@ test('hundreds of things take no time worth mentioning, and the same play gives 
   const a = await check(many, { rates: [60] }), b = await check(many, { rates: [60] });
   expect(a.checked.things).toBeGreaterThan(300_000);
   expect(b).toEqual(a);
+});
+
+/** Breathes with chance and is thrown off by it: how often and how far is something else with every row */
+const byChance = (more: Partial<Subject> = {}): Subject => ({
+  ...subjectOf(() => ({})), ...more,
+  async begin() {
+    const some = Math.random(), phase = Math.random(), wide = some < 0.5 ? 0 : 0.03 * some;
+    await new Promise((done) => setTimeout(done, 1));
+    const late = Math.random();
+    let t = 0;
+    return { step() {}, state: () => ({}), picture: (s: number): Moment => { t += s; return { things: [{ id: 'b', kind: 'ball', at: [wide * Math.sin((t * 18 + phase + late) * 2 * Math.PI) + 0.0001 * Math.random(), 0], size: 1 }] }; } };
+  },
+});
+test('chance is held still: the same row finds the same, another one something else, and the real one is back afterwards', async () => {
+  const own = Math.random, a = await check(byChance()), b = await check(byChance());
+  expect(a.findings.length).toBeGreaterThan(0);
+  expect(b).toEqual(a);
+  expect(Math.random).toBe(own);
+  expect((await check(byChance(), { chance: 2 })).findings[0]!.found).not.toBe(a.findings[0]!.found);
+  // At the same time, and whoever comes in between has the real one
+  const both = [check(byChance()), check(byChance(), { chance: 2 }), check(byChance())];
+  const [c, , d] = await Promise.all(both);
+  expect([c, d]).toEqual([a, a]);
+  expect(Math.random).toBe(own);
+  for await (const _ of pictures(byChance(), 'one', 60)) expect(Math.random).toBe(own);
+});
+test('the real chance is back also after an error, and if a game puts in one of its own', async () => {
+  const own = Math.random, toy = byChance(), wrong = (): never => { throw new Error('broken game'); };
+  const own2 = (): number => 0.5;
+  const games: Partial<Subject>[] = [
+    { begin: wrong }, { begin: async () => wrong() }, { begin: async (start) => ({ ...(await toy.begin(start)), picture: wrong }) }, { begin: async (start) => ({ ...(await toy.begin(start)), end: wrong }) },
+  ];
+  for (const game of games) {
+    await expect(check({ ...toy, ...game })).rejects.toThrow(/broken game/);
+    expect(Math.random).toBe(own);
+  }
+  // As Morituri did before the check could do it: one of its own from its beginning to its end
+  await check({ ...toy, async begin(start) { const before = Math.random; Math.random = own2; const play = await toy.begin(start); return { ...play, end() { Math.random = before; } }; } });
+  expect(Math.random).toBe(own);
+  // One that has failed does not hold up the next
+  expect(await check(toy)).toEqual(await check(toy));
+});
+test('many rows in one go: one finding that says with which of them, and the most there was', async () => {
+  const chance = Array.from({ length: 12 }, (_, i) => i + 1), subject = byChance(), report = await check(subject, { chance }), [f, ...rest] = report.findings;
+  expect(rest).toEqual([]);
+  expect(report.checked.chances).toEqual(chance);
+  expect(f!.chances.length).toBeGreaterThan(1);
+  expect(f!.chances.length).toBeLessThan(12);
+  expect(f!.worst).toBeGreaterThan(f!.found);
+  expect(textOf(report, subject)).toMatch(/, with chance \d+, .* and \d+ more\n/);
+  // A limit for the first row alone does not hold for all of them. What was covered says how much there was.
+  const known = (most: number): Subject => ({ ...subject, exceptions: [{ rule: 'back-and-forth', kind: 'ball', from: 0, to: 120, most, reason: 'known' }] }), held = await check(known(f!.worst), { chance });
+  expect(held.findings).toEqual([]);
+  expect(held.excepted[0]!.most).toBe(f!.worst);
+  expect((await check(known(f!.worst * 0.9), { chance })).findings.map((o) => o.rule)).toEqual(['back-and-forth']);
+  await expect(check(subject, { chance: [] })).rejects.toThrow(/Chance/);
+  await expect(check(subject, { chance: 1.5 })).rejects.toThrow(/Chance/);
 });
 
 test('what is recorded counts from the same step on at every rate, also if a picture has two steps', async () => {
