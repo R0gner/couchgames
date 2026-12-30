@@ -1,6 +1,6 @@
 # Couchgames
 
-A collection of games for people who sit in one room: the picture is on the TV, everybody plays with their own phone. No app, no account, one code for the whole evening.
+A collection of games for people who sit in one room: the picture is on the TV, everybody plays with their own phone. No app, no account needed, one code for the whole evening.
 
 - **Site:** https://couchgames.maxkroner.de
 - **One session, many games:** the group belongs to the session, not to the game. Whoever has joined once plays the next game with the same code.

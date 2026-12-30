@@ -35,18 +35,18 @@ const others = (): Plugin => ({
   transform(code, id) { return more && /\/lobby\/(list|client\/state)\.ts$/.test(id) ? code.replace(/'\.\.?\/others\//g, `'./${relative(dirname(id), more)}/`) : null; },
 });
 
-const proxy = { '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
+const proxy = { '/account': { target: `http://127.0.0.1:${process.env.COUCH_ACCOUNTS_PORT ?? 8092}` }, '/ws': { target: `ws://127.0.0.1:${process.env.COUCH_SERVER_PORT ?? 8090}`, ws: true } };
 
 export default defineConfig(({ isSsrBuild }) => ({
   define: { __BUILD__: JSON.stringify(build), ...(isSsrBuild ? { __RULES__: JSON.stringify(fingerprints(import.meta.dirname)) } : {}) },
   plugins: [versionFile(), descriptions(), others()],
   server: { proxy },
   preview: { proxy },
-  // The server becomes one single file without node_modules
+  // The server becomes one single file without node_modules. Of the two processes in it (server/index.ts) only the one that is wanted begins.
   ssr: { noExternal: true },
   build: isSsrBuild
-    ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs' } } }
+    ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs', codeSplitting: false } } }
     // Old phones and televisions. The names of pictures would give answers away, so files are only called by their hash.
     // The f: a hash may begin with a dash, which the home server refuses.
-    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html', 'library.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
+    : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'signin.html', 'privacy.html', 'trial.html', 'library.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
 }));
