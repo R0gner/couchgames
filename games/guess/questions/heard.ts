@@ -51,14 +51,14 @@ export const heard: CountryQuestion[] = [
   // Olmstead Luca, died 1869
   {
     kind: 'country', id: 'anthem-lr', show: 'anthem', country: 'LR', name: 'Liberia', text: ANTHEM,
-    fact: 'Die Musik schrieb ein Pianist aus den USA. Er war dort mit seiner Familie bekannt und zog um 1860 hierher.',
+    fact: 'Die Melodie schrieb ein Pianist aus den USA. Als Wunderkind war er dort mit seiner Familie aufgetreten: Alle sangen und spielten.',
     colors: ['blue', 'red', 'white'], source: wiki('Olmstead_Luca'), sound: navy('anthem-lr.mp3', 14.2, 'Liberia National Anthem.ogg'),
   },
   // Ferdinand Samuel Laur, died 1854
   {
     kind: 'country', id: 'anthem-ls', show: 'anthem', country: 'LS', name: 'Lesotho', text: ANTHEM,
-    fact: 'Die Melodie stammt aus der Schweiz. Dort stand sie 1820 in einem Liederbuch und hieß „Freiheit“.',
-    colors: ['black', 'blue', 'green', 'white'], source: wiki('Lesotho_Fatse_La_Bontata_Rona'), sound: navy('anthem-ls.mp3', 9.9, 'National anthem of Lesotho, performed by the U.S. Navy Band.ogg'),
+    fact: 'Die Melodie schrieb ein Musiklehrer in Basel. Dort sangen sie Studenten beim Wein, lange bevor sie nach Afrika kam.',
+    colors: ['black', 'blue', 'green', 'white'], source: 'https://www.unibas.ch/de/Aktuell/News/Uni-Research/Lesothos-Nationalhymne-wurde-in-Basel-komponiert.html', sound: navy('anthem-ls.mp3', 9.9, 'National anthem of Lesotho, performed by the U.S. Navy Band.ogg'),
   },
   // Julián Felipe, died 1944
   {
@@ -69,20 +69,20 @@ export const heard: CountryQuestion[] = [
   // An old popular tune, the anthem of Perak since 1901, often said to be by Pierre-Jean de Béranger, died 1857
   {
     kind: 'country', id: 'anthem-my', show: 'anthem', country: 'MY', name: 'Malaysia', text: ANTHEM,
-    fact: 'Dieselbe Melodie war auch ein Schlager über den Mond. In den 1930er-Jahren spielte ihn ein britisches Tanzorchester.',
-    colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Negaraku'), sound: navy('anthem-my.mp3', 15.1, 'Negaraku instrumental.ogg'),
+    fact: 'Dieselbe Melodie war auch ein Schlager über den Mond. 1947 spielte ihn sogar ein britisches Tanzorchester.',
+    colors: ['blue', 'red', 'white', 'yellow'], source: 'https://biblioasia.nlb.gov.sg/all-sections/vol-21-issue-3-oct-dec-2025-majulah-singapura-and-other-love-songs/', sound: navy('anthem-my.mp3', 15.1, 'Negaraku instrumental.ogg'),
   },
   // Blas Parera, died 1840, arranged by Juan Pedro Esnaola, died 1878
   {
     kind: 'country', id: 'anthem-ar', show: 'anthem', country: 'AR', name: 'Argentinien', text: ANTHEM,
-    fact: 'Der Komponist kam aus Spanien. Eigentlich wollte er nicht: Der Text war gegen sein eigenes Land.',
-    colors: ['lightblue', 'white', 'yellow'], source: anthems('ar'), sound: navy('anthem-ar.mp3', 13.0, 'Himno Nacional Argentino instrumental.ogg'),
+    fact: 'Früher dauerte sie rund zwanzig Minuten. Im Jahr 1900 strich der Präsident alles, was Spanien beleidigen konnte.',
+    colors: ['lightblue', 'white', 'yellow'], source: 'https://www.lanacion.com.ar/opinion/todo-lo-que-usted-queria-saber-sobre-el-himno-nacional-y-no-se-atrevia-a-preguntar-nid1567698/', sound: navy('anthem-ar.mp3', 13.0, 'Himno Nacional Argentino instrumental.ogg'),
   },
   // Ramón Carnicer, died 1855
   {
     kind: 'country', id: 'anthem-cl', show: 'anthem', country: 'CL', name: 'Chile', text: ANTHEM,
-    fact: 'Der Komponist war Spanier. Er dirigierte in Barcelona italienische Opern, und so klingt auch diese Hymne.',
-    colors: ['blue', 'red', 'white'], source: wiki('Ramón_Carnicer'), sound: navy('anthem-cl.mp3', 12.7, 'United States Navy Band - National Anthem of Chile.ogg'),
+    fact: 'Ausgerechnet ein Spanier schrieb sie, kurz nach der Befreiung von Spanien. Sonst dirigierte er italienische Opern.',
+    colors: ['blue', 'red', 'white'], source: 'https://www.biografiasyvidas.com/biografia/c/carnicer.htm', sound: navy('anthem-cl.mp3', 12.7, 'United States Navy Band - National Anthem of Chile.ogg'),
   },
   // Francisco José Debali, died 1859
   {
@@ -93,8 +93,8 @@ export const heard: CountryQuestion[] = [
   // José Bernardo Alzedo, died 1878, arranged by Claudio Rebagliati, died 1909
   {
     kind: 'country', id: 'anthem-pe', show: 'anthem', country: 'PE', name: 'Peru', text: ANTHEM,
-    fact: 'Bei einem Wettbewerb wurden 1821 sieben Stücke gespielt. Nach dem letzten stand der General auf: Das ist sie!',
-    colors: ['red', 'white'], source: wiki('National_Anthem_of_Peru'), sound: navy('anthem-pe.mp3', 9.5, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
+    fact: 'Lange sang man hier eine Strophe über Ketten und Sklaverei. Seit 2009 nimmt man lieber die letzte, über die Fahne auf den Anden.',
+    colors: ['red', 'white'], source: 'https://elcomercio.pe/opinion/colaboradores/letra-himno-rafael-rey-182888-noticia/', sound: navy('anthem-pe.mp3', 9.5, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
   },
   // Calixa Lavallée, died 1891
   {
@@ -105,7 +105,7 @@ export const heard: CountryQuestion[] = [
   // Carlos Hartling, died 1920
   {
     kind: 'country', id: 'anthem-hn', show: 'anthem', country: 'HN', name: 'Honduras', text: ANTHEM,
-    fact: 'Ein Thüringer hat sie komponiert: Carlos Hartling aus Schlotheim. Er kam 1896 als Musiklehrer ins Land.',
+    fact: 'Ein Thüringer hat sie komponiert: Carl Härtling aus Schlotheim. Er kam 1896 als Musiklehrer und nannte sich hier Carlos.',
     colors: ['blue', 'white'], source: wiki('Carlos_Hartling'), sound: navy('anthem-hn.mp3', 14.8, 'Honduras National Anthem.ogg'),
   },
   // John Joseph Woods, died 1934
@@ -123,7 +123,7 @@ export const heard: CountryQuestion[] = [
   // Anton Pann, died 1854
   {
     kind: 'country', id: 'anthem-ro', show: 'anthem', country: 'RO', name: 'Rumänien', text: ANTHEM,
-    fact: 'Ein Dichter suchte 1848 eine Melodie und ließ sich mehrere vorsingen. Er nahm die von einem gefühlvollen Lied.',
+    fact: 'Unter den Kommunisten war das Lied verpönt. 1989 sangen es die Menschen bei der Revolution, einen Monat später war es die Hymne.',
     colors: ['blue', 'red', 'yellow'], source: wiki('Deșteaptă-te,_române!'), sound: navy('anthem-ro.mp3', 13.3, 'Desteapta-te, romane!.ogg'),
   },
   // Rikard Nordraak, died 1866
@@ -141,7 +141,7 @@ export const heard: CountryQuestion[] = [
   // François van Campenhout, died 1848
   {
     kind: 'country', id: 'anthem-be', show: 'anthem', country: 'BE', name: 'Belgien', text: ANTHEM,
-    fact: 'Der Komponist war lange Tenor an der Oper, auch in Paris und Amsterdam. Die Hymne schrieb er 1830.',
+    fact: '1830 begann nach einem Abend in der Oper die Revolution, aus der das Land entstand. Der Komponist war selbst Opernsänger gewesen.',
     colors: ['black', 'red', 'yellow'], source: wiki('François_van_Campenhout'), sound: navy('anthem-be.mp3', 13.4, 'La Brabançonne.oga'),
   },
   // Ciprian Porumbescu, died 1883
@@ -153,16 +153,16 @@ export const heard: CountryQuestion[] = [
   // Johann Holzer, died 1818, or Paul Wranitzky, died 1808. Long said to be by Mozart
   {
     kind: 'country', id: 'anthem-at', show: 'anthem', country: 'AT', name: 'Österreich', text: ANTHEM,
-    fact: 'Lange dachte man, sie sei von Mozart. Heute nennt man meist Johann Holzer oder Paul Wranitzky.',
+    fact: 'Lange dachte man, sie sei von Mozart. Mit diesem Lied beendeten Freimaurer in Wien ihre Treffen, alle Hand in Hand.',
     colors: ['red', 'white'], source: wiki('Land_der_Berge,_Land_am_Strome'), sound: navy('anthem-at.mp3', 11.5, 'Land der Berge Land am Strome instrumental.ogg'),
   },
   // Hans Ernst Krøyer, died 1879
   {
     kind: 'country', id: 'anthem-dk', show: 'anthem', country: 'DK', name: 'Dänemark', text: ANTHEM,
-    fact: 'Es gibt noch eine zweite Hymne, die des Königs. Zwei offizielle hat sonst nur Neuseeland.',
-    colors: ['red', 'white'], source: wiki('Der_er_et_yndigt_land'), sound: navy('anthem-dk.mp3', 12.2, 'United States Navy Band - Der er et yndigt land.ogg'),
+    fact: '1819 gab es einen Wettbewerb um eine neue Hymne. Das Lied, das gewann, kennt kaum noch jemand. Berühmt wurde dieses hier.',
+    colors: ['red', 'white'], source: 'https://ernie.uva.nl/viewer.p/21/56/object/122-160172', sound: navy('anthem-dk.mp3', 12.2, 'United States Navy Band - Der er et yndigt land.ogg'),
   },
-  // John Stafford Smith, died 1836, in the version of Walter Damrosch, died 1950, and John Philip Sousa, died 1932
+  // John Stafford Smith, died 1836. The standard version of 1917 was made for the US government, by Walter Damrosch, died 1950, John Philip Sousa, died 1932, and others
   {
     kind: 'country', id: 'anthem-us', show: 'anthem', country: 'US', name: 'USA', text: ANTHEM,
     fact: 'Die Melodie kommt aus London. Dort war sie das Lied eines Klubs von Herren, die in ihrer Freizeit Musik machten.',
@@ -176,14 +176,14 @@ export const heard: CountryQuestion[] = [
   },
   // Composer unknown, printed in 1745
   {
-    kind: 'country', id: 'anthem-gb', show: 'anthem', country: 'GB', name: 'Großbritannien', text: ANTHEM,
-    fact: 'Liechtenstein hat dieselbe Melodie. Wer sie sich ausgedacht hat, weiß bis heute niemand.',
+    kind: 'country', id: 'anthem-gb', show: 'anthem', country: 'GB', also: ['LI', 'NZ'], name: 'Großbritannien', text: ANTHEM,
+    fact: 'Auch Liechtenstein und Neuseeland haben diese Melodie, darum sind alle drei richtig. Wer sie erfunden hat, weiß niemand.',
     colors: ['blue', 'red', 'white'], source: wiki('God_Save_the_King'), sound: navy('anthem-gb.mp3', 12.6, 'U.S. Navy Band - God Save the King.oga'),
   },
   // Fredrik Pacius, died 1891
   {
-    kind: 'country', id: 'anthem-fi', show: 'anthem', country: 'FI', name: 'Finnland', text: ANTHEM,
-    fact: 'Estland hat dieselbe Melodie. Komponiert hat sie Fredrik Pacius, ein Deutscher, der hierher ausgewandert war.',
+    kind: 'country', id: 'anthem-fi', show: 'anthem', country: 'FI', also: ['EE'], name: 'Finnland', text: ANTHEM,
+    fact: 'Estland hat dieselbe Melodie, darum ist beides richtig. Sie ist von Fredrik Pacius, einem Hamburger, der hierher auswanderte.',
     colors: ['blue', 'white'], source: wiki('Maamme'), sound: navy('anthem-fi.mp3', 8.9, 'United States Navy Band - Maamme.ogg'),
   },
   // Alexander Alexandrov, died 1946. The state itself published this recording of its version for orchestra under this licence
@@ -194,7 +194,7 @@ export const heard: CountryQuestion[] = [
     sound: { file: 'anthem-ru.mp3', seconds: 13.4, author: 'Presidential Orchestra of Russia', license: 'CC BY 4.0', origin: commons('Russian Anthem Instrumental.ogg') },
   },
   // Ahn Eak-tai died only in 1965, but his family gave the rights to the state in 2005. The page of the Korea Copyright Commission
-  // says that everybody may use this recording freely and without worrying about copyright, as CC BY with its source
+  // says that everybody may use this recording freely and without worrying about copyright, as CC BY with its source. It names no version of the license
   {
     kind: 'country', id: 'anthem-kr', show: 'anthem', country: 'KR', name: 'Südkorea', text: ANTHEM,
     fact: 'Früher sang man den Text zu einer Melodie aus Schottland: „Auld Lang Syne“, das Lied zum Abschied.',
@@ -211,15 +211,15 @@ export const heard: CountryQuestion[] = [
   // A folk tune, words by Richard Dybeck, died 1877. The arranger is alive and published his version under this licence himself
   {
     kind: 'country', id: 'anthem-se', show: 'anthem', country: 'SE', name: 'Schweden', text: ANTHEM,
-    fact: 'Im Jahr 2000 sollte sie offiziell die Hymne werden. Das Parlament sagte Nein: Das sei sie doch schon lange.',
-    colors: ['blue', 'yellow'], source: wiki('Du_gamla,_du_fria'),
+    fact: 'Abgeordnete wollten sie mehrmals offiziell zur Hymne machen. Das Parlament fand jedes Mal: Das ist nicht nötig.',
+    colors: ['blue', 'yellow'], source: 'https://data.riksdagen.se/dokument/GO01KU15.html',
     sound: { file: 'anthem-se.mp3', seconds: 9.3, author: 'Harmonica choir, Sofie Sigrinn, arranged by Anders Ewaldz', license: 'CC BY-SA 4.0', origin: commons('Du gamla du fria.mp3') },
   },
   // Patrick Heeney, died 1911, and Peadar Kearney, died 1942
   {
     kind: 'country', id: 'anthem-ie', show: 'anthem', country: 'IE', name: 'Irland', text: ANTHEM,
-    fact: 'Der Komponist spielte sie zuerst auf einer Ziehharmonika. Der Text war englisch, heute singt man ihn meist auf Irisch.',
-    colors: ['green', 'orange', 'white'], source: wiki('Amhrán_na_bhFiann'), sound: navy('anthem-ie.mp3', 9.5, 'United States Navy Band - Amhrán na bhFiann.ogg'),
+    fact: 'Der Dichter bekam jahrelang kein Geld dafür. Als er den Theatern in Dublin mit einer Klage drohte, kaufte der Staat das Lied.',
+    colors: ['green', 'orange', 'white'], source: 'https://www.historyireland.com/the-story-of-the-national-anthem/', sound: navy('anthem-ie.mp3', 9.5, 'United States Navy Band - Amhrán na bhFiann.ogg'),
   },
   // An Italian tune from around 1600, in the version of Samuel Cohen, died 1940
   {
