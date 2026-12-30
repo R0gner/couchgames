@@ -79,7 +79,7 @@ test('it gets wider and wider, and an answer is worth less and less, but what wa
   expect(Math.abs(sent - now)).toBeLessThan(8);
   await page.getByRole('button', { name: 'Ändern' }).tap();
   await page.locator('.choices button').first().tap();
-  await expect(page.getByText(`${sent} Punkte`)).toBeVisible();
+  await expect(page.getByText(`Wenn es stimmt: ${sent} Punkte`)).toBeVisible();
   await expect(page.locator('.tiles .right')).toBeVisible({ timeout: 20_000 });
   expect(problems).toEqual([]);
 });
