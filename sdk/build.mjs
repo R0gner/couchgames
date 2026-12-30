@@ -13,6 +13,6 @@ for (const file of readdirSync(dist, { recursive: true, encoding: 'utf8' })) {
   writeFileSync(path, readFileSync(path, 'utf8').replace(/((?:from|import)\s*\(?\s*['"])(\.{1,2}\/[^'"]+?)(?:\.js)?(['"])/g, '$1$2.js$3'));
 }
 for (const name of ['desk.html', 'device.html', 'style.css']) copyFileSync(join(sdk, 'lobby/pages', name), join(dist, 'lobby/pages', name));
-chmodSync(join(dist, 'lobby/cli.js'), 0o755);
+for (const cli of ['check/cli.js', 'lobby/cli.js']) chmodSync(join(dist, cli), 0o755);
 copyFileSync(join(sdk, '../LICENSE'), join(sdk, 'LICENSE'));
 if (process.argv.includes('--pack')) run('npm', 'pack');
