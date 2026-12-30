@@ -4,10 +4,12 @@ import type { Sign } from '../types';
 export const LOGOS_TECH: readonly Sign[] = [
   {
     id: 'logo-bmw', kind: 'logo', text: 'Das Logo von BMW', paints: ['#111111', '#0066b1'],
+    fact: { text: 'Das BMW-Zeichen stellt gar keinen Propeller dar, Blau und Weiß sind die Farben Bayerns.', source: 'https://www.bmwgroup.com/en/news/general/2026/bmw-logo.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:BMW.svg', licence: 'own' },
   },
   {
     id: 'logo-toyota', kind: 'logo', text: 'Das Logo von Toyota', paints: ['#000000'],
+    fact: { text: 'Aus Toyoda wurde Toyota auch deshalb, weil man das auf Japanisch mit acht Strichen schreibt, und acht bringt Glück.', source: 'https://global.toyota/en/mobility/toyota-brand/emblem/' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Toyota.svg', licence: 'public domain' },
   },
   {
@@ -32,6 +34,7 @@ export const LOGOS_TECH: readonly Sign[] = [
   },
   {
     id: 'logo-playstation', kind: 'logo', text: 'Das Logo der PlayStation', paints: ['#000000'],
+    fact: { text: 'Die PlayStation sollte erst zusammen mit Nintendo entstehen, doch Nintendo sprang ab, und Sony machte allein weiter.', source: 'https://en.wikipedia.org/wiki/Super_NES_CD-ROM' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:PlayStation_logo.svg', licence: 'public domain' },
   },
   {
@@ -40,6 +43,7 @@ export const LOGOS_TECH: readonly Sign[] = [
   },
   {
     id: 'logo-facebook', kind: 'logo', text: 'Das Logo von Facebook', paints: ['#0866ff'],
+    fact: { text: 'Facebook ist blau, weil Mark Zuckerberg Rot und Grün nicht gut unterscheiden kann und Blau am besten sieht.', source: 'https://www.newyorker.com/magazine/2010/09/20/the-face-of-facebook' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:2023_Facebook_icon.svg', licence: 'public domain' },
   },
   {
@@ -51,11 +55,12 @@ export const LOGOS_TECH: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Vodafone_logo_2017.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-ard', kind: 'logo', text: 'Das Zeichen vom Ersten', paints: ['#003480'],
+    id: 'logo-ard', kind: 'logo', text: 'Die Eins aus dem Logo der ARD', paints: ['#003480'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:ARD_2019_logo.svg', licence: 'public domain' },
   },
   {
     id: 'logo-zdf', kind: 'logo', text: 'Das Logo vom ZDF', paints: ['#fa7d19'],
+    fact: { text: 'Die Mainzelmännchen heißen Anton, Berti, Conni, Det, Edi und Fritzchen.', source: 'https://www.zdf.de/unternehmen/organisation/finanzen/werbung-mainzelmaennchen-108.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:ZDF_logo.svg', licence: 'public domain' },
   },
 ];
