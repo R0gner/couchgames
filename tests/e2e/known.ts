@@ -22,7 +22,6 @@ const DECIDED: readonly Known[] = [
 
 /** Real, but a repair would change how something looks or works, and that is not decided yet */
 const FAULTS: readonly Known[] = [
-  { rule: 'covered', at: 'h1.long, h1.long b', limit: 20, reason: 'The way out of a game lies on the end of a long question while the mouse moves.', needed: [] },
   { rule: 'cut-off', at: '.bluff-tag', limit: 71, reason: 'Two people have written the same answer and four believe it: there is no room for both names below it.', needed: [['tv-full', 'Wer flunkert?']] },
   { rule: 'cut-off', at: '.own-one span', limit: 186, reason: 'With eight people a name or what somebody wrote does not fit beside the points on a phone.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'cut-off', at: '.mw-hanging figcaption b', limit: 70, reason: 'Eight pictures on a phone are narrower than a long name.', needed: [['own-painter', 'eight people, upright']] },
