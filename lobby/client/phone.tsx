@@ -65,19 +65,22 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   const phoneless = session.players.filter((p) => !(p.id in session.phones) && placeOf(state.company, state.company.people.find((x) => x.id === p.id)!) === myPlace).map((p) => ({ ...p, named: true }));
   if (at === 'which' && phoneless.length) return <WhichOne title={text.whichSeat} people={phoneless} onPick={(p) => { send({ t: 'same', person: p.id }); go('library'); }} other={text.back} onOther={() => go('myself')} />;
   const watches = session.watching.includes(me.id), away = session.phones[me.id] === AWAY;
+  const rests = session.resting.includes(me.id);
   if (at === 'myself' || at === 'which') return (
-    <div class={`phone centered ${account ? 'myself' : ''}`}>
+    <div class="phone centered">
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={me.name}>
-        <div class="pair"><Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button><Button kind="second" onClick={() => go('name')}>{text.changeName}</Button></div>
-        <div class={phoneless.length ? 'pair small' : ''}>
+        <div class="lb-me">
+          <Button kind="second" onClick={() => { send({ t: 'rest', on: !rests }); go('library'); }}>{rests ? text.comeBack : text.rest}</Button>
+          <Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button>
+          <Button kind="second" onClick={() => go('name')}>{text.changeName}</Button>
+          <Button kind="second" onClick={onLanguage}>{text.otherLanguage}</Button>
           {phoneless.length > 0 && <Button kind="second" onClick={() => go('which')}>{text.haveController}</Button>}
           <Button kind="second" onClick={() => send({ t: 'controller', on: watches })}>{watches ? text.padToo : text.watchOnly}</Button>
+          {(away || session.screens.some((s) => !s.far)) && <Button kind="second" onClick={() => send({ t: 'away', on: !away })}>{away ? text.iAmNear : text.iAmAway}</Button>}
+          {account}
+          <Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button>
+          <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>
         </div>
-        <div class="pair"><Button kind="second" onClick={onLanguage}>{text.otherLanguage}</Button><Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button></div>
-        {away || session.screens.some((s) => !s.far)
-          ? <div class="pair small"><Button kind="second" onClick={() => send({ t: 'away', on: !away })}>{away ? text.iAmNear : text.iAmAway}</Button><Button kind="quiet" onClick={() => go('library')}>{text.back}</Button></div>
-          : <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>}
-        {account}
       </Message>
     </div>
   );

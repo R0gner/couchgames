@@ -66,7 +66,7 @@ It is the same `server.mjs`. With `ACCOUNTS` it is only this server and nothing 
   ```
 - **Container:** as that of the lobby (no network, read-only, no rights), with a socket and a writable folder of its own. Restart it with every new version: the page and this server come from the same build.
 - **Keys:** something with a network fetches https://www.googleapis.com/oauth2/v3/certs every hour into a new file and renames it. Mount the folder and not the file, otherwise the container goes on seeing the old one. If fetching fails keep the file that is there.
-- **Backup** of the folder. Whatever is deleted here is still in there, so keep only a few weeks: the page about the data says "a little later". A backup that is put back also brings back accounts that were deleted since.
+- **Backup** of the folder. Whatever is deleted here is still in there, so keep only a few weeks: the page about the data says "three months at the latest", and that there is a copy at Microsoft, encrypted. If that changes, so does the page. A backup that is put back also brings back accounts that were deleted since.
 - **At Google** (Cloud Console, Google Auth Platform): a client of the type "Web application" with the redirect address `https://couchgames.maxkroner.de/signin.html`, exactly like this, and no JavaScript origin. Only the scope `openid`. Home page `https://couchgames.maxkroner.de/`, privacy policy `https://couchgames.maxkroner.de/privacy.html`. As long as the app is in "Testing" only the test users listed there can sign in.
 
 ## Trying it at home

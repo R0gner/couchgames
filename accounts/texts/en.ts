@@ -4,6 +4,7 @@ import type { text as german } from './de';
 export const text: typeof german = {
   signIn: 'Sign in',
   signedIn: 'Signed in',
+  privacy: 'Privacy',
 
   title: 'No question twice',
   why: 'Sign in and we will remember which questions you have had. On a new phone as well.',
@@ -42,18 +43,23 @@ export const text: typeof german = {
     ] },
     { title: 'What for', lines: [
       'Only so that new questions come when you play.',
-      'There are no ads and no statistics, and we pass nothing on.',
+      'There are no ads and no statistics, and we sell nothing.',
       'It is only stored if you sign in and so agree to it (Article 6(1)(a) GDPR).',
     ] },
     { title: 'What Google learns', lines: [
       'That you sign in here, and when.',
       'Google does not learn from us what you play.',
-      'Your list is not at Google, but on our server at a company called Netcup.',
+      'Google does not get your list.',
+    ] },
+    { title: 'Where it is', lines: [
+      'On our server in Germany, at a company called Netcup.',
+      'Every night we make a backup copy. We keep it, and so does Microsoft.',
+      'At Microsoft it is encrypted, and nobody can read it there.',
     ] },
     { title: 'For how long', lines: [
       'Until you tap “Delete everything” under “Signed in”. Then it is gone at once.',
       'If you have not been here for two years, we delete it ourselves.',
-      'It disappears from the backup copies a little later.',
+      'It is gone from the backup copies after three months at the latest.',
     ] },
     { title: 'On your device', lines: [
       'A cookie that keeps you signed in, and for a short time a second one while you sign in. No others.',

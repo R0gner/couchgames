@@ -4,6 +4,7 @@ export const text = {
   /** The small way in */
   signIn: 'Anmelden',
   signedIn: 'Angemeldet',
+  privacy: 'Datenschutz',
 
   title: 'Keine Frage doppelt',
   why: 'Melde dich an, dann merken wir uns, welche Fragen du schon hattest. Auch auf einem neuen Handy.',
@@ -45,18 +46,23 @@ export const text = {
     ] },
     { title: 'Wofür', lines: [
       'Nur dafür, dass beim Spielen neue Fragen kommen.',
-      'Es gibt keine Werbung und keine Statistik, und wir geben nichts weiter.',
+      'Es gibt keine Werbung und keine Statistik, und wir verkaufen nichts.',
       'Gespeichert wird nur, wenn du dich anmeldest und damit einwilligst (Artikel 6 Absatz 1a DSGVO).',
     ] },
     { title: 'Was Google erfährt', lines: [
       'Dass du dich hier anmeldest, und wann.',
       'Was du spielst, erfährt Google von uns nicht.',
-      'Deine Liste liegt nicht bei Google, sondern auf unserem Server bei der Firma Netcup.',
+      'Deine Liste bekommt Google nicht.',
+    ] },
+    { title: 'Wo es liegt', lines: [
+      'Auf unserem Server in Deutschland, bei der Firma Netcup.',
+      'Jede Nacht machen wir eine Sicherungskopie. Sie liegt bei uns und bei Microsoft.',
+      'Bei Microsoft ist sie verschlüsselt, dort kann sie niemand lesen.',
     ] },
     { title: 'Wie lange', lines: [
       'Bis du unter „Angemeldet“ auf „Alles löschen“ tippst. Dann ist es sofort weg.',
       'Warst du zwei Jahre nicht da, löschen wir es von selbst.',
-      'Aus den Sicherungskopien verschwindet es etwas später.',
+      'Aus den Sicherungskopien ist es spätestens nach drei Monaten weg.',
     ] },
     { title: 'Auf deinem Gerät', lines: [
       'Ein Cookie, damit du angemeldet bleibst, und beim Anmelden kurz ein zweites. Sonst keine.',

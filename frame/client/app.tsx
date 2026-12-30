@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { useAccount } from '../../accounts/client/browser';
-import { AccountEntry, AccountPage, isShown } from '../../accounts/client/view';
+import { AccountButton, AccountEntry, AccountPage, AccountStart, isShown } from '../../accounts/client/view';
 import { whatWasSaid } from '../../accounts/client/way';
 import { entries } from '../../games/views';
 import { ScreenOutside } from '../../lobby/client/elsewhere';
@@ -89,6 +89,8 @@ export function App() {
   const plays = !!(session?.visit || session?.game);
   // Whoever comes back from Google in the middle of a game is in the game, and stays in the lobby after it
   useEffect(() => { if (plays) { setSaid(null); openAccount(false); } }, [plays]);
+  /** Who this phone was, to be that again after somebody has taken it out of the round */
+  const was = useRef<{ code: string; name: string; look: string; at?: string } | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
 
   // Everybody reads the TV, so it speaks like the group and not like the laptop below it
@@ -122,12 +124,17 @@ export function App() {
         wanted.current = undefined;
         guardBack();
       },
-      state: (s, v) => { setSession(s); setView(v); },
+      state: (s, v) => {
+        const me = s.players.find((p) => p.id === s.you);
+        if (me) was.current = { code: s.code, name: me.name, look: me.look, at: s.phones[me.id] ?? undefined };
+        setSession(s); setView(v);
+      },
       who: (people, screen) => { setBusy(false); setLooked(screen); setUnclaimed(people); },
       online: setOnline,
       error: (code, build) => {
         setBusy(false);
         if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
+        if (code === 'removed') { forget('seat'); setSession(null); }
         if (code === 'lost') {
           forget('seat');
           setSession(null);
@@ -191,26 +198,31 @@ export function App() {
     const retry = (): void => {
       const seat = load<SavedSeat>('seat');
       if (error === 'version') { location.reload(); return; }
+      if (error === 'removed') {
+        const to = placeOf(location.hash), me = was.current, code = me?.code ?? (to.at === 'phone' ? to.code : ''), name = me?.name ?? load<string>('name');
+        if (code && name) connect({ t: 'join', code, name, look: me?.look ?? load<string>('look') ?? undefined, at: me?.at, language: device }); else if (code) ask(code); else reset();
+        return;
+      }
       if (error === 'elsewhere' && seat) { connect({ t: 'resume', token: seat.token }); return; }
       reset();
     };
     return (
       <div class="phone centered">
         <Message picture={<Cushion color={0} mood="sleep" />} title={text.errors[code]}>
-          <Button onClick={retry}>{{ version: text.reload, elsewhere: text.here }[error as string] ?? text.again}</Button>
+          <Button onClick={retry}>{{ version: text.reload, elsewhere: text.here, removed: text.comeBack }[error as string] ?? text.again}</Button>
         </Message>
       </div>
     );
   }
 
   if (atAccount && isShown(me) && !plays) return <AccountPage me={me} said={said} onBack={() => { setSaid(null); openAccount(false); }} />;
-  const entry = isShown(me) && <AccountEntry me={me} onOpen={() => openAccount(true)} />;
+  const entry = (Kind: typeof AccountEntry) => isShown(me) && <Kind me={me} onOpen={() => openAccount(true)} />;
 
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   const c = connection.current;
   if (onTv) {
     if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
-    if (place.at === 'start') return <StartTv account={entry} busy={busy} invited={place.invited} onLanguage={changeLanguage} onNew={begin}
+    if (place.at === 'start') return <StartTv account={entry(AccountStart)} busy={busy} invited={place.invited} onLanguage={changeLanguage} onNew={begin}
       onFar={(code, name) => connect({ t: 'watch', code, far: true, screen: screenSecret(), name })} onPhone={() => setPhone(true)} />;
     if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
     if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
@@ -222,7 +234,7 @@ export function App() {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
       onLeave: () => { const screen = session.phones[session.you!] ?? undefined; c.send({ t: 'leave' }); forget('seat'); setSession(null); setPlace({ at: 'phone', code: session.code, screen }); ask(session.code, screen); },
     };
-    return <>{session.framed.length ? <LobbyPhone {...all} account={entry} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
+    return <>{session.framed.length ? <LobbyPhone {...all} account={entry(AccountButton)} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
   }
   const code = place.at === 'phone' && error !== 'notFound' ? place.code : '';
   if (code && !unclaimed) return <div class="phone">{lost}</div>;
@@ -238,7 +250,7 @@ export function App() {
     <>
       <Join
         onLanguage={changeLanguage}
-        account={entry} code={code} wrong={error === 'notFound'} busy={busy}
+        account={entry(AccountEntry)} code={code} wrong={error === 'notFound'} busy={busy}
         onCode={(code) => { setAddress(`#${code}`); setPlace({ at: 'phone', code, typed: true }); ask(code, AWAY); }}
         onJoin={(code, name) => enter(code, name, mine?.id)}
         onNew={(name) => { setFresh(true); connect({ t: 'create', name, look: load<string>('look') ?? undefined, language: device }); }}

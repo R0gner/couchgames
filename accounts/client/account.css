@@ -1,7 +1,7 @@
 /* The account. The base (colours, .phone, .button, .message, 1rem on the big screen) is style.css of the site. */
 .account-entry { min-height: 64px; padding: 4px 24px; border-radius: 32px; font-size: 21px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .45); }
 .extras .account-entry { min-height: 5rem; padding: .4rem 1.8rem; border-radius: 2.5rem; font-size: 1.7rem; background: rgba(255, 255, 255, .6); }
-.message .account-entry { width: 100%; }
+a.account-entry { display: flex; align-items: center; color: inherit; text-decoration: none; }
 
 /* Google's light button, 1.6 times as large as theirs: #747775 around it, #1f1f1f and a medium weight for the letters */
 .google { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 68px; padding: 8px 20px; border: 1px solid #747775; border-radius: 34px; background: #fff; color: #1f1f1f; font-family: "Google Sans", Roboto, Arial, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.2; }
@@ -22,16 +22,9 @@
 .account-alone .language b { display: none; }
 .account-alone .account-data small { height: 64px; line-height: 56px; }
 
-/* A phone upright and small: one row more about this person needs the room of the figure */
-@media (orientation: portrait) and (max-height: 640px) { .myself .message-picture svg { height: 58px; margin-bottom: 2px; } .myself .message-words > * + * { margin-top: 8px; } }
 @media (orientation: landscape) and (max-height: 480px) {
   /* The question is long, but below everything else there is room */
   .form .account-entry { position: absolute; right: 12px; bottom: 8px; }
-  /* Below the figure, the other side is full */
-  .myself .message-picture { width: 150px; padding-bottom: 60px; }
-  .myself .account-entry { position: absolute; left: 14px; left: calc(14px + env(safe-area-inset-left)); bottom: 8px; width: 150px; padding: 4px; }
-  .myself .button { font-size: 21px; }
-  .myself .message-words > * + * { margin-top: 5px; }
   .account-alone .account-data small { height: auto; line-height: inherit; }
   .account-alone .language { top: 4px; }
   .account-data > * { max-width: 760px; }

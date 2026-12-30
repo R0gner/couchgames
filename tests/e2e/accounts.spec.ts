@@ -155,18 +155,18 @@ test.describe('with Google', () => {
     const { page } = await phone(browser);
     await button(page, 'Anmelden').tap();
     await button(page, 'Was wird gespeichert?').tap();
-    for (let n = 1; n <= 7; n++) {
-      await expect(page.getByText(`${n} von 7`)).toBeVisible();
+    for (let n = 1; n <= 8; n++) {
+      await expect(page.getByText(`${n} von 8`)).toBeVisible();
       await seesAll(page, `data ${n}`, PHONES);
-      if (n === 7) await expect(page.getByText('kontakt@example.org')).toBeVisible();
+      if (n === 8) await expect(page.getByText('kontakt@example.org')).toBeVisible();
       await page.locator('.account-data .main').tap();
     }
     await heading(page, 'Keine Frage doppelt');
     await page.goto('/privacy.html');
     await heading(page, 'Was gespeichert wird');
     await button(page, 'English').tap();
-    for (let n = 1; n <= 7; n++) {
-      await expect(page.getByText(`${n} of 7`)).toBeVisible();
+    for (let n = 1; n <= 8; n++) {
+      await expect(page.getByText(`${n} of 8`)).toBeVisible();
       await seesAll(page, `data en ${n}`, PHONES);
       await page.locator('.account-data .main').tap();
     }

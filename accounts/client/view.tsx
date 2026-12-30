@@ -12,7 +12,12 @@ import './account.css';
 /** Nothing of it is shown where nobody could sign in. Whoever is signed in can always sign out. */
 export const isShown = (me: Me): boolean => me.offer || me.in;
 
-export const AccountEntry = ({ me, onOpen }: { me: Me; onOpen(): void }) => <button type="button" class="account-entry" onClick={onOpen}>{me.in ? text.signedIn : text.signIn}</button>;
+interface EntryProps { me: Me; onOpen(): void }
+export const AccountEntry = ({ me, onOpen }: EntryProps) => <button type="button" class="account-entry" onClick={onOpen}>{me.in ? text.signedIn : text.signIn}</button>;
+/** On the start page also the way to what is said about the data, as Google wants it there */
+export const AccountStart = (props: EntryProps) => <><AccountEntry {...props} /><a class="account-entry" href="/privacy.html">{text.privacy}</a></>;
+/** One of the buttons about oneself on the phone */
+export const AccountButton = ({ me, onOpen }: EntryProps) => <Button kind="second" onClick={onOpen}>{me.in ? text.signedIn : text.signIn}</Button>;
 
 /** One thing after the other, nothing to scroll */
 export function DataPages({ contact, onBack, back }: { contact: string; onBack(): void; /** What the way out is called */ back: string }) {

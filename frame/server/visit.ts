@@ -70,7 +70,7 @@ export class Visit {
     this.saved.inside = this.saved.inside.filter((p) => this.saved.uses![p]);
     const inside = people.filter((p) => this.has(p.id));
     if (!inside.length) return null;
-    const host = hostOf(inside), now = JSON.stringify([host, inside, this.saved.uses]);
+    const host = hostOf(inside), now = JSON.stringify([host, inside, inside.map((p) => this.saved.uses![p.id])]);
     if (now !== this.last) { this.last = now; this.saved.revision++; }
     return { id, game, shared, mode, revision: this.saved.revision, host, people: inside.map((p) => p.id), choosing: inside.filter((p) => p.choosing && this.saved.uses![p.id]?.phone).map((p) => p.id) };
   }
