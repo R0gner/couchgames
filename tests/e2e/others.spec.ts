@@ -146,7 +146,7 @@ test('on phones: it stands on the shelf with its icon, and its link leads back i
   // Whoever is in no round sees where one begins
   const other = listen(await (await phoneContext(browser)).newPage());
   await other.goto('/#play=mygame');
-  await expect(other.getByText('Welcher Code')).toBeVisible();
+  await expect(other.getByText('Welchen Code')).toBeVisible();
 });
 
 /** Several fingers on one phone. Points are in pixels of the page, as it is held upright or lying. */

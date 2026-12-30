@@ -22,6 +22,7 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | Without a lobby it runs on its own. One that needs a group says where to find it. | Test lobby |
 | `ready` once there is something to see, within 30 seconds on a slow line | Test lobby |
 | A way back to the lobby can be seen at any time, it says `leave` | Person |
+| `playing` says whether a match is running, so that nobody is asked in a menu whether they really want to stop | Person |
 | After a match there is "Again", and next to it the way back | Person |
 | It can be left at any time without a word, and nothing is broken the next time | Test lobby |
 

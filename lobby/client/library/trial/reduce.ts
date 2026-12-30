@@ -42,4 +42,4 @@ export function reduce(state: State, want: Want, device: string, guest: (n: numb
   }
 }
 /** Everybody is back from this game */
-export const comeBack = (state: State, game: string): State => ({ ...state, last: game, focus: game, back: true });
+export const comeBack = (state: State, game: string): State => ({ ...state, last: game, focus: game });

@@ -35,6 +35,8 @@ export const NOBODY: Me = { offer: false, in: false, who: NOT_SAID, contact: '' 
 
 export class Account {
   me: Me = NOBODY;
+  /** The server has said who they are, or there was no answer. Before that nobody should be asked what they are called. */
+  asks = true;
   /** What the account has, as far as this page knows. null: not known yet. */
   private theirs: List | null = null;
   private running: Promise<void> | null = null;
@@ -57,7 +59,8 @@ export class Account {
     this.asked = this.world.now();
     // Nobody is signed in and the network is gone: it is asked when somebody comes back
     let me: Me;
-    try { me = await this.world.ask<Me>('me'); } catch { this.asked = -Infinity; return; }
+    try { me = await this.world.ask<Me>('me'); } catch { this.asked = -Infinity; this.asks = false; this.set({}); return; }
+    this.asks = false;
     if (me.in) this.agree(me.who);
     this.set({ ...me, who: whoFrom(me.who) });
     if (this.me.in) await this.sync();

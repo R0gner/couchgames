@@ -74,7 +74,7 @@ export interface SavedSession {
   removed?: string[];
 }
 /** What people have pointed at in the lobby */
-export interface Shelf { focus: string | null; last: string | null; back: boolean; wishes: Record<PlayerId, string>; /** Whom somebody has handed the choosing to */ chooser: PlayerId | null; modes?: Record<string, Choice> }
+export interface Shelf { focus: string | null; last: string | null; wishes: Record<PlayerId, string>; /** Whom somebody has handed the choosing to */ chooser: PlayerId | null; modes?: Record<string, Choice> }
 /** Who has won what. Nobody is shown it yet, evenings and tournaments will be made of it (#31). */
 export interface Won { game: string; match: string; winners: PlayerId[] }
 const MOST_WON = 200;
@@ -118,7 +118,7 @@ export class Session {
   /** Tokens of those who were taken out, so that their phone can say so when it wakes up */
   private removed: string[] = [];
   private old = false;
-  private shelf: Shelf = { focus: null, last: null, back: false, wishes: {}, chooser: null, modes: {} };
+  private shelf: Shelf = { focus: null, last: null, wishes: {}, chooser: null, modes: {} };
   private played = 0;
   private language: Language = 'de';
   private nextId = 1;
@@ -190,9 +190,9 @@ export class Session {
   /** As far as the games and the people still exist */
   private arrange(saved: unknown): void {
     if (!saved || typeof saved !== 'object') return;
-    const { focus, last, back, wishes, chooser, modes } = saved as Partial<Shelf>, game = (id: unknown) => (this.knows(id) ? id : null), known = (id: unknown) => this.members.some((m) => m.id === id);
+    const { focus, last, wishes, chooser, modes } = saved as Partial<Shelf>, game = (id: unknown) => (this.knows(id) ? id : null), known = (id: unknown) => this.members.some((m) => m.id === id);
     this.shelf = {
-      focus: game(focus), last: game(last), back: back === true && this.knows(last), chooser: known(chooser) ? chooser! : null,
+      focus: game(focus), last: game(last), chooser: known(chooser) ? chooser! : null,
       wishes: Object.fromEntries(Object.entries(wishes ?? {}).filter(([who, what]) => known(who) && this.knows(what))),
       modes: Object.fromEntries(Object.entries(modes ?? {}).filter(([game_, mode]) => this.knows(game_) && isChoice(mode))),
     };
@@ -409,7 +409,7 @@ export class Session {
       }
       case 'focus':
         if (!this.knows(msg.game)) return false;
-        this.shelf = { ...this.shelf, focus: msg.game, back: false };
+        this.shelf = { ...this.shelf, focus: msg.game };
         return true;
       case 'host': {
         const to = this.members.find((m) => m.id === msg.person);
@@ -627,13 +627,12 @@ export class Session {
     // Whoever is gone, or left out, can come in later
     for (const m of this.members) if (fits ? uses[m.id] : this.counts(m)) this.visit.enter(m.id);
     // Whoever has wished for this one has got it, all other wishes stay
-    this.shelf = { ...this.shelf, focus: game, last: game, back: false, wishes: Object.fromEntries(Object.entries(this.shelf.wishes).filter(([, what]) => what !== game)) };
+    this.shelf = { ...this.shelf, focus: game, last: game, wishes: Object.fromEntries(Object.entries(this.shelf.wishes).filter(([, what]) => what !== game)) };
     return true;
   }
 
   private end(): void {
     this.visit = null;
-    this.shelf = { ...this.shelf, back: true };
   }
 
   private forget(m: Member): void {
@@ -723,9 +722,9 @@ export class Session {
     const told = who.players.map(({ id, name, color, look, here }) => ({ id, name, color, look, here, choosing: this.members.some((m) => m.id === id && m.choosing) }));
     const visit = this.visit?.view(told, (inside) => this.hostOf(this.members.filter((m) => inside.some((p) => p.id === m.id)))!, this.company(true), this.all.find((d) => d.id === this.visit!.game)) ?? null;
     if (!visit && this.visit) this.end();
-    const { focus, last, back, wishes, modes = {} } = this.shelf;
+    const { focus, last, wishes, modes = {} } = this.shelf;
     const session: LobbyView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), focus, last, back, wishes, modes,
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), focus, last, wishes, modes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };

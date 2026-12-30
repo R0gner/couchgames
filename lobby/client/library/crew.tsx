@@ -1,9 +1,10 @@
 /** @jsxImportSource preact */
 /** Who plays: everybody with what they have in their hands, for the big screen and the phone of the host. And the phone of somebody who sits out. */
+import { useBack } from '../../../frame/client/back';
 import { Button } from '../../../frame/client/parts';
 import type { Member, Send, State } from './data';
 import { moveIn } from './letters';
-import { Person, hostOf, withWhat } from './parts';
+import { LeaveBar, Person, hostOf, withWhat } from './parts';
 import { Sign } from './signs';
 import type { Direction } from './steer';
 import { text } from './texts/index';
@@ -39,7 +40,7 @@ export function CrewPhone({ state, you, at, go, onShelf, send }: CrewProps) {
     <div class="phone lb-whom">
       <h1>{text.whoPlays}</h1>
       <div class="lb-cards">{state.company.people.map((x) => <Card key={x.id} of={x} onPick={() => go({ at: 'person', person: x.id })} />)}</div>
-      <Button kind="quiet" onClick={onShelf}>{text.toTheShelf}</Button>
+      <Button kind="quiet" onClick={onShelf}>{text.back}</Button>
     </div>
   );
   const page = (title: string, words: string, buttons: preact.ComponentChildren) => (
@@ -69,9 +70,11 @@ export const mayChoose = (p: Member): boolean => p.here && !p.rests;
 
 /** Instead of the games: they sit out, and come back with one tap */
 export function RestPhone({ state, me, send }: { state: State; me: Member; send: Send }) {
-  const host = hostOf(state);
+  const host = hostOf(state), leave = (): void => send({ t: 'leave', person: me.id });
+  useBack(true, leave);
   return (
-    <div class="phone centered lb-resting">
+    <div class="phone centered lb-resting lb-barred">
+      <LeaveBar code={state.code} onLeave={leave} />
       <div class="message"><div class="message-picture"><Person of={me} /></div><div class="message-words">
         <h1>{text.youRest}</h1><p>{host && host !== me ? text.youRestMeans(host.name) : text.allRest}</p>
         <Button onClick={() => send({ t: 'rest', person: me.id, on: false })}>{text.comeBack}</Button>

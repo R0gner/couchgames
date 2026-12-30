@@ -27,8 +27,6 @@ export interface State {
   focus: string | null;
   /** Played last on this evening */
   last: string | null;
-  /** They have just come back from it */
-  back: boolean;
   /** By person: the game they would like to play */
   wishes: Readonly<Record<string, string>>;
   /** By game: what the host has chosen, where both are possible */

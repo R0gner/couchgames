@@ -62,7 +62,7 @@ for (const seat of lobby.seats) {
 
 - **People come, leave and fall asleep in the middle of a match.** `group` is always who is there now. Compare the ids with yours, `here: false` is somebody not to wait for. `choosing: true` is somebody who is still choosing their figure on their phone and cannot press anything yet.
 - **A match is over:** `lobby.result({ ... })` if you like, and the game goes on with its menu. `match` is another id for every match, for example `crypto.randomUUID()`.
-- **The way back** can be seen at any time: `lobby.leave()`. The lobby asks what has to be asked.
+- **The way back** can be seen at any time: `lobby.leave()`. The lobby asks what has to be asked. Say `lobby.playing(false)` in your menu and after a match, and `lobby.playing(true)` when one begins, then it only asks when something would be lost.
 - **Everybody on their own device** (`modes.own`): your server opens a room for `lobby.start.visit`, and gives everybody their place back with the `key` of their seat. Nobody types a code.
 
 ## 4. The test lobby

@@ -1,6 +1,6 @@
 /** People at a TV with their phones, and somebody else far away: there, or gone long ago (#41) */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { inGame, inside, listen, join, newTv, phoneContext, problems, shot, withPads, looksRight, test } from './helpers';
+import { inGame, inside, listen, join, newTv, phoneContext, problems, shot, withPads, looksRight, test, fromAfar } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 // The template of the SDK, which can also be played by everybody on their own device
@@ -125,10 +125,7 @@ test('with a controller alone: why, the other way, and off', async ({ browser })
 test('a laptop used alone and far away shows no code plate over the game, while the TV keeps it', async ({ browser }) => {
   const { tv, code } = await newTv(browser), ada = await join(browser, code, 'Ada'), ben = await join(browser, code, 'Ben');
   const cem = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
-  await cem.goto('/');
-  await cem.getByRole('button', { name: 'Ich bin woanders' }).click();
-  await cem.locator('#far').fill(code);
-  await cem.keyboard.press('Enter');
+  await fromAfar(cem, code);
   await cem.getByRole('button', { name: 'Nur mit diesem Computer' }).click();
   await cem.locator('#name').fill('Cem');
   await cem.keyboard.press('Enter');

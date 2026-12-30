@@ -146,7 +146,6 @@
 .step-2 .fm-wall .cushion .crown { animation: fm-appear .4s 3.2s both; }
 .fm-show footer { text-align: center; }
 .fm-show footer p { font-size: 1.6rem; line-height: 2rem; font-weight: 700; animation: fm-appear .6s both; }
-.fm-show footer small { display: block; font-size: 1.2rem; line-height: 1.6rem; }
 
 .fm-intro { align-content: center; justify-items: center; }
 .fm-intro h1 { font-size: 9rem; letter-spacing: -.02em; animation: fm-pop .8s cubic-bezier(.3, 1.6, .5, 1); }

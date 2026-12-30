@@ -1,7 +1,7 @@
 /** Whoever has only one device gets everything on one page: a phone or a laptop far away, in a group with others in front of a TV, or alone (#33) */
 import { expect, type Browser, type Page } from '@playwright/test';
 import { BLUFF as LONG, TYPED } from './fullest';
-import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, unhurried, type View } from './helpers';
+import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, unhurried, type View, fromAfar } from './helpers';
 
 const card = '.bluff-answer', invent = '.bluff-write input';
 
@@ -10,7 +10,7 @@ async function away(browser: Browser, code: string, name: string): Promise<Page>
   const page = listen(await (await phoneContext(browser)).newPage());
   await page.goto('/');
   await page.locator('#code').fill(code);
-  await page.getByRole('button', { name: 'Weiter' }).tap();
+  await page.getByRole('button', { name: 'Mitspielen' }).tap();
   await expect(page.getByRole('heading', { name: 'Siehst du den Bildschirm der anderen?' })).toBeVisible();
   await looksRight(page);
   await shot(page, 'own-near');
@@ -23,10 +23,7 @@ async function away(browser: Browser, code: string, name: string): Promise<Page>
 /** A laptop, with nothing else */
 async function laptop(browser: Browser, code: string, name: string): Promise<Page> {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Ich bin woanders' }).click();
-  await page.locator('#far').fill(code);
-  await page.keyboard.press('Enter');
+  await fromAfar(page, code);
   await looksRight(page);
   await shot(page, 'own-with');
   await page.getByRole('button', { name: 'Nur mit diesem Computer' }).click();

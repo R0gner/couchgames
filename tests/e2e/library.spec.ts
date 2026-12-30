@@ -74,7 +74,7 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
 for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] as const) {
   test(`every screen fits on a phone with ${width} x ${height}`, async ({ browser }) => {
     const page = listen(await (await phoneContext(browser, width, height)).newPage());
-    const size = `phone ${width}`, quiet = page.getByRole('button', { name: 'Zurück zum Regal' });
+    const size = `phone ${width}`, quiet = page.getByRole('button', { name: 'Andere Spiele' });
     for (const group of GROUPS) for (const games of COUNTS) for (const view of ['host', 'guest']) {
       const what = `${size} ${view} ${group} ${games}`;
       await open(page, view, group, games, games === 12 ? 'stars' : 'rotbox');
@@ -104,7 +104,7 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
       await page.locator('.lb-there').evaluate((e: HTMLElement) => e.click());
       await page.locator('.lb-card').last().tap();
       await back.tap();
-      await quiet.tap();
+      await back.tap();
       expect(await where()).toBe(20);
       await page.locator('.lb-ask').evaluate((e: HTMLElement) => e.click());
       await back.tap();
@@ -125,7 +125,7 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
       await fine(page, `${size} ${group} remove`);
       await page.getByRole('button', { name: 'Nein' }).tap();
       await back.tap();
-      await quiet.tap();
+      await back.tap();
       await fine(page, `${size} ${group} shelf while one sits out`);
       await page.locator('.lb-there').tap();
       await page.locator('.lb-card').first().tap();
@@ -143,10 +143,7 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
     await page.locator('[data-game=rotbox]').tap();
     await page.getByRole('button', { name: /^Los geht/ }).tap();
     await page.getByRole('button').tap();
-    await expect(page.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
-    await fine(page, `${size} back`);
-    await page.getByRole('button', { name: 'Ein anderes Spiel' }).tap();
-    await expect(page.locator('[data-game=rotbox] .lb-flag')).toHaveText('Gerade gespielt');
+    await expect(page.locator('[data-game=rotbox] .lb-flag')).toHaveText('Zuletzt gewählt');
     await fine(page, `${size} back shelf`);
   });
 }
@@ -282,7 +279,7 @@ test('with controllers: wish, hand over the choosing, start, and everybody is ba
   await press('choose', 1);
   await expect(page.locator('.lb-go')).toHaveText('Noch einmal');
   await expect(rotbox).toHaveClass(/\bon\b/);
-  await expect(rotbox.locator('.lb-tag')).toHaveText('Gerade gespielt');
+  await expect(rotbox.locator('.lb-tag')).toHaveText('Zuletzt gewählt');
   await fine(page, 'tv back');
   await shot(page, 'library-tv-back');
 });
@@ -326,7 +323,7 @@ test('on phones: the host changes the mode and hands over, a guest wishes', asyn
   await expect(host.locator('.lb-pmode')).toContainText('Alle am großen Bildschirm');
   await host.locator('.lb-pmode').tap();
   await expect(host.locator('.lb-pmode')).toContainText('Jeder am eigenen Gerät');
-  await host.getByRole('button', { name: 'Zurück zum Regal' }).tap();
+  await host.getByRole('button', { name: 'Andere Spiele' }).tap();
   await host.locator('.lb-there').tap();
   await host.locator('[data-person=dora]').tap();
   await host.getByRole('button', { name: 'Dora soll aussuchen' }).tap();

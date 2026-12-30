@@ -37,10 +37,13 @@ interface LobbyPhoneProps {
 }
 export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, account, opens, onOpened }: LobbyPhoneProps) {
   useAwake(true);
-  const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which'>(choose ? 'figures' : 'library');
+  const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which' | 'leave'>(choose ? 'figures' : 'library');
   /** Tapped, and the server has not answered yet */
   const [opening, setOpening] = useState(''), [wanted, setWanted] = useState<FigureId | null>(null);
-  useBack(at !== 'library' && !choose, () => go('library'));
+  // Alone, and without a screen: nothing is lost, so nobody is asked
+  const alone = session.players.length < 2 && !session.screens.length, leave = (): void => { if (alone) onLeave(); else go('leave'); };
+  // On the shelf the library looks after it itself
+  useBack(at === 'library' ? !!session.visit && !session.visit.pad : !choose, () => { if (at === 'library') leave(); else go('library'); });
   useEffect(() => {
     if (!opening) return;
     const timer = window.setTimeout(() => setOpening(''), 8000);
@@ -52,6 +55,12 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   useEffect(() => { if (chooses !== believed) send({ t: 'choosing', on: chooses }); }, [chooses, believed]);
   if (!me) return null;
   const others = session.players.filter((p) => p.id !== me.id).map((p) => p.look);
+  if (at === 'leave') return (
+    <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.leaveAsk}>
+      {others.length > 0 && <p>{text.leaveMeans}</p>}
+      <Button onClick={() => go('library')}>{text.stay}</Button><Button kind="second" onClick={onLeave}>{text.yesLeave}</Button>
+    </Message></div>
+  );
   if (at === 'figures') return (
     <Choose mine={me.look} color={me.color} taken={others} onChoose={(look) => {
       // Somebody else has theirs today: another one for this round, and the next time it is theirs again
@@ -68,7 +77,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
     <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.lookTaken}><Button onClick={() => setWanted(null)}>{text.next}</Button></Message></div>
   );
   if (session.visit?.pad) return <PadPage key={session.visit.id} session={session} me={me} send={send} listen={Connection.listen} />;
-  if (session.visit) return <PhoneOutside session={session} me={me} send={send} />;
+  if (session.visit) return <PhoneOutside session={session} me={me} send={send} onLeave={leave} />;
   if (opening) return <Curtain tv={false} game={opening} />;
   if (at === 'name') return <NameForm go={text.save} onName={(name) => { send({ t: 'name', name }); go('library'); }}><Button kind="quiet" onClick={() => go('myself')}>{text.back}</Button></NameForm>;
   // Whoever has joined with the phone first and then taken a controller sits there twice
@@ -89,7 +98,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
           <Button kind="second" onClick={() => send({ t: 'controller', on: watches })}>{watches ? text.padToo : text.watchOnly}</Button>
           {(away || session.screens.some((s) => !s.far)) && <Button kind="second" onClick={() => send({ t: 'away', on: !away })}>{away ? text.iAmNear : text.iAmAway}</Button>}
           {account}
-          <Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button>
+          <Button kind="second" onClick={leave}>{text.leaveRound}</Button>
           <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>
         </div>
       </Message>
@@ -97,6 +106,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   );
   const wants = (want: Want): void => {
     if (want.t === 'myself') { go('myself'); return; }
+    if (want.t === 'leave') { leave(); return; }
     const link = want.t === 'start' && gameOf(want.game)?.link, m = messageOf(want, 'phone');
     if (link) { location.assign(link); return; }
     if (want.t === 'start') setOpening(want.game);

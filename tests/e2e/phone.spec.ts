@@ -14,12 +14,12 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     expect(await blank.evaluate(() => localStorage.getItem('couch.born'))).toBeNull();
     await shot(blank, `${size}-1-code`);
     await blank.locator('#code').fill('zzzz');
-    await blank.getByRole('button', { name: 'Weiter' }).tap();
+    await blank.getByRole('button', { name: 'Mitspielen' }).tap();
     // Told at once, before anybody types a name
     await expect(blank.getByText('Diese Runde gibt es nicht')).toBeVisible();
     await looksRight(blank, 'wrong code');
     await blank.locator('#code').fill(code.toLowerCase());
-    await blank.getByRole('button', { name: 'Weiter' }).tap();
+    await blank.getByRole('button', { name: 'Mitspielen' }).tap();
     // Typed, so nobody knows whether it is done on the couch
     const near = blank.getByRole('button', { name: 'Ja, ich sehe ihn' });
     await near.waitFor();
@@ -103,5 +103,5 @@ test('one person alone can play, and a phone whose round is gone is told so', as
   await expect(page.getByText('zu Ende gegangen')).toBeVisible();
   await looksRight(page, 'the round is gone');
   await page.getByRole('button', { name: 'Neu anfangen' }).tap();
-  await expect(page.getByText('Welcher Code')).toBeVisible();
+  await expect(page.getByText('Welchen Code')).toBeVisible();
 });

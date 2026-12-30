@@ -54,7 +54,7 @@ export const text = {
   change: 'ändern',
   go: 'Los geht’s',
   again: 'Noch einmal',
-  justPlayed: 'Gerade gespielt',
+  lastTime: 'Zuletzt gewählt',
   /** For a game that only has a page of its own */
   open: 'Öffnen',
   ownPage: (link: string) => `Hat noch eine eigene Seite: ${link.replace('https://', '')}`,
@@ -115,10 +115,15 @@ export const text = {
   sayCode: (code: string) => `Sag den Code: ${code}`,
   /** Sent with the link. null: nobody is there yet */
   invitation: (name: string | null) => (name ? `${name} lädt dich zu Couchgames ein. Öffne den Link und spiel mit:` : 'Du bist zu Couchgames eingeladen. Öffne den Link und spiel mit:'),
-  toTheShelf: 'Zurück zum Regal',
+  toTheShelf: 'Andere Spiele',
   back: 'Zurück',
-  everybodyBack: 'Alle sind wieder da',
-  anotherGame: 'Ein anderes Spiel',
+  /** The way from the round to the start page, on a phone and on a screen */
+  leaveRound: 'Runde verlassen',
+  leaveAsk: 'Runde verlassen?',
+  leaveScreen: 'Das Bild geht hier aus. Alle Handys bleiben in der Runde.',
+  stay: 'Hier bleiben',
+  yesLeave: 'Ja, verlassen',
+  code: 'Code',
 
   whatWouldYouLike: 'Worauf hast du Lust?',
   tapOne: (host: string) => `Tippe ein Spiel an. ${host} sucht am Ende eins aus.`,

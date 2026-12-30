@@ -47,7 +47,7 @@ const SIGN: Readonly<Record<string, SignId>> = { apart: 'couch', input: 'phone',
 
 interface BoxProps { game: LibraryGame; fit: Fit; state: State; focus: 'on' | 'open' | ''; mine: boolean; looking?: string; last: boolean; onPick(): void }
 function Box({ game, fit, state, focus, mine, looking, last, onPick }: BoxProps) {
-  const tag = mine ? text.yourWish : looking ? text.looks(looking) : last ? text.justPlayed : tagOf(state, fit);
+  const tag = mine ? text.yourWish : looking ? text.looks(looking) : last ? text.lastTime : tagOf(state, fit);
   return (
     <button type="button" tabIndex={-1} class={`lb-box ${fit.fits.length ? '' : 'not'} ${focus} ${mine ? 'mine' : ''}`} data-game={game.description.id} aria-current={focus ? 'true' : undefined} onClick={onPick}>
       <span class="lb-window"><Picture game={game} />{tag && <span class="lb-tag">{tag}</span>}</span>
