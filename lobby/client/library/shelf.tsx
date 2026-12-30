@@ -12,26 +12,34 @@ import { Decor, Sign, type SignId } from './signs';
 import { text } from './texts/index';
 
 /** In rem, a hundredth of the width. The same numbers are in library.css. */
-const ROOM = 36.9, HEADING = 2.6, BETWEEN = 1.35, PLANK = 2.6;
+const ROOM = 37.1, HEADING = 2.6, BETWEEN = 1.35, PLANK = 2.6;
+/** Dense step only when up to 8 games all fit without scrolling (e.g. 5 + 1 when setting up alone) */
+const DENSE_LIMIT = 8, DENSE_HEADING = 2.3, DENSE_BETWEEN = 0.85, DENSE_PLANK = 2.0, DENSE_SHADOW = 0.35;
 /** How much of a neighbouring row stays visible above and below the focused one, in rem */
 const PEEK_TOP = 2.6, PEEK_BOTTOM = 3.8;
-interface Size { columns: number; height: number; letters: number }
-/** From roomy to dense: boxes never shrink below a readable size just to avoid scrolling */
+interface Size { columns: number; height: number; letters: number; dense?: true }
+/**
+ * From roomy to dense: 8.4 rem is only used for up to 8 games when everything then fits without scrolling (like 5 + 1 for a host
+ * alone with today's six games). With more games boxes stay at 10.4 rem and the list scrolls.
+ */
 const SIZES: readonly Size[] = [
   { columns: 3, height: 12.3, letters: 2.3 },
   { columns: 3, height: 10.4, letters: 2.1 },
   { columns: 4, height: 10.4, letters: 1.75 },
+  { columns: 4, height: 8.4, letters: 1.72, dense: true },
 ];
 const USUAL = SIZES[2]!;
 
-const heightOf = (list: readonly Section[], size: Size): number =>
-  list.reduce((n, s) => n + HEADING + s.rows.length * (size.height + PLANK), 0) + Math.max(0, list.length - 1) * BETWEEN;
+const heightOf = (list: readonly Section[], s: Size): number =>
+  list.reduce((n, part) => n + (s.dense ? DENSE_HEADING : HEADING) + part.rows.length * (s.height + (s.dense ? DENSE_PLANK : PLANK)), 0)
+  + Math.max(0, list.length - 1) * (s.dense ? DENSE_BETWEEN : BETWEEN)
+  + (s.dense ? DENSE_SHADOW : 0);
 
 export interface Arranged { sections: Section[]; size: Size }
 /** less: so much of the height is needed for something else, in rem */
 export function arrange(list: readonly Shelf[], less = 0): Arranged {
-  const room = ROOM - less;
-  const size = SIZES.find((s) => heightOf(sections(list, s.columns), s) <= room + 0.001) ?? USUAL;
+  const count = list.reduce((n, s) => n + s.entries.length, 0), room = ROOM - less;
+  const size = SIZES.find((s) => (!s.dense || count <= DENSE_LIMIT) && heightOf(sections(list, s.columns), s) <= room + 0.001) ?? USUAL;
   return { size, sections: sections(list, size.columns) };
 }
 
@@ -121,7 +129,7 @@ export function Shelves({ arranged: { sections: all, size }, state, game, here, 
   }, [here, reveal]);
 
   return (
-    <div ref={box} class={`lb-shelves ${size.columns > 3 ? 'many' : ''} ${fade.top ? 'fade-top' : ''} ${fade.bottom ? 'fade-bottom' : ''}`}
+    <div ref={box} class={`lb-shelves ${size.columns > 3 ? 'many' : ''} ${size.dense ? 'dense' : ''} ${fade.top ? 'fade-top' : ''} ${fade.bottom ? 'fade-bottom' : ''}`}
       style={{ '--n': size.columns, '--h': `${size.height}rem`, '--f': `${size.letters}rem` }}
       onScroll={updateFade} onWheel={stop} onTouchStart={stop} onPointerDown={stop}>
       {all.map((part, i) => (

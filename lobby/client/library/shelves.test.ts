@@ -23,9 +23,13 @@ test('every game is there exactly once, however many there are', () => {
     expect(Math.max(...s.flatMap((x) => rowsOf(x, 2).map((r) => r.length)))).toBeLessThanOrEqual(2);
   }
 });
-test('a few games keep roomy boxes, more stay at a readable size and scroll', () => {
+test('up to eight games fit without scrolling, more stay at a readable size and scroll', () => {
   expect(arrange(list('couch', 4)).size).toEqual({ columns: 3, height: 12.3, letters: 2.3 });
   expect(arrange(list('phones', 6)).size).toEqual({ columns: 3, height: 12.3, letters: 2.3 });
-  expect(arrange(list('couch', 12)).size.height).toBeGreaterThanOrEqual(10.4);
-  expect(arrange(list('couch', 30)).size.height).toBeGreaterThanOrEqual(10.4);
+  // 5 + 1 across two shelves (like a host alone with today's six games) uses the dense step so all six fit without scrolling
+  const six = list('phones', 6)[0]!.entries;
+  expect(arrange([{ reason: null, entries: six.slice(0, 5) }, { reason: { why: 'few', min: 3, are: 1 }, entries: six.slice(5) }]).size).toEqual({ columns: 4, height: 8.4, letters: 1.72, dense: true });
+  // With more than eight games boxes do not shrink to 8.4 rem even if they would fit
+  expect(arrange(list('couch', 12)).size).toEqual({ columns: 4, height: 10.4, letters: 1.75 });
+  expect(arrange(list('couch', 30)).size).toEqual({ columns: 4, height: 10.4, letters: 1.75 });
 });

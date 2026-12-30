@@ -81,6 +81,8 @@ export function App() {
   const wanted = useRef<string | undefined>(undefined);
   /** The same, until the phone of the host shows it */
   const [opens, setOpens] = useState<string | undefined>(undefined);
+  /** Who this phone was, to be that again after somebody has taken it out of the round */
+  const was = useRef<{ code: string; name: string; look: string; at?: string } | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
 
   // Everybody reads the TV, so it speaks like the group and not like the laptop below it
@@ -114,12 +116,17 @@ export function App() {
         wanted.current = undefined;
         guardBack();
       },
-      state: (s, v) => { setSession(s); setView(v); },
+      state: (s, v) => {
+        const me = s.players.find((p) => p.id === s.you);
+        if (me) was.current = { code: s.code, name: me.name, look: me.look, at: s.phones[me.id] ?? undefined };
+        setSession(s); setView(v);
+      },
       who: (people, screen) => { setBusy(false); setLooked(screen); setUnclaimed(people); },
       online: setOnline,
       error: (code, build) => {
         setBusy(false);
         if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
+        if (code === 'removed') { forget('seat'); setSession(null); }
         if (code === 'lost') {
           forget('seat');
           setSession(null);
@@ -183,13 +190,18 @@ export function App() {
     const retry = (): void => {
       const seat = load<SavedSeat>('seat');
       if (error === 'version') { location.reload(); return; }
+      if (error === 'removed') {
+        const to = placeOf(location.hash), me = was.current, code = me?.code ?? (to.at === 'phone' ? to.code : ''), name = me?.name ?? load<string>('name');
+        if (code && name) connect({ t: 'join', code, name, look: me?.look ?? load<string>('look') ?? undefined, at: me?.at, language: device }); else if (code) ask(code); else reset();
+        return;
+      }
       if (error === 'elsewhere' && seat) { connect({ t: 'resume', token: seat.token }); return; }
       reset();
     };
     return (
       <div class="phone centered">
         <Message picture={<Cushion color={0} mood="sleep" />} title={text.errors[code]}>
-          <Button onClick={retry}>{{ version: text.reload, elsewhere: text.here }[error as string] ?? text.again}</Button>
+          <Button onClick={retry}>{{ version: text.reload, elsewhere: text.here, removed: text.comeBack }[error as string] ?? text.again}</Button>
         </Message>
       </div>
     );
