@@ -8,6 +8,7 @@ import { listFrom, markOf, today, type Days } from '../list';
 import { accounts, type Options } from './accounts';
 import { PretendedBrowser, PretendedGoogle } from './pretend';
 import { idOf } from './store';
+import { NOT_SAID as NOBODY } from '../../frame/who';
 
 const google = new PretendedGoogle(), PERSON = '110169484474386276334', SESSION = '__Host-couch', STARTED = '__Host-couch-start';
 let root = '', folder = '', keys = '', now = 0, logged: string[] = [], servers: Server[] = [], address = '', running: ReturnType<typeof accounts>;
@@ -36,6 +37,8 @@ async function signedIn(sub = PERSON, browser = new PretendedBrowser(address)): 
   return browser;
 }
 const bring = (browser: PretendedBrowser, days?: Days, mark = '') => browser.ask('/account/list', { mark, days });
+/** How many questions the server has for whoever this is */
+const count = async (browser: PretendedBrowser, headers?: Record<string, string>): Promise<number> => Object.keys((await browser.ask('/account/list', { mark: '' }, headers)).body.days ?? {}).length;
 const files = () => readdirSync(folder);
 
 test('what is sent to Google, and what the browser keeps for it', async () => {
@@ -53,15 +56,34 @@ test('signing in, a list, and the same list in another browser', async () => {
   const phone = await signedIn();
   expect(phone.set).toContainEqual(expect.stringMatching(/^__Host-couch=[0-9a-f]{64}\.[\w-]{43}; Path=\/; Max-Age=34560000; Secure; HttpOnly; SameSite=Lax$/));
   expect(phone.cookies.has(STARTED)).toBe(false);
-  expect((await phone.ask('/account/me')).body).toEqual({ offer: true, in: true, count: 0, contact: 'Somebody' });
-  expect((await bring(phone, { aa: 5, bb: day() })).body).toEqual({ in: true, count: 2, days: { aa: 5, bb: day() } });
+  expect((await phone.ask('/account/me')).body).toEqual({ offer: true, in: true, who: NOBODY, contact: 'Somebody' });
+  expect((await bring(phone, { aa: 5, bb: day() })).body).toEqual({ in: true, who: NOBODY, days: { aa: 5, bb: day() } });
   const laptop = await signedIn();
-  expect((await bring(laptop, { cc: 7, aa: 9 })).body).toEqual({ in: true, count: 3, days: { cc: 7, aa: 9, bb: day() } });
+  expect((await bring(laptop, { cc: 7, aa: 9 })).body).toEqual({ in: true, who: NOBODY, days: { cc: 7, aa: 9, bb: day() } });
   // Whoever has the same already is not sent it again
   const mark = markOf(listFrom({ cc: 7, aa: 9, bb: day() }, day())!);
-  expect((await bring(phone, undefined, mark)).body).toEqual({ in: true, count: 3 });
+  expect((await bring(phone, undefined, mark)).body).toEqual({ in: true, who: NOBODY });
   // Somebody else has nothing of it
-  expect((await bring(await signedIn('2'))).body).toEqual({ in: true, count: 0, days: {} });
+  expect((await bring(await signedIn('2'))).body).toEqual({ in: true, who: NOBODY, days: {} });
+});
+
+test('who somebody is: on every device, only what is said changes, and what is no name or no figure does not', async () => {
+  const phone = await signedIn(), laptop = await signedIn(), say = async (who: unknown) => (await phone.ask('/account/list', { mark: '', who })).body.who;
+  expect(await say({ name: ' Ada <3 ', look: 'owl' })).toEqual({ name: 'Ada 3', look: 'owl' });
+  expect((await laptop.ask('/account/me')).body.who).toEqual({ name: 'Ada 3', look: 'owl' });
+  expect(await say({ name: 'Ada', look: '' })).toEqual({ name: 'Ada', look: 'owl' });
+  for (const nothing of [undefined, null, 5, 'Eve', [], {}, { name: 5, look: 'dragon' }, { name: ' ', look: ['cat'] }, { name: { x: 1 } }]) expect([nothing, await say(nothing)]).toEqual([nothing, { name: 'Ada', look: 'owl' }]);
+  expect(await say({ name: 'x'.repeat(5000) })).toEqual({ name: 'x'.repeat(12), look: 'owl' });
+  // Also after a restart, for the next one who signs in with it, and for nobody else
+  await serve();
+  expect((await (await signedIn()).ask('/account/me')).body.who).toEqual({ name: 'x'.repeat(12), look: 'owl' });
+  expect((await (await signedIn('2')).ask('/account/me')).body.who).toEqual(NOBODY);
+  expect((await new PretendedBrowser(address).ask('/account/me')).body.who).toEqual(NOBODY);
+  expect(logged).toEqual([]);
+  // A file from before there were names
+  const file = join(folder, `${idOf(PERSON)}.json`), { name: _, look: __, ...before } = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  writeFileSync(file, JSON.stringify(before));
+  expect((await phone.ask('/account/me')).body).toMatchObject({ in: true, who: NOBODY });
 });
 
 test('there is little in the files and nothing in the log, and only this user may read them', async () => {
@@ -122,11 +144,11 @@ test('only our own pages may change anything, and other subdomains are not', asy
   }
   await serve({ origins: ['https://couchgames.example'] });
   expect((await phone.ask('/account/list', { mark: '' })).status).toBe(403);
-  expect((await phone.ask('/account/list', { mark: '' }, { origin: 'https://couchgames.example' })).body.count).toBe(1);
+  expect(await count(phone, { origin: 'https://couchgames.example' })).toBe(1);
   expect(new URL(String((await phone.ask('/account/start', {}, { origin: 'https://couchgames.example' })).body.to)).searchParams.get('redirect_uri')).toBe('https://couchgames.example/signin.html');
   // A form of another page can only send these
   for (const type of ['text/plain', 'application/x-www-form-urlencoded', '']) expect((await phone.ask('/account/delete', '{}', { origin: 'https://couchgames.example', 'content-type': type })).status).toBe(415);
-  expect((await phone.ask('/account/me')).body.count).toBe(1);
+  expect(await count(phone, { origin: 'https://couchgames.example' })).toBe(1);
 });
 
 test('nothing changes with a GET, and nothing else is there', async () => {
@@ -145,10 +167,11 @@ test('huge and broken messages', async () => {
   for (const body of ['', '{', '[]', '5', 'null', '{"mark":5}', '{"mark":"","days":[]}', '{"mark":"","days":"x"}', '{}']) expect([body, (await phone.ask('/account/list', body)).status]).toEqual([body, 400]);
   // What is no entry is left out, the others count
   const days = `{"__proto__":5,"constructor":5,"toString":5,"good1":5,"late1":${day() + 2},"text1":"5","../x":5}`;
-  expect((await phone.ask('/account/list', `{"mark":"","days":${days}}`)).body).toEqual({ in: true, count: 1, days: { good1: 5 } });
+  expect((await phone.ask('/account/list', `{"mark":"","days":${days}}`)).body).toEqual({ in: true, who: NOBODY, days: { good1: 5 } });
   // As many as there can be fit into one message
   const all = Object.fromEntries(Array.from({ length: 21_000 }, (_, i) => [`${(i + 1e9).toString(36)}abcdefgh`.slice(0, 14), 10_000 + (i % 5000)]));
-  expect((await bring(phone, all)).body.count).toBe(20_000);
+  await bring(phone, all);
+  expect(await count(phone)).toBe(20_000);
 });
 
 test('messages that never end: one address does not keep the others out, and nothing of it is in the log', async () => {
@@ -172,7 +195,7 @@ test('messages that never end: one address does not keep the others out, and not
 test('two devices at the same time lose nothing', async () => {
   const devices = await Promise.all([signedIn(), signedIn(), signedIn()]);
   await Promise.all(devices.flatMap((d, i) => Array.from({ length: 20 }, (_, n) => bring(d, { [`d${i}n${n}`]: 100 + n }))));
-  expect((await devices[0]!.ask('/account/me')).body.count).toBe(60);
+  expect(await count(devices[0]!)).toBe(60);
   expect(files()).toHaveLength(1);
 });
 
@@ -192,21 +215,23 @@ test('signing out is only here, and deleting is everywhere', async () => {
   expect(phone.cookies.size).toBe(0);
   phone.cookies.set(SESSION, old);
   expect((await phone.ask('/account/me')).body.in).toBe(false);
-  expect((await laptop.ask('/account/me')).body).toMatchObject({ in: true, count: 1 });
+  expect((await laptop.ask('/account/me')).body.in).toBe(true);
+  expect(await count(laptop)).toBe(1);
 
   const kept = laptop.cookies.get(SESSION)!;
   expect((await laptop.ask('/account/delete', {})).body).toEqual({ in: false });
   expect(files()).toEqual([]);
   // The cookie of a deleted account makes no new one, not even with a list
   laptop.cookies.set(SESSION, kept);
-  expect((await bring(laptop, { aa: 5 })).body).toEqual({ in: false, count: 0 });
+  expect((await bring(laptop, { aa: 5 })).body).toEqual({ in: false, who: NOBODY });
   expect(laptop.cookies.size).toBe(0);
   expect(files()).toEqual([]);
   // And does not count for one that is made anew
   const again = await signedIn();
   laptop.cookies.set(SESSION, kept);
   expect((await laptop.ask('/account/me')).body.in).toBe(false);
-  expect((await again.ask('/account/me')).body).toMatchObject({ in: true, count: 0 });
+  expect((await again.ask('/account/me')).body.in).toBe(true);
+  expect(await count(again)).toBe(0);
 });
 
 test('cookies that nobody was given', async () => {
@@ -220,12 +245,12 @@ test('cookies that nobody was given', async () => {
 
 test('a cookie of another subdomain that only looks like ours', async () => {
   const evil = await signedIn('2'), phone = await signedIn(), theirs = evil.cookies.get(SESSION)!, mine = phone.cookies.get(SESSION)!;
-  await bring(phone, { aa: 5 });
+  await phone.ask('/account/list', { mark: '', who: { name: 'Mine' } });
   // Chrome and Firefox take a no-break space in front of the name for another name, and send the one with the longer path first
   for (const space of ['\u00a0', '\u00a0 ', ' \u00a0']) {
     const ask = (cookie: string) => new PretendedBrowser(address).ask('/account/me', undefined, { cookie });
     expect((await ask(`x=1; ${space}${SESSION}=${theirs}`)).body.in).toBe(false);
-    expect((await ask(`${space}${SESSION}=${theirs}; ${SESSION}=${mine}`)).body).toMatchObject({ in: true, count: 1 });
+    expect((await ask(`${space}${SESSION}=${theirs}; ${SESSION}=${mine}`)).body).toMatchObject({ in: true, who: { name: 'Mine' } });
   }
   expect((await new PretendedBrowser(address).ask('/account/me', undefined, { cookie: `a=b;\t${SESSION}=${mine} ; c` })).body.in).toBe(true);
 });
@@ -258,7 +283,7 @@ test('a file that cannot be read keeps nothing from starting, and is never writt
   }
   expect(logged).toContain('1 accounts cannot be read, their files stay as they are');
   // Everybody else goes on
-  expect((await bring(await signedIn('2'), { aa: 5 })).body.count).toBe(1);
+  expect((await bring(await signedIn('2'), { aa: 5 })).body.days).toEqual({ aa: 5 });
   // Signing out here works all the same
   expect((await phone.ask('/account/out', {})).status).toBe(200);
   expect(phone.cookies.size).toBe(0);
@@ -269,7 +294,7 @@ test('without a client, without keys or without anybody responsible nobody can s
   await bring(phone, { aa: 5 });
   for (const missing of [{ client: '' }, { contact: '' }, { keys: '' }, { keys: join(root, 'none.json') }]) {
     await serve(missing);
-    expect((await phone.ask('/account/me')).body).toMatchObject({ offer: false, in: true, count: 1 });
+    expect((await phone.ask('/account/me')).body).toMatchObject({ offer: false, in: true });
     expect((await bring(phone, { aa: 6 })).status).toBe(200);
     expect((await new PretendedBrowser(address).ask('/account/start', {})).status).toBe(503);
   }

@@ -11,7 +11,7 @@ import { useGame } from './game';
 import { Button, COLORS } from './parts';
 import { QrCode } from './qr';
 import { allowSound, play } from './sound';
-import { load, save } from './store';
+import { iAm, useMyself } from './myself';
 
 const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
 
@@ -33,7 +33,7 @@ function Extras({ code, account, onLanguage }: { code?: string; account?: Compon
 
 /** For whoever is far away: the picture of the others next to their own phone, or everything on this computer */
 function Far({ code = '', onFar }: { /** From a link that somebody has sent */ code?: string; onFar(code: string, name?: string): void }) {
-  const [open, setOpen] = useState(!!code), [typed, setTyped] = useState(code), [step, setStep] = useState<'code' | 'with' | 'name'>(code ? 'with' : 'code'), [name, setName] = useState(() => load<string>('name') ?? '');
+  const [open, setOpen] = useState(!!code), [typed, setTyped] = useState(code), [step, setStep] = useState<'code' | 'with' | 'name'>(code ? 'with' : 'code'), known = useMyself().name, [typedName, setName] = useState<string | null>(null), name = typedName ?? known;
   const good = typed.length === CODE_LENGTH, clean = cleanName(name);
   if (!open) return <Button kind="quiet" onClick={() => setOpen(true)}>{text.farPicture}</Button>;
   if (step === 'with') return (
@@ -44,7 +44,7 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
     </div>
   );
   if (step === 'name') return (
-    <form class="far" onSubmit={(e) => { e.preventDefault(); if (clean) { allowSound(); save('name', clean); onFar(typed, clean); } }}>
+    <form class="far" onSubmit={(e) => { e.preventDefault(); if (clean) { allowSound(); iAm({ name: clean }); onFar(typed, clean); } }}>
       <label for="name">{text.askName}</label>
       <input id="name" class="far-name" ref={(e) => { e?.focus(); }} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocorrect="off" spellcheck={false} onInput={(e) => setName(e.currentTarget.value)} />
       <Button type="submit" disabled={!clean}>{text.next}</Button>

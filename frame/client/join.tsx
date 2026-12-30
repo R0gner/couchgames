@@ -5,7 +5,7 @@ import { text } from '../texts/index';
 import { useBack } from './back';
 import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
-import { load, save } from './store';
+import { iAm, useMyself } from './myself';
 
 interface JoinProps { onLanguage(): void; /** The small way in to sign in, if there is one */ account?: ComponentChildren; code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void; /** A new round, only with phones */ onNew(name: string): void }
 
@@ -40,12 +40,12 @@ export const Near = ({ onNear }: { onNear(near: boolean): void }) => (
 interface NameProps { /** What the button says */ go: string; busy?: boolean; onName(name: string): void; children?: ComponentChildren }
 /** The name that was typed in here the last time stands there already */
 export function NameForm({ go, busy, onName, children }: NameProps) {
-  const [name, setName] = useState(() => load<string>('name') ?? ''), field = useRef<HTMLInputElement>(null), clean = cleanName(name);
+  const known = useMyself().name, [typed, setTyped] = useState<string | null>(null), name = typed ?? known, field = useRef<HTMLInputElement>(null), clean = cleanName(name);
   return (
-    <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (clean) { field.current?.blur(); save('name', clean); onName(clean); } }}>
+    <form class="phone form" onSubmit={(e) => { e.preventDefault(); if (clean) { field.current?.blur(); iAm({ name: clean }); onName(clean); } }}>
       <label for="name">{text.askName}</label>
       <input id="name" ref={field} value={name} maxLength={NAME_LENGTH} placeholder={text.nameHint} autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck={false} enterkeyhint="go"
-        onInput={(e) => setName(e.currentTarget.value)} />
+        onInput={(e) => setTyped(e.currentTarget.value)} />
       <Button type="submit" disabled={!clean || busy}>{go}</Button>
       {children}
     </form>

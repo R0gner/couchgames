@@ -70,8 +70,8 @@ svg { display: block; }
 .language i { font-style: normal; }
 .form .language { width: auto; padding: 4px 28px; }
 /* Small things beside each other: the language, and the way in to sign in if there is one */
-.form .aside { display: flex; justify-content: center; }
-.aside > * + * { margin-left: 10px; }
+.form .aside { display: flex; flex-wrap: wrap; justify-content: center; min-width: 0; margin: -5px 0; }
+.aside > * { margin: 5px; }
 .form .language b, .trial-list + .language b { display: none; }
 .with-language { grid-template-columns: 1fr 1fr 64px !important; }
 .with-language .language i { display: none; }

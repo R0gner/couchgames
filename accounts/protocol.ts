@@ -1,4 +1,5 @@
 /** What the page and the server of the accounts say to each other. Everything is JSON, and whatever changes something is a POST. */
+import type { Who } from '../frame/who';
 import type { Days } from './list';
 
 /** GET /account/me */
@@ -7,8 +8,8 @@ export interface Me {
   offer: boolean;
   /** This browser is signed in */
   in: boolean;
-  /** So many questions are remembered */
-  count: number;
+  /** Who they are in Couchgames, empty if nobody is signed in or has not said it yet */
+  who: Who;
   /** Who is responsible for the site and how to reach them, for the page about the data. In lines. */
   contact: string;
 }
@@ -16,10 +17,10 @@ export interface Me {
 export interface Start { to: string }
 /** POST /account/in: what came back behind the # */
 export interface In { token: string; state: string }
-/** POST /account/list. mark: of the whole list that this browser has, with what it sends now. days: only what the server does not know yet. */
-export interface Bring { mark: string; days?: Days }
+/** POST /account/list. mark: of the whole list that this browser has, with what it sends now. days: only what the server does not know yet. who: only what was said or changed here, it counts from now on. */
+export interface Bring { mark: string; days?: Days; who?: Who }
 /** days: the whole list of the account. Left out if this browser has the same. */
-export interface Both { in: boolean; count: number; days?: Days }
+export interface Both { in: boolean; who: Who; days?: Days }
 /** POST /account/out and /account/delete send {} and get this */
 export interface Done { in: false }
 

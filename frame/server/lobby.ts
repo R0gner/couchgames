@@ -54,7 +54,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           const code = normalizeCode(String(msg.code)), target = sessions.get(code);
           if (!target) { wrong.add(address, code, now); fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
           if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless(msg.at).map(({ id, name, color, look, named }) => ({ id, name, color, look, named })), screen: target.lookedAt } satisfies ServerMessage)); return; }
-          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name); return; }
+          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name, msg.look); return; }
           const joined = target.join(link, msg.name, newToken(), now, msg.look, msg.language, msg.seat, msg.at);
           if (joined === 'full') { fail('full'); return; }
           session = target;

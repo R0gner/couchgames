@@ -13,7 +13,7 @@ frame/            what all games share, knows none of them
     sheet.ts      the paper under a finger: every stroke is sent until it has arrived
   strokes.ts      what a stroke is, how much of it may come, how a drawing goes on after a piece got lost
 server/           index.ts is the one file for two processes. site.ts: starts the lobby and the engine side by side, writes both down
-accounts/         the other process: whoever signs in keeps the list of questions they have had (docs/accounts.md)
+accounts/         the other process: whoever signs in is the same person on every device, and what they have played is kept (docs/accounts.md)
 sdk/              the contract for games from anywhere (docs/platform.md)
   rounds/         the engine for games in rounds, see below
 lobby/            the lobby as a library of games
@@ -76,7 +76,7 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## Accounts
 
-Whoever likes can sign in with Google, and the list of the questions they have had is kept on the server, for the next phone and for browsers that forget. Everything can be played without it. It is a process of its own (`ACCOUNTS`) behind `/account/`, without a network: signing in is a redirect of the whole page to Google and back to `signin.html`. Only the page of the lobby talks to it, the server of the lobby and the games never learn who is signed in. Without the id of Google nothing of it is shown. What is kept, the environment and what has to be outside: `docs/accounts.md`.
+Whoever likes can sign in with Google. Then their name, their figure and what the games remember for them are kept on the server, for the next phone and for browsers that forget. So far the games only remember which questions somebody has had. An account belongs to Couchgames, so its page says nothing about a single game. Everything can be played without it. It is a process of its own (`ACCOUNTS`) behind `/account/`, without a network: signing in is a redirect of the whole page to Google and back to `signin.html`. Only the page of the lobby talks to it, the server of the lobby and the games never learn who is signed in. Without the id of Google nothing of it is shown. What is kept, the environment and what has to be outside: `docs/accounts.md`.
 
 ## A game in a frame
 

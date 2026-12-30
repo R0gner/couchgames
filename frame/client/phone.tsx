@@ -1,30 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
 import { entries, type GameEntry } from '../../games/views';
-import type { ClientMessage, LobbyView, Seat } from '../protocol';
+import type { ClientMessage, LobbyView } from '../protocol';
 import { text } from '../texts/index';
 import { useGame } from './game';
 import { useAwake } from './awake';
-import { FIGURES, Figure, type FigureId } from './figures';
+import { Choose } from './choose';
+import { Figure, type FigureId } from './figures';
 import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
 import { Ready } from './ready';
-import { save } from './store';
+import { iAm } from './myself';
 
 interface PhoneProps { onLanguage(): void; choose: boolean; onChosen(): void; session: LobbyView; view: unknown; send(m: ClientMessage): void; onLeave(): void }
-
-/** Twelve large figures, one tap and it goes on. What somebody else has leaves a gap, so that nothing moves under a finger. */
-export function Choose({ session, me, onChoose }: { session: LobbyView; me: Seat; onChoose(look: FigureId): void }) {
-  return (
-    <div class="phone choose">
-      <h1>{text.whoAreYou}</h1>
-      <div class="figures">
-        {FIGURES.map((f) => session.players.some((p) => p.id !== me.id && p.look === f)
-          ? <span key={f} />
-          : <button key={f} type="button" class={f === me.look ? 'mine' : ''} aria-label={text.figures[f]} aria-pressed={f === me.look} onClick={() => onChoose(f)}><Figure look={f} color={me.color} mood={f === me.look ? 'happy' : 'wait'} /></button>)}
-      </div>
-    </div>
-  );
-}
 
 /** A phone in the old way, where games are inside of this page. Goes with it (#26). */
 export function Phone({ onLanguage, choose, onChosen, session, view, send, onLeave }: PhoneProps) {
@@ -45,7 +32,7 @@ export function Phone({ onLanguage, choose, onChosen, session, view, send, onLea
         again={() => send({ t: 'start', game: session.game! })} lobby={() => send({ t: 'lobby' })} />
     );
   }
-  if (choosing) return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); setChoosing(false); onChosen(); }} />;
+  if (choosing) return <Choose mine={me.look} color={me.color} taken={session.players.filter((p) => p.id !== me.id).map((p) => p.look)} onChoose={(look) => { iAm({ look }); send({ t: 'look', look }); setWanted(look); setChoosing(false); onChosen(); }} />;
   // Somebody else was quicker
   const taken = !!wanted && wanted !== me.look && session.players.some((p) => p.look === wanted);
   if (starting && isHost) return <Ready game={starting} note={session.otherwise.includes(starting.id) && text.stillGerman} onStart={(option) => send({ t: 'start', game: starting.id, option })} onBack={() => setStarting(null)} />;

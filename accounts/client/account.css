@@ -2,6 +2,14 @@
 .account-entry { min-height: 64px; padding: 4px 24px; border-radius: 32px; font-size: 21px; font-weight: 700; white-space: nowrap; background: rgba(255, 255, 255, .45); }
 .extras .account-entry { min-height: 5rem; padding: .4rem 1.8rem; border-radius: 2.5rem; font-size: 1.7rem; background: rgba(255, 255, 255, .6); }
 a.account-entry { display: flex; align-items: center; color: inherit; text-decoration: none; }
+/* Whoever is signed in: their figure and their name beside each other */
+button.account-entry { display: inline-flex; align-items: center; justify-content: center; }
+.account-entry svg { flex: none; width: 46px; margin: 0 10px 0 -8px; }
+/* A long name goes below the language */
+.aside .account-entry { padding: 4px 14px; font-size: 20px; }
+.aside .account-entry svg { width: 42px; margin: 0 8px 0 -6px; }
+@media (orientation: portrait) and (max-height: 640px) { .enter-code { padding-top: 14px; } .form.enter-code .language { padding: 4px 16px; } }
+.extras .account-entry svg { width: 3.6rem; margin: 0 .8rem 0 -.6rem; }
 
 /* Google's light button, 1.6 times as large as theirs: #747775 around it, #1f1f1f and a medium weight for the letters */
 .google { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 68px; padding: 8px 20px; border: 1px solid #747775; border-radius: 34px; background: #fff; color: #1f1f1f; font-family: "Google Sans", Roboto, Arial, sans-serif; font-size: 22px; font-weight: 500; line-height: 1.2; }
@@ -11,7 +19,9 @@ a.account-entry { display: flex; align-items: center; color: inherit; text-decor
 .google:focus-visible, .account-entry:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
 
 .account-note { font-weight: 700; }
-.account .pair .button { padding: 6px; font-size: 20px; }
+.account .pair .button, .account-ways .button { padding: 6px; font-size: 20px; }
+.account-ways { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 12px; }
+.account-ways .quiet { grid-column: 1 / 3; }
 .account-data { grid-template-rows: 1fr auto; justify-items: center; }
 .account-data > * { width: 100%; max-width: 560px; }
 .account-data small { display: block; font-size: 20px; }
@@ -30,6 +40,10 @@ a.account-entry { display: flex; align-items: center; color: inherit; text-decor
   .account-data > * { max-width: 760px; }
   .account-data p { margin-top: 7px; }
   .account .message { max-width: 700px; }
+  /* Three below two */
+  .account-ways { grid-template-columns: repeat(6, 1fr); grid-gap: 7px 10px; }
+  .account-ways .button { grid-column: span 2; }
+  .account-ways .button:nth-child(-n + 2) { grid-column: span 3; }
 }
 
 /* Somebody sits at a laptop, or stands at the TV with a mouse */
@@ -40,6 +54,14 @@ html.tv .account .message-words > * + * { margin-top: 1.8rem; }
 html.tv .account .button { min-height: 7rem; border-radius: 3.5rem; font-size: 2.6rem; }
 html.tv .account .button.quiet { min-height: 5.6rem; font-size: 2.2rem; }
 html.tv .account .pair { grid-gap: 1.4rem; }
+html.tv .account-ways { grid-gap: 1.4rem; }
+html.tv .account .form { align-content: center; grid-gap: 2rem; }
+html.tv .account .form > * { max-width: 62rem; }
+html.tv .account .form label { font-size: 4rem; }
+html.tv .account .form input { height: 7.6rem; border-width: .4rem; border-radius: 3.8rem; padding: 0 2.8rem; font-size: 3.2rem; }
+html.tv .account .choose { padding: 3rem 4rem; grid-gap: 2rem; }
+html.tv .account .figures { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(2, 1fr); grid-gap: 1.6rem; max-width: 150rem; }
+html.tv .account .figures button { border-radius: 3.4rem; }
 html.tv .account .google { min-height: 7rem; border-radius: 3.5rem; font-size: 2.5rem; border-width: .1rem; }
 html.tv .account .google img { width: 3.4rem; height: 3.4rem; margin-right: 1.8rem; }
 html.tv .account-data { padding: 4rem; }

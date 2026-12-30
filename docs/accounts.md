@@ -1,6 +1,8 @@
-# Signing in: the questions somebody has had, kept safely
+# Accounts: the same person on every device
 
-Every device remembers in its browser which questions were there already (`frame/client/known.ts`). A browser forgets: Safari after seven days without a visit, a TV when it is switched off, a new phone knows nothing. So whoever likes can sign in with Google, and the list is kept on the server. **Nobody needs it.** This is step 1 of #53, only the questions: no statistics, no records, no names.
+Every device remembers in its browser what somebody is called, their figure (`frame/client/myself.ts`) and what they have played (`frame/client/known.ts`). A browser forgets: Safari after seven days without a visit, a TV when it is switched off, a new phone knows nothing. So whoever likes can sign in with Google, and it is kept on the server. **Nobody needs it.**
+
+**An account belongs to Couchgames and not to a game.** It is somebody's name and figure, and whatever the games want to remember for them. So its page only shows who they are, and the ways to change that, to sign out and to delete it. What a game remembers is seen in that game, if anywhere. So far that is only which questions somebody has had, step 1 of #53: no statistics, no records.
 
 ## How it works
 
@@ -12,15 +14,16 @@ browser                         /account/* (this process, no network)          G
   | /signin.html#id_token=...  <-----------------------------------------------  signed by Google
   | POST /account/in              checks the token, cookie of the session
   | back to /#ABCD, the same seat
-  | POST /account/list            both lists become one
+  | POST /account/list            the same name and figure, and both lists become one
 ```
 
 - **No network, so no secret with Google:** the token comes through the browser (`response_type=id_token`, `scope=openid`). Google lists it in its [discovery document](https://accounts.google.com/.well-known/openid-configuration) under `response_types_supported`, and describes this flow in its [reference](https://developers.google.com/identity/openid-connect/reference). Google rather recommends its own script or a code, which this site can have neither of.
 - **The token** (`accounts/server/token.ts`): only RS256, whatever it says itself; the key with its `kid`; `iss`, `aud`, `azp`, at most ten minutes old, a minute of tolerance. The nonce is a hash of a secret in an `HttpOnly` cookie, so only the browser that has started can use it, once. `signin.html` takes the token out of the address before it does anything else. Chrome writes that address into the history of the device all the same, and no page can prevent it: the token is worth nothing without the cookie and after ten minutes, but it contains Google's number for the person.
 - **The session** is a random secret in `__Host-couch`, for 400 days and renewed once a day by use. The server only has its hash. `__Host-` and not `__Secure-` with `Path=/account`: other subdomains belong to other games, count as the same site and could set a `__Secure-` cookie for all of them, so that somebody would write into the account of somebody else. For that it goes along with every request to this address, see "Outside" below.
 - **Whatever changes something** is a POST with JSON and with the `Origin` of this site. `SameSite` alone does not stop other subdomains.
+- **Name and figure** (`frame/who.ts`): there is one of each, wherever it is changed, on the page of the account or in the lobby. What was changed last counts. The browser remembers that it has something to say until the server has heard it, so a change without network is not lost. Whoever signs in gets what is in the account, also if this browser called them something else. An account without anybody in it takes what the browser knows, and otherwise they are asked. They come into a round with their figure and are not asked which one. If somebody else there has it already they take another one, and that counts for this round only.
 - **The list** (`accounts/list.ts`, the same rules in the page and on the server): the later day counts, the oldest is first, and within a day the order stays. Only the server looks at whether a day can be right: the clock of a phone may be days behind, and what was played today would be thrown away. The browser says a mark of its whole list and only sends what is new, the server only answers with a list if that mark is another one than its own. Usually that is one small request when the page starts and one after a question.
-- **Only the page of the lobby** talks to it (`accounts/client/`). A game in its frame writes into the same storage and the browser tells the page around it. The server of the lobby and the games never learn who is signed in.
+- **Only the page of the lobby** talks to it (`accounts/client/`). A game in its frame writes into the same storage and the browser tells the page around it. The server of the lobby and the games get a name and a figure as from everybody, and never learn who is signed in.
 - If anything fails, nothing happens and it is tried again later.
 
 ## What is kept
@@ -28,12 +31,12 @@ browser                         /account/* (this process, no network)          G
 One file for each account, called by a hash of Google's number for that person:
 
 ```json
-{ "used": 20821, "days": { "k3x9…": 20821 }, "sessions": { "9f2c…": 20821 } }
+{ "used": 20821, "name": "Ada", "look": "owl", "days": { "k3x9…": 20821 }, "sessions": { "9f2c…": 20821 } }
 ```
 
-The last day somebody was here, the hashes of questions with their day, and a hash for each browser that is signed in with its last day. No name, address or device, and nothing of it in the log. The hash hides Google's number from whoever reads the file, but whoever knows the number of a person can find out whether there is a file for it: so nobody else may see the folder.
+The last day somebody was here, the name and the figure they have chosen here, the hashes of questions with their day, and a hash for each browser that is signed in with its last day. Google is not asked for a name or a mail address. No address and no device, and nothing of it in the log. The hash hides Google's number from whoever reads the file, but whoever knows the number of a person can find out whether there is a file for it: so nobody else may see the folder.
 
-"Alles löschen" deletes the file, and every device is signed out with it. A file that nobody has used for two years is deleted by itself. One that cannot be read is never written over and never deleted: the log says how many there are, and that account answers 503 until somebody has put it back from a backup.
+"Konto löschen" deletes the file, and every device is signed out with it. A file that nobody has used for two years is deleted by itself. One that cannot be read is never written over and never deleted: the log says how many there are, and that account answers 503 until somebody has put it back from a backup.
 
 Limits: 2000 accounts, 20,000 questions and 20 browsers each (the oldest go), 600 KB for a message, 300 requests at once from one address and then 2 per second, 30 for signing in and then 3 per minute, 20 messages from one address on their way at the same time.
 

@@ -24,12 +24,12 @@ test('a full disk: what was there stays, and nothing half is left behind', () =>
   disk.before = full;
   expect(() => store.signIn('2', DAY)).toThrow();
   expect(readdirSync(folder)).toEqual(files);
-  expect([store.size, Array.from(store.listOf(session, DAY)!.keys())]).toEqual([1, ['aa']]);
+  expect([store.size, Array.from(store.accountOf(session, DAY)!.list.keys())]).toEqual([1, ['aa']]);
 });
 
 test('two processes write the same account at the same moment: both can, and it is whole', () => {
   const one = new Store(folder, 10), session = one.signIn('1', DAY), two = new Store(folder, 10);
-  disk.before = () => { two.bring(session, new Map([['bb', 5]]), DAY); expect(one.listOf(session, DAY)!.size).toBe(1); };
+  disk.before = () => { two.bring(session, new Map([['bb', 5]]), DAY); expect(one.accountOf(session, DAY)!.list.size).toBe(1); };
   expect(one.bring(session, new Map([['aa', 5]]), DAY)!.list.size).toBe(1);
   // Whoever has brought the other one sees that it is missing and brings it again
   expect(two.bring(session, new Map([['bb', 5]]), DAY)!.list.size).toBe(2);
