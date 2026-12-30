@@ -42,10 +42,10 @@ export default defineConfig(({ isSsrBuild }) => ({
   plugins: [versionFile(), descriptions(), others()],
   server: { proxy },
   preview: { proxy },
-  // The server becomes one single file without node_modules
+  // The server becomes one single file without node_modules. Of the two processes in it (server/index.ts) only the one that is wanted begins.
   ssr: { noExternal: true },
   build: isSsrBuild
-    ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs' } } }
+    ? { target: 'node22', copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'server.mjs', codeSplitting: false } } }
     // Old phones and televisions. The names of pictures would give answers away, so files are only called by their hash.
     // The f: a hash may begin with a dash, which the home server refuses.
     : { target: ['safari14', 'chrome87'], assetsInlineLimit: 0, rollupOptions: { input: ['index.html', 'trial.html', 'library.html', ...GAMES.map((id) => `games/${id}/index.html`)], output: { assetFileNames: 'assets/f[hash][extname]' } } },
