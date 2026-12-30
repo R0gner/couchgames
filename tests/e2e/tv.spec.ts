@@ -18,7 +18,7 @@ test('the TV shows no cursor, no selection and no scrollbar, whatever its size',
   }
   const { tv } = await newTv(browser);
   await tv.goto('/');
-  await expect(tv.locator('.game-card')).toHaveCount(4);
+  await expect(tv.locator('.game-card')).toHaveCount(5);
   expect(problems).toEqual([]);
 });
 
@@ -44,6 +44,7 @@ test('the start page shows every game of the shelf, a press begins a round with 
     for (const count of [4, 5, 6, 9, 12]) {
       await cards.first().evaluate((first, n) => {
         const all = first.parentElement!;
+        while (all.children.length > n) all.lastChild!.remove();
         while (all.children.length < n) all.append(all.children[all.children.length % 4]!.cloneNode(true));
         all.classList.toggle('rows', n > 4);
         all.classList.toggle('many', n > 6);
