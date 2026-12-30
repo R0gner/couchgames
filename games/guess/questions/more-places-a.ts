@@ -2,7 +2,7 @@ import type { PlaceQuestion } from '../types';
 
 /**
  * Sixty more photos: cities, coasts, mountains and a few surprises, one after the other from near to far.
- * Pictures are scaled down, some are cropped. In two of them a place name that could be read is blurred (the cable car, the canal).
+ * Pictures are scaled down, some are cropped. In four of them a place name that could be read is blurred (the cable car, the canal, the blue boats, the carriage on the mudflats).
  * The names of the files say what can be seen and not where it is, because phones and TV get them before the answer.
  */
 export const morePlacesA: PlaceQuestion[] = [
@@ -40,7 +40,7 @@ export const morePlacesA: PlaceQuestion[] = [
     kind: 'place', id: 'place-rakotzbruecke', text: 'Eine Brücke wie aus dem Märchen. In welcher Ecke Deutschlands steht sie?', lat: 51.5356, lon: 14.6361, name: 'Rakotzbrücke in Kromlau, Sachsen',
     fact: 'Mit ihrem Spiegelbild wird sie zum Kreis. Rakotz ist sorbisch und heißt Krebs. Betreten darf man sie nicht.',
     source: 'https://de.wikipedia.org/wiki/Azaleen-_und_Rhododendronpark_Kromlau',
-    picture: { file: 'bruecke-mit-spiegelbild.webp', author: 'Marek Mróz', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:2023-08_Kromlau_(10).jpg' },
+    picture: { file: 'bruecke-mit-spiegelbild.webp', author: 'Frank Wittig', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Devil%27s_bridge_of_germany_-_Flickr_-_Frank_Wittig.jpg' },
   },
   {
     kind: 'place', id: 'place-lueneburger-heide', text: 'Wo blüht es im August so lila?', lat: 53.1686, lon: 9.9397, name: 'Lüneburger Heide',
@@ -49,10 +49,10 @@ export const morePlacesA: PlaceQuestion[] = [
     picture: { file: 'lila-bluete.webp', author: 'Willow', license: 'CC BY 2.5', origin: 'https://commons.wikimedia.org/wiki/File:L%C3%BCneburger_Heide_090.jpg' },
   },
   {
-    kind: 'place', id: 'place-wattwagen-neuwerk', text: 'Mit der Kutsche über den Meeresboden. Wo geht das?', lat: 53.8753, lon: 8.5897, name: 'Watt vor der Insel Neuwerk, Nordsee',
+    kind: 'place', id: 'place-wattwagen-neuwerk', text: 'Mit der Kutsche über den Meeresboden. Wo geht das?', lat: 53.9022, lon: 8.5269, name: 'Watt vor der Insel Neuwerk, Nordsee',
     fact: 'Die Kutschen fahren zur Insel Neuwerk. Sie gehört zu Hamburg, und das liegt rund 120 Kilometer entfernt.',
     source: 'https://de.wikipedia.org/wiki/Neuwerk',
-    picture: { file: 'kutsche-im-wasser.webp', author: 'Ra Boe', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Neuwerk_2018_by-RaBoe_051.jpg' },
+    picture: { file: 'kutsche-im-wasser.webp', author: 'Olga Ernst', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Kutschfahrt,_Nationalpark_Hamburgisches_Wattenmeer.jpg' },
   },
   {
     kind: 'place', id: 'place-externsteine', text: 'In welchem Wald ragen diese Felsen in die Höhe?', lat: 51.8689, lon: 8.9175, name: 'Externsteine, Teutoburger Wald',
@@ -73,10 +73,10 @@ export const morePlacesA: PlaceQuestion[] = [
     picture: { file: 'haeuser-auf-pfaehlen.webp', author: 'Holger Uwe Schmitt', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:1922_wurde_das_Pfahlbaumuseum_in_Unteruhldingen_er%C3%B6ffnet._01.jpg' },
   },
   {
-    kind: 'place', id: 'place-voelkerschlachtdenkmal', text: 'In welcher Stadt sitzt dieser steinerne Riese?', lat: 51.3124, lon: 12.4131, name: 'Völkerschlachtdenkmal, Leipzig',
-    fact: 'Er ist fast zehn Meter hoch. Bis ganz nach oben auf das Denkmal sind es 500 Stufen.',
+    kind: 'place', id: 'place-voelkerschlachtdenkmal', text: 'In welcher Stadt sitzt diese steinerne Riesin?', lat: 51.3124, lon: 12.4131, name: 'Völkerschlachtdenkmal, Leipzig',
+    fact: 'Sie ist fast zehn Meter hoch. In der Halle sitzen vier solche Riesen, sie ist die einzige Frau.',
     source: 'https://de.wikipedia.org/wiki/Völkerschlachtdenkmal',
-    picture: { file: 'steinerner-riese.webp', author: 'Frank Vincentz', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Leipzig_-_An_der_Tabaksm%C3%BChle_-_V%C3%B6lkerschlachtdenkmal_in_20_ies.jpg' },
+    picture: { file: 'steinerne-riesin.webp', author: 'Frank Vincentz', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Leipzig_-_An_der_Tabaksm%C3%BChle_-_V%C3%B6lkerschlachtdenkmal_in_20_ies.jpg' },
   },
   {
     kind: 'place', id: 'place-freudenberg', text: 'In welcher Gegend stehen die Fachwerkhäuser so in Reih und Glied?', lat: 50.8997, lon: 7.8667, name: 'Freudenberg im Siegerland',
@@ -87,7 +87,7 @@ export const morePlacesA: PlaceQuestion[] = [
   {
     kind: 'place', id: 'place-kanalbruecke-magdeburg', text: 'Ein Kanal auf einer Brücke, darunter ein Fluss. Wo fahren Schiffe so?', lat: 52.2309, lon: 11.7013, name: 'Kanalbrücke über die Elbe bei Magdeburg',
     fact: 'Bis 2003 mussten die Schiffe zwölf Kilometer Umweg fahren. Es ist die größte Kanalbrücke Europas.',
-    source: 'https://de.wikipedia.org/wiki/Kanalbrücke_Magdeburg',
+    source: 'https://de.wikipedia.org/wiki/Wasserstraßenkreuz_Magdeburg',
     picture: { file: 'wasser-ueber-wasser.webp', author: 'Olivier Cleynen', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Magdeburg_Kanalbr%C3%BCcke_aerial_view_02.jpg' },
   },
   {
@@ -98,8 +98,8 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-podersdorf', text: 'Ein Leuchtturm, aber kein Meer. An welchem See steht er?', lat: 47.8604, lon: 16.8266, name: 'Podersdorf am Neusiedler See, Österreich',
-    fact: 'Von 1864 bis 1870 war der See ausgetrocknet. Auf dem Seeboden wurde damals sogar Reis angebaut.',
-    source: 'https://de.wikipedia.org/wiki/Neusiedler_See',
+    fact: 'In den 1860er Jahren war der See ausgetrocknet. Auf dem Seeboden wollte man Reis anbauen, aber daraus wurde nichts.',
+    source: 'https://www.wienerzeitung.at/a/reisanbau-in-oesterreich',
     picture: { file: 'leuchtturm-im-binnenland.webp', author: 'WSee', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Leuchtturm_Podersdorf_2015.JPG' },
   },
   {
@@ -122,9 +122,9 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-wiener-riesenrad', text: 'In welcher Stadt dreht sich dieses alte Riesenrad?', lat: 48.2167, lon: 16.3959, name: 'Riesenrad im Prater, Wien',
-    fact: '1916 durfte es abgerissen werden. Aber dafür fehlte das Geld, und so dreht es sich noch heute.',
-    source: 'https://en.wikipedia.org/wiki/Wiener_Riesenrad',
-    picture: { file: 'riesenrad-am-abend.webp', author: 'Anna Saini', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Riesenrad_bild1.jpg' },
+    fact: 'Nach dem Ersten Weltkrieg wollte man es abreißen und das Eisen verkaufen. Aber der Abriss war zu teuer.',
+    source: 'https://wien.orf.at/v2/news/stories/2852611/',
+    picture: { file: 'altes-riesenrad.webp', author: 'Mike Peel (www.mikepeel.net)', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:At_Vienna_2025_026_-_Wiener_Riesenrad.jpg' },
   },
   {
     kind: 'place', id: 'place-kapellbruecke', text: 'In welcher Stadt geht man bei Regen trocken über den Fluss?', lat: 47.0517, lon: 8.3075, name: 'Kapellbrücke, Luzern, Schweiz',
@@ -140,9 +140,9 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-rheinfall', text: 'An welcher Stelle wird ein großer Fluss hier zum Wasserfall?', lat: 47.678, lon: 8.615, name: 'Rheinfall bei Schaffhausen, Schweiz',
-    fact: 'Flussaufwärts kommt hier kein Fisch vorbei. Nur der Aal schafft es.',
+    fact: 'Fische kommen hier nicht hinauf. Nur Aale schaffen es: Sie schlängeln sich neben dem Wasser über die Felsen.',
     source: 'https://de.wikipedia.org/wiki/Rheinfall',
-    picture: { file: 'wasserfall-mit-felsen.webp', author: 'Szodorai Imre', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Rheinfall_-_panoramio_(5).jpg' },
+    picture: { file: 'wasserfall-mit-felsen.webp', author: 'Christian David', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Chutes_du_Rhin_-_Octobre_2021.jpg' },
   },
   {
     kind: 'place', id: 'place-lissabon-strassenbahn', text: 'Enge Gassen, steile Hügel, gelbe Straßenbahn. In welcher Stadt ist das?', lat: 38.7118, lon: -9.13, name: 'Straßenbahn in Lissabon, Portugal',
@@ -163,7 +163,7 @@ export const morePlacesA: PlaceQuestion[] = [
     picture: { file: 'waescheleine.webp', author: 'Jean-Pol GRANDMONT', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:0_Burano,_Corte_Bortoloni_%C3%A0_Burano_(1).JPG' },
   },
   {
-    kind: 'place', id: 'place-mont-saint-michel-photo', text: 'Gerade ist Ebbe. An welcher Küste steht dieser Klosterberg?', lat: 48.6358, lon: -1.5106, name: 'Mont-Saint-Michel, Frankreich',
+    kind: 'place', id: 'place-mont-saint-michel-photo', about: 'mont-saint-michel', text: 'Gerade ist Ebbe. An welcher Küste steht dieser Klosterberg?', lat: 48.6358, lon: -1.5106, name: 'Mont-Saint-Michel, Frankreich',
     fact: '2023 wohnten hier nur 23 Menschen. Zu Besuch kommen jedes Jahr mehr als zwei Millionen.',
     source: 'https://de.wikipedia.org/wiki/Le_Mont-Saint-Michel',
     picture: { file: 'berg-bei-ebbe.webp', author: 'Arnold Prentl', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:180803_-_DSC_0904_-_1.jpg' },
@@ -182,8 +182,8 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-cliffs-of-moher', text: 'Hier hört das Land einfach auf. Auf welcher Insel stehen diese Klippen?', lat: 52.9361, lon: -9.4708, name: 'Klippen von Moher, Irland',
-    fact: 'Bis zu 214 Meter geht es hinunter. In den Felsen hat man rund 30.000 Vögel gezählt.',
-    source: 'https://de.wikipedia.org/wiki/Cliffs_of_Moher',
+    fact: 'Bis zu 214 Meter geht es hinunter. In den Felsen brüten rund 30.000 Vogelpaare.',
+    source: 'https://en.wikipedia.org/wiki/Cliffs_of_Moher',
     picture: { file: 'steile-klippen.webp', author: 'Carogonmu', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Cliffs_of_Moher_(6).jpg' },
   },
   {
@@ -202,7 +202,7 @@ export const morePlacesA: PlaceQuestion[] = [
     kind: 'place', id: 'place-nyhavn', text: 'In welcher Hauptstadt sitzt man abends so schön am Kanal?', lat: 55.6797, lon: 12.5907, name: 'Nyhavn, Kopenhagen, Dänemark',
     fact: 'Hier warteten früher Seeleute auf ihr Schiff. Ihre Kneipen hießen nach der Ferne, eine heißt noch „Hong Kong“.',
     source: 'https://de.wikipedia.org/wiki/Nyhavn',
-    picture: { file: 'abend-am-kanal.webp', author: 'Freepenguin', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Copenhagen_0973.JPG' },
+    picture: { file: 'abend-am-kanal.webp', author: 'Dietmar Rabich', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Kopenhagen_(DK),_Nyhavn_--_2017_--_1447.jpg' },
   },
   {
     kind: 'place', id: 'place-kubushaeuser', text: 'Hier wohnen Leute in schiefen Würfeln. In welcher Stadt?', lat: 51.9205, lon: 4.4901, name: 'Kubushäuser in Rotterdam, Niederlande',
@@ -220,7 +220,7 @@ export const morePlacesA: PlaceQuestion[] = [
     kind: 'place', id: 'place-bleder-see', text: 'Eine Insel, gerade groß genug für eine Kirche. In welchem Land ist das?', lat: 46.3644, lon: 14.0947, name: 'Bleder See, Slowenien',
     fact: 'Hinüber kommt man in einem Holzboot, der Pletna. Dann sind es noch 99 Stufen bis zur Kirche.',
     source: 'https://en.wikipedia.org/wiki/Lake_Bled',
-    picture: { file: 'kirche-im-see.webp', author: 'dszpiro', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Bled_(33553069170).jpg' },
+    picture: { file: 'kirche-im-see.webp', author: 'Константинъ Буркут', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Blejsko_jezero._Oktobra.jpg' },
   },
   {
     kind: 'place', id: 'place-pamukkale', text: 'Das ist kein Schnee. Wo läuft warmes Wasser über diese weißen Stufen?', lat: 37.9239, lon: 29.1233, name: 'Pamukkale, Türkei',
@@ -230,26 +230,26 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-consuegra', text: 'In welchem Land zog ein Ritter gegen Windmühlen in den Kampf?', lat: 39.4619, lon: -3.6064, name: 'Windmühlen von Consuegra, Spanien',
-    fact: 'Eine der Mühlen heißt Sancho, wie der Begleiter von Don Quijote. In einer anderen gibt es lauter Ausgaben des Buchs.',
+    fact: 'Eine der Mühlen heißt Sancho, wie der Begleiter von Don Quijote. Einmal im Jahr, zum Safranfest, dreht sie sich noch.',
     source: 'https://de.wikipedia.org/wiki/Consuegra',
     picture: { file: 'windmuehlen-am-abend.webp', author: 'Luis Ascenso', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Molinos_de_Consuegra_-6_(51508550434).jpg' },
   },
   {
     kind: 'place', id: 'place-el-ejido', text: 'Gewächshäuser bis zum Horizont. In welchem Land wächst hier das Gemüse?', lat: 36.7667, lon: -2.8167, name: 'El Ejido bei Almería, Spanien',
-    fact: 'Rund 36.000 Hektar liegen unter Plastik. Die Gegend hat deshalb den Beinamen „Plastikmeer“.',
+    fact: 'Mehr als 30.000 Hektar liegen unter Plastik. Die Gegend hat deshalb den Beinamen „Plastikmeer“.',
     source: 'https://de.wikipedia.org/wiki/El_Ejido',
     picture: { file: 'plastik-bis-zum-horizont.webp', author: 'kallerna', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:El_Ejido_aerial.jpg' },
   },
   {
     kind: 'place', id: 'place-reschensee', text: 'Wo schaut nur noch der Kirchturm aus dem zugefrorenen See?', lat: 46.8107, lon: 10.5366, name: 'Reschensee, Südtirol, Italien',
-    fact: '1950 versanken im neuen Stausee 163 Häuser. Der alte Kirchturm steht unter Denkmalschutz und blieb.',
+    fact: '1950 versank im neuen Stausee ein ganzes Dorf. Nur der alte Kirchturm stand unter Denkmalschutz und durfte bleiben.',
     source: 'https://de.wikipedia.org/wiki/Reschensee',
     picture: { file: 'turm-im-eis.webp', author: 'Filippo', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Campanile_su_lago_ghiacciato.jpg' },
   },
   {
     kind: 'place', id: 'place-marsaxlokk', text: 'Auf welcher Insel liegen so bunte Fischerboote im Hafen?', lat: 35.8342, lon: 14.5439, name: 'Hafen von Marsaxlokk, Malta',
-    fact: 'Viele dieser Boote haben vorn zwei Augen aufgemalt. Es sind die Augen von Göttern aus dem alten Ägypten.',
-    source: 'https://de.wikipedia.org/wiki/Luzzu',
+    fact: 'Viele dieser Boote haben vorn zwei Augen aufgemalt. Sie sollen die Fischer auf dem Meer beschützen.',
+    source: 'https://en.wikipedia.org/wiki/Luzzu',
     picture: { file: 'blaue-boote.webp', author: 'Frank Vincentz', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Malta_-_Marsaxlokk_-_Xatt_is-Sajjieda_-_Harbour_05_ies.jpg' },
   },
   {
@@ -260,8 +260,8 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-central-park', text: 'Welche Stadt hat mittendrin so einen riesigen Park?', lat: 40.7825, lon: -73.9661, name: 'Central Park, New York, USA',
-    fact: 'Mit 166 Tonnen Schießpulver sprengte man Felsen weg. Dann pflanzte man 270.000 Bäume und Sträucher.',
-    source: 'https://de.wikipedia.org/wiki/Central_Park',
+    fact: 'Um Platz zu schaffen, sprengte man Felsen weg, mit mehr Schießpulver als in der Schlacht von Gettysburg.',
+    source: 'https://en.wikipedia.org/wiki/Central_Park',
     picture: { file: 'park-von-oben.webp', author: 'Nicholas Hartmann', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:2010_New_York_City_Central_Park_aerial.jpg' },
   },
   {
@@ -286,12 +286,12 @@ export const morePlacesA: PlaceQuestion[] = [
     kind: 'place', id: 'place-salar-de-uyuni', text: 'Das sind Haufen aus Salz. In welchem Land liegt diese weiße Wüste?', lat: -20.295, lon: -67.5975, name: 'Salzwüste von Uyuni, Bolivien',
     fact: 'Nach dem Regen ist sie einer der größten Spiegel der Welt. Ist sie trocken, fahren sogar Busse darüber.',
     source: 'https://de.wikipedia.org/wiki/Salar_de_Uyuni',
-    picture: { file: 'weisse-haufen.webp', author: 'Luca Galuzzi, Wj32', license: 'CC BY-SA 2.5', origin: 'https://commons.wikimedia.org/wiki/File:Piles_of_Salt_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006_a_bloom.jpg' },
+    picture: { file: 'weisse-haufen.webp', author: 'Luca Galuzzi, Trialsanderrors', license: 'CC BY-SA 2.5', origin: 'https://commons.wikimedia.org/wiki/File:Piles_of_Salt_Salar_de_Uyuni_Bolivia_Luca_Galuzzi_2006_a.jpg' },
   },
   {
     kind: 'place', id: 'place-la-boca', text: 'Blech und Farbe kamen von alten Schiffen. In welcher Hafenstadt ist das?', lat: -34.6393, lon: -58.3628, name: 'La Boca, Buenos Aires, Argentinien',
-    fact: 'Auch der Fußballverein Boca Juniors hat sein Blau und Gelb von einem Schiff: Es kam aus Schweden.',
-    source: 'https://de.wikipedia.org/wiki/La_Boca',
+    fact: 'Auch der Fußballverein Boca Juniors soll sein Blau und Gelb von einem Schiff haben: Es kam aus Schweden.',
+    source: 'https://en.wikipedia.org/wiki/Boca_Juniors',
     picture: { file: 'blech-und-farbe.webp', author: 'Martini', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Caminito_1_2008.JPG' },
   },
   {
@@ -314,8 +314,8 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-abu-simbel', text: 'Wo ließ sich ein König so groß in den Fels hauen?', lat: 22.3368, lon: 31.6259, name: 'Tempel von Abu Simbel, Ägypten',
-    fact: 'In den 1960er Jahren kam ein Stausee. Da wurde der ganze Tempel abgebaut und 64 Meter höher wieder aufgebaut.',
-    source: 'https://de.wikipedia.org/wiki/Abu_Simbel',
+    fact: 'In den 1960er Jahren kam ein Stausee. Da wurde der ganze Tempel zersägt und 65 Meter höher wieder aufgebaut.',
+    source: 'https://en.wikipedia.org/wiki/Abu_Simbel',
     picture: { file: 'koenig-aus-fels.webp', author: 'Chabe01', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Grand_Temple_Abou_Simbel_-_Assouan_(EG)_-_2025-12-08_-_93.jpg' },
   },
   {
@@ -325,9 +325,9 @@ export const morePlacesA: PlaceQuestion[] = [
     picture: { file: 'haus-mit-vielen-fenstern.webp', author: 'Thelimpofthebizkits', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Hawa_Mahal,_the_wind_palace_Jaipur.jpg' },
   },
   {
-    kind: 'place', id: 'place-zhangjiajie', text: 'Steinerne Säulen im Dunst. In welchem Land ragen sie aus dem Wald?', lat: 29.3499, lon: 110.4352, name: 'Felsen von Zhangjiajie, China',
-    fact: 'Eine der Säulen heißt seit 2010 ganz offiziell wie der Film: „Avatar“.',
-    source: 'https://en.wikipedia.org/wiki/Zhangjiajie_National_Forest_Park',
+    kind: 'place', id: 'place-zhangjiajie', text: 'Steinerne Säulen im Dunst. In welchem Land ragen sie aus dem Wald?', lat: 29.3942, lon: 110.4948, name: 'Felsen von Zhangjiajie, China',
+    fact: '2010 wurde eine der Säulen nach dem Film „Avatar“ benannt. Es gab Protest, und die Stadt wollte es nicht gewesen sein.',
+    source: 'https://www.sowetanlive.co.za/news/2010-01-29-the-avatar-claim-false/',
     picture: { file: 'saeulen-im-dunst.webp', author: 'chensiyuan', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:1_tianzishan_wulingyuan_zhangjiajie_2012.jpg' },
   },
   {
@@ -344,26 +344,26 @@ export const morePlacesA: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-marina-bay-sands', text: 'Ein Schiff auf drei Hochhäusern? In welcher Stadt steht dieses Hotel?', lat: 1.2839, lon: 103.8608, name: 'Marina Bay Sands, Singapur',
-    fact: 'Das „Schiff“ ist ein Garten auf dem Dach. Dort oben gibt es auch ein Schwimmbad, 146 Meter lang.',
-    source: 'https://de.wikipedia.org/wiki/Marina_Bay_Sands',
+    fact: 'Das „Schiff“ ist ein Garten auf dem Dach. Dort oben gibt es auch ein Schwimmbad, rund 150 Meter lang.',
+    source: 'https://en.wikipedia.org/wiki/Marina_Bay_Sands',
     picture: { file: 'schiff-auf-tuermen.webp', author: 'Leonard Koh', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Singapore_(MBS).jpg' },
   },
   {
-    kind: 'place', id: 'place-pudong', text: 'In welcher Stadt leuchtet abends dieser Turm mit den Kugeln?', lat: 31.2397, lon: 121.4998, name: 'Pudong, Shanghai, China',
+    kind: 'place', id: 'place-pudong', text: 'In welcher Stadt leuchtet abends dieser Turm mit den Kugeln?', lat: 31.2417, lon: 121.4947, name: 'Pudong, Shanghai, China',
     fact: 'Auf dieser Seite des Flusses war früher vor allem Ackerland. Erst 1990 beschloss man, hier groß zu bauen.',
     source: 'https://en.wikipedia.org/wiki/Pudong',
     picture: { file: 'turm-mit-kugeln.webp', author: 'lwtt93', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Good_Evening_Shanghai_-_Flickr_-_lwtt93.jpg' },
   },
   {
     kind: 'place', id: 'place-boulders-beach', text: 'Ein Pinguin am Sandstrand, ganz ohne Eis. In welchem Land geht das?', lat: -34.1981, lon: 18.4524, name: 'Boulders Beach, Südafrika',
-    fact: '1982 brüteten hier die ersten zwei Paare. 2005 waren es schon 2900.',
-    source: 'https://de.wikipedia.org/wiki/Boulders_Beach',
+    fact: 'Erst seit den 1980er Jahren brüten sie hier. Angefangen hat es mit zwei Paaren, mitten in einem Wohngebiet.',
+    source: 'https://en.wikipedia.org/wiki/Boulders_Beach',
     picture: { file: 'strandgast.webp', author: 'lumoplank', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Boulders_Beach_-_BouldersBeach4296.jpg' },
   },
   {
     kind: 'place', id: 'place-zwoelf-apostel', text: 'In welchem Land stehen diese Felsen in der Brandung?', lat: -38.6658, lon: 143.1044, name: 'Die Zwölf Apostel, Australien',
     fact: 'Zwölf waren es nie, höchstens neun. Früher hießen sie „Die Sau und ihre Ferkel“. Der neue Name sollte Gäste anlocken.',
     source: 'https://en.wikipedia.org/wiki/The_Twelve_Apostles_(Victoria)',
-    picture: { file: 'felsen-in-der-brandung.webp', author: 'Mike Lehmann, Mike Switzerland', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:12Apostles_0302.jpg' },
+    picture: { file: 'felsen-in-der-brandung.webp', author: 'Dietmar Rabich', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Princetown_(AU),_Port_Campbell_National_Park,_Twelve_Apostles_--_2019_--_1017.jpg' },
   },
 ];
