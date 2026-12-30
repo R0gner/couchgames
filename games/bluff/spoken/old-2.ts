@@ -52,7 +52,7 @@ export const old2: Readonly<Record<string, Spoken>> = {
   },
   'bluff-ketchup': {
     ask: 'Ketchup im achtzehnten Jahrhundert, das war etwas ganz anderes. Man machte ihn aus Pilzen, aus Walnüssen oder aus … was noch?',
-    tell: 'Oft kam Fisch in den Ketchup. Das erste Rezept mit Tomaten erschien erst 1812, in den USA.',
+    tell: 'Oft kam Fisch in den Ketchup. Das erste Rezept mit Tomaten erschien erst 1812, in Amerika.',
   },
   'bluff-pizza-hawaii': {
     // Panopoulos
@@ -79,7 +79,8 @@ export const old2: Readonly<Record<string, Spoken>> = {
     tell: 'Gestritten hat er mit seinem Cousin, über eine mathematische Formel. Danach trug er wohl eine Nase aus Gold und Silber.',
   },
   'bluff-aeschylus': {
-    ask: 'Der griechische Dichter Aischylos hatte Pech, so erzählt es die Sage. Ihm fiel etwas auf den Kopf, und er war tot. Was war es?',
+    // Aischylos
+    ask: 'Der griechische Dichter Aischülos hatte Pech, so erzählt es die Sage. Ihm fiel etwas auf den Kopf, und er war tot. Was war es?',
     tell: 'Ihn traf eine Schildkröte. Ein Adler wollte sie auf einem Stein knacken, und der Stein war leider die Glatze des Dichters.',
   },
   'bluff-pythagoras': {
