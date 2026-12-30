@@ -80,7 +80,9 @@ async function guess(page: View, tap: 'tap' | 'click', keyboard?: Page): Promise
     case 'word': await page.locator('form.word input').fill('ganz viel Kuchen'); break;
     // As it is
     case 'order': break;
-    case 'sound': await page.locator('.own-choices button').first()[tap](); return kind;
+    // Well-known people are typed, the others chosen
+    case 'who': if (!await page.locator('form.word').count()) { await page.locator('.own-choices button').first()[tap](); return kind; } await page.locator('form.word input').fill('Käpt’n Blaubär'); break;
+    case 'sound': case 'close': await page.locator('.own-choices button').first()[tap](); return kind;
     case 'seconds': await page.locator('.seconds button')[tap](); await page.waitForTimeout(900); await page.locator('.seconds button')[tap](); return kind;
     case 'draw': {
       const box = (await page.locator('.draw-paper').boundingBox())!, at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
