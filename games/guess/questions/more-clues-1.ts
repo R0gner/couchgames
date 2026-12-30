@@ -199,7 +199,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Höhle_von_Lascaux (12 September) https://de.wikipedia.org/wiki/McDonald’s (15 May)
   {
-    kind: 'year', id: 'clues-cat-and-mouse', year: 1940,
+    kind: 'year', id: 'clues-cat-and-mouse', about: 'first-mcdonalds', year: 1940,
     text: 'Vier Jungen finden eine Höhle voller uralter Bilder, Tom jagt zum ersten Mal Jerry, und die Brüder McDonald öffnen ein Lokal. Wann war das?',
     fact: 'Im ersten Film hieß der Kater noch Jasper, und die Maus hatte gar keinen Namen.',
     source: en('Puss_Gets_the_Boot'),
@@ -307,14 +307,14 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Afrikanisches_Jahr https://de.wikipedia.org/wiki/The_Beatles (August) https://en.wikipedia.org/wiki/Abebe_Bikila (the shoes)
   {
-    kind: 'year', id: 'clues-barefoot', year: 1960,
+    kind: 'year', id: 'clues-barefoot', about: 'band-beatles', year: 1960,
     text: 'In Rom gewinnt einer barfuß den Olympia-Marathon, 17 Länder in Afrika werden unabhängig, und in Hamburg spielen die Beatles. Wann war das?',
     fact: 'Dem Äthiopier Abebe Bikila passten die Schuhe nicht. Vier Jahre später gewann er wieder, diesmal mit Schuhen.',
     source: de('Abebe_Bikila'),
   },
   // also: https://de.wikipedia.org/wiki/Berliner_Mauer (13 August) https://en.wikipedia.org/wiki/Breakfast_at_Tiffany's_(film) (5 October)
   {
-    kind: 'year', id: 'clues-brother-and-sister', year: 1961,
+    kind: 'year', id: 'clues-brother-and-sister', about: 'barbie-doll', year: 1961,
     text: 'Welches Jahr bringt Berlin die Mauer, Barbie ihren Ken und Audrey Hepburn ein Frühstück bei Tiffany?',
     fact: 'Barbie und Ken heißen nach den Kindern der Erfinderin. Im echten Leben waren die beiden also Geschwister.',
     source: en('Ken_(doll)'),
@@ -363,7 +363,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Bed-in (March) https://de.wikipedia.org/wiki/Willy_Brandt (21 October) https://de.wikipedia.org/wiki/Sesamstraße (10 November)
   {
-    kind: 'year', id: 'clues-in-bed', year: 1969,
+    kind: 'year', id: 'clues-in-bed', about: 'sesame-street', year: 1969,
     text: 'John Lennon und Yoko Ono bleiben für den Frieden im Bett, Brandt wird Kanzler, und Amerika bekommt die Sesamstraße. Welches Jahr war das?',
     fact: 'Oscar aus der Mülltonne war am Anfang orange. Grün wurde er erst in der zweiten Staffel.',
     source: en('Oscar_the_Grouch'),
