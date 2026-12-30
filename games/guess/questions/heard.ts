@@ -162,6 +162,30 @@ export const heard: CountryQuestion[] = [
     fact: 'Es gibt noch eine zweite Hymne, die des Königs. Zwei offizielle hat sonst nur Neuseeland.',
     colors: ['red', 'white'], source: wiki('Der_er_et_yndigt_land'), sound: navy('anthem-dk.mp3', 12.2, 'United States Navy Band - Der er et yndigt land.ogg'),
   },
+  // John Stafford Smith, died 1836, in the version of Walter Damrosch, died 1950, and John Philip Sousa, died 1932
+  {
+    kind: 'country', id: 'anthem-us', show: 'anthem', country: 'US', name: 'USA', text: ANTHEM,
+    fact: 'Die Melodie kommt aus London. Dort war sie das Lied eines Klubs von Herren, die in ihrer Freizeit Musik machten.',
+    colors: ['blue', 'red', 'white'], source: wiki('The_Star-Spangled_Banner'), sound: navy('anthem-us.mp3', 8.3, 'Star Spangled Banner instrumental.ogg'),
+  },
+  // Claude Joseph Rouget de Lisle, died 1836
+  {
+    kind: 'country', id: 'anthem-fr', show: 'anthem', country: 'FR', name: 'Frankreich', text: ANTHEM,
+    fact: 'In einer Nacht geschrieben, in Straßburg. Den Namen hat sie von Soldaten aus Marseille, die sie in Paris sangen.',
+    colors: ['blue', 'red', 'white'], source: anthems('fr'), sound: navy('anthem-fr.mp3', 12.5, 'La Marseillaise.ogg'),
+  },
+  // Composer unknown, printed in 1745
+  {
+    kind: 'country', id: 'anthem-gb', show: 'anthem', country: 'GB', name: 'Großbritannien', text: ANTHEM,
+    fact: 'Liechtenstein hat dieselbe Melodie. Wer sie sich ausgedacht hat, weiß bis heute niemand.',
+    colors: ['blue', 'red', 'white'], source: wiki('God_Save_the_King'), sound: navy('anthem-gb.mp3', 12.6, 'U.S. Navy Band - God Save the King.oga'),
+  },
+  // Fredrik Pacius, died 1891
+  {
+    kind: 'country', id: 'anthem-fi', show: 'anthem', country: 'FI', name: 'Finnland', text: ANTHEM,
+    fact: 'Estland hat dieselbe Melodie. Komponiert hat sie Fredrik Pacius, ein Deutscher, der hierher ausgewandert war.',
+    colors: ['blue', 'white'], source: wiki('Maamme'), sound: navy('anthem-fi.mp3', 8.9, 'United States Navy Band - Maamme.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
