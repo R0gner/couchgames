@@ -249,10 +249,11 @@ export class Session {
         this.update();
         return;
       case 'sit': {
-        const { length } = this.members;
+        const next = `p${this.nextId}`;
         if (!this.sit(screen, msg)) return;
         // Whoever gets their seat back is called what they were called there
-        if (msg.with === 'keyboard' && this.members.length > length) this.isCalled(this.members[length]!, msg.name, msg.look);
+        const fresh = this.members.find((m) => m.id === next);
+        if (fresh && msg.with === 'keyboard') this.isCalled(fresh, msg.name, msg.look);
         this.touch();
         return;
       }
@@ -734,7 +735,7 @@ export class Session {
     if (!visit && this.visit) this.end();
     const { focus, last, wishes, modes = {} } = this.shelf;
     const session: LobbyView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), focus, last, wishes, modes,
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), unnamed: this.members.filter((m) => !m.named).map((m) => m.id), focus, last, wishes, modes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };

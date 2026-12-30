@@ -230,7 +230,9 @@ test('changed again while the answer is on its way: the last one counts', async 
   phone.is({ name: 'First' });
   await phone.account.sync();
   expect(phone.who.name).toBe('Last');
-  await later(10_000, phone);
+  // At once and not after ten seconds: they may sit down with the next device
+  expect(phone.asked.map((q) => q.body?.who?.name)).toEqual(['First', 'Last']);
+  await phone.account.sync();
   expect((await new Device().signIn()).who.name).toBe('Last');
 });
 

@@ -69,6 +69,17 @@ test('whoever is signed in at the keyboard brings name and figure, only for a ne
   expect(other.state().players[2]!.look).not.toBe(free[3]);
 });
 
+test('whoever is signed in brings name and figure also if they take the place of somebody who is gone', () => {
+  const { watch } = evening(), tv = watch(SECRET);
+  for (let pad = 0; pad < MAX_PLAYERS; pad++) tv.sit(pad);
+  expect(tv.state().unnamed).toHaveLength(MAX_PLAYERS);
+  tv.pads(...Array.from({ length: MAX_PLAYERS - 1 }, (_, pad) => pad));
+  tv.say({ t: 'sit', with: 'keyboard', name: 'Ada' });
+  expect(tv.state().players).toHaveLength(MAX_PLAYERS);
+  expect(tv.names()[MAX_PLAYERS - 1]).toBe('Ada');
+  expect(tv.state().unnamed).toEqual(tv.state().players.slice(0, -1).map((p) => p.id));
+});
+
 test('the name is that of the figure until somebody says their own', () => {
   const { watch } = evening(), tv = watch();
   tv.sit(0); tv.sit(1);
