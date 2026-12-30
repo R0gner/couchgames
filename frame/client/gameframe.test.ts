@@ -15,7 +15,7 @@ function both() {
   const around: Around = { addEventListener: (_, l) => { inLobby.add(l); }, removeEventListener: (_, l) => { inLobby.delete(l); } };
   const page: Page = { parent: lobbyWindow, location: { hostname: 'game.example' }, addEventListener: (_, l) => { inGame.add(l); }, removeEventListener: (_, l) => { inGame.delete(l); } };
   const frame = new GameFrame(() => gameWindow, ORIGIN, {
-    start, ready: (yes) => said.push(`ready ${yes}`), leave: (who) => said.push(`leave ${who ?? ''}`.trim()), playing: (on) => said.push(`playing ${on}`), result: (r) => said.push(`result ${r.match}`), stuck: (yes) => said.push(`stuck ${yes}`),
+    start, ready: (yes) => said.push(`ready ${yes}`), leave: (who) => said.push(`leave ${who ?? ''}`.trim()), playing: (on) => said.push(`playing ${on}`), result: (r) => said.push(`result ${r.match}`), code: () => said.push('code'), stuck: (yes) => said.push(`stuck ${yes}`),
   }, around);
   return { frame, said, page, stranger: (m: unknown) => { for (const l of inLobby) l(event(m, {})); }, silent: () => inGame.clear() };
 }

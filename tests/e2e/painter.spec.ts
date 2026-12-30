@@ -39,10 +39,10 @@ async function longest(page: Page): Promise<void> {
   });
 }
 
-/** With the address in the corner as long as it is in real life. No picture lies below it or on another one, letters are for the check. */
+/** With the widest code there can be in the corner. No picture lies below it or on another one, letters are for the check. */
 async function pictures(page: Page, what: string): Promise<void> {
   const late = await page.evaluate(() => {
-    document.querySelector('.late span')!.textContent = 'Mitspielen: couchgames.maxkroner.de';
+    document.querySelector('.late')!.textContent = 'WWWW';
     const { left, bottom } = document.querySelector('.late')!.getBoundingClientRect();
     return { left, bottom };
   });

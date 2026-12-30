@@ -380,7 +380,8 @@ export class Evening {
       case 'result': this.result(d.id, message); break;
       case 'leave': this.wantsOut(d, message.who); break;
       case 'playing': d.playing = message.on; break;
-      case 'pong': break;
+      // The test lobby only notes it
+      case 'code': case 'pong': break;
     }
   }
 

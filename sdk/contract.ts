@@ -181,6 +181,8 @@ export type GameMessage =
   | ({ t: 'result' } & Result)
   /** Whoever is at this device wants back to the lobby. who: the game has asked them already. Left out, or unknown here: the lobby asks. */
   | { t: 'leave'; who?: Leaving }
+  /** The key that hides the code of the lobby was pressed in the game, or brings it back. connect() sends it. */
+  | { t: 'code' }
   /** Whether a match is running. Off in the menu and after a match: then nothing is lost, and the lobby lets people go without a question. A game that never says it always counts as running. */
   | { t: 'playing'; on: boolean }
   /** Answer to ping. connect() sends it. */
@@ -298,6 +300,7 @@ const FROM_GAME: { [T in GameMessage['t']]: (v: Fields) => Extract<GameMessage, 
     return { t: 'result', match, together, rounds, points: { ...points }, winners: winners.slice() };
   },
   leave: (v) => (isOne(v.who, LEAVING) ? { t: 'leave', who: v.who } : { t: 'leave' }),
+  code: () => ({ t: 'code' }),
   playing: (v) => (typeof v.on === 'boolean' ? { t: 'playing', on: v.on } : null),
   pong: () => ({ t: 'pong' }),
 };

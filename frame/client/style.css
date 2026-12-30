@@ -173,9 +173,8 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .late b { margin-left: .8rem; font-size: 1.8rem; letter-spacing: .1em; background: rgba(255, 255, 255, .65); border-radius: 1.2rem; padding: 0 .9rem; }
 /* No game below it that needs the room */
 .elsewhere .late { font-size: 1.75rem; }
-/* Over a game from somewhere else, whose colours nobody knows here. It keeps this corner free, 25 % x 9 % (docs/platform.md): the address, and the code below it. */
-.late.plate { top: .5rem; right: .7rem; flex-direction: column; padding: .25rem 1.1rem; border-radius: 1.2rem; background: rgba(255, 255, 255, .9); color: var(--ink); opacity: 1; font-size: 1.45rem; line-height: 1.15; white-space: nowrap; }
-.late.plate b { margin: 0; padding: 0; background: none; font-size: 2rem; line-height: 1.1; }
+/* Over a game, whose colours nobody knows here: like a watermark, light letters with a dark edge. It stays within the corner that games keep free (docs/platform.md). */
+.late.quiet { right: .5rem; top: .4rem; padding: .2rem .5rem; color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1.2; letter-spacing: .08em; opacity: .6; text-shadow: 0 0 .15rem rgba(20, 5, 25, .9), 0 .08rem .2rem rgba(20, 5, 25, .9); }
 
 .pair { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; }
 .pair .button { padding: 6px; }
