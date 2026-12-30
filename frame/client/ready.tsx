@@ -39,17 +39,17 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
 export function Ready({ game, note, back = text.back, few = false, onStart, onBack }: { game: GameEntry; /** One sentence below the name */ note?: string | false; back?: string; /** Too few people to begin */ few?: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;
   const [picked, setPicked] = useState<Picked>(() => {
-    const kept = load<Kept>(key) ?? {} as Kept;
+    const kept = load<Kept>(key) ?? {};
     return Object.fromEntries(choices.map((c) => [c.key, chosen(c, kept)]));
   });
   const [changing, setChanging] = useState('');
+  const choice = choices.find((c) => c.key === changing);
   const pick = (value: Value | Value[]) => {
     const next = { ...picked, [changing]: value };
     setPicked(next);
-    save(key, keep(choices, next));
+    save(key, keep(choice!, value, load<Kept>(key) ?? {}));
     setChanging('');
   };
-  const choice = choices.find((c) => c.key === changing);
   if (choice?.several) return <Several choice={choice} value={picked[changing] as Value[]} onDone={pick} />;
   if (choice) {
     return (

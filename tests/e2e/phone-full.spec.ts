@@ -1,4 +1,4 @@
-/** A phone beside the TV in "Schätz mal", at its fullest: the longest texts, every kind of question, in both languages and both directions */
+/** A phone beside the TV in "Schlaumeier", at its fullest: the longest texts, every kind of question, in both languages and both directions */
 import { expect, type Page } from '@playwright/test';
 import { cases, gone } from './fullest';
 import { inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, studio, test } from './helpers';

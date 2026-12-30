@@ -1,6 +1,6 @@
 /** The real lobby with the games in frames: into a game together, out of it, and everything that can happen in between (#26). */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test } from './helpers';
+import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, unhurried } from './helpers';
 
 const tap = (page: Page, name: string | RegExp) => inside(page).getByRole('button', { name }).tap();
 /** In the middle of a game: only the name is asked, and the game is there */
@@ -18,9 +18,9 @@ test.afterEach(async ({ request }, info) => { if (info.title.includes('new versi
 
 test('into a game together, somebody comes late, somebody leaves and comes in again, back to the lobby and into the next', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute', 640, 320);
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   await inGame(tv, max, ute);
-  await expect(inside(tv).getByRole('heading', { name: 'Schätz mal' })).toBeVisible();
+  await expect(inside(tv).getByRole('heading', { name: 'Schlaumeier' })).toBeVisible();
   await expect(inside(tv).locator('.couch-seat')).toHaveCount(2);
   await expect(tv.locator('.late')).toContainText(code);
   await shot(tv, 'frames-menu-tv');
@@ -44,7 +44,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await expect(ute.locator('.asking')).toHaveCount(0);
   await ute.goBack();
   await ute.getByRole('button', { name: 'Andere Spiele' }).tap();
-  await expect(ute.getByText('Die anderen spielen gerade Schätz mal.')).toBeVisible();
+  await expect(ute.getByText('Die anderen spielen gerade Schlaumeier.')).toBeVisible();
   await looksRight(ute, 'outside');
   await shot(ute, 'frames-outside');
   await expect(inside(tv).locator('[data-player]')).toHaveCount(2);
@@ -109,6 +109,7 @@ test('reload, a lost line, a restart and a new version in the middle of a game: 
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute');
   await choose(max, 'Wer flunkert');
   await inGame(tv, max, ute);
+  await unhurried(inside(max));
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
   await inside(max).locator('.bluff-write input').fill('ein alter Hut');
@@ -164,7 +165,7 @@ test('somebody far away has the picture for themselves, and turns it off without
   await far.getByRole('button', { name: 'Weiter' }).click();
   await far.getByRole('button', { name: 'Mit meinem Handy dazu' }).click();
   await expect(far.locator('.lb-seat')).toHaveCount(1);
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   await inGame(tv, far, max);
   await far.reload();
   await inGame(far);
@@ -202,7 +203,7 @@ test('sound and full screen belong to the lobby, a touch in the game brings both
   await tv.getByRole('button', { name: 'Einstellungen' }).click();
   await tv.getByRole('button', { name: 'Ganzer Bildschirm' }).click();
   await expect.poll(full).toBe(true);
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   await inGame(tv, max);
   expect(await full()).toBe(true);
   await tv.waitForTimeout(3500);
@@ -238,7 +239,7 @@ test('a TV that was loaded again without a touch offers the sound', async ({ bro
     Object.defineProperty(AudioContext.prototype, 'state', { get() { return touched ? 'running' : 'suspended'; } });
     AudioContext.prototype.resume = function (this: AudioContext) { return touched ? real.call(this) : Promise.resolve(); };
   });
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   await inGame(tv);
   await tv.reload();
   await inGame(tv);

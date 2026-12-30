@@ -3,7 +3,7 @@ import type { NumberQuestion } from '../types';
 const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 const WIESN = 'https://lhm.muenchen.swm.de/dam/jcr:8e1b75b7-9a0b-48f3-9138-8578339002c4/mb220303.pdf';
 
-type Row = [id: string, text: string, answer: number, unit: string, fact: string, source: string, span?: number];
+type Row = [id: string, text: string, answer: number, unit: string, fact: string, source: string, span?: number, about?: string];
 
 /** Every number and every fact was read on the page named with it, in December 2026. Ids stay as they are for ever. */
 const rows: Row[] = [
@@ -167,7 +167,7 @@ const rows: Row[] = [
   ['graf-weeks', 'Wie viele Wochen war Steffi Graf die Nummer 1 der Tennis-Welt?', 377, 'Wochen',
     '186 davon waren es ohne eine einzige Pause.', wiki('Steffi_Graf')],
   ['dortmund-seats', 'Wie viele Zuschauer passen in das Stadion von Borussia Dortmund?', 81365, 'Zuschauer',
-    'Fast 25.000 davon stehen auf der Südtribüne. Eine größere Stehtribüne gibt es in Europa nicht.', wiki('Westfalenstadion')],
+    'Fast 25.000 davon stehen auf der Südtribüne. Eine größere Stehtribüne gibt es in Europa nicht.', wiki('Westfalenstadion'), undefined, 'dortmund-stadium'],
   ['tour-1926', 'Wie lang war die längste Tour de France, im Jahr 1926?', 5745, 'Kilometer',
     'Und das in nur 17 Etappen, im Schnitt 338 Kilometer am Stück. Von 126 Fahrern kamen 41 ins Ziel.', wiki('Tour_de_France_1926')],
 
@@ -197,5 +197,5 @@ const eras: Readonly<Record<string, number>> = {
   'graf-weeks': 1990, 'lindenstrasse': 1990,
 };
 
-export const numbers: NumberQuestion[] = rows.map(([id, text, answer, unit, fact, source, span]) => (
-  { kind: 'number', id, era: eras[id], text, answer, unit, scale: span ? { span } : 'ratio', fact, source }));
+export const numbers: NumberQuestion[] = rows.map(([id, text, answer, unit, fact, source, span, about]) => (
+  { kind: 'number', id, era: eras[id], text, answer, unit, scale: span ? { span } : 'ratio', fact, source, ...(about ? { about } : {}) }));

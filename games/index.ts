@@ -2,6 +2,7 @@ import type { Game } from '../frame/game';
 import { byHash } from '../frame/hash';
 import { content as bluffs } from './bluff/questions/index';
 import { bluff } from './bluff/rules';
+import { OPENING_IDS } from './bluff/show';
 import { ids as guesses } from './guess/ids';
 import { guess } from './guess/rules';
 import { content as things } from './painter/questions/index';
@@ -25,6 +26,6 @@ export const frames: readonly string[] = Object.keys(ways).filter((id) => ways[i
 const questions = (state: unknown): number => (state as { questions: unknown[] }).questions.length;
 /** The same games for the engine in sdk/rounds, with how many rounds a match has and what devices remember. Not in the rules, because those of running games may not change. */
 export const rounds: AllRounds = {
-  [guess.id]: { game: guess as Game, rounds: questions, known: byHash(guesses) }, [bluff.id]: { game: bluff as Game, rounds: questions, known: byHash(bluffs.ids) },
+  [guess.id]: { game: guess as Game, rounds: questions, known: byHash(guesses) }, [bluff.id]: { game: bluff as Game, rounds: questions, known: byHash([...bluffs.ids, ...OPENING_IDS]) },
   [painterGame.id]: { game: painterGame as Game, rounds: (state) => (state as { things: unknown[] }).things.length, known: byHash(things.ids) },
 };

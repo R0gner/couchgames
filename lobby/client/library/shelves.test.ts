@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { arrange } from './shelf';
-import { grid, inOneRow, pages, shelves, type Page } from './shelves';
+import { grid, pages, rowsOf, shelves, type Page } from './shelves';
 import { stateOf, type GroupId } from './trial/groups';
 
 const list = (group: GroupId, count: number, last: string | null = null) => shelves({ ...stateOf(group, count), last });
@@ -20,8 +20,8 @@ test('every game is there exactly once, however many there are', () => {
   for (const group of ['couch', 'phones', 'mixed', 'eight'] as const) for (const count of [1, 3, 4, 7, 12, 30, 60]) {
     const s = list(group, count), all = arrange(s);
     expect(ids(all.pages).sort(), `${group} ${count}`).toEqual(s.flatMap((x) => x.entries.map((e) => e.id)).sort());
-    expect(ids(inOneRow(s, 4)).length).toBe(count);
-    expect(Math.max(...inOneRow(s, 4).map((p) => ids([p]).length))).toBeLessThanOrEqual(4);
+    expect(s.flatMap((x) => rowsOf(x, 2).flat()).length).toBe(count);
+    expect(Math.max(...s.flatMap((x) => rowsOf(x, 2).map((r) => r.length)))).toBeLessThanOrEqual(2);
   }
 });
 test('a handful can always be seen at once, twelve if they fill their shelves', () => {

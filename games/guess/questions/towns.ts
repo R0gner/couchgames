@@ -64,8 +64,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-freiburg-im-breisgau', map: 'germany', text: 'Wo liegt Freiburg im Breisgau?', name: 'Freiburg im Breisgau', lat: 47.995, lon: 7.850,
-    fact: 'Wer hier aus Versehen in ein Bächle tritt, heiratet der Sage nach jemanden aus Freiburg.',
-    source: 'https://de.wikipedia.org/wiki/Freiburger_B%C3%A4chle',
+    fact: 'Der Turm vom Münster war schon um 1330 fertig, 116 Meter hoch. In Köln und Ulm dauerte es bis ins 19. Jahrhundert.',
+    source: 'https://de.wikipedia.org/wiki/Freiburger_M%C3%BCnster',
   },
   {
     kind: 'place', id: 'town-rostock', map: 'germany', text: 'Wo liegt Rostock?', name: 'Rostock', lat: 54.088, lon: 12.135,
@@ -139,8 +139,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-wuerzburg', map: 'germany', text: 'Wo liegt Würzburg?', name: 'Würzburg', lat: 49.794, lon: 9.929,
-    fact: 'Wilhelm Conrad Röntgen entdeckte hier 1895 die Strahlen, die nach ihm heißen.',
-    source: 'https://de.wikipedia.org/wiki/W%C3%BCrzburg',
+    fact: 'Über der Treppe in der Residenz ist das größte Deckengemälde der Welt aus einem Stück. Der Maler kam aus Venedig.',
+    source: 'https://de.wikipedia.org/wiki/W%C3%BCrzburger_Residenz',
   },
   {
     kind: 'place', id: 'town-bamberg', map: 'germany', text: 'Wo liegt Bamberg?', name: 'Bamberg', lat: 49.892, lon: 10.892,
@@ -179,8 +179,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-chemnitz', map: 'germany', text: 'Wo liegt Chemnitz?', name: 'Chemnitz', lat: 50.832, lon: 12.924,
-    fact: 'Von 1953 bis 1990 hieß die Stadt Karl-Marx-Stadt.',
-    source: 'https://de.wikipedia.org/wiki/Chemnitz',
+    fact: 'Hier gibt es einen Wald aus Stein. Ein Vulkan hat die Bäume vor rund 291 Millionen Jahren unter Asche begraben.',
+    source: 'https://de.wikipedia.org/wiki/Versteinerter_Wald_(Chemnitz)',
   },
   {
     kind: 'place', id: 'town-goerlitz', map: 'germany', text: 'Wo liegt Görlitz?', name: 'Görlitz', lat: 51.153, lon: 14.987,
@@ -224,8 +224,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-bielefeld', map: 'germany', text: 'Wo liegt Bielefeld?', name: 'Bielefeld', lat: 52.022, lon: 8.535,
-    fact: 'Ein Informatiker behauptete 1994 zum Spaß, dass es diese Stadt gar nicht gibt.',
-    source: 'https://de.wikipedia.org/wiki/Bielefeld',
+    fact: 'Dr. Oetker füllte hier sein Backpulver zuerst in der Küche ab. Es staubte so, dass seine Frau ihn hinauswarf.',
+    source: 'https://de.wikipedia.org/wiki/August_Oetker',
   },
   {
     kind: 'place', id: 'town-paderborn', map: 'germany', text: 'Wo liegt Paderborn?', name: 'Paderborn', lat: 51.719, lon: 8.757,
@@ -254,8 +254,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-buxtehude', map: 'germany', text: 'Wo liegt Buxtehude?', name: 'Buxtehude', lat: 53.477, lon: 9.701,
-    fact: 'Im Märchen laufen hier der Hase und der Igel um die Wette.',
-    source: 'https://de.wikipedia.org/wiki/Buxtehude',
+    fact: 'Hier bellen die Hunde mit dem Schwanz, sagt man. Gemeint sind wohl Glocken, die man mit einem Seil läutet.',
+    source: 'https://www.rheinpfalz.de/pfalzleben/freizeit-erlebnis_artikel,-besuch-bei-hase-und-igel-in-buxtehude-_arid,5376840.html',
   },
   {
     kind: 'place', id: 'town-cuxhaven', map: 'germany', text: 'Wo liegt Cuxhaven?', name: 'Cuxhaven', lat: 53.862, lon: 8.694,
@@ -289,7 +289,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-oberammergau', map: 'germany', text: 'Wo liegt Oberammergau?', name: 'Oberammergau', lat: 47.599, lon: 11.064,
-    fact: 'Wegen der Pest gelobte das Dorf 1633, die Passion Christi aufzuführen. Das macht es alle zehn Jahre.',
+    fact: 'Viele Häuser sind außen bunt bemalt wie ein Bilderbuch. In Oberbayern nennt man das Lüftlmalerei.',
     source: 'https://de.wikipedia.org/wiki/Oberammergau',
   },
   {

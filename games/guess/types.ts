@@ -1,4 +1,4 @@
-/** The questions of "Schätz mal". The files of questions/ are German, questions/<language>/ has the words for others. Everything has a source. */
+/** The questions of "Schlaumeier". The files of questions/ are German, questions/<language>/ has the words for others. Everything has a source. */
 import type { Language } from '../../frame/content';
 
 interface Base {

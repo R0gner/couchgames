@@ -1,5 +1,5 @@
 export const gameTexts = {
-  guess: { name: 'Take a Guess', about: 'Questions nobody knows exactly. The closest guess wins.' },
+  guess: { name: 'Know-It-Alls', about: 'Questions nobody knows exactly. The closest guess wins.' },
   bluff: { name: 'Who’s Fibbing?', about: 'Everybody makes something up. Who can find the truth?' },
   painter: { name: 'Masterpiece', about: 'Everybody paints the same thing, then come the grades. For three or more.' },
 };
@@ -20,6 +20,14 @@ export const bluffLength = {
     { value: 5, name: 'Short: 5 rounds', short: '5 rounds' },
     { value: 8, name: 'Medium: 8 rounds', short: '8 rounds', usual: true },
     { value: 12, name: 'Long: 12 rounds', short: '12 rounds' },
+  ],
+};
+
+export const bluffShow = {
+  title: 'With music?',
+  options: [
+    { value: 'music', name: 'With music', usual: true },
+    { value: 'off', name: 'Without', short: 'No music' },
   ],
 };
 

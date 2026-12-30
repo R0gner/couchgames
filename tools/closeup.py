@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cuts the three pictures of something seen from very near ("close" in "Schätz mal") out of one photo, and says what to
+"""Cuts the three pictures of something seen from very near ("close" in "Schlaumeier") out of one photo, and says what to
 write into `crops` of its question.
 
     python3 tools/closeup.py photo.jpg avocado --near .24,.30,.12 --wider .11,.17,.39 [--whole 0,.05,1] [--ratio 3:2]

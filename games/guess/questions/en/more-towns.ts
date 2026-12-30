@@ -155,7 +155,7 @@ export const words: WordsById<WordsOf['place']> = {
   'town-ibiza': ['Where is Ibiza?', 'Ibiza, Spain',
     'In the 1960s, dropouts and hippies came to the island too.'],
   'town-kreta': ['Where is Crete?', 'Crete, Greece',
-    'Legend has it that the Minotaur lived in a maze on this island, half man and half bull.'],
+    'This is where “Zorba the Greek” takes place. His dance is not an old one at all: it was made up for the movie in 1964.'],
   'town-rhodos': ['Where is Rhodes?', 'Rhodes, Greece',
     'The Colossus of Rhodes was one of the wonders of the world. Then there was an earthquake, and he fell over.'],
   'town-korfu': ['Where is Corfu?', 'Corfu, Greece',

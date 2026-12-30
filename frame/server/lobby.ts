@@ -46,7 +46,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
         }
         case 'resume': {
           for (const s of sessions.values()) { member = s.resume(link, String(msg.token), now); if (member) { session = s; return; } }
-          fail('lost');
+          fail(Array.from(sessions.values()).some((s) => s.wasRemoved(String(msg.token))) ? 'removed' : 'lost');
           return;
         }
         default: {

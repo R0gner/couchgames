@@ -23,9 +23,7 @@ async function evening(browser: Browser, near: number) {
 }
 const fine = async (page: Page, name: string): Promise<void> => { await page.waitForTimeout(400); await shot(page, `apart-${name}`); await looksRight(page, name); };
 const open = async (host: Page): Promise<void> => {
-  const tile = host.locator('[data-game=mygame]');
-  if (!await tile.count()) await host.locator('.lb-pages button').last().tap();
-  await tile.tap();
+  await host.locator('[data-game=mygame]').tap();
 };
 const WHY = 'Anna ist weit weg, deshalb spielt jeder am eigenen Gerät';
 

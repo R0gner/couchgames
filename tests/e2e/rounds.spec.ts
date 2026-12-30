@@ -2,7 +2,7 @@
 import { expect, type Browser, type Frame, type Page } from '@playwright/test';
 import type { Group, Person, Seat } from '../../sdk/contract';
 import { COLORS } from '../../frame/colors';
-import { asked, listen, looksRight, problems, shot, test } from './helpers';
+import { asked, listen, looksRight, problems, shot, test, unhurried } from './helpers';
 
 const NAMES = ['Maximiliane1', 'Ute', 'Papa', 'Opa'], LOOKS = ['owl', 'cat', 'frog', 'bear'];
 const person = (i: number): Person => ({ id: `p${i + 1}`, name: NAMES[i]!, color: COLORS[i]!, figure: LOOKS[i]!, picture: 'data:image/svg+xml,%3Csvg/%3E', here: true });
@@ -140,7 +140,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   expect(problems).toEqual([]);
 });
 
-test('Wer flunkert? and Schätz mal: every device in its language, and the keyboard finds its place', async ({ browser }) => {
+test('Wer flunkert? and Schlaumeier: every device in its language, and the keyboard finds its place', async ({ browser }) => {
   for (const game of ['bluff', 'guess']) {
     const visit = `visit-${game}-${Date.now()}`, two = group(1, 0, 1);
     const tv = await device(browser, game, visit, two, null, undefined, 'de', 'en'), max = await device(browser, game, visit, two, 0, { width: 384, height: 750 }, 'en', 'en'), ute = await device(browser, game, visit, two, 1, { width: 780, height: 360 }, 'de', 'en');
@@ -148,6 +148,7 @@ test('Wer flunkert? and Schätz mal: every device in its language, and the keybo
     await expect(ute.frame().getByText('Maximiliane1 sucht aus')).toBeVisible();
     await looksRight(max.page, `${game} menu`);
     await looksRight(ute.page, `${game} menu, waiting`);
+    if (game === 'bluff') await unhurried(max.frame() as unknown as Page);
     await tap(max, 'Let’s go');
     await tap(max, 'Got it');
     if (game === 'guess') await Promise.all([max, ute].map((d) => asked(d.frame() as unknown as Page)));
@@ -165,6 +166,7 @@ test('Wer flunkert? and Schätz mal: every device in its language, and the keybo
 
 test('a new version in the middle: every page of a game loads itself again, and goes on', async ({ browser }) => {
   const visit = `visit-new-${Date.now()}`, two = group(1, 0, 1), tv = await device(browser, 'bluff', visit, two, null), max = await device(browser, 'bluff', visit, two, 0), ute = await device(browser, 'bluff', visit, two, 1);
+  await unhurried(max.frame() as unknown as Page);
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
   await max.frame().locator('.bluff-write input').fill('ein alter Hut');

@@ -1,5 +1,8 @@
 import type { Language } from '../../frame/content';
 
+/** What the presenter says about a question: spoken/index.ts */
+export interface Spoken { ask: string; tell: string }
+
 /** One question of "Wer flunkert?" */
 export interface BluffQuestion {
   /** Stays as it is for ever, the TV remembers what it has shown */
@@ -19,6 +22,8 @@ export interface BluffQuestion {
   fact: string;
   /** The page that proves it */
   source: string;
+  /** Only in German, and not for every question */
+  spoken?: Spoken;
   /** Which language the words are in, German if it is left out. Set while they are put together, never written down. */
   language?: Language;
 }

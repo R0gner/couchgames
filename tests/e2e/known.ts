@@ -11,6 +11,7 @@ export interface Known extends SurfaceException {
 
 /** Decided: it is meant to be like this */
 const DECIDED: readonly Known[] = [
+  { rule: 'scrolls', at: '.lb-choose', limit: 2300, reason: 'On a phone all games in the lobby stand in one vertical list that scrolls instead of pages.', needed: [['library', 'every screen fits on a phone']] },
   { rule: 'small-target', at: '.rounds-bar.top', limit: 48, reason: 'The strip with the way out takes its height away from every game on a small phone, and is as wide as the phone.', needed: [['own-guess', 'eight people, tall'], ['own-painter', 'eight people, tall']] },
   { rule: 'small-target', at: '.own-digits button', limit: 50, reason: 'Five digits beside each other, so that the question and what was typed stay above them.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'small-target', at: '.mw-numbers button', limit: 48, reason: 'Ten numbers in two rows below the picture that they are for.', needed: [['own-painter', 'eight people, upright']] },
@@ -21,7 +22,7 @@ const DECIDED: readonly Known[] = [
   { rule: 'cut-off', at: '.own-line .own-one span', limit: 11, reason: 'A long name beside a number in the millions ends before the number. Its beginning is enough.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'cut-off', at: '.own-two .own-one span', limit: 9, reason: 'With eight people the guesses stand in two columns, and the longest name of a country ends with its last letters missing. Everything before them is enough.', needed: [['own-guess', 'eight people, English']] },
   { rule: 'small-text', at: '.own-credit', limit: 13, reason: 'Who took the photo: the licence wants it said, nobody needs it to play.', needed: [['own-guess', 'eight people, upright']] },
-  { rule: 'small-text', at: '.below small, .place-fact small, .photo-note', limit: 2, reason: 'Who took the photos: the licence wants it said, nobody needs it to play.', needed: [['tv-full', 'Schätz mal']] },
+  { rule: 'small-text', at: '.below small, .place-fact small, .photo-note', limit: 2, reason: 'Who took the photos: the licence wants it said, nobody needs it to play.', needed: [['tv-full', 'Schlaumeier']] },
 ];
 
 /** Real, but a repair would change how something looks or works, and that is not decided yet */

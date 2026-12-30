@@ -3,7 +3,7 @@ import type { PlaceQuestion } from '../types';
 const wiki = (page: string) => (page.startsWith('https://') ? page : `https://de.wikipedia.org/wiki/${encodeURI(page)}`);
 
 /** The page proves the fact, the coordinates are those of Wikipedia for the place. Ids stay as they are for ever. */
-type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string];
+type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string, about?: string];
 
 /** More of what riddles.ts asks: something to work out first, then to find on the map. */
 const germany: Row[] = [
@@ -40,7 +40,7 @@ const germany: Row[] = [
   ['neandertal', 'Arbeiter fanden hier 1856 uralte Knochen. Seitdem ist nach diesem Tal ein ganzer Urmensch benannt. Wo ist das?', 'Neandertal, bei Düsseldorf', 51.2261, 6.9511,
     'Das Tal selbst heißt nach dem Pastor Joachim Neander. Von ihm ist das Lied „Lobe den Herren“.', 'Neandertal'],
   ['malente', 'Bevor sie Weltmeister wurden, wohnten Beckenbauer und Müller hier, und der „Geist“ des Ortes half mit. Welcher Ort?', 'Malente, in Schleswig-Holstein', 54.1667, 10.55,
-    'Beckenbauer sagte, dort sei „aus einem zerstrittenen Haufen“ eine Einheit geworden.', 'Fußball-Weltmeisterschaft 1974'],
+    'Beckenbauer sagte, dort sei „aus einem zerstrittenen Haufen“ eine Einheit geworden.', 'Fußball-Weltmeisterschaft 1974', 'person-beckenbauer'],
   ['moelln', 'Der größte Spaßvogel des Mittelalters nahm alles wörtlich. In welcher Stadt soll Till Eulenspiegel gestorben sein?', 'Mölln, bei Lübeck', 53.6302, 10.6917,
     'So steht es auf seinem Gedenkstein, mit dem Jahr 1350. Vielleicht ist das auch nur ein Streich.', 'Till Eulenspiegel'],
   ['bodenwerder', 'Ein Baron erzählte, er sei auf einer Kanonenkugel geritten. In welcher Stadt war er zu Hause?', 'Bodenwerder, an der Weser', 51.9772, 9.5155,
@@ -105,7 +105,7 @@ const world: Row[] = [
   ['cordoba', '„I wer’ narrisch!“, rief der Reporter, als Österreich bei der WM gegen Deutschland gewann. In welcher Stadt war das?', 'Córdoba, Argentinien', -31.4036, -64.1858,
     'Edi Finger rief auch: „Wir busseln uns ab!“ Gemeint waren die Kollegen neben ihm.', 'Edi Finger'],
   ['kinshasa', 'Muhammad Ali schlug hier mitten in der Nacht George Foreman k. o. In welcher Stadt in Afrika?', 'Kinshasa, Kongo', -4.3317, 15.3139,
-    'Geboxt wurde zu dieser Zeit, damit die Leute in Amerika abends zuschauen konnten.', 'Rumble in the Jungle'],
+    'Geboxt wurde zu dieser Zeit, damit die Leute in Amerika abends zuschauen konnten.', 'Rumble in the Jungle', 'person-ali'],
   ['olympia', 'Mit einem Spiegel und der Sonne wird hier ein Feuer angezündet, und dann laufen sie mit der Fackel los. Wo ist das?', 'Olympia, Griechenland', 37.6382, 21.6308,
     'Beim ersten Mal, 1936, trugen 3331 Läufer das Feuer bis nach Berlin.', 'Olympischer Fackellauf'],
   ['santiago', 'Hape Kerkeling war dann mal weg und lief wochenlang zu Fuß. In welcher Stadt kam er an?', 'Santiago de Compostela, Spanien', 42.8833, -8.5333,
@@ -115,7 +115,7 @@ const world: Row[] = [
   ['dracula', 'In Siebenbürgen soll ein Graf mit sehr spitzen Zähnen wohnen. Wo steht sein Zuhause?', 'Schloss Bran, Rumänien', 45.5151, 25.3672,
     'Dem Schloss im Roman von Dracula ähnelt es kaum. Besucher kommen trotzdem in Scharen.', 'Schloss Bran'],
   ['graceland', 'Der König des Rock ’n’ Roll wohnte hier hinter weißen Säulen. In welcher Stadt steht das Haus von Elvis?', 'Graceland, Memphis, USA', 35.0458, -90.0228,
-    'Er zog 1957 dort ein. Begraben ist er auch da, im Garten.', 'Graceland'],
+    'Er zog 1957 dort ein. Begraben ist er auch da, im Garten.', 'Graceland', 'person-elvis'],
   ['rushmore', 'Vier Präsidenten schauen hier aus dem Berg, jeder Kopf so hoch wie ein Haus. Wo ist das?', 'Mount Rushmore, USA', 43.879, -103.4598,
     'Fast 400 Leute haben daran gearbeitet. 1941 war Schluss, weil das Geld ausging.', 'Mount Rushmore National Memorial'],
   ['porto', 'Nach dieser Stadt heißt ein süßer, schwerer Wein, den besonders die Engländer lieben. Welche ist es?', 'Porto, Portugal', 41.1494, -8.6106,
@@ -205,6 +205,6 @@ const world: Row[] = [
 ];
 
 const questions = (rows: Row[], map: 'germany' | 'world'): PlaceQuestion[] =>
-  rows.map(([id, text, name, lat, lon, fact, page]) => ({ kind: 'place', id: `riddle-${id}`, map, text, name, lat, lon, fact, source: wiki(page) }));
+  rows.map(([id, text, name, lat, lon, fact, page, about]) => ({ kind: 'place', id: `riddle-${id}`, map, text, name, lat, lon, fact, source: wiki(page), ...(about ? { about } : {}) }));
 
 export const moreRiddles: PlaceQuestion[] = questions(germany, 'germany').concat(questions(world, 'world'));
