@@ -176,8 +176,11 @@ const screen: Row[] = [
   ['halunken', 'Film: Zwei glorreiche ...', 'Halunken', 'Die Brücke flog zu früh in die Luft, noch vor der ersten Aufnahme. Spanische Soldaten bauten sie einfach noch einmal auf.', { era: 1966, source: 'https://en.wikipedia.org/wiki/The_Good,_the_Bad_and_the_Ugly' }],
 ];
 
+/** Others ask about the same person */
+const abouts: Readonly<Record<string, string>> = { gorbatschow: 'person-gorbatschow', paris: 'person-valente', 'rote-rosen': 'person-knef', band: 'person-carrell' };
+
 const make = (rows: Row[], source = PROVERBS): WordQuestion[] => rows.map(([id, text, answer, fact, more = {}]) => ({
-  kind: 'word', id: `word-${id}`, text, answer, fact, source: more.source ?? source, ...(more.also ? { also: more.also } : {}), ...(more.era ? { era: more.era } : {}),
+  kind: 'word', id: `word-${id}`, about: abouts[id], text, answer, fact, source: more.source ?? source, ...(more.also ? { also: more.also } : {}), ...(more.era ? { era: more.era } : {}),
 }));
 
 export const moreWords: WordQuestion[] = [...make(sayings), ...make(slogans, SLOGANS), ...make(people), ...make(songs), ...make(screen)];

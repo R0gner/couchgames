@@ -171,7 +171,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Elisabeth_II. (21 April) https://de.wikipedia.org/wiki/John_Logie_Baird (26 January)
   {
-    kind: 'year', id: 'clues-vanished', year: 1926,
+    kind: 'year', id: 'clues-vanished', about: 'person-christie', year: 1926,
     text: 'Wo ist Agatha Christie? Im selben Jahr wird die spätere Queen geboren, und ein Schotte führt einen Fernseher vor. Welches Jahr war das?',
     fact: 'Nach elf Tagen fand man sie in einem Hotel. Angemeldet war sie mit dem Nachnamen der Geliebten ihres Mannes.',
     source: en('Disappearance_of_Agatha_Christie'),
@@ -185,7 +185,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Salzmarsch https://de.wikipedia.org/wiki/Der_blaue_Engel https://en.wikipedia.org/wiki/Clarence_Birdseye (the Inuit in Labrador)
   {
-    kind: 'year', id: 'clues-frozen-peas', year: 1930,
+    kind: 'year', id: 'clues-frozen-peas', about: 'person-gandhi', year: 1930,
     text: 'Gandhi wandert zum Meer und holt Salz, Marlene Dietrich ist der „Blaue Engel“, und Amerika kauft Gemüse aus der Tiefkühltruhe. Wann war das?',
     fact: 'Gelernt hatte es der Erfinder in Kanada bei den Inuit. Ihr Fisch gefror bei minus 40 Grad sofort und blieb frisch.',
     source: de('Clarence_Birdseye'),
