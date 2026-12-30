@@ -61,6 +61,7 @@ export const ROADS: readonly Sign[] = [
   },
   {
     id: 'road-motorway', kind: 'road', text: 'Das Schild „Autobahn“', paints: ['#154889'],
+    fact: { text: 'Auf die Autobahn darf nur, was von seiner Bauart her schneller als 60 km/h fahren kann.', source: 'https://www.gesetze-im-internet.de/stvo_2013/__18.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_330.1_-_Autobahn,_StVO_2013.svg', licence: 'public domain' },
   },
   {
@@ -78,6 +79,7 @@ export const ROADS: readonly Sign[] = [
   },
   {
     id: 'road-cycle-path', kind: 'road', text: 'Das Schild „Radweg“', paints: ['#154889'],
+    fact: { text: 'Radfahrer müssen den Radweg nur dann benutzen, wenn so ein blaues Schild dasteht.', source: 'https://www.gesetze-im-internet.de/stvo_2013/__2.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_237_-_Sonderweg_Radfahrer,_StVO_1992.svg', licence: 'public domain' },
   },
   {
@@ -123,6 +125,7 @@ export const ROADS: readonly Sign[] = [
   },
   {
     id: 'road-zone-30', kind: 'road', text: 'Das Schild „Tempo-30-Zone“', paints: ['#111111', '#c1121c'],
+    fact: { text: 'In einer Tempo-30-Zone gilt an den Kreuzungen normalerweise rechts vor links.', source: 'https://www.gesetze-im-internet.de/stvo_2013/__45.html' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_274.1_-_Beginn_einer_Tempo_30-Zone,_StVO_2013.svg', licence: 'public domain' },
   },
   {
