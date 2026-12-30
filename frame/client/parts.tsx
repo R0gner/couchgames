@@ -25,6 +25,9 @@ export function Cushion({ color, mood = 'wait', crown, size }: { color: number; 
   );
 }
 
+/** The seats at the bottom of the TV, in hundredths of its width: a name, or the points if they are wider, beside the figure. Always from six people on. */
+export const tightRow = (names: readonly string[]): boolean => names.reduce((sum, name) => sum + 9.4 + Math.max(10.3, name.length * 1.04), 0) > 98.8;
+
 export function Button({ kind = 'main', class: cls = '', ...rest }: { kind?: 'main' | 'second' | 'quiet'; class?: string } & Omit<JSX.IntrinsicElements['button'], 'class'>) {
   return <button type="button" class={`button ${kind} ${cls}`} {...rest} />;
 }

@@ -7,8 +7,8 @@ const SIZES = [[1280, 720], [3840, 2160]] as const;
 const GO = /^(Los geht|Let’s go)/;
 interface Shown { people: string[]; show(what: string, picture: object, evening?: object): Promise<void> }
 
-/** A TV and eight people in the menu of this game. From then on the TV gets what the test shows it. */
-async function full(browser: Browser, address: string, game: string, english: boolean): Promise<Shown> {
+/** A TV and people in the menu of this game. From then on the TV gets what the test shows it. */
+async function full(browser: Browser, address: string, game: string, english: boolean, count = 8): Promise<Shown> {
   const locale = english ? 'en-GB' : 'de-DE', page = async (size: { width: number; height: number }, more = {}): Promise<Page> => listen(await (await browser.newContext({ locale, viewport: size, ...more })).newPage());
   const tv = await page({ width: 1280, height: 720 }), host = await page({ width: 360, height: 560 }, { isMobile: true, hasTouch: true });
   await tv.goto('/');
@@ -18,8 +18,8 @@ async function full(browser: Browser, address: string, game: string, english: bo
   await host.locator('#name').fill('Maximiliane1');
   await host.locator('.form .button').first().tap();
   await host.locator('.figures .mine').tap();
-  const others = bots(7, code, address), film = await studio(tv);
-  await expect(tv.locator('.lb-seat')).toHaveCount(8);
+  const others = bots(count - 1, code, address), film = await studio(tv);
+  await expect(tv.locator('.lb-seat')).toHaveCount(count);
   // The film only begins with the next connection
   await host.locator(`.lb-tile[data-game=${game}]`).tap();
   await host.getByRole('button', { name: GO }).tap();
@@ -28,12 +28,14 @@ async function full(browser: Browser, address: string, game: string, english: bo
   await tv.frameLocator('iframe.visit').locator('.screen ol').waitFor();
   const people = film.take();
   others.forEach((b) => b.close());
+  // The way out goes when the mouse has been still for a moment
+  await tv.frameLocator('iframe.visit').locator('html.still').waitFor();
   return {
     people,
     async show(what, picture, evening = {}) {
       film.show(picture, undefined, undefined, evening);
       await tv.waitForTimeout(60);
-      for (const [width, height] of SIZES) { await tv.setViewportSize({ width, height }); if (width === 1280) await shot(tv, `tv-${game}-${locale.slice(0, 2)}-${what}`); await looksRight(tv, what); }
+      for (const [width, height] of SIZES) { await tv.setViewportSize({ width, height }); if (width === 1280) await shot(tv, `tv-${game}-${locale.slice(0, 2)}-${count === 8 ? '' : `${count}-people-`}${what}`); await looksRight(tv, what); }
     },
   };
 }
@@ -101,3 +103,15 @@ for (const english of [false, true]) {
     expect(problems).toEqual([]);
   });
 }
+
+// Fewer people have larger letters, so they are not a smaller case of eight
+test('five people with long names', async ({ browser, baseURL }) => {
+  const guess = await full(browser, baseURL!, 'guess', false, 5), show = { phase: 'show', step: 2, n: 3, of: 20, done: [], waiting: [], ready: false, credit: null, again: 0, total: totals(guess.people, 1000, 1), left: null };
+  for (const c of cases(false).filter((x) => ['number', 'year', 'word'].includes(x.name))) {
+    await guess.show(c.name, { ...show, question: { unit: '', ...c.q }, answer: { ...c.answer, fact: c.answer.fact ?? '' }, guesses: guess.people.map((id, i) => ({ id, value: c.values[i], points: 100 - i, ...(c.off ? { off: 7 } : {}) })) });
+  }
+  const bluff = await full(browser, baseURL!, 'bluff', false, 5), [writer, ...rest] = bluff.people;
+  const options = [...TYPED.slice(0, 5).map((text, id) => ({ id, text, by: [bluff.people[id]!], believed: id ? [] : rest, truth: false })), { id: 8, text: BLUFF.truth, believed: [writer!], truth: true }];
+  await bluff.show('points', { phase: 'reveal', stage: 'points', now: 8, n: 2, of: 8, text: BLUFF.text, done: [], waiting: [], ready: false, left: null, options, fact: BLUFF.fact, points: Object.fromEntries(bluff.people.map((id, i) => [id, 100 - i])), total: totals(bluff.people, 480, 10) });
+  expect(problems).toEqual([]);
+});

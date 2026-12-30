@@ -41,9 +41,23 @@ function Answer({ at, children }: { at: number; children: string }) {
 }
 
 /** Everything in hundredths of the picture. Next to a photo the line is shorter. */
-const WIDE = 92, NARROW = 51, HEIGHT = 17.6, LARGEST = 2.1, /** 3 % of the height */ SMALLEST = 1.7;
+const WIDE = 92, NARROW = 51, HEIGHT = 17.6;
+/** Letters of the labels. The smallest are 3 % of the height of the picture. */
+const SIZES = [2.5, 2.3, 2.1, 1.9, 1.7] as const;
+/** In per cent of the line: with wider labels too little of it is left to see who was closer */
+const WIDEST = 36;
 /** So wide a label gets, with the whole name: a letter is not wider than this part of its height, and there are the margins */
 const labelWidth = (name: string, value: string, size: number): number => (name.length * 0.6 + value.length * 0.56) * size + 3.7;
+
+/** Where the labels are, with the largest letters that have room for it. at: 0 to 1, x: in per cent of the line. */
+export function labels(guesses: readonly { name: string; value: string; at: number }[], width: number): { size: number; x: (at: number) => number; row: number[]; count: number; pitch: number } {
+  const tries = SIZES.map((size) => {
+    const label = (Math.max(1, ...guesses.map((g) => labelWidth(g.name, g.value, size))) / width) * 100, x = (at: number): number => label / 2 + at * (100 - label);
+    const row = rows(guesses.map((g) => x(g.at)), label), count = Math.max(1, ...row.map((r) => r + 1)), pitch = Math.min(5.4, size * 1.9 + 0.3, HEIGHT / count);
+    return { size, x, row, count, pitch, fits: label <= WIDEST && size * 1.12 <= pitch - 0.3 };
+  });
+  return tries.find((t) => t.fits) ?? tries[tries.length - 1]!;
+}
 
 export function LineReveal({ view, question, players }: RevealProps) {
   const value = (g: GuessView) => g.value as number, answer = view.answer ? (view.answer.value as number) : null;
@@ -51,10 +65,8 @@ export function LineReveal({ view, question, players }: RevealProps) {
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
   const Picture = question.picture ? Photo : question.kind === 'amount' ? Scene : null, width = Picture ? NARROW : WIDE;
-  const label = (Math.max(1, ...guesses.map((g) => labelWidth(players.find((p) => p.id === g.id)?.name ?? '', say(value(g)), guesses.length > 4 ? SMALLEST : LARGEST))) / width) * 100, edge = label / 2;
-  const x = (v: number) => edge + at(v) * (100 - 2 * edge);
-  const row = rows(guesses.map((g) => x(value(g))), label), count = Math.max(1, ...row.map((r) => r + 1));
-  const pitch = Math.min(5.4, HEIGHT / count), best = Math.max(...guesses.map((g) => g.points ?? 0));
+  const { size, x, row, count, pitch } = labels(guesses.map((g) => ({ name: players.find((p) => p.id === g.id)?.name ?? '', value: say(value(g)), at: at(value(g)) })), width);
+  const best = Math.max(...guesses.map((g) => g.points ?? 0));
 
   // Came back in the middle: do not play what is over
   const late = useRef(step > 0);
@@ -67,16 +79,16 @@ export function LineReveal({ view, question, players }: RevealProps) {
   }, [amount]);
 
   const line = (
-    <div class={`line ${guesses.length > 4 ? 'crowded' : ''}`}>
+    <div class={`line ${count * pitch > 11 ? 'crowded' : ''}`}>
       <div class="line-guesses" style={{ height: `${Math.max(10, 2.6 + count * pitch)}rem` }}>
         {guesses.map((g, i) => {
           const p = players.find((q) => q.id === g.id);
           if (!p) return null;
           const delay = late.current ? 0 : TIME.beforeGuesses + i * TIME.perGuess;
           return (
-            <div key={g.id} class={`line-guess ${g.points === best ? 'best' : ''}`} style={{ left: `${x(value(g))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
+            <div key={g.id} class={`line-guess ${g.points === best ? 'best' : ''}`} style={{ left: `${x(at(value(g)))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
               <i style={{ height: `${1.6 + row[i]! * pitch}rem` }} />
-              <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.3}rem`, fontSize: `${guesses.length > 4 ? SMALLEST : LARGEST}rem` }}>
+              <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.3}rem`, fontSize: `${size}rem` }}>
                 <span>{p.name}</span><b>{say(value(g))}</b>
               </div>
             </div>
@@ -86,7 +98,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
       <div class="line-axis" />
       <div class="line-answer-space">
         {answer !== null && view.answer
-          ? <Answer at={x(answer)}>{viewsOf(question.kind).answer?.(view.answer, question) ?? ''}</Answer>
+          ? <Answer at={x(at(answer))}>{viewsOf(question.kind).answer?.(view.answer, question) ?? ''}</Answer>
           : <div class="line-wait" style={{ '--delay': `${TIME.beforeGuesses + guesses.length * TIME.perGuess}ms` }}><u /><u /><u /></div>}
       </div>
     </div>

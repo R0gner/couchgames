@@ -60,7 +60,7 @@
 .showing .below { min-height: 5.8rem; font-size: 2.2rem; font-weight: 600; display: grid; align-content: center; padding: 0 5rem; }
 .below small { font-size: 1.1rem; font-weight: 400; opacity: .85; }
 
-.row { display: flex; justify-content: center; }
+.row { display: flex; justify-content: center; margin: 0 -3.4rem; }
 .row-seat { position: relative; display: flex; align-items: center; background: #fff; border-radius: 2.6rem; padding: .5rem 1.7rem .5rem .7rem; margin: 0 .7rem; min-width: 13rem; height: 6.2rem; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .row-seat .cushion { width: 4.6rem; flex: none; margin-right: 1rem; }
 .row-seat b { display: block; font-size: 1.9rem; line-height: 1.15; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -69,8 +69,7 @@
 .row-seat.done { transform: translateY(-.6rem); }
 .row-seat.got { animation: bump .45s; }
 .tick { position: absolute; right: -.7rem; top: -1rem; width: 2.8rem; animation: pop .4s cubic-bezier(.3, 1.8, .5, 1); }
-/* From six people on the name has the whole width of its seat, below the figure and the points */
-.row.many { margin: 0 -3.4rem; }
+/* With six people or long names the name has the whole width of its seat, below the figure and the points */
 .row.many .row-seat { flex: 1 1 0; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 14rem; margin: 0 .15rem; padding: .2rem .3rem; min-width: 0; border-radius: 1.8rem; }
 .row.many .row-seat > div { display: contents; }
 .row.many .cushion { width: 2.5rem; margin-right: .2rem; }
@@ -87,15 +86,15 @@
 .line-guess { position: absolute; bottom: 0; width: 0; transition: left 1.4s cubic-bezier(.4, 0, .2, 1); }
 .line-guess i { position: absolute; bottom: 0; left: -.2rem; width: .4rem; background: var(--color); border-radius: .2rem; transform-origin: bottom; animation: grow .5s var(--delay) both; transition: height 1.4s; }
 .line-guess i::after { content: ""; position: absolute; bottom: -1.1rem; left: -.8rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color); border: .3rem solid #fff; }
-.line-label { z-index: 1; position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
-.line-label span { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; font-weight: 600; margin-right: .7rem; }
+.line-label { z-index: 1; position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, height 1.4s, font-size 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
+.line-label span { max-width: 8em; overflow: hidden; text-overflow: ellipsis; font-weight: 600; margin-right: .7rem; }
 .best .line-label { box-shadow: 0 0 0 .5rem var(--sun), 0 0 0 .8rem var(--ink); }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes label { from { opacity: 0; transform: translateX(-50%) translateY(-2.4rem) scale(.6); } }
 .line-axis { height: .8rem; border-radius: .4rem; background: var(--ink); }
 .line-answer-space { position: relative; height: 9rem; }
 .line-answer b { position: absolute; top: 2.4rem; left: 50%; background: var(--ink); color: #fff; border-radius: 3.2rem; font-size: 4.2rem; line-height: 6.2rem; padding: 0 2.6rem; white-space: nowrap; }
-/* Eight labels above it need the room */
+/* The labels above it need the room */
 .crowded .line-answer-space { height: 6.4rem; }
 .crowded .line-answer b { top: 2.2rem; font-size: 3rem; line-height: 4.2rem; padding: 0 2rem; }
 .crowded .line-answer i { border-width: 1.4rem; border-top: 0; border-bottom-width: 2.5rem; margin-left: -1.4rem; }

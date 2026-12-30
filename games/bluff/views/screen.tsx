@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
-import { COLORS, type Mood } from '../../../frame/client/parts';
+import { COLORS, tightRow, type Mood } from '../../../frame/client/parts';
 import { play, type SoundName } from '../../../frame/client/sound';
 import { TimeLeft } from '../../../frame/client/time';
 import { Backdrop } from '../../../frame/client/tv';
@@ -25,7 +25,7 @@ export const Tick = () => <svg class="bluff-tick" viewBox="0 0 40 40"><circle cx
 
 /** Everybody at the bottom: who is done, and how many points they have */
 function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
-  const scored = view.stage === 'points', many = players.length > 5;
+  const scored = view.stage === 'points', many = tightRow(players.map((p) => p.name));
   const mood = (p: Seat): Mood => {
     if (!p.here) return 'sleep';
     return view.phase === 'reveal' || view.done.includes(p.id) ? 'happy' : 'wait';

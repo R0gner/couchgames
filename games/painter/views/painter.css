@@ -90,14 +90,13 @@
 @keyframes mw-rise { from { opacity: 0; transform: translateY(2rem); } }
 @keyframes mw-pop { from { opacity: 0; transform: scale(.4); } }
 
-.mw-row { display: flex; justify-content: center; }
+.mw-row { display: flex; justify-content: center; margin: 0 -3.4rem; }
 .mw-seat { position: relative; display: flex; align-items: center; background: #fff; border-radius: 2.4rem; padding: .3rem 1.6rem .3rem .7rem; margin: 0 .6rem; height: 5rem; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .mw-seat .cushion { width: 3.7rem; flex: none; margin-right: .8rem; }
 .mw-seat b { font-size: 1.9rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mw-seat.done { transform: translateY(-.5rem); }
 .mw-tick { position: absolute; right: -.7rem; top: -1rem; width: 2.6rem; animation: mw-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
-/* From six people on the name has the whole width of its seat, below the figure */
-.mw-row.many { margin: 0 -3.4rem; }
+/* With six people or long names the name has the whole width of its seat, below the figure */
 .many .mw-seat { flex: 1 1 0; flex-direction: column; justify-content: center; max-width: 14rem; min-width: 0; height: 5.6rem; margin: 0 .15rem; padding: .2rem .3rem; border-radius: 1.8rem; }
 .many .mw-seat .cushion { width: 2.8rem; margin: 0; }
 .many .mw-seat b { font-size: 1.7rem; line-height: 1.15; max-width: 100%; letter-spacing: -.02em; }
