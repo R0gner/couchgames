@@ -48,7 +48,7 @@ looks at everything in `questions/roads.ts`, says what is wrong, writes `origina
 - Every sign has its own zero and its own full marks, from the tool: what a mere box or circle gets, and what a good but shaking hand gets.
 - Only the outline of something that is filled: about two thirds. The right shape in the wrong colours: about two thirds.
 - A mere blob where the original is more than that costs a lot.
-- On paper in the shape of a flag white is a colour like the others.
+- On paper in the shape of a flag white is a colour like the others, its edge is not a line, and a whole sheet in one colour is worth nothing.
 
 The numbers were tuned with twelve real drawings by somebody who said for each whether the points were fair, and with about ninety made ones. First version, second version: an apple with its leaf but without the bite 0, now 38 ("that did look like it"). Three level bars for the three slanted ones of Adidas 54, now 26. The tests in `signs.test.ts` keep the most important of that.
 

@@ -81,9 +81,12 @@ for (const file of files) {
     if (sign.paper && Math.abs(raw.w / raw.h - sign.paper[0] / sign.paper[1]) > 0.02) say(`the SVG is ${raw.w} to ${raw.h}, paper says ${sign.paper.join(' to ')}`);
     const grid = sign.paper ? whitened(raw, sign.paints.length) : raw, n = paintsOf(sign);
     const mere = sign.paper ? range(n).map((k) => drawn(raw.w, raw.h, () => k + 1)) : blunt(n), good = [3, 11, 29].map((seed) => (sign.paper ? shaken(grid, 0.06, seed, true) : shaken(padded(grid), 0.06, seed, false)));
-    const made = { hash: key, w: grid.w, h: grid.h, runs: pack(grid.c), marks: marksOf(grid, n, mere, good), ...(n > 1 ? { plain: marksOf(plain(grid), 1, sign.paper ? [drawn(raw.w, raw.h, () => 1)] : mere.map(plain), good.map(plain)) } : {}) };
+    // No comparison without colours on paper: all of it is painted, so without colours every drawing is the same full sheet
+    const made = { hash: key, w: grid.w, h: grid.h, runs: pack(grid.c), marks: marksOf(grid, n, mere, good, !!sign.paper), ...(n > 1 && !sign.paper ? { plain: marksOf(plain(grid), 1, mere.map(plain), good.map(plain)) } : {}) };
     next[sign.id] = made;
-    const original = { grid, paints: n, marks: made.marks, plain: made.plain }, of = (g) => score(original, g).points, best = Math.max(...mere.map(of)), hands = [5, 17, 23].map((seed) => of(sign.paper ? shaken(grid, 0.035, seed, true) : shaken(padded(grid), 0.035, seed, false))), poor = shaken(sign.paper ? grid : padded(grid), 0.12, 7, !!sign.paper);
+    const original = { grid, paints: n, marks: made.marks, sheet: !!sign.paper, plain: made.plain }, of = (g) => score(original, g).points,
+      // One colour alone gets nothing on paper, one colour and a dot must not get much either
+      dotted = (k) => drawn(raw.w, raw.h, (u, v) => (Math.hypot(u + 0.4, v - 0.4) < 0.05 ? (k % n) + 1 : k)), best = Math.max(...(sign.paper ? range(n).map((k) => dotted(k + 1)) : mere).map(of)), hands = [5, 17, 23].map((seed) => of(sign.paper ? shaken(grid, 0.035, seed, true) : shaken(padded(grid), 0.035, seed, false))), poor = shaken(sign.paper ? grid : padded(grid), 0.12, 7, !!sign.paper);
     if (best > 45) say(`somebody without any idea gets ${best} points for a mere box or circle: too plain`);
     if (Math.min(...hands) < 45) say(`a good but shaking hand gets only ${hands.join(', ')} points: too fine or too thin`);
     cards.push({ id: sign.id, text: sign.text, svg, paints: sign.paints, w: grid.w, h: grid.h, c: Array.from(raw.c), note: `box ${best}, good hand ${hands.join(' ')}, poor hand ${of(poor)}` });
