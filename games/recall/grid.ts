@@ -17,7 +17,17 @@ export const BRUSHES = [16, 49] as const;
 export const FINE = 200;
 const M = FINE * FINE, UNIT = PAPER / FINE;
 
-export const blank = (): Uint8Array => new Uint8Array(M);
+/** Width to height of a paper in the shape of a flag. Without it the paper is a square, and nothing has to reach its edge. */
+export type Paper = readonly [number, number];
+/** Where a flag has no paper. No paint has this number. */
+const NONE = 255;
+export const highOf = (paper?: Paper): number => (paper ? Math.min(1, paper[1] / paper[0]) : 1) * PAPER;
+export const wideOf = (paper?: Paper): number => (paper ? Math.min(1, paper[0] / paper[1]) : 1) * PAPER;
+export function blank(paper?: Paper): Uint8Array {
+  const o = new Uint8Array(M), wide = Math.round(wideOf(paper) / UNIT), high = Math.round(highOf(paper) / UNIT);
+  if (paper) for (let i = 0; i < M; i++) if (i % FINE >= wide || i >= high * FINE) o[i] = NONE;
+  return o;
+}
 
 function line(o: Uint8Array, { c, b, p }: Line): void {
   const r = BRUSHES[b]! / 2 / UNIT;
@@ -47,16 +57,13 @@ function outside(m: Uint8Array): boolean {
   for (let i = 0; i < FINE; i++) if (m[i] || m[M - 1 - i] || m[i * FINE] || m[i * FINE + FINE - 1]) return true;
   return false;
 }
-/** Only what is at least this far away from everything that is not free */
+/** Only what is at least this far away from everything that is not free. Whatever is not free and nearest has something free beside it, so only those are looked at. */
 function tight(free: Uint8Array, r: number): Uint8Array {
-  const o = new Uint8Array(M);
+  const o = Uint8Array.from(free);
   for (let y = 0; y < FINE; y++) for (let x = 0; x < FINE; x++) {
-    let ok = free[y * FINE + x]!;
-    for (let a = -r; ok && a <= r; a++) for (let b = -r; b <= r; b++) {
-      const v = y + a, u = x + b;
-      if (a * a + b * b <= r * r && v >= 0 && u >= 0 && v < FINE && u < FINE && !free[v * FINE + u]) { ok = 0; break; }
-    }
-    o[y * FINE + x] = ok;
+    const i = y * FINE + x;
+    if (free[i] || !((x && free[i - 1]) || (x < FINE - 1 && free[i + 1]) || free[i - FINE] || free[i + FINE])) continue;
+    for (let v = Math.max(0, y - r); v <= Math.min(FINE - 1, y + r); v++) for (let u = Math.max(0, x - r); u <= Math.min(FINE - 1, x + r); u++) if ((v - y) ** 2 + (u - x) ** 2 <= r * r) o[v * FINE + u] = 0;
   }
   return o;
 }
@@ -66,9 +73,40 @@ function grown(m: Uint8Array, free: Uint8Array): Uint8Array {
   return o;
 }
 
+/** So many points belong to something of its own, less is only a corner */
+const PART = 400;
+/**
+ * On a flag every area reaches the edge, and hardly any line does all the way: whoever divides it into three begins a bit inside. So the
+ * edge counts as a line, and where there are several areas with thicker lines each of them gets what is nearest to it.
+ */
+function part(free: Uint8Array, all: Uint8Array, at: number): Uint8Array {
+  for (const r of [6, 4, 2]) {
+    const inner = tight(free, r), whose = new Uint8Array(M), list: number[] = [];
+    for (let i = 0; i < M; i++) if (i % FINE < r || i % FINE >= FINE - r || i < r * FINE || i >= M - r * FINE || !all[i]) inner[i] = 0;
+    let parts = 0;
+    for (let i = 0; i < M; i++) {
+      if (!inner[i]) continue;
+      const mine = [i];
+      inner[i] = 0;
+      for (let n = 0; n < mine.length; n++) for (const j of [mine[n]! - 1, mine[n]! + 1, mine[n]! - FINE, mine[n]! + FINE]) if (inner[j]) { inner[j] = 0; mine.push(j); }
+      if (mine.length < PART) continue;
+      parts++;
+      for (const j of mine) { whose[j] = parts; list.push(j); }
+    }
+    if (parts < 2) continue;
+    for (let n = 0; n < list.length; n++) {
+      const i = list[n]!, u = i % FINE;
+      for (const j of [u ? i - 1 : -1, u < FINE - 1 ? i + 1 : -1, i - FINE, i + FINE]) if (j >= 0 && j < M && all[j] && !whose[j]) { whose[j] = whose[i]!; list.push(j); }
+    }
+    return whose.map((v) => (v === whose[at] ? 1 : 0));
+  }
+  return all;
+}
+
 /** Where poured paint goes. A small gap in a line does not let it out: then it is looked at as if the lines were thicker. */
-export function region(o: Uint8Array, { x, y }: Pour): Uint8Array {
-  const at = Math.min(FINE - 1, Math.floor(y / UNIT)) * FINE + Math.min(FINE - 1, Math.floor(x / UNIT)), free = o.map((c) => (c === o[at] ? 1 : 0)), all = flood(free, at);
+export function region(o: Uint8Array, { x, y }: Pour, paper?: Paper): Uint8Array {
+  const at = Math.min(FINE - 1, Math.floor(y / UNIT)) * FINE + Math.min(FINE - 1, Math.floor(x / UNIT)), free = o.map((c) => (c === o[at] && c !== NONE ? 1 : 0)), all = free[at] ? flood(free, at) : free;
+  if (paper) return free[at] ? part(free, all, at) : new Uint8Array(M);
   if (!outside(all)) return all;
   for (const r of [6, 4, 2]) {
     const inner = tight(free, r);
@@ -80,13 +118,13 @@ export function region(o: Uint8Array, { x, y }: Pour): Uint8Array {
   return all;
 }
 
-export function apply(o: Uint8Array, op: Op): void {
+export function apply(o: Uint8Array, op: Op, paper?: Paper): void {
   if (!isPour(op)) { line(o, op); return; }
-  const area = region(o, op);
+  const area = region(o, op, paper);
   for (let i = 0; i < M; i++) if (area[i]) o[i] = op.c;
 }
-export function gridOf(ops: readonly Op[]): Grid {
-  const c = blank();
-  for (const op of ops) apply(c, op);
+export function gridOf(ops: readonly Op[], paper?: Paper): Grid {
+  const c = blank(paper);
+  for (const op of ops) apply(c, op, paper);
   return { w: FINE, h: FINE, c };
 }

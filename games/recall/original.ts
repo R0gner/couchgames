@@ -30,7 +30,7 @@ export function cropped({ w, c }: Grid, [a, b]: readonly [number, number]): Grid
 export const paintsOf = (sign: Pick<Sign, 'paints' | 'paper'>): number => sign.paints.length + (sign.paper ? 1 : 0);
 export const compared = (sign: Pick<Sign, 'paints' | 'paper'>, drawing: Grid): Grid => (sign.paper ? whitened(cropped(drawing, sign.paper), sign.paints.length) : drawing);
 
-export const originalOf = (sign: Sign, packed: Packed): Original => ({ grid: unpack(packed), paints: paintsOf(sign), marks: packed.marks, plain: packed.plain });
+export const originalOf = (sign: Pick<Sign, 'paints' | 'paper'>, packed: Omit<Packed, 'hash'>): Original => ({ grid: unpack(packed), paints: paintsOf(sign), marks: packed.marks, plain: packed.plain });
 
 /** Changes whenever the tool has to run again */
 export const keyOf = (sign: Pick<Sign, 'paints' | 'paper'>, svg: string): string => hash(`${svg}|${sign.paints.join()}|${sign.paper?.join() ?? ''}`);
