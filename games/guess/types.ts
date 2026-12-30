@@ -228,7 +228,10 @@ export interface WordsOf {
   country: [fact: string];
   /** name: "Pope Francis" */
   age: [text: string, name: string, fact: string];
-  /** options: in the same order as the German ones, null if it is typed */
+  /**
+   * options: in the same order as the German ones, null if it is typed. Some are typed in German and have four answers here:
+   * whom everybody in Germany knows, not everybody abroad does.
+   */
   who: [text: string, answer: string, also: string[], options: [string, string, string, string] | null, fact: string];
   /** options: in the same order as the German ones, so the right one is where it was */
   sound: [text: string, options: [string, string, string, string], fact: string];
