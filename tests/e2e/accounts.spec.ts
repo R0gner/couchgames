@@ -30,6 +30,8 @@ async function signIn(page: Page, who = 'Ada'): Promise<void> {
 }
 
 test.beforeEach(() => { problems.length = 0; });
+// Some are made on purpose here, and the next file in the same worker has the same list
+test.afterEach(() => { problems.length = 0; });
 test.describe('with Google', () => {
   test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await accounts(page, true); await page.close(); });
   test.afterAll(async ({ browser }) => { const page = await browser.newPage(); await accounts(page, false); await page.close(); });
@@ -153,18 +155,18 @@ test.describe('with Google', () => {
     const { page } = await phone(browser);
     await button(page, 'Anmelden').tap();
     await button(page, 'Was wird gespeichert?').tap();
-    for (let n = 1; n <= 6; n++) {
-      await expect(page.getByText(`${n} von 6`)).toBeVisible();
+    for (let n = 1; n <= 7; n++) {
+      await expect(page.getByText(`${n} von 7`)).toBeVisible();
       await seesAll(page, `data ${n}`, PHONES);
-      if (n === 6) await expect(page.getByText('kontakt@example.org')).toBeVisible();
+      if (n === 7) await expect(page.getByText('kontakt@example.org')).toBeVisible();
       await page.locator('.account-data .main').tap();
     }
     await heading(page, 'Keine Frage doppelt');
     await page.goto('/privacy.html');
     await heading(page, 'Was gespeichert wird');
     await button(page, 'English').tap();
-    for (let n = 1; n <= 6; n++) {
-      await expect(page.getByText(`${n} of 6`)).toBeVisible();
+    for (let n = 1; n <= 7; n++) {
+      await expect(page.getByText(`${n} of 7`)).toBeVisible();
       await seesAll(page, `data en ${n}`, PHONES);
       await page.locator('.account-data .main').tap();
     }
@@ -194,6 +196,8 @@ test('without the id of Google nothing about signing in is anywhere, and everyth
   // Not even an answer
   await page.route('**/account/**', (r) => r.fulfill({ status: 502, body: '' }));
   await page.goto('/');
+  await expect.poll(() => problems.filter((p) => /502/.test(p)).length).toBe(1);
+  await expect(page.locator('.lb-crew')).toBeVisible();
   await none(page);
   expect(problems.filter((p) => !/502/.test(p))).toEqual([]);
 });

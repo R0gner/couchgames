@@ -16,10 +16,10 @@ browser                         /account/* (this process, no network)          G
 ```
 
 - **No network, so no secret with Google:** the token comes through the browser (`response_type=id_token`, `scope=openid`). Google lists it in its [discovery document](https://accounts.google.com/.well-known/openid-configuration) under `response_types_supported`, and describes this flow in its [reference](https://developers.google.com/identity/openid-connect/reference). Google rather recommends its own script or a code, which this site can have neither of.
-- **The token** (`accounts/server/token.ts`): only RS256, whatever it says itself; the key with its `kid`; `iss`, `aud`, `azp`, at most ten minutes old, a minute of tolerance. The nonce is a hash of a secret in an `HttpOnly` cookie, so only the browser that has started can use it, once. `signin.html` takes the token out of the address before it does anything else.
+- **The token** (`accounts/server/token.ts`): only RS256, whatever it says itself; the key with its `kid`; `iss`, `aud`, `azp`, at most ten minutes old, a minute of tolerance. The nonce is a hash of a secret in an `HttpOnly` cookie, so only the browser that has started can use it, once. `signin.html` takes the token out of the address before it does anything else. Chrome writes that address into the history of the device all the same, and no page can prevent it: the token is worth nothing without the cookie and after ten minutes, but it contains Google's number for the person.
 - **The session** is a random secret in `__Host-couch`, for 400 days and renewed once a day by use. The server only has its hash. `__Host-` and not `__Secure-` with `Path=/account`: other subdomains belong to other games, count as the same site and could set a `__Secure-` cookie for all of them, so that somebody would write into the account of somebody else. For that it goes along with every request to this address, see "Outside" below.
 - **Whatever changes something** is a POST with JSON and with the `Origin` of this site. `SameSite` alone does not stop other subdomains.
-- **The list** (`accounts/list.ts`, the same rules in the page and on the server): the later day counts, the oldest is first, and within a day the order stays. The browser says a mark of its whole list and only sends what is new, the server only answers with a list if that mark is another one than its own. Usually that is one small request when the page starts and one after a question.
+- **The list** (`accounts/list.ts`, the same rules in the page and on the server): the later day counts, the oldest is first, and within a day the order stays. Only the server looks at whether a day can be right: the clock of a phone may be days behind, and what was played today would be thrown away. The browser says a mark of its whole list and only sends what is new, the server only answers with a list if that mark is another one than its own. Usually that is one small request when the page starts and one after a question.
 - **Only the page of the lobby** talks to it (`accounts/client/`). A game in its frame writes into the same storage and the browser tells the page around it. The server of the lobby and the games never learn who is signed in.
 - If anything fails, nothing happens and it is tried again later.
 
@@ -35,7 +35,7 @@ The last day somebody was here, the hashes of questions with their day, and a ha
 
 "Alles löschen" deletes the file, and every device is signed out with it. A file that nobody has used for two years is deleted by itself. One that cannot be read is never written over and never deleted: the log says how many there are, and that account answers 503 until somebody has put it back from a backup.
 
-Limits: 2000 accounts, 20,000 questions and 20 browsers each (the oldest go), 600 KB for a message, 300 requests at once from one address and then 2 per second, 30 for signing in and then 3 per minute.
+Limits: 2000 accounts, 20,000 questions and 20 browsers each (the oldest go), 600 KB for a message, 300 requests at once from one address and then 2 per second, 30 for signing in and then 3 per minute, 20 messages from one address on their way at the same time.
 
 What is said about it to everybody is in `accounts/texts/`, in the page behind "Was wird gespeichert?" and at `/privacy.html`. **Whoever changes what is kept changes that as well.**
 

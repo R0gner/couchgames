@@ -22,11 +22,11 @@ export const text = {
   signOut: 'Abmelden',
   remove: 'Alles löschen',
   sure: 'Wirklich alles löschen?',
-  sureMeans: 'Dann vergessen wir auf allen Geräten, dass du angemeldet warst, und welche Fragen du hattest.',
+  sureMeans: 'Dann bist du auf allen Geräten abgemeldet, und wir vergessen, welche Fragen du hattest.',
   yesRemove: 'Ja, löschen',
   no: 'Nein',
   removed: 'Alles ist gelöscht',
-  removedMeans: 'Nur dieses Gerät merkt sich noch selbst, welche Fragen dran waren.',
+  removedMeans: 'Nur deine Geräte merken sich noch selbst, welche Fragen dran waren.',
 
   /** One sentence for whoever comes back from Google without being signed in */
   cancelled: 'Du bist nicht angemeldet. Das macht nichts, du kannst einfach weiterspielen.',
@@ -41,12 +41,12 @@ export const text = {
     { title: 'Was gespeichert wird', lines: [
       'Welche Fragen du hattest und an welchem Tag. Wann du zuletzt da warst.',
       'Und ein Kennzeichen, das wir aus der Nummer deines Google-Kontos berechnen. Die Nummer selbst speichern wir nicht.',
-      'Kein Name, keine E-Mail-Adresse.',
+      'Kein Name, keine E-Mail-Adresse, keine Internet-Adresse.',
     ] },
     { title: 'Wofür', lines: [
       'Nur dafür, dass beim Spielen neue Fragen kommen.',
       'Es gibt keine Werbung und keine Statistik, und wir geben nichts weiter.',
-      'Gespeichert wird nur, wenn du dich anmeldest. Das entscheidest du.',
+      'Gespeichert wird nur, wenn du dich anmeldest und damit einwilligst (Artikel 6 Absatz 1a DSGVO).',
     ] },
     { title: 'Was Google erfährt', lines: [
       'Dass du dich hier anmeldest, und wann.',
@@ -59,12 +59,18 @@ export const text = {
       'Aus den Sicherungskopien verschwindet es etwas später.',
     ] },
     { title: 'Auf deinem Gerät', lines: [
-      'Ein Cookie, damit du angemeldet bleibst, und beim Anmelden kurz ein zweites. Andere Cookies gibt es nicht.',
-      'Ohne Anmeldung bleibt alles auf deinem Gerät: dein Name, deine Figur und welche Fragen dran waren.',
+      'Ein Cookie, damit du angemeldet bleibst, und beim Anmelden kurz ein zweites. Sonst keine.',
+      'Auch ohne Anmeldung merkt es sich deinen Namen, deine Figur und welche Fragen dran waren.',
+      'Unser Server weiß es nur bis 45 Minuten nach dem Spielen.',
+    ] },
+    { title: 'Deine Rechte', lines: [
+      'Deine Einwilligung kannst du jederzeit zurücknehmen: Tippe auf „Alles löschen“.',
+      'Du kannst fragen, was über dich gespeichert ist, eine Kopie bekommen und Falsches ändern lassen.',
+      'Beschweren kannst du dich bei einer Behörde für Datenschutz.',
     ] },
     { title: 'Wer verantwortlich ist', lines: [
       contact,
-      'Dort kannst du fragen, was über dich gespeichert ist. Beschweren kannst du dich auch bei einer Behörde für Datenschutz.',
+      'Melde dich dort, wenn du etwas zu deinen Daten wissen oder ändern möchtest.',
     ] },
   ],
 };

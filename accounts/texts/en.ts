@@ -21,11 +21,11 @@ export const text: typeof german = {
   signOut: 'Sign out',
   remove: 'Delete everything',
   sure: 'Really delete everything?',
-  sureMeans: 'Then we forget on all devices that you were signed in, and which questions you have had.',
+  sureMeans: 'Then you are signed out on all devices, and we forget which questions you have had.',
   yesRemove: 'Yes, delete',
   no: 'No',
   removed: 'Everything is deleted',
-  removedMeans: 'Only this device still remembers by itself which questions there were.',
+  removedMeans: 'Only your devices still remember by themselves which questions there were.',
 
   cancelled: 'You are not signed in. That is fine, just go on playing.',
   failed: 'Signing in did not work just now. Just go on playing, and try again later.',
@@ -38,12 +38,12 @@ export const text: typeof german = {
     { title: 'What is stored', lines: [
       'Which questions you have had, and on which day. When you were last here.',
       'And a mark that we work out from the number of your Google account. We do not store the number itself.',
-      'No name, no email address.',
+      'No name, no email address, no internet address.',
     ] },
     { title: 'What for', lines: [
       'Only so that new questions come when you play.',
       'There are no ads and no statistics, and we pass nothing on.',
-      'It is only stored if you sign in. That is up to you.',
+      'It is only stored if you sign in and so agree to it (Article 6(1)(a) GDPR).',
     ] },
     { title: 'What Google learns', lines: [
       'That you sign in here, and when.',
@@ -56,12 +56,18 @@ export const text: typeof german = {
       'It disappears from the backup copies a little later.',
     ] },
     { title: 'On your device', lines: [
-      'A cookie that keeps you signed in, and for a short time a second one while you sign in. There are no other cookies.',
-      'Without signing in everything stays on your device: your name, your figure and which questions there were.',
+      'A cookie that keeps you signed in, and for a short time a second one while you sign in. No others.',
+      'Even without signing in it remembers your name, your figure and which questions there were.',
+      'Our server only knows it until 45 minutes after the game.',
+    ] },
+    { title: 'Your rights', lines: [
+      'You can take back your consent at any time: tap “Delete everything”.',
+      'You can ask what is stored about you, get a copy of it, and have mistakes corrected.',
+      'You can complain to a data protection authority.',
     ] },
     { title: 'Who is responsible', lines: [
       contact,
-      'You can ask there what is stored about you. You can also complain to a data protection authority.',
+      'Get in touch there if you want to know or change anything about your data.',
     ] },
   ],
 };

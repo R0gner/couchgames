@@ -6,7 +6,7 @@ import { account } from './browser';
 import { comeBack } from './way';
 
 const back = new URLSearchParams(location.hash.slice(1));
-// Before anything else, so that it is in no history and nobody can copy it with the address
+// Before anything else, so that nobody copies it with the address or comes back to it. Chrome still writes it into its history: docs/accounts.md.
 history.replaceState(null, '', location.pathname);
 
 // Usually it is gone before anybody could read it
