@@ -15,8 +15,8 @@ const amount = (most: number, random: () => number): number => Math.min(most, Ma
 
 export function makeAmount(what: SceneName, random: () => number, language: Language = 'de'): AmountQuestion {
   const answer = amount(SCENES[what].most, random), seed = Math.floor(random() * 2 ** 31);
-  const { amountFacts, amountText } = textsIn[language];
-  return { kind: 'amount', id: `amount-${what}-${seed.toString(36)}`, ...amountText[what], answer, what, seed, fact: amountFacts[what] };
+  const { amountText } = textsIn[language];
+  return { kind: 'amount', id: `amount-${what}-${seed.toString(36)}`, ...amountText[what], answer, what, seed };
 }
 
 /** One for every evening: the nth question gets the nth scene of a shuffled list, so no scene comes twice before all were there. */

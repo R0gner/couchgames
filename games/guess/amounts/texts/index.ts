@@ -6,5 +6,5 @@ import * as en from './en';
 
 /** All of them, for what a server says in the language of a group */
 export const textsIn: Readonly<Record<Language, typeof de>> = { de, en };
-export let { amountFacts, amountText } = de;
-onLanguage((language) => { ({ amountFacts, amountText } = textsIn[language]); });
+export let { amountText } = de;
+onLanguage((language) => { ({ amountText } = textsIn[language]); });

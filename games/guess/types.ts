@@ -93,8 +93,6 @@ export interface AmountQuestion {
   /** Which drawing, and what it is arranged by */
   what: string;
   seed: number;
-  /** Shown with the answer, like that of the others. Chosen from the language files of this kind. */
-  fact?: string;
 }
 
 /** Which country is it? Tapped on the map of the world, the whole country lights up. */

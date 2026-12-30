@@ -113,7 +113,7 @@ const amount: Kind<AmountQuestion> = {
   seconds: (q) => amountSeconds(q.answer),
   tv: drawnAmount,
   phone: drawnAmount,
-  answer: (q) => ({ value: q.answer, fact: q.fact }),
+  answer: (q) => ({ value: q.answer }),
 };
 const year: Kind<YearQuestion> = {
   check: (v, today) => whole(v, 1000, today),

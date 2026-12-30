@@ -28,21 +28,12 @@ export const shapeNames = {
   italy: 'Italy',
 };
 
-export const shapeFacts = {
+export const shapeFacts: Partial<Record<keyof typeof shapeNames, string>> = {
   circle: 'Asked for a sample of his work, the painter Giotto is said to have sent the pope just a circle, drawn perfectly by hand.',
   heart: 'It was not modeled on a real heart but on a leaf. Thousands of years ago people drew fig leaves like this, and later ivy.',
   star: 'Venus draws a star like this too. Seen from the Earth, it takes her eight years to make all five points.',
   house: 'If you start in a bottom corner, there are 44 ways to finish the house, and only 10 ways to get stuck.',
   fish: 'Two curved lines make a fish. The first Christians are said to have used it as a secret sign.',
-  boat: 'A sailboat can sail at an angle into the wind. Some are even faster than the wind that drives them.',
-  tree: 'The Nordmann fir does not come from the north. The biologist Alexander von Nordmann found it in the Caucasus in 1835.',
-  umbrella: 'Around 1750 the first man in London dared to go out with an umbrella. People made fun of him for it.',
-  mushroom: 'The largest living thing on Earth is said to be a fungus. It grows under nine square kilometers of forest in Oregon.',
-  cup: 'In the 18th century many people poured their hot coffee into the saucer and drank from that. It cooled down faster.',
-  bulb: 'There is a light bulb in a fire station in California that has been burning since 1901, almost without a break.',
-  cat: 'Wild cats hardly ever meow. Ours do it the way kittens do, because it gets them treats and attention.',
-  snail: 'The shells of these garden snails coil to the right. At most one in 40,000 goes left. Germans call it a snail king.',
-  glasses: 'The first glasses were made a good 700 years ago. They had no arms yet, people just set them on their nose.',
   germany: 'Everybody forgot one little piece: Büsingen belongs to Germany, but it has Switzerland all around it.',
   italy: 'The boot even has a spur. That is what people call the Gargano peninsula, at the back above the heel.',
 };
