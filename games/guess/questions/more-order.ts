@@ -30,16 +30,16 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Agassi verlor ein Finale in Paris. In seinem Buch schreibt er, warum: Er hatte Angst um seine Perücke.',
     source: wiki('Steffi_Graf'),
   },
-  // also: https://de.wikipedia.org/wiki/Fußball https://de.wikipedia.org/wiki/Handball https://de.wikipedia.org/wiki/Basketball https://en.wikipedia.org/wiki/Basketball (the fact)
+  // also: https://de.wikipedia.org/wiki/Fußball https://de.wikipedia.org/wiki/Volleyball https://en.wikipedia.org/wiki/Polo (4 outdoors, and the fact)
   {
     kind: 'order', id: 'order-team-size', by: 'team-size', text: 'Sortiere danach, wie viele Spieler ein Team auf dem Feld hat', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Rugby', value: 15, shown: '15 Spieler' },
       { name: 'Fußball', value: 11, shown: '11 Spieler' },
-      { name: 'Handball', value: 7, shown: '7 Spieler' },
-      { name: 'Basketball', value: 5, shown: '5 Spieler' },
+      { name: 'Volleyball', value: 6, shown: '6 Spieler' },
+      { name: 'Polo auf Pferden', value: 4, shown: '4 Spieler' },
     ],
-    fact: 'Die ersten Basketballkörbe waren Obstkörbe mit Boden. Nach jedem Treffer musste jemand den Ball herausholen.',
+    fact: 'Beim Polo braucht jeder Spieler mehrere Pferde. Er wechselt sie während des Spiels, damit sie sich ausruhen.',
     source: wiki('Rugby_Union'),
   },
 
@@ -80,30 +80,30 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Columbo spricht ständig von seiner Frau. Zu sehen ist sie in der Serie nie.',
     source: en('Columbo'),
   },
-  // also: https://de.wikipedia.org/wiki/Harfe (45 to 47) https://de.wikipedia.org/wiki/Gitarre https://de.wikipedia.org/wiki/Violine https://en.wikipedia.org/wiki/Piano (the fact)
+  // also: https://de.wikipedia.org/wiki/Harfe (45 to 47) https://en.wikipedia.org/wiki/Mandolin (8) https://de.wikipedia.org/wiki/Gitarre https://en.wikipedia.org/wiki/Piano (the fact)
   {
     kind: 'order', id: 'order-strings', by: 'strings', text: 'Sortiere danach, wie viele Saiten das Instrument hat', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Klavier', value: 230, shown: 'rund 230' },
       { name: 'Harfe', value: 47, shown: '47' },
+      { name: 'Mandoline', value: 8, shown: '8' },
       { name: 'Gitarre', value: 6, shown: '6' },
-      { name: 'Geige', value: 4, shown: '4' },
     ],
     fact: 'Zusammen ziehen die Saiten in einem Flügel mit rund 20 Tonnen. Darum steckt ein Rahmen aus Eisen darin.',
     source: 'https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism004.html',
   },
-  // "Hello, Dolly!" in May 1964, "What’s Love Got to Do with It" in 1984, "Heartbreak Hotel" in 1956, "Fingertips" in 1963.
-  // also: https://en.wikipedia.org/wiki/Louis_Armstrong https://en.wikipedia.org/wiki/What's_Love_Got_to_Do_with_It_(song) https://en.wikipedia.org/wiki/Elvis_Presley https://en.wikipedia.org/wiki/Heartbreak_Hotel https://en.wikipedia.org/wiki/Fingertips
+  // Not Louis Armstrong: "Hello, Dolly!" at 62 was not his first, "All of Me" was number 1 in 1932. "What’s Love Got to Do with It" in 1984, "The Way We Were" in February 1974, "Heartbreak Hotel" in 1956, "Fingertips" in 1963.
+  // also: https://en.wikipedia.org/wiki/Barbra_Streisand https://en.wikipedia.org/wiki/The_Way_We_Were_(song) https://en.wikipedia.org/wiki/Tina_Turner https://en.wikipedia.org/wiki/Elvis_Presley https://en.wikipedia.org/wiki/Heartbreak_Hotel https://en.wikipedia.org/wiki/Fingertips
   {
     kind: 'order', id: 'order-first-hit', by: 'age', text: 'Sortiere nach dem Alter beim ersten Nummer-1-Hit in den USA', ends: ['am ältesten', 'am jüngsten'],
     things: [
-      { name: 'Louis Armstrong', value: 62, shown: '62 Jahre' },
       { name: 'Tina Turner', value: 44, shown: '44 Jahre' },
+      { name: 'Barbra Streisand', value: 31, shown: '31 Jahre' },
       { name: 'Elvis Presley', value: 21, shown: '21 Jahre' },
       { name: 'Stevie Wonder', value: 13, shown: '13 Jahre' },
     ],
-    fact: 'Armstrong schaffte es mit „Hello, Dolly!“. Damit warf er ausgerechnet die Beatles von Platz 1.',
-    source: en('Hello,_Dolly!_(song)'),
+    fact: 'Tina Turners Hit „What’s Love Got to Do with It“ wurde zuerst Cliff Richard angeboten. Er wollte ihn nicht.',
+    source: en('What\'s_Love_Got_to_Do_with_It_(song)'),
   },
 
   // --- Politics and history
@@ -147,7 +147,7 @@ export const moreOrders: OrderQuestion[] = [
   // --- Buildings
   // also: https://de.wikipedia.org/wiki/Kölner_Dom (1248 to 1880) https://de.wikipedia.org/wiki/Petersdom (1506 to 1626) https://en.wikipedia.org/wiki/Taj_Mahal (1631 to 1653, all of it)
   {
-    kind: 'order', id: 'order-building-time', by: 'building-time', text: 'Sortiere danach, wie lange daran gebaut wurde', ends: ['am längsten', 'am kürzesten'],
+    kind: 'order', id: 'order-building-time', by: 'building-time', text: 'Sortiere danach, wie lange es bis zur Fertigstellung dauerte', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: 'Kölner Dom', value: 632, shown: '632 Jahre' },
       { name: 'Petersdom in Rom', value: 120, shown: '120 Jahre' },
@@ -184,13 +184,13 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Auf der Raumstation geht die Sonne jeden Tag 16-mal auf und 16-mal unter.',
     source: wiki('Erdbahn'),
   },
-  // also: https://de.wikipedia.org/wiki/ISO/IEC_7810 (0.76) https://de.wikipedia.org/wiki/Papier (0.1) https://de.wikipedia.org/wiki/Aluminiumfolie (0.010 to 0.015 at home)
+  // also: https://de.wikipedia.org/wiki/ISO/IEC_7810 (0.76) https://de.wikipedia.org/wiki/Papier (0.1) https://en.wikipedia.org/wiki/Spider_silk (0.0025 to 0.004)
   {
     kind: 'order', id: 'order-thin', by: 'thickness', text: 'Sortiere danach, wie dick es ist', ends: ['am dicksten', 'am dünnsten'],
     things: [
       { name: 'Bankkarte', value: 0.76, shown: '0,76 mm' },
       { name: 'Blatt Papier', value: 0.1, shown: '0,1 mm' },
-      { name: 'Alufolie', value: 0.0125, shown: 'rund 0,01 mm' },
+      { name: 'Faden einer Spinne', value: 0.003, shown: 'rund 0,003 mm' },
       { name: 'Blattgold', value: 0.0001, shown: '0,0001 mm' },
     ],
     fact: 'Blattgold kann man essen. Es ist als Farbstoff für Speisen erlaubt und heißt dort E 175.',
@@ -201,7 +201,7 @@ export const moreOrders: OrderQuestion[] = [
   // Main memory only. also: https://en.wikipedia.org/wiki/IPhone_(1st_generation) (128 MB) https://de.wikipedia.org/wiki/Commodore_64 (64 KB) https://en.wikipedia.org/wiki/Game_Boy (8 KB)
   // https://en.wikipedia.org/wiki/Core_rope_memory (the fact). The computer of Apollo: 2048 words of 16 bits.
   {
-    kind: 'order', id: 'order-memory', by: 'memory', text: 'Sortiere danach, wie viel Speicher das Gerät zum Rechnen hat', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-memory', by: 'memory', text: 'Sortiere danach, wie viel Arbeitsspeicher das Gerät hat', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Das erste iPhone', value: 131_072, shown: '128.000 KB' },
       { name: 'Heimcomputer C64', value: 64, shown: '64 KB' },
@@ -252,14 +252,14 @@ export const moreOrders: OrderQuestion[] = [
   },
 
   // --- Nature and animals
-  // Months. also: https://de.wikipedia.org/wiki/Giraffen (14 to 15, and the fact) https://de.wikipedia.org/wiki/Schwangerschaft (268 days) https://de.wikipedia.org/wiki/Hauskaninchen (31 days)
+  // Months. also: https://de.wikipedia.org/wiki/Giraffen (14 to 15, and the fact) https://de.wikipedia.org/wiki/Schwangerschaft (268 days) https://en.wikipedia.org/wiki/Kangaroo (31 to 36 days)
   {
     kind: 'order', id: 'order-pregnancy', by: 'pregnancy', text: 'Sortiere danach, wie lange die Schwangerschaft dauert', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: 'Giraffe', value: 14.5, shown: '14 bis 15 Monate' },
       { name: 'Mensch', value: 9, shown: '9 Monate' },
       { name: 'Löwe', value: 4, shown: 'rund 4 Monate' },
-      { name: 'Kaninchen', value: 1, shown: '1 Monat' },
+      { name: 'Känguru', value: 1.1, shown: 'rund 1 Monat' },
     ],
     fact: 'Giraffen bekommen ihr Junges im Stehen. Es fällt bei der Geburt zwei Meter tief auf den Boden.',
     source: wiki('Löwe'),
@@ -276,21 +276,21 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Beim Kaiserpinguin brütet der Vater, mit dem Ei auf den Füßen. Er frisst dabei wochenlang nichts.',
     source: wiki('Blaumeise'),
   },
-  // At rest. All four: https://de.wikipedia.org/wiki/Herzfrequenz (800 to 1000, 600, 170, 25 to 30). also: https://de.wikipedia.org/wiki/Herz (the giraffe is an exception) https://en.wikipedia.org/wiki/Giraffe (the fact)
+  // At rest: 800 to 1000, 72 and 25 to 30. No mouse: too near to the canary. No giraffe: 150 or 170, depending on the source. also: https://de.wikipedia.org/wiki/Braunbrustigel (5 in winter, and the fact)
   {
     kind: 'order', id: 'order-heartbeat', by: 'heartbeats', text: 'Sortiere danach, wie schnell das Herz in Ruhe schlägt', ends: ['am schnellsten', 'am langsamsten'],
     things: [
       { name: 'Kanarienvogel', value: 900, shown: '900 pro Minute' },
-      { name: 'Maus', value: 600, shown: '600 pro Minute' },
-      { name: 'Giraffe', value: 170, shown: '170 pro Minute' },
+      { name: 'Mensch', value: 72, shown: '72 pro Minute' },
       { name: 'Elefant', value: 28, shown: '28 pro Minute' },
+      { name: 'Igel im Winterschlaf', value: 5, shown: '5 pro Minute' },
     ],
-    fact: 'Das Herz der Giraffe wiegt elf Kilo. Es muss das Blut den ganzen langen Hals hinaufdrücken.',
+    fact: 'Im Winterschlaf wird der Igel richtig kalt: Sein Körper hat dann nur noch ein bis acht Grad.',
     source: wiki('Herzfrequenz'),
   },
 
   // --- The body
-  // Kilograms. also: https://en.wikipedia.org/wiki/Human_brain (1.2 to 1.4, and the fact) https://de.wikipedia.org/wiki/Herz (0.3) https://de.wikipedia.org/wiki/Auge_des_Menschen (0.0075)
+  // Kilograms. also: https://en.wikipedia.org/wiki/Human_brain (1.2 to 1.4, and the fact) https://en.wikipedia.org/wiki/Human_heart (0.25 to 0.35) https://de.wikipedia.org/wiki/Auge_des_Menschen (0.0075)
   {
     kind: 'order', id: 'order-body-weight', by: 'weight', text: 'Sortiere diese Teile vom Menschen nach dem Gewicht', ends: ['am schwersten', 'am leichtesten'],
     things: [
@@ -302,14 +302,14 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Das Gehirn ist der größte Fresser im Körper: Es verbraucht bis zu einem Fünftel der ganzen Energie.',
     source: wiki('Haut'),
   },
-  // also: https://www.pbs.org/wgbh/nova/heart/heartfacts.html (100,000) https://www.lung.org/blog/how-your-lungs-work (17,000) https://de.wikipedia.org/wiki/Atemfrequenz (15 to 18 a minute, 21,600 to 26,000)
-  // https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/symptoms-causes (8 to 14) https://en.wikipedia.org/wiki/Flatulence (the fact)
+  // also: https://www.pbs.org/wgbh/nova/heart/heartfacts.html (100,000) https://www.aad.org/public/diseases/hair-loss/insider/shedding (50 to 100)
+  // https://www.niddk.nih.gov/health-information/digestive-diseases/gas-digestive-tract/symptoms-causes (8 to 14) https://en.wikipedia.org/wiki/Le_Pétomane (the fact)
   {
-    kind: 'order', id: 'order-times-a-day', by: 'times-a-day', text: 'Sortiere danach, wie oft das an einem Tag im Körper passiert', ends: ['am häufigsten', 'am seltensten'],
+    kind: 'order', id: 'order-times-a-day', by: 'times-a-day', text: 'Sortiere danach, wie oft das bei einem Menschen am Tag passiert', ends: ['am häufigsten', 'am seltensten'],
     things: [
       { name: 'Herzschlag', value: 100_000, shown: '100.000-mal' },
-      { name: 'Atemzug', value: 20_000, shown: 'rund 20.000-mal' },
       { name: 'Schlucken', value: 2000, shown: 'rund 2.000-mal' },
+      { name: 'Ein Haar fällt aus', value: 75, shown: '50- bis 100-mal' },
       { name: 'Pupsen', value: 11, shown: '8- bis 14-mal' },
     ],
     fact: 'In Frankreich war ein Mann im 19. Jahrhundert mit dem Pupsen berühmt. Er trat damit auf der Bühne auf.',
@@ -354,14 +354,14 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'New York liegt weiter im Süden als Rom. Die Winter dort sind trotzdem viel kälter.',
     source: en('Rio_de_Janeiro'),
   },
-  // also: https://de.wikipedia.org/wiki/Indonesien (17,508) https://de.wikipedia.org/wiki/Philippinen (7,641) https://de.wikipedia.org/wiki/Griechenland (3,054) https://en.wikipedia.org/wiki/List_of_islands_of_Sweden (the fact)
+  // also: https://de.wikipedia.org/wiki/Indonesien (17,508) https://de.wikipedia.org/wiki/Philippinen (7,641) https://de.wikipedia.org/wiki/Malediven (1,196) https://en.wikipedia.org/wiki/List_of_islands_of_Sweden (the fact)
   {
     kind: 'order', id: 'order-islands', by: 'islands', text: 'Sortiere danach, wie viele Inseln zu dem Land gehören', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Schweden', value: 267_570, shown: '267.570 Inseln' },
       { name: 'Indonesien', value: 17_508, shown: '17.508 Inseln' },
       { name: 'Philippinen', value: 7641, shown: '7.641 Inseln' },
-      { name: 'Griechenland', value: 3054, shown: '3.054 Inseln' },
+      { name: 'Malediven', value: 1196, shown: '1.196 Inseln' },
     ],
     fact: 'Auf den allermeisten Inseln in Schweden wohnt niemand. Nicht einmal tausend sind bewohnt.',
     source: wiki('Schweden'),
@@ -380,29 +380,28 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Das „Tein“ im Tee ist nichts Eigenes. Es ist genau derselbe Stoff wie das Koffein im Kaffee.',
     source: 'https://www.bfr.bund.de/veroeffentlichung/fragen-und-antworten-zu-koffein-und-koffeinhaltigen-lebensmitteln-einschliesslich-energy-drinks/',
   },
-  // Grams in 100 g. also: https://en.wikipedia.org/wiki/Honey (82) https://de.wikipedia.org/wiki/Nutella (56.3) https://www.coca-cola.com/gb/en/brands/coca-cola-original-taste (10.6) https://en.wikipedia.org/wiki/Ketchup (the fact)
-  // Ketchup: Heinz, the best-known one. Others have less: https://www.t-online.de/leben/id_85632734/stiftung-warentest-dieser-marken-ketchup-enthaelt-den-meisten-zucker.html
+  // Grams in 100 g. also: https://en.wikipedia.org/wiki/Honey (82, and the fact) https://de.wikipedia.org/wiki/Nutella (56.3) https://www.coca-cola.com/gb/en/brands/coca-cola-original-taste (10.6)
   {
     kind: 'order', id: 'order-sugar', by: 'sugar', text: 'Sortiere nach dem Zucker, wenn man von allem gleich viel isst', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Honig', value: 82, shown: '82 g je 100 g' },
       { name: 'Nutella', value: 56.3, shown: '56 g je 100 g' },
-      { name: 'Ketchup', value: 22.8, shown: '23 g je 100 g' },
+      { name: 'Weintrauben', value: 15.5, shown: '15 g je 100 g' },
       { name: 'Cola', value: 10.6, shown: '11 g je 100 g' },
     ],
-    fact: 'Ketchup war nicht immer aus Tomaten. Früher machte man ihn aus Pilzen, Austern oder Walnüssen.',
-    source: 'https://www.wikifit.de/kalorientabelle/saucen-dressing/heinz-tomato-ketchup-4',
+    fact: 'Honig wird nicht schlecht, wenn man ihn richtig aufhebt. Darin ist zu viel Zucker für die meisten Keime.',
+    source: en('Grape'),
   },
 
   // --- Everyday life
-  // One MET is 1 kcal for each kilogram in an hour (https://pacompendium.com/), here for 70 kg: running at 6 mph 9.3, mowing with a power mower 5.0, slow waltz 3.0, ironing 1.8.
-  // also: https://pacompendium.com/running/ https://pacompendium.com/dancing/ https://pacompendium.com/home-activities/ https://pacompendium.com/inactivity/ (sleeping 1.0: 8 hours are 560, the fact)
+  // One MET is 1 kcal for each kilogram in an hour (https://pacompendium.com/), here for 70 kg: running at 6 mph 9.3, mowing with a power mower 5.0, bowling 3.8, ironing 1.8.
+  // also: https://pacompendium.com/running/ https://pacompendium.com/sports/ https://pacompendium.com/home-activities/ https://pacompendium.com/inactivity/ (sleeping 1.0: 8 hours are 560, the fact)
   {
     kind: 'order', id: 'order-burning', by: 'calories', text: 'Sortiere danach, wie viele Kalorien man in einer Stunde verbraucht', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Joggen', value: 650, shown: '650 Kalorien' },
       { name: 'Rasen mähen', value: 350, shown: '350 Kalorien' },
-      { name: 'Langsamer Walzer', value: 210, shown: '210 Kalorien' },
+      { name: 'Kegeln', value: 266, shown: '266 Kalorien' },
       { name: 'Bügeln', value: 126, shown: '126 Kalorien' },
     ],
     fact: 'Acht Stunden Schlaf verbrauchen mehr als eine Stunde Rasen mähen.',
@@ -446,14 +445,14 @@ export const moreOrders: OrderQuestion[] = [
     fact: 'Die meisten Menschen, die Portugiesisch sprechen, leben nicht in Portugal, sondern in Brasilien.',
     source: wiki('Portugiesische_Sprache'),
   },
-  // also: https://de.wikipedia.org/wiki/Scrabble (102 in German, 100 in English) https://de.wikipedia.org/wiki/Schach (32) https://de.wikipedia.org/wiki/Dame_(Spiel) (12 for each of the two)
+  // also: https://de.wikipedia.org/wiki/Scrabble (102 in German, 100 in English) https://de.wikipedia.org/wiki/Vier_gewinnt (21 for each of the two) https://de.wikipedia.org/wiki/Schach (32)
   {
     kind: 'order', id: 'order-pieces', by: 'pieces', text: 'Sortiere danach, wie viele Steine oder Figuren zum Spiel gehören', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Mahjong', value: 144, shown: '144' },
       { name: 'Scrabble', value: 100, shown: 'rund 100' },
+      { name: 'Vier gewinnt', value: 42, shown: '42' },
       { name: 'Schach', value: 32, shown: '32' },
-      { name: 'Dame', value: 24, shown: '24' },
     ],
     fact: 'Mahjong kommt aus China. Der alte Name des Spiels bedeutet „Spatz“.',
     source: en('Mahjong'),
@@ -499,21 +498,21 @@ export const moreOrders: OrderQuestion[] = [
 
   // --- Traffic and travel
   // Hours. Columbus: 3 August to 12 October 1492, with a stop on the Canary Islands. Apollo 11: from the launch to the landing, 102:46 hours.
-  // also: https://de.wikipedia.org/wiki/Christoph_Kolumbus https://en.wikipedia.org/wiki/Spirit_of_St._Louis (33:30) https://en.wikipedia.org/wiki/Concorde (just under 3.5) https://en.wikipedia.org/wiki/Charles_Lindbergh (the fact)
+  // also: https://de.wikipedia.org/wiki/Christoph_Kolumbus https://en.wikipedia.org/wiki/Spirit_of_St._Louis (33:30) https://en.wikipedia.org/wiki/Vostok_1 (106 or 108 minutes) https://en.wikipedia.org/wiki/Charles_Lindbergh (the fact)
   {
     kind: 'order', id: 'order-journeys', by: 'travel-time', text: 'Sortiere danach, wie lange die Reise gedauert hat', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: 'Kolumbus nach Amerika', value: 1680, shown: '70 Tage' },
       { name: 'Apollo 11 zum Mond', value: 102.8, shown: '4 Tage' },
       { name: 'Lindbergh nach Paris', value: 33.5, shown: '33,5 Stunden' },
-      { name: 'Concorde nach New York', value: 3.5, shown: '3,5 Stunden' },
+      { name: 'Gagarin um die Erde', value: 1.8, shown: 'knapp 2 Stunden' },
     ],
     fact: 'Lindbergh flog 1927 ganz allein über den Atlantik. Schon in der Nacht davor hatte er nicht geschlafen.',
     source: en('Apollo_11'),
   },
   // also: https://en.wikipedia.org/wiki/RMS_Titanic (2,453 passengers) https://en.wikipedia.org/wiki/Boeing_747 (366 in three classes, the 747-400 416) https://en.wikipedia.org/wiki/Concorde (92 to 128, and the fact)
   {
-    kind: 'order', id: 'order-seats', by: 'seats', text: 'Sortiere danach, für wie viele Fahrgäste Platz ist', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-seats', by: 'seats', text: 'Sortiere danach, für wie viele Passagiere Platz ist', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Titanic', value: 2453, shown: '2.453' },
       { name: 'ICE mit 13 Wagen', value: 918, shown: '918' },
