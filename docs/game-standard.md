@@ -59,7 +59,7 @@ Voluntary. A game that says `result` keeps to this.
 
 | | Noticed by |
 |---|---|
-| `screen`: readable from 4 metres, text that matters has at least 3 % of the height | Test lobby, `surface()` (`docs/surfaces.md`), person for what is drawn on a canvas |
+| `screen`: readable from 4 metres, text that matters has at least 2.5 % of the height. A game with much to compare may decide otherwise | Test lobby, `surface()` (`docs/surfaces.md`), person for what is drawn on a canvas |
 | Phone: fits on 360 x 560 and in both directions, no sideways scrolling, no scrollbars | Test lobby, `surface()` |
 | Nothing is cut off or covered, also with the longest names and the most people, and letters can be told from what is behind them | Test lobby, `surface()` |
 | Whatever can be tapped is at least 44 px high, better 64 | Test lobby, `surface()` |

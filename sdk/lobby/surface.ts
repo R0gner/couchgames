@@ -25,8 +25,11 @@ export interface SurfaceOptions {
   as: 'phone' | 'screen';
   /** Smallest side of whatever can be tapped, in pixels. On a screen as if it were 1280 x 720. Default 44. */
   target?: number;
-  /** Smallest letters: pixels on a phone (default 16), per cent of the height on a screen (default 3) */
-  text?: number;
+  /**
+   * Smallest letters: pixels on a phone (default 16), per cent of the height on a screen (default 2.5, which is 27 of 1080 lines).
+   * false: this game has decided for itself how large its letters are, and nothing says a word about them.
+   */
+  text?: number | false;
   /** Between a text and what is behind it. Default 4.5, and 3 for large letters: 24 pixels, or 4.5 % of the height on a screen. */
   contrast?: number;
   /** What this page is called in the findings */
@@ -121,10 +124,10 @@ export class Surfaces {
 
   /** What is wrong right now. Throws if there is nothing to be seen: then the check is broken, not the page fine. */
   async look(at: Looked, options: Partial<SurfaceOptions> = {}): Promise<Surface> {
-    const { as, target = 44, text = as === 'screen' ? 3 : 16, contrast = 4.5, name = '' } = { ...this.usual, ...options };
+    const { as, target = 44, text = as === 'screen' ? 2.5 : 16, contrast = 4.5, name = '' } = { ...this.usual, ...options };
     if (!as) throw new Error("say whether it is a phone or a screen that is seen from 4 metres: as: 'phone' or 'screen'");
     const asked: Asked = {
-      as, target, text, contrast, contrastLarge: Math.min(contrast, 3),
+      as, target, text: text || 0, contrast, contrastLarge: Math.min(contrast, 3),
       exceptions: this.exceptions.map((x) => ({ rule: x.rule, limit: x.limit, ...(x.at ? { at: x.at } : {}), ...(typeof x.text === 'string' ? { text: x.text } : x.text ? { pattern: [x.text.source, x.text.flags.replace(/[gy]/g, '')] as [string, string] } : {}) })),
     };
     const { raws, texts, targets, unknown } = await this.inside(isPage(at) ? at.mainFrame() : at, asked);

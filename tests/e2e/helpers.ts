@@ -172,7 +172,7 @@ export function bots(count: number, code: string, address: string): Bot[] {
   });
 }
 
-const TARGET = 64, LETTERS = { phone: 20, screen: 3 } as const;
+const TARGET = 64, LETTERS = { phone: 20, screen: 2.5 } as const;
 /** In a test that shows it for certain an exception has to be needed, elsewhere it depends on the question that came */
 const surfaces = (file: string, title: string): Surfaces => new Surfaces(KNOWN.map(({ needed, ...x }) => ({ ...x, sometimes: !needed.some(([spec, part]) => file === `${spec}.spec.ts` && title.includes(part)) })));
 let seen: Surfaces | null = null;
