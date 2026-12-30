@@ -1,0 +1,41 @@
+import type { WordsById } from '../../../../frame/content';
+import type { WordsOf } from '../../types';
+
+export const words: WordsById<WordsOf['year']> = {
+  // Before 1920
+  'year-then-kantine': ['Soldiers stop for a drink in their barracks. What year is it?',
+    'One sign on the shelves says “Grog” and the one next to it “Greeting Cards.” You could pick up both at the bar.'],
+  'year-then-speisewagen': ['A dining car is hauled through Paris on a track of its own. When was that?',
+    'It never left Paris. You got on board, painted scenery rolled past the windows, and an hour later you were in Beijing.'],
+  'year-then-blumenwagen': ['A carnival queen rides through Paris behind two swans. In what year?',
+    'The swans aren’t pulling anything, and there are no horses either. Under the flowers is an electric car.'],
+  'year-then-schleuse': ['This lock keeper is 84 years old. What year is the color photo from?',
+    'It’s really three photos, taken one by one through red, green and blue glass. The water kept moving, so it shimmers.'],
+  'year-then-trachten': ['Two women in Brittany, France, with a basket of fish. When was their picture taken?',
+    'Later the caps there grew taller by almost half an inch a year. In the end they were over a foot high.'],
+  'year-then-rollschuhe-riesig': ['Roller skates with spoked wheels! In what year did this young man pose in them?',
+    'They’re called Takypods and have pedals. The Swedish inventor promised you’d be as fast as on a bicycle.'],
+  'year-then-rollschuhbahn': ['Roller skating in a hat and a long skirt, here in Barcelona. What year was that?',
+    'The rink was part of an amusement park. Today it’s a quiet city park with a pond full of water lilies.'],
+  'year-then-ostende': ['A day at the beach in Ostend, Belgium. What summer is it?',
+    'The hut is a changing room on wheels. Horses pulled it into the sea, and you climbed straight down into the water.'],
+  // 1920 to 1949
+  'year-then-dauertanz': ['These couples will keep dancing until they drop. What year is it?',
+    'A few weeks earlier, a dance teacher in New York kept going for 27 hours. She wore out six partners.'],
+  'year-then-studentinnen': ['Three students in Berlin in their college uniforms. When was that?',
+    'Their mothers couldn’t have done this. Prussia had opened its universities to women only twenty years earlier.'],
+  'year-then-oper': ['Cars and red buses outside the opera in Stockholm. What year is this color photo from?',
+    'Swedes drove on the left back then. Even so, most of their cars had the steering wheel on the left as well.'],
+  'year-then-dauerwelle': ['A hair salon, with the perm machine ready to go. What year is it?',
+    'The first customers had to sit still for six hours, with twelve brass rollers that weighed two pounds each.'],
+  'year-then-bushaltestelle': ['Commuters in Massachusetts wait for the bus in the snow. When was this taken?',
+    'Color was precious. Government photographers took about 175,000 pictures in black and white, and 1,600 in color.'],
+  'year-then-avenue': ['Summer in Detroit, the Motor City. What year is it?',
+    'The last new car had been built in February. Since then the factories had worked only for the war.'],
+  'year-then-mittagspause': ['Lunch break at a railroad in Iowa. In what year did these women sit here?',
+    'On the left, in the red scarf, is Marcella Hart, a mother of three. Her job was cleaning steam locomotives.'],
+  'year-then-rollschuhpaar': ['A packed roller rink in Tennessee. What year is it?',
+    'This town wasn’t on any map. Hardly any of its 75,000 people knew they were helping to build the atomic bomb.'],
+  'year-then-lochkarten': ['She’s typing punch cards for the Red Cross in Geneva. In what year?',
+    'This is how they searched for prisoners and the missing. One machine could sort 24,000 cards an hour.'],
+};
