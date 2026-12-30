@@ -44,10 +44,10 @@ test('what others have written is only what the contract knows, and small', () =
 });
 
 test('what fits with a TV and phones', () => {
-  expect(shelf(2)).toEqual(['fits guess bluff', 'few painter']);
-  expect(shelf(5)).toEqual(['fits guess bluff painter']);
+  expect(shelf(2)).toEqual(['fits guess bluff recall', 'few painter']);
+  expect(shelf(5)).toEqual(['fits guess bluff painter recall']);
   // The TV is off: they are told to open one, or play what has everything on every phone
-  expect(shelf(3, false)).toEqual(['fits guess bluff painter']);
+  expect(shelf(3, false)).toEqual(['fits guess bluff painter recall']);
 });
 
 test('only what the server understands is sent', () => {

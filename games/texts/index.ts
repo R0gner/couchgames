@@ -5,5 +5,5 @@ import * as de from './de';
 import * as en from './en';
 
 const textsIn: Readonly<Record<Language, typeof de>> = { de, en };
-export let { gameTexts, timeLimit, bluffLength, bluffShow, guessLength, painterRounds, painterLimit, guessKinds } = de;
-onLanguage((language) => { ({ gameTexts, timeLimit, bluffLength, bluffShow, guessLength, painterRounds, painterLimit, guessKinds } = textsIn[language]); });
+export let { gameTexts, timeLimit, bluffLength, bluffShow, guessLength, painterRounds, painterLimit, guessKinds, recallRounds, recallLimit, recallKinds } = de;
+onLanguage((language) => { ({ gameTexts, timeLimit, bluffLength, bluffShow, guessLength, painterRounds, painterLimit, guessKinds, recallRounds, recallLimit, recallKinds } = textsIn[language]); });
