@@ -14,6 +14,23 @@ Read it aloud and ask all five. One "no" and it goes.
 
 **A riddle beats a plain question.** "Crates of tea fly into the harbor, and in the end there is a new country. Where was that?" is better than "Where was the Boston Tea Party?". First one has to find out what it is about, then where it is.
 
+## The sentence afterwards
+
+When the answer is there, everybody looks at the screen once more and wants to know more. This sentence (`fact`) is what they take home, so it belongs to **what they have just seen or heard**, and only then to the subject in general. At most 140 characters, no joke instead of something to know.
+
+| Kind | What it says first |
+|---|---|
+| A photo of a person (`age`, `who`) | What is going on in it: when, where, on what occasion, how old. "Munich, 1882: he is three here." Then one more thing about the person, if there is room. For `age` the age is already there, so where and why. |
+| Any other photo (`then`, places) | What one does not see at first sight, or did not know about this very moment |
+| `speech` | What the person was talking about, in one sentence, or what a word in it means |
+| `music`, `anthem` | What it is and by whom, if that was not the question. Then the story behind it. |
+| `sound` | What it was recorded from, or why it sounds like that |
+| Sayings, songs, films (`word`) | Where it comes from: what it once meant, who said it, what happened to it |
+| `order` | The one thing that was not where everybody had thought it would be, and why |
+| `close` | Why it looks like that from near, or something about the thing |
+
+Nothing is made up for it: if nobody knows when or where a photo was taken, the sentence says something else.
+
 ## Never
 
 - What gives itself away: the answer in the question, in a sign in the photo, in the name of a file, by grammar, or because three of four answers are silly.
