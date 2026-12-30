@@ -14,7 +14,7 @@ export const moreOrders2: OrderQuestion[] = [
     kind: 'order', id: 'order-eyes', by: 'eyes', text: 'Sortiere danach, wie viele Augen sie haben', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Jakobsmuschel', value: 200, shown: 'bis zu 200' },
-      { name: 'Spinne', value: 8, shown: '8' },
+      { name: 'Spinne', value: 8, shown: 'meist 8' },
       { name: 'Biene', value: 5, shown: '5' },
       { name: 'Mensch', value: 2, shown: '2' },
     ],
@@ -33,12 +33,12 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Der beste Hochspringer der Welt schaffte 2,45 Meter. Das beste Pferd kam nur zwei Zentimeter höher.',
     source: 'https://www.guinnessworldrecords.com/world-records/highest-jump-by-a-horse',
   },
-  // also: https://en.wikipedia.org/wiki/Koala https://en.wikipedia.org/wiki/Horse (the fact)
+  // No lion: many sources say 20 hours. also: https://en.wikipedia.org/wiki/Koala https://en.wikipedia.org/wiki/Horse (the fact)
   {
     kind: 'order', id: 'order-sleep', by: 'sleep', text: 'Sortiere danach, wie viel sie am Tag schlafen', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Koala', value: 20, shown: '20 Stunden' },
-      { name: 'Löwe', value: 13.5, shown: '13,5 Stunden' },
+      { name: 'Hund', value: 10.6, shown: 'rund 11 Stunden' },
       { name: 'Mensch', value: 8, shown: '8 Stunden' },
       { name: 'Pferd', value: 2.9, shown: 'rund 3 Stunden' },
     ],
@@ -81,17 +81,17 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Der Weiße Hai hat kaum mehr Gehirn als eine Katze: Bei ihr sind es 30 Gramm.',
     source: 'https://faculty.washington.edu/chudler/facts.html',
   },
-  // also: https://en.wikipedia.org/wiki/Elasmosaurus https://de.wikipedia.org/wiki/Vogelskelett (black swan) https://en.wikipedia.org/wiki/Owl
+  // also: https://www.sciencedaily.com/releases/2011/05/110505212314.htm (swan, 22 to 25) https://en.wikipedia.org/wiki/Owl https://de.wikipedia.org/wiki/Halswirbel (the fact)
   {
     kind: 'order', id: 'order-neck-bones', by: 'neck-bones', text: 'Sortiere danach, wie viele Knochen im Hals stecken', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Saurier Elasmosaurus', value: 72, shown: '72' },
-      { name: 'Schwarzer Schwan', value: 31, shown: '31' },
+      { name: 'Schwan', value: 25, shown: 'bis zu 25' },
       { name: 'Eule', value: 14, shown: '14' },
       { name: 'Giraffe', value: 7, shown: '7' },
+      { name: 'Frosch', value: 1, shown: '1' },
     ],
-    fact: 'Sieben Halswirbel hat auch der Mensch, und sogar die Maus. Bei der Giraffe ist nur jeder einzelne riesig.',
-    source: wiki('Halswirbel'),
+    fact: 'Sieben Halswirbel hat auch der Mensch, und sogar die Spitzmaus. Bei der Giraffe ist nur jeder einzelne riesig.',
+    source: en('Vertebral_column'),
   },
   // also: https://en.wikipedia.org/wiki/Orchid https://en.wikipedia.org/wiki/Bird https://en.wikipedia.org/wiki/Mammal
   {
@@ -105,24 +105,24 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Von allen Tierarten, die man kennt, ist ungefähr jede vierte ein Käfer.',
     source: en('Beetle'),
   },
-  // also: https://en.wikipedia.org/wiki/Vanilla https://en.wikipedia.org/wiki/Apple (five chambers with one or two each) https://en.wikipedia.org/wiki/Avocado https://hgic.clemson.edu/strawberries-heart-seeded-berries-strewn-about-the-world/ (150 to 200)
+  // also: https://ask.ifas.ufl.edu/publication/hs1348 (thousands, nobody counts them) https://en.wikipedia.org/wiki/Apple (five chambers with one or two each) https://en.wikipedia.org/wiki/Avocado https://hgic.clemson.edu/strawberries-heart-seeded-berries-strewn-about-the-world/ (150 to 200)
   {
     kind: 'order', id: 'order-seeds', by: 'seeds', text: 'Sortiere danach, wie viele Samen oder Kerne darin sind', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Frucht einer Orchidee', value: 1000000, shown: 'über 1 Million' },
+      { name: 'Vanilleschote', value: 5000, shown: 'viele Tausend' },
       { name: 'Erdbeere', value: 200, shown: 'bis zu 200' },
       { name: 'Apfel', value: 10, shown: '5 bis 10' },
       { name: 'Avocado', value: 1, shown: '1' },
     ],
-    fact: 'Auch die Vanille ist eine Orchidee. Die schwarzen Punkte im Vanilleeis können ihre Samen sein.',
-    source: en('Orchid'),
+    fact: 'Die schwarzen Punkte im Vanilleeis können solche Samen sein. Die Vanille ist übrigens eine Orchidee.',
+    source: en('Vanilla'),
   },
-  // also: https://en.wikipedia.org/wiki/Tyrannosaurus https://en.wikipedia.org/wiki/Smilodon (at latest 8,200 years ago) https://en.wikipedia.org/wiki/Dodo (last seen in 1662)
+  // also: https://en.wikipedia.org/wiki/Tyrannosaurus https://en.wikipedia.org/wiki/Smilodon (13,000 to 8,200 years ago) https://en.wikipedia.org/wiki/Dodo (last seen in 1662)
   {
     kind: 'order', id: 'order-extinct', by: 'extinct', text: 'Sortiere danach, wie lange sie schon ausgestorben sind', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: 'Tyrannosaurus Rex', value: 66000000, shown: '66 Mio. Jahre' },
-      { name: 'Säbelzahntiger', value: 8200, shown: '8.200 Jahre' },
+      { name: 'Säbelzahntiger', value: 10000, shown: 'rund 10.000 J.' },
       { name: 'Mammut', value: 4000, shown: '4.000 Jahre' },
       { name: 'Der Vogel Dodo', value: 364, shown: 'rund 360 Jahre' },
     ],
@@ -143,26 +143,26 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Der Faden mit dem Erbgut ist so fein, dass er zusammengeknäuelt in einen Kern passt, den man nicht sehen kann.',
     source: en('Cell_nucleus'),
   },
-  // also: https://en.wikipedia.org/wiki/Lung https://en.wikipedia.org/wiki/Table_tennis (2.74 by 1.525 m) https://en.wikipedia.org/wiki/Human_skin The gut: 30 to 40 square meters
+  // also: https://www.theifab.com/laws/latest/the-field-of-play/ (7.32 by 2.44 m) https://en.wikipedia.org/wiki/Table_tennis (2.74 by 1.525 m) https://en.wikipedia.org/wiki/Human_skin No gut: 30 or 300, it depends on the source
   {
     kind: 'order', id: 'order-body-area', by: 'area', text: 'Sortiere nach der Fläche, wenn man alles glatt ausbreitet', ends: ['am größten', 'am kleinsten'],
     things: [
       { name: 'Lunge, von innen', value: 60, shown: '50 bis 75 m²' },
-      { name: 'Darm, von innen', value: 35, shown: '30 bis 40 m²' },
+      { name: 'Fußballtor', value: 17.9, shown: '18 m²' },
       { name: 'Tischtennisplatte', value: 4.2, shown: '4,2 m²' },
       { name: 'Haut vom Menschen', value: 1.8, shown: 'bis zu 2 m²' },
     ],
-    fact: 'Früher hieß es, der Darm sei so groß wie ein Tennisplatz. Neu gemessen ist es ein halbes Badmintonfeld.',
-    source: 'https://www.sciencedaily.com/releases/2014/04/140423111505.htm',
+    fact: 'Die Lunge besteht aus Hunderten Millionen winziger Bläschen. Glatt ausgebreitet wäre sie so groß wie eine Wohnung.',
+    source: en('Lung'),
   },
-  // also: https://de.wikipedia.org/wiki/Schweißdrüse https://de.wikipedia.org/wiki/Haar https://en.wikipedia.org/wiki/Bone
+  // also: https://de.wikipedia.org/wiki/Schweißdrüse https://de.wikipedia.org/wiki/Haar https://en.wikipedia.org/wiki/Skeletal_muscle
   {
     kind: 'order', id: 'order-body-count', by: 'count', text: 'Sortiere danach, wie viele davon ein Mensch hat', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Nervenzellen im Gehirn', value: 90000000000, shown: 'fast 90 Mrd.' },
       { name: 'Schweißdrüsen', value: 2000000, shown: 'rund 2 Millionen' },
       { name: 'Haare auf dem Kopf', value: 100000, shown: 'rund 100.000' },
-      { name: 'Knochen', value: 206, shown: '206' },
+      { name: 'Muskeln', value: 600, shown: 'über 600' },
     ],
     fact: 'Kaum ein Säugetier hat so viele Schweißdrüsen wie wir. Deshalb können wir uns so gut abkühlen.',
     source: wiki('Nervenzelle'),
@@ -176,20 +176,8 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Rotes Blutkörperchen', value: 0.007, shown: '0,007 mm' },
       { name: 'Coronavirus', value: 0.0001, shown: '0,0001 mm' },
     ],
-    fact: 'Weil die roten Blutkörperchen so klein sind, haben 20 bis 30 Billionen davon in uns Platz.',
+    fact: 'Von allen Zellen in unserem Körper sind mehr als acht von zehn rote Blutkörperchen.',
     source: en('Red_blood_cell'),
-  },
-  // Percent of what the body burns at rest, all on one page
-  {
-    kind: 'order', id: 'order-hungry-organs', by: 'energy-use', text: 'Sortiere danach, wie viel Energie sie beim Ausruhen brauchen', ends: ['am meisten', 'am wenigsten'],
-    things: [
-      { name: 'Leber', value: 27, shown: '27 Prozent' },
-      { name: 'Gehirn', value: 19, shown: '19 Prozent' },
-      { name: 'Nieren', value: 10, shown: '10 Prozent' },
-      { name: 'Herz', value: 7, shown: '7 Prozent' },
-    ],
-    fact: 'Das Herz schlägt zwar Tag und Nacht, aber die Leber braucht fast viermal so viel. Sie hat rund um die Uhr zu tun.',
-    source: en('Basal_metabolic_rate'),
   },
 
   // --- Food and drink ---
@@ -226,7 +214,7 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Hühnerei', value: 12.6, shown: '13 g je 100 g' },
       { name: 'Milch', value: 3.2, shown: '3 g je 100 g' },
     ],
-    fact: 'Erdnüsse sind gar keine Nüsse. Sie gehören zu den Hülsenfrüchten, wie Erbsen und Bohnen.',
+    fact: 'Beim Käsemachen läuft das meiste Wasser ab. Darum hat Parmesan elfmal so viel Eiweiß wie Milch.',
     source: en('Parmesan'),
   },
   // also: https://en.wikipedia.org/wiki/Cucumber https://de.wikipedia.org/wiki/Butter https://en.wikipedia.org/wiki/Peanut
@@ -241,14 +229,14 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Vor allem das Weiße vom Ei ist fast nur Wasser: 88 Prozent. Beim Kochen wird es trotzdem fest.',
     source: en('Egg_as_food'),
   },
-  // also: https://de.wikipedia.org/wiki/Eierlikör https://en.wikipedia.org/wiki/Beer https://en.wikipedia.org/wiki/Bread (the fact). https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink (wine)
+  // The bun: more than 1.2 g in 100 g, packed ones only. also: https://de.wikipedia.org/wiki/Eierlikör https://en.wikipedia.org/wiki/Beer https://en.wikipedia.org/wiki/Bread (the fact). https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink (wine)
   {
-    kind: 'order', id: 'order-alcohol', by: 'alcohol', text: 'Sortiere danach, wie viel Alkohol darin ist', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-alcohol', by: 'alcohol', text: 'Sortiere danach, wie viel Prozent Alkohol darin sind', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Eierlikör', value: 20, shown: '20 Prozent' },
       { name: 'Wein', value: 12, shown: '12 Prozent' },
       { name: 'Bier', value: 5, shown: '5 Prozent' },
-      { name: 'Burgerbrötchen', value: 1.2, shown: '1,2 Prozent' },
+      { name: 'Burgerbrötchen, verpackt', value: 1.2, shown: 'über 1 Prozent' },
     ],
     fact: 'Die Hefe macht den Teig nicht nur locker, sie macht aus Zucker auch Alkohol. Im Brötchen bleibt ein Rest davon.',
     source: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5421578/',
@@ -257,8 +245,8 @@ export const moreOrders2: OrderQuestion[] = [
   {
     kind: 'order', id: 'order-ripening', by: 'ripening', text: 'Sortiere danach, wie lange es mindestens reifen muss', ends: ['am längsten', 'am kürzesten'],
     things: [
-      { name: 'Echter alter Balsamico', value: 144, shown: '12 Jahre' },
-      { name: 'Whisky', value: 36, shown: '3 Jahre' },
+      { name: 'Traditioneller Balsamico', value: 144, shown: '12 Jahre' },
+      { name: 'Schottischer Whisky', value: 36, shown: '3 Jahre' },
       { name: 'Parmesan', value: 12, shown: '1 Jahr' },
       { name: 'Camembert', value: 0.7, shown: 'rund 3 Wochen' },
     ],
@@ -267,41 +255,41 @@ export const moreOrders2: OrderQuestion[] = [
   },
 
   // --- Everyday life and house ---
-  // also: https://de.wikipedia.org/wiki/Brille https://de.wikipedia.org/wiki/Konservendose https://en.wikipedia.org/wiki/Can_opener (hammer and chisel) https://en.wikipedia.org/wiki/Zipper (first sold in 1913)
+  // also: https://de.wikipedia.org/wiki/Brille https://de.wikipedia.org/wiki/Konservendose https://en.wikipedia.org/wiki/Can_opener (hammer and chisel) https://de.wikipedia.org/wiki/Klettverschluss (the patent). No zipper: 1851, 1893 or 1913
   {
     kind: 'order', id: 'order-can-opener', by: 'invention', text: 'Sortiere danach, wie lange es die Erfindung schon gibt', ends: ['am längsten', 'am kürzesten'],
     things: [
       { name: 'Brille', value: 1285, shown: 'um 1285' },
       { name: 'Konservendose', value: 1810, shown: '1810' },
       { name: 'Dosenöffner', value: 1855, shown: '1855' },
-      { name: 'Reißverschluss', value: 1913, shown: '1913' },
+      { name: 'Klettverschluss', value: 1951, shown: '1951' },
     ],
     fact: '45 Jahre lang gab es Dosen, aber keinen Dosenöffner. Man nahm eben Hammer und Meißel.',
     source: wiki('Dosenöffner'),
   },
-  // also: https://de.wikipedia.org/wiki/Geschirrspülmaschine (15, by hand 46) https://de.wikipedia.org/wiki/Spülkasten
+  // also: https://de.wikipedia.org/wiki/Geschirrspülmaschine (15, by hand 46)
   {
     kind: 'order', id: 'order-water-use', by: 'water-use', text: 'Sortiere danach, wie viel Wasser man dafür braucht', ends: ['am meisten', 'am wenigsten'],
     things: [
       { name: 'Vollbad', value: 150, shown: '150 Liter' },
       { name: 'Waschmaschine, einmal', value: 49, shown: 'rund 50 Liter' },
       { name: 'Spülmaschine, einmal', value: 15, shown: 'rund 15 Liter' },
-      { name: 'Klospülung', value: 6, shown: 'rund 6 Liter' },
+      { name: 'Hände waschen', value: 1.5, shown: 'rund 1,5 Liter' },
     ],
     fact: 'Wer das Geschirr aus einer vollen Spülmaschine von Hand spült, braucht im Schnitt dreimal so viel Wasser.',
     source: 'https://consumer.bz.it/de/print/pdf/node/300',
   },
-  // All the water it takes to make it, all on one page
+  // Sources say 2 to 5 tons of roses, 30 to 50 liters of sap for a liter of syrup (1.3 kilos), 4 to 5 kilos of grapes. also: https://de.wikipedia.org/wiki/Ahornsirup https://en.wikipedia.org/wiki/Maple_syrup (35 to 50 liters from a tree) https://de.wikipedia.org/wiki/Emmentaler https://de.wikipedia.org/wiki/Rosine
   {
-    kind: 'order', id: 'order-hidden-water', by: 'water-footprint', text: 'Sortiere danach, wie viel Wasser es braucht, um das herzustellen', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-to-make-a-kilo', by: 'raw-material', text: 'Sortiere danach, wie viel man braucht, um ein Kilo davon zu machen', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: '1 Kilo Rindfleisch', value: 15000, shown: '15.000 Liter' },
-      { name: 'Ein T-Shirt', value: 2000, shown: '2.000 Liter' },
-      { name: 'Eine Tasse Kaffee', value: 140, shown: '140 Liter' },
-      { name: 'Ein Blatt Papier', value: 10, shown: 'bis zu 10 Liter' },
+      { name: 'Rosenöl', value: 3000, shown: '3.000 Kilo Rosen' },
+      { name: 'Ahornsirup', value: 30, shown: '30 Liter Saft' },
+      { name: 'Emmentaler Käse', value: 12, shown: '12 Liter Milch' },
+      { name: 'Rosinen', value: 4, shown: '4 Kilo Trauben' },
     ],
-    fact: 'Für eine Tasse Kaffee ist das fast eine Badewanne voll. Mitgezählt ist auch der Regen, der auf das Feld fällt.',
-    source: wiki('Virtuelles_Wasser'),
+    fact: 'Ein Ahornbaum gibt in einem ganzen Jahr nur genug Saft für ungefähr einen Liter Sirup.',
+    source: 'https://www.chemie.de/lexikon/Rosen%C3%B6l.html',
   },
   // also: https://www.energie-lexikon.info/wasserkocher.html https://de.wikipedia.org/wiki/Staubsauger (the limit in Europe since 2017) https://en.wikipedia.org/wiki/LED_lamp (17 % of 60 watts)
   {
@@ -341,17 +329,17 @@ export const moreOrders2: OrderQuestion[] = [
   },
 
   // --- Technology and machines ---
-  // also: https://en.wikipedia.org/wiki/Washing_machine (1,000 to 1,100) https://de.wikipedia.org/wiki/Schallplatte
+  // also: https://en.wikipedia.org/wiki/Dental_drill (250,000 to 420,000) https://en.wikipedia.org/wiki/Formula_One_engines (the limit since 2014) https://en.wikipedia.org/wiki/Washing_machine (1,000 to 1,100 when it spins)
   {
     kind: 'order', id: 'order-turning', by: 'rotation-speed', text: 'Sortiere danach, wie schnell es sich dreht', ends: ['am schnellsten', 'am langsamsten'],
     things: [
       { name: 'Bohrer beim Zahnarzt', value: 400000, shown: '400.000 je Min.' },
-      { name: 'Waschmaschine', value: 1000, shown: '1.000 je Min.' },
-      { name: 'Langspielplatte', value: 33, shown: '33 je Min.' },
-      { name: 'Minutenzeiger', value: 0.01667, shown: '1 je Stunde' },
+      { name: 'Motor in der Formel 1', value: 15000, shown: '15.000 je Min.' },
+      { name: 'Waschmaschine', value: 1000, shown: 'ab 1.000 je Min.' },
+      { name: 'Rotor vom Hubschrauber', value: 300, shown: 'rund 300 je Min.' },
     ],
-    fact: 'Den schnellen Bohrer treibt meistens Luft an: Sie bläst auf ein winziges Rad im Griff.',
-    source: en('Dental_drill'),
+    fact: 'Viel schneller darf sich der Rotor nicht drehen. Sonst wären die Spitzen der Blätter schneller als der Schall.',
+    source: wiki('Hubschrauber'),
   },
   // also: https://en.wikipedia.org/wiki/Wärtsilä-Sulzer_RTA96-C (80,080 kW) https://de.wikipedia.org/wiki/ICE_3 (8,000 kW) https://en.wikipedia.org/wiki/Formula_One_engines
   {
@@ -364,18 +352,6 @@ export const moreOrders2: OrderQuestion[] = [
     ],
     fact: 'Die 15 PS schafft ein Pferd aber nur für ein paar Sekunden. Gemessen hat man das 1925 bei einem Wettziehen.',
     source: en('Horsepower'),
-  },
-  // also: https://www.archdaily.com/en/879757/which-building-has-the-worlds-fastest-moving-elevator https://de.wikipedia.org/wiki/Pedelec https://de.wikipedia.org/wiki/Fahrtreppe (0.5 meters a second)
-  {
-    kind: 'order', id: 'order-slow-rides', by: 'speed', text: 'Sortiere danach, wie schnell man damit fährt', ends: ['am schnellsten', 'am langsamsten'],
-    things: [
-      { name: 'Aufzug in Shanghai', value: 74, shown: '74 km/h' },
-      { name: 'E-Bike mit Motorhilfe', value: 25, shown: '25 km/h' },
-      { name: 'Rolltreppe', value: 1.8, shown: '1,8 km/h' },
-      { name: 'Riesenrad in London', value: 0.9, shown: '0,9 km/h' },
-    ],
-    fact: 'Das Riesenrad in London ist so langsam, dass es zum Einsteigen meistens gar nicht anhalten muss.',
-    source: en('London_Eye'),
   },
   // Without freight and fuel. also: https://en.wikipedia.org/wiki/International_Space_Station (925,335 lb) https://en.wikipedia.org/wiki/Statue_of_Liberty https://en.wikipedia.org/wiki/Airbus_A320_family
   {
@@ -398,19 +374,19 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Autoreifen', value: 2.3, shown: '2,3 bar' },
       { name: 'Fußball', value: 0.9, shown: 'rund 1 bar' },
     ],
-    fact: 'Deshalb hält ein kleiner Korb aus Draht den Korken fest. Ohne ihn könnte er von selbst losfliegen.',
+    fact: 'Darum sitzt beim Champagner ein kleiner Korb aus Draht über dem Korken. Früher flogen die Korken von selbst los.',
     source: en('Champagne'),
   },
-  // 1, 0.07, up to 0.01 and 0.0001 millisievert, a CT scan is 1 at least. also: https://en.wikipedia.org/wiki/Orders_of_magnitude_(radiation) (the flight) https://en.wikipedia.org/wiki/Banana_equivalent_dose
+  // 1, 0.07, up to 0.01 and 0.0001 millisievert, a CT scan is 1 at least. also: https://en.wikipedia.org/wiki/Orders_of_magnitude_(radiation) (the flight) https://en.wikipedia.org/wiki/Banana_equivalent_dose https://archiv.bge.de/archiv/www.asse.bund.de/SharedDocs/Downloads/BfS/DE/broschueren/ion/bro-roentgen-nutzen-risikof4b0.pdf (tooth below 0.01, CT 1 to 7)
   {
     kind: 'order', id: 'order-bananas', by: 'radiation', text: 'Sortiere danach, wie viel Strahlung man dabei abbekommt', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Untersuchung im CT', value: 10000, shown: '10.000 Bananen' },
-      { name: 'Flug nach Amerika', value: 700, shown: '700 Bananen' },
-      { name: 'Einen Zahn röntgen', value: 100, shown: '100 Bananen' },
+      { name: 'Untersuchung im CT', value: 10000, shown: 'über 10.000' },
+      { name: 'Flug nach Amerika', value: 700, shown: 'rund 700 Bananen' },
+      { name: 'Einen Zahn röntgen', value: 100, shown: 'bis 100 Bananen' },
       { name: 'Eine Banane essen', value: 1, shown: '1 Banane' },
     ],
-    fact: 'Beim Fliegen kommt die Strahlung aus dem Weltall. Und Bananen strahlen wirklich ein wenig, ganz harmlos.',
+    fact: 'Bananen strahlen wirklich ein wenig, ganz harmlos. Beim Fliegen kommt die Strahlung aus dem Weltall.',
     source: en('Background_radiation'),
   },
 
@@ -487,49 +463,37 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'In jeder Sekunde blitzt es ungefähr 40-mal. Bevor Satelliten mitzählten, dachte man, es sei 100-mal.',
     source: 'https://www.noaa.gov/jetstream/lightning',
   },
-  // also: https://de.wikipedia.org/wiki/Donner (5 to 20 km) https://nationalzoo.si.edu/node/6912 (howler monkey) https://www.guinnessworldrecords.com/world-records/farthest-distance-travelled-by-a-human-voice (so that it can be understood)
+  // also: https://de.wikipedia.org/wiki/Donner (5 to 20 km) https://nationalzoo.si.edu/node/6912 (howler monkey) https://www.guinnessworldrecords.com/world-records/farthest-distance-travelled-by-a-human-voice (so that it can be understood, and the fact)
   {
     kind: 'order', id: 'order-heard-from-afar', by: 'hearing-distance', text: 'Sortiere danach, wie weit man es hören kann', ends: ['am weitesten', 'am wenigsten weit'],
     things: [
-      { name: 'Vulkan Krakatau, 1883', value: 4800, shown: '4.800 Kilometer' },
+      { name: 'Blauwal, unter Wasser', value: 1600, shown: 'bis 1.600 km' },
       { name: 'Donner', value: 20, shown: 'bis 20 Kilometer' },
       { name: 'Brüllaffe', value: 4.8, shown: 'rund 5 Kilometer' },
       { name: 'Mensch, der spricht', value: 0.18, shown: '180 Meter' },
     ],
-    fact: 'So weit weg, auf einer Insel im Indischen Ozean, hielt man den Vulkan für Kanonen auf einem Schiff.',
-    source: en('1883_eruption_of_Krakatoa'),
+    fact: 'Auf der Insel La Gomera pfeifen sich die Leute ganze Sätze zu. Das versteht man kilometerweit.',
+    source: 'https://www.fisheries.noaa.gov/species/blue-whale',
   },
   // also: https://en.wikipedia.org/wiki/Outer_space https://en.wikipedia.org/wiki/Vostok_Station (1983) https://en.wikipedia.org/wiki/Refrigerator
   {
     kind: 'order', id: 'order-cold', by: 'temperature', text: 'Sortiere danach, wie kalt es dort ist', ends: ['am kältesten', 'am wenigsten kalt'],
     things: [
       { name: 'Tief im Weltall', value: -270, shown: 'minus 270 Grad' },
-      { name: 'Nachts auf dem Mond', value: -133, shown: 'minus 133 Grad' },
+      { name: 'Nachts auf dem Mond', value: -133, shown: 'unter minus 130' },
       { name: 'Rekord der Antarktis', value: -89.2, shown: 'minus 89 Grad' },
       { name: 'Im Gefrierschrank', value: -18, shown: 'minus 18 Grad' },
     ],
-    fact: 'Der Mond hat keine Luft, die ihn warm hält. Am Tag sind es dort 120 Grad, in der Nacht minus 133.',
+    fact: 'Der Mond hat keine Luft, die ihn warm hält. Am Tag wird es dort über 120 Grad heiß.',
     source: 'https://science.nasa.gov/moon/weather-on-the-moon/',
   },
-  // Direct sunlight 32,000 to 100,000, full moon up to 0.3
+  // The Dead Sea has 28 or 34 %, soy sauce 13 to 20. No North Sea: with up to 3.5 % too near to the Mediterranean. also: https://en.wikipedia.org/wiki/Dead_Sea (34 %) https://de.wikipedia.org/wiki/Sojasauce https://de.wikipedia.org/wiki/Ostsee (the fact)
   {
-    kind: 'order', id: 'order-bright', by: 'brightness', text: 'Sortiere danach, wie hell es ist', ends: ['am hellsten', 'am dunkelsten'],
-    things: [
-      { name: 'In der prallen Sonne', value: 100000, shown: '100.000 Lux' },
-      { name: 'Draußen, trüber Tag', value: 1000, shown: '1.000 Lux' },
-      { name: 'Abends im Wohnzimmer', value: 50, shown: '50 Lux' },
-      { name: 'Nachts bei Vollmond', value: 0.3, shown: '0,3 Lux' },
-    ],
-    fact: 'Selbst an einem trüben Tag ist es draußen zwanzigmal so hell wie abends im Wohnzimmer. Das Auge gleicht es aus.',
-    source: en('Lux'),
-  },
-  // also: https://en.wikipedia.org/wiki/Dead_Sea (34 %) https://de.wikipedia.org/wiki/Ostsee (the fact)
-  {
-    kind: 'order', id: 'order-salty', by: 'salt', text: 'Sortiere danach, wie salzig das Wasser ist', ends: ['am salzigsten', 'am wenigsten'],
+    kind: 'order', id: 'order-salty', by: 'salt', text: 'Sortiere danach, wie salzig es ist', ends: ['am salzigsten', 'am wenigsten'],
     things: [
       { name: 'Totes Meer', value: 30, shown: 'rund 30 Prozent' },
+      { name: 'Sojasoße', value: 15, shown: 'rund 15 Prozent' },
       { name: 'Mittelmeer', value: 3.8, shown: '3,8 Prozent' },
-      { name: 'Nordsee', value: 3, shown: '3 Prozent' },
       { name: 'Ostsee', value: 0.8, shown: '0,8 Prozent' },
     ],
     fact: 'In die Ostsee fließen viele Flüsse, aber Salzwasser kommt nur durch ein paar schmale Stellen aus der Nordsee.',
@@ -585,18 +549,6 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Auf jeden Menschen kommen fast 400 Bäume und rund zweieinhalb Millionen Ameisen.',
     source: 'https://news.yale.edu/2015/09/02/seeing-forest-and-trees-all-3-trillion-them',
   },
-  // also: https://science.nasa.gov/neptune/neptune-facts/ (Earth as well) https://science.nasa.gov/jupiter/jupiter-facts/
-  {
-    kind: 'order', id: 'order-planet-wind', by: 'speed', text: 'Sortiere danach, wie schnell der Wind dort werden kann', ends: ['am schnellsten', 'am langsamsten'],
-    things: [
-      { name: 'Neptun', value: 2000, shown: '2.000 km/h' },
-      { name: 'Jupiter', value: 539, shown: '540 km/h' },
-      { name: 'Erde', value: 400, shown: '400 km/h' },
-      { name: 'Mars', value: 97, shown: 'rund 100 km/h' },
-    ],
-    fact: 'Vom Sturm auf dem Mars würde man kaum etwas spüren: Die Luft ist dort hundertmal dünner als bei uns.',
-    source: 'https://www.nasa.gov/solar-system/the-fact-and-fiction-of-martian-dust-storms/',
-  },
 
   // --- Materials ---
   // also: https://de.wikipedia.org/wiki/Gold https://de.wikipedia.org/wiki/Zinn https://de.wikipedia.org/wiki/Schokolade
@@ -605,22 +557,22 @@ export const moreOrders2: OrderQuestion[] = [
     things: [
       { name: 'Gold', value: 1064, shown: '1.064 Grad' },
       { name: 'Kochsalz', value: 801, shown: '801 Grad' },
-      { name: 'Zinnfigur', value: 232, shown: '232 Grad' },
+      { name: 'Zinn', value: 232, shown: '232 Grad' },
       { name: 'Schokolade', value: 34, shown: '34 Grad' },
     ],
     fact: 'Im Mund ist es wärmer als 34 Grad. Darum zergeht Schokolade auf der Zunge, aber nicht im Regal.',
     source: en('Sodium_chloride'),
   },
-  // Ten liters. also: https://en.wikipedia.org/wiki/Honey (1.38 to 1.45 kg a liter) https://en.wikipedia.org/wiki/Snow (0.1 when it is dry and new)
+  // Ten liters. also: https://en.wikipedia.org/wiki/Lead (11.34 kg a liter) https://en.wikipedia.org/wiki/Honey (1.38 to 1.45)
   {
     kind: 'order', id: 'order-buckets', by: 'weight', text: 'Sortiere danach, wie schwer ein voller Eimer davon ist', ends: ['am schwersten', 'am leichtesten'],
     things: [
       { name: 'Gold', value: 193, shown: '193 Kilo' },
+      { name: 'Blei', value: 113, shown: '113 Kilo' },
       { name: 'Honig', value: 14, shown: '14 Kilo' },
       { name: 'Wasser', value: 10, shown: '10 Kilo' },
-      { name: 'Frischer Schnee', value: 1, shown: '1 Kilo' },
     ],
-    fact: 'Gerechnet ist mit zehn Litern. Den Eimer mit Gold könnte kaum jemand anheben: Er wiegt so viel wie zwei Männer.',
+    fact: 'Man sagt „schwer wie Blei“, aber Gold wiegt fast doppelt so viel. Gerechnet ist mit einem Eimer für zehn Liter.',
     source: en('Gold'),
   },
   // On the scale of Mohs. also: https://en.wikipedia.org/wiki/Mohs_scale (diamond, quartz, gold)
@@ -649,12 +601,12 @@ export const moreOrders2: OrderQuestion[] = [
   },
   // also: https://en.wikipedia.org/wiki/TNT (gasoline 47 megajoules) https://de.wikipedia.org/wiki/Sprengstoff (the fact) https://en.wikipedia.org/wiki/Chocolate (2,240 kilojoules in 100 g) https://en.wikipedia.org/wiki/Lithium-ion_battery (up to 250 watt-hours)
   {
-    kind: 'order', id: 'order-energy', by: 'energy', text: 'Sortiere danach, wie viele Kalorien in einem Kilo stecken', ends: ['am meisten', 'am wenigsten'],
+    kind: 'order', id: 'order-energy', by: 'energy', text: 'Sortiere danach, wie viel Energie in einem Kilo davon steckt', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Benzin', value: 11000, shown: 'rund 11.000' },
-      { name: 'Milchschokolade', value: 5350, shown: 'rund 5.300' },
-      { name: 'Sprengstoff TNT', value: 1000, shown: '1.000' },
-      { name: 'Akku vom Handy', value: 200, shown: 'rund 200' },
+      { name: 'Benzin', value: 11000, shown: '11.000 Kalorien' },
+      { name: 'Milchschokolade', value: 5350, shown: '5.300 Kalorien' },
+      { name: 'Sprengstoff TNT', value: 1000, shown: '1.000 Kalorien' },
+      { name: 'Akku vom Handy', value: 200, shown: '200 Kalorien' },
     ],
     fact: 'Gefährlich ist der Sprengstoff nicht, weil so viel Energie darin steckt, sondern weil sie auf einen Schlag herauskommt.',
     source: en('TNT_equivalent'),
