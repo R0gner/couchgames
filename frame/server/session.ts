@@ -217,9 +217,6 @@ export class Session {
     this.update();
   }
 
-  /** What the household of this TV has already seen on other evenings */
-  remember(ids: unknown): void { this.play.remember(ids); }
-
   /** What everybody reads together. A game that is being played keeps its language, its questions are chosen already. */
   speak(language: unknown): void {
     if (this.play.id || this.visit || !isLanguage(language) || language === this.language) return;
@@ -532,7 +529,6 @@ export class Session {
       case 'start':
         if (host && this.framed.includes(msg.game)) { if (!this.begin(msg.game)) return; break; }
         if (!host || this.visit || !this.play.start(msg.game, msg.option, this.situation())) return;
-        for (const s of this.screens.links) this.send(s, { t: 'seen', ids: this.play.ids });
         break;
       case 'lobby':
         if (!host || !this.play.over) return;

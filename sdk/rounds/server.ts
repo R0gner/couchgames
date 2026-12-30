@@ -35,7 +35,7 @@ export function roundsPart(all: AllRounds, house: House): Part {
       if (start?.t !== 'start' || typeof m.game !== 'string' || !Object.prototype.hasOwnProperty.call(all, m.game)) { fail('refused'); return; }
       const found = roomFor(start, m.game, address);
       if (typeof found === 'string') { fail(found); return; }
-      const no = found.enter(link, start, m.seen, house.now());
+      const no = found.enter(link, start, house.now());
       if (no) { fail(no); return; }
       room = found;
     };

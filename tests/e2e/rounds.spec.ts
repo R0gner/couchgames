@@ -62,6 +62,8 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   };
   await max.frame().locator('.mw-easel').waitFor();
   for (const [i, d] of all.entries()) { await looksRight(d.page, `paint ${i}`); await shot(d.page, `rounds-paint-${i}`); }
+  // The TV and every phone remember what has come, for other evenings
+  for (const d of [tv, ...all]) expect(await d.page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('couch.known') ?? '{}')).length)).toBe(1);
   // The smallest phone has no room for the way out while painting, the others do. A wrong tap costs nothing.
   await expect(max.frame().locator('.rounds-bar')).toHaveCount(0);
   await ute.frame().locator('.rounds-bar').tap();

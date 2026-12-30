@@ -22,17 +22,25 @@ export interface SavedPlay {
   option?: unknown;
   over: boolean;
   renewed: boolean;
-  seen: string[];
+  /** With the day of each. Only the id: a file from before the days were kept. */
+  seen: (string | [id: string, day: number])[];
+  used?: string[];
 }
 
-const SEEN_MOST = 1500;
+/** Counted from 1970 */
+export const dayOf = (now: number): number => Math.floor(now / 86_400_000);
 
 export class Play {
   private game: Game | null = null;
   private state: unknown = null;
   /** Kept for playing the same again */
   private option: unknown = undefined;
+  /** What somebody of this group has seen and on which day that was last, the longest ago first */
+  private days = new Map<string, number>();
+  /** The same without the days, for the games */
   private readonly seen = new Set<string>();
+  /** What has come since they are here, in this order */
+  readonly used: string[] = [];
   /** It has ended, and its result is still shown */
   over = false;
   /** What was being played could not go on after a new version of it */
@@ -41,23 +49,31 @@ export class Play {
   constructor(private readonly games: Games, private readonly random: () => number) {}
 
   get id(): string | null { return this.game?.id ?? null; }
-  /** What this group has seen, the newest last */
-  get ids(): string[] { return Array.from(this.seen).slice(-SEEN_MOST); }
 
-  /** What they have seen on other evenings. Comes from a browser. */
-  remember(ids: unknown): void {
-    if (!Array.isArray(ids)) return;
-    for (const id of ids.slice(-SEEN_MOST)) if (typeof id === 'string' && id.length <= 60) this.seen.add(id);
+  /** What one of them has seen on other evenings. For the group the last time counts, whoever that was. */
+  remember(list: Iterable<readonly [id: string, day: number]>): void {
+    for (const [id, day] of list) if (day > (this.days.get(id) ?? -1)) this.days.set(id, day);
+    this.days = new Map(Array.from(this.days).sort(([, a], [, b]) => a - b));
+    this.seen.clear();
+    for (const id of this.days.keys()) this.seen.add(id);
+  }
+  private use(id: string, now: number): void {
+    this.days.delete(id);
+    this.days.set(id, dayOf(now));
+    this.seen.delete(id);
+    this.seen.add(id);
+    this.used.push(id);
   }
 
-  save(): SavedPlay { return { game: this.id, state: this.state, option: this.option, over: this.over, renewed: this.renewed, seen: this.ids }; }
+  save(): SavedPlay { return { game: this.id, state: this.state, option: this.option, over: this.over, renewed: this.renewed, seen: Array.from(this.days), used: this.used }; }
 
   /** It was read from a file, so it may be anything. sameRules: whether the game still has the rules that its state was made with. */
   static restore(saved: SavedPlay, games: Games, random: () => number, sameRules: boolean, who: Situation): Play {
     const play = new Play(games, random);
     play.option = saved.option;
     play.renewed = saved.renewed === true;
-    play.remember(saved.seen);
+    play.remember(saved.seen.map((one) => (typeof one === 'string' ? [one, 0] : one)));
+    play.used.push(...(saved.used ?? []));
     if (saved.game === null) return play;
     const game = play.find(saved.game);
     if (game && sameRules && play.shows(game, saved.state, who)) {
@@ -81,7 +97,7 @@ export class Play {
   }
 
   private context({ now, host, language, players }: Situation): Context {
-    return { now, random: this.random, host: host ?? '', language, players, seen: this.seen, use: (id) => { this.seen.delete(id); this.seen.add(id); } };
+    return { now, random: this.random, host: host ?? '', language, players, seen: this.seen, use: (id) => this.use(id, now) };
   }
 
   /** False if it cannot be: there is no such game, one is still running, or they are too few or too many. No option: like the last time. */

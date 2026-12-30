@@ -4,22 +4,26 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { COLORS } from '../../frame/colors';
 import type { Game } from '../../frame/game';
+import { byHash, hash } from '../../frame/hash';
 import type { House, Line } from '../../server/part';
 import { problemsOfResult, type Group, type Person, type Role, type Seat, type Start } from '../contract';
 import type { FromPage, ToPage } from './protocol';
 import { roundsPart } from './server';
 
 type State = Extract<ToPage, { t: 'state' }>;
-/** Two rounds. Everybody can score, and "end" ends it. */
+/** What the toy was told that the group has seen, when it began */
+let before: string[] = [];
+/** Two rounds. Everybody can score, "end" ends it, and a word is something new to be seen. */
 const toy: Game<{ points: Record<string, number>; over: boolean; ticks: number; option: unknown }> = {
   id: 'toy', asksIn: () => 'de', players: { min: 2, max: 4 },
-  start: (ctx, option) => { ctx.use('toy-1'); return { points: {}, over: false, ticks: 0, option }; },
-  move: (s, p, m) => { if (m === 'end') s.over = true; else s.points[p] = Number(m); },
+  start: (ctx, option) => { before = Array.from(ctx.seen); return { points: {}, over: false, ticks: 0, option }; },
+  move: (s, p, m, ctx) => { if (m === 'end') s.over = true; else if (typeof m === 'string') ctx.use(m); else s.points[p] = Number(m); },
   tick: (s) => { s.ticks++; },
   screen: (s) => ({ all: s.points, ticks: s.ticks, option: s.option }), phone: (s, p) => ({ mine: s.points[p] ?? null }),
   result: (s) => (s.over ? s.points : null),
 };
-const all = { toy: { game: toy as Game, rounds: () => 2 } }, VISIT = 'visit-0123456789abcdef';
+const KNOWN = ['a', 'b', 'c', 'd'].map((x) => `toy-${x}`);
+const all = { toy: { game: toy as Game, rounds: () => 2, known: byHash(KNOWN) } }, VISIT = 'visit-0123456789abcdef';
 
 let now = 0, most = 3, folder = '', rules: Record<string, string> = { toy: 'a' };
 beforeEach(() => { now = 1_800_000_000_000; folder = mkdtempSync(join(tmpdir(), 'couch-')); rules = { toy: 'a' }; most = 3; });
@@ -42,7 +46,10 @@ function engine() {
     return {
       got, line, say, get closed() { return closed; }, get error() { return got.map((m) => (m.t === 'error' ? m.code : null)).pop() ?? null; },
       get state() { return got.filter((m): m is State => m.t === 'state').pop()!; },
-      enter: (s: Start, seen?: string[]) => say({ t: 'enter', game: 'toy', start: s, ...(seen ? { seen } : {}) } as FromPage),
+      enter: (s: Start) => say({ t: 'enter', game: 'toy', start: s } as FromPage),
+      knows: (days: Record<string, number>) => say({ t: 'known', days: Object.fromEntries(Object.entries(days).map(([id, day]) => [hash(id), day])) } as FromPage),
+      /** What it was told to remember, as one row */
+      get told() { return got.flatMap((m) => (m.t === 'seen' ? m.names.map((name) => KNOWN.find((id) => hash(id) === name)) : [])); },
       move: (id: string, move: unknown) => say({ t: 'move', person: id, move } as FromPage),
     };
   };
@@ -51,7 +58,7 @@ function engine() {
 /** A TV and two phones, in the menu */
 function visit() {
   const e = engine(), tv = e.device(), ada = e.device(), ben = e.device(), g = group(1, ADA, BEN);
-  tv.enter(start('screen', g), ['old-1']);
+  tv.enter(start('screen', g));
   ada.enter(start('phone', g, [seat('p1')]));
   ben.enter(start('phone', g, [seat('p2')]));
   return { ...e, tv, ada, ben };
@@ -82,9 +89,57 @@ test('they play as often as they like, and every match has a result and counts f
   // At most 100 for each of the two rounds
   expect(tv.state).toMatchObject({ result: { rounds: 2, points: { p1: 120, p2: 60 }, winners: ['p1'] }, session: { over: true, played: 2, players: [{ points: 240 }, { points: 260 }] } });
   expect(new Set(results).size).toBe(2);
-  expect(tv.got.filter((m) => m.t === 'seen').pop()).toEqual({ t: 'seen', ids: ['old-1', 'toy-1'] });
   ada.say({ t: 'menu' });
   expect(tv.state).toMatchObject({ result: null, screen: null, session: { game: null, played: 2, players: [{ points: 240 }, {}] } });
+});
+
+test('every device remembers what has come, at once and without its name', () => {
+  const { tv, ada, ben } = visit();
+  ada.say({ t: 'start' });
+  expect(tv.told).toEqual([]);
+  ada.move('p1', 'toy-a');
+  for (const d of [tv, ada, ben]) {
+    expect(d.got.filter((m) => m.t === 'seen')).toEqual([{ t: 'seen', day: Math.floor(now / 86_400_000), names: [hash('toy-a')] }]);
+    expect(JSON.stringify(d.got)).not.toContain('toy-a');
+  }
+  // Made up by chance: nobody has to remember that
+  ada.move('p1', 'toy-by-chance');
+  ada.move('p1', 'toy-b');
+  for (const d of [tv, ada, ben]) expect(d.told).toEqual(['toy-a', 'toy-b']);
+});
+
+test('what one of them has seen the whole group has, the longest ago first, whoever that was', () => {
+  const { tv, ada, ben } = visit(), today = Math.floor(now / 86_400_000);
+  tv.knows({ 'toy-b': today - 5, 'toy-gone': today - 9 });
+  ada.knows({ 'toy-a': today - 3, 'toy-b': today - 1 });
+  // A clock that is wrong is not believed, and nonsense is not read
+  ben.knows({ 'toy-c': today + 900, 'toy-a': today - 8, 'toy-d': -1 });
+  for (const days of [null, 'x', [1, 2], { [hash('toy-d')]: 'x' }]) ben.say({ t: 'known', days } as unknown as FromPage);
+  ada.say({ t: 'start' });
+  expect(before).toEqual(['toy-a', 'toy-b', 'toy-c']);
+  ada.move('p1', 'toy-a');
+  ada.move('p1', 'end');
+  ada.say({ t: 'start' });
+  expect(before).toEqual(['toy-b', 'toy-c', 'toy-a']);
+});
+
+test('a phone that was asleep gets what it has missed, and somebody new only what they have seen themselves', () => {
+  const { device, ada, ben, part } = visit(), again = device(), cem = device();
+  ada.say({ t: 'start' });
+  ada.move('p1', 'toy-a');
+  ben.line.closed();
+  ada.move('p1', 'toy-b');
+  list(ada, group(2, ADA, BEN, CEM), seat('p1'));
+  cem.enter(start('phone', group(2, ADA, BEN, CEM), [seat('p3')]));
+  again.enter(start('phone', group(2, ADA, BEN, CEM), [seat('p2')]));
+  ada.move('p1', 'toy-c');
+  expect([ada.told, again.told, cem.told]).toEqual([['toy-a', 'toy-b', 'toy-c'], ['toy-a', 'toy-b', 'toy-c'], ['toy-b', 'toy-c']]);
+  // The same after a restart
+  part.save(true);
+  const later = engine(), d = later.device(), tv = later.device();
+  d.enter(start('phone', group(2, ADA, BEN, CEM), [seat('p3')]));
+  tv.enter(start('screen', group(2, ADA, BEN, CEM)));
+  expect([d.told, tv.told]).toEqual([['toy-b', 'toy-c'], ['toy-a', 'toy-b', 'toy-c']]);
 });
 
 test('a tie has two winners, and nobody wins with nothing', () => {

@@ -27,7 +27,7 @@ test('every kind of question can be tried alone on a phone, without a server', a
   await expect(page.locator('.trial-phone').getByRole('heading')).toHaveText(/Punkte?$/, { timeout: 20_000 });
   await shot(page, 'trial-result');
   // A real game in this browser will not ask the same again
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('couch.seen')!).length)).toBeGreaterThan(names.length);
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('couch.known')!)).length)).toBeGreaterThan(names.length);
   expect(problems).toEqual([]);
 });
 

@@ -40,7 +40,6 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           if (msg.old === true) session.inTheOldWay();
           sessions.set(code, session);
           owners.add(address, session);
-          session.remember(msg.seen);
           session.speak(msg.language);
           if (msg.name) member = seated(session.join(link, msg.name, newToken(), now, msg.look, msg.language)); else session.watch(link, now, false, msg.screen);
           return;

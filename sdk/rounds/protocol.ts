@@ -10,7 +10,9 @@ export type RoundsError =
 
 export type FromPage =
   /** The first message of every connection. start: what the lobby has said, with the group as it is now. It opens the room if there is none. */
-  | { t: 'enter'; build: string; game: string; start: unknown; /** Of a screen: what this household has seen */ seen?: string[] }
+  | { t: 'enter'; build: string; game: string; start: unknown }
+  /** What this device has seen on other evenings: the hash of every id, and the day it was last. As many of these as it takes, a message has at most 64 KB. */
+  | { t: 'known'; days: Record<string, number> }
   | { t: 'group'; group: Group; seats: Seat[] }
   /** These two only from the device of the host. No option: the same again. */
   | { t: 'start'; option?: unknown }
@@ -30,6 +32,7 @@ export type ToPage =
     /** For everybody who sits at this device. A device may have both, a picture for all and seats. */
     phones: Record<PlayerId, unknown>;
   }
-  | { t: 'seen'; ids: string[] }
+  /** For every device to keep: what has just come. Hashes, because an id often says the answer. */
+  | { t: 'seen'; day: number; names: string[] }
   | { t: 'beat' }
   | { t: 'error'; code: RoundsError; build?: string };
