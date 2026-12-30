@@ -8,6 +8,8 @@ import type { Difference } from './play';
 const NEXT: Readonly<Record<Rule, string>> = {
   'back-and-forth': 'Something in it is taken from a step as it is, while the rest is blended between two steps. Blend that as well.',
   jump: 'Look for what is set at once instead of going there. If it has to be there at once, declare it for the event that does it.',
+  uneven: 'It is drawn where the last step has put it, or blended from the wrong moment. Blend it between two steps, by the time since the last one was due and not since it was done.',
+  hop: 'For one step something else decides where it is. Look for what is set in that step and taken back in the next one. If it is a blow, declare it for that event.',
   flicker: 'It is left out of single pictures, or two places decide whether it is seen. If it blinks on purpose, declare it.',
   'suddenly-there': 'Let it fade in, grow, or come from outside. If something hides the moment, declare it for that event.',
   'suddenly-gone': 'Let it fade out or shrink. If something hides the moment, declare it for that event.',
@@ -19,6 +21,7 @@ const NEXT: Readonly<Record<Rule, string>> = {
 const num = (n: number): string => (Object.is(n, -0) ? '-0' : Number.isInteger(n) ? String(n) : Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 0.001 ? String(Number(n.toPrecision(3))) : n.toExponential(2));
 const SAYS: Readonly<Record<Rule, (f: Finding) => string>> = {
   'back-and-forth': (f) => `goes back and forth in ${f.what} by ${num(f.found)}`, jump: (f) => `jumps in ${f.what} by ${num(f.found)}`,
+  uneven: (f) => `goes too far and then not far enough by ${num(f.found)}`, hop: (f) => `is somewhere else for a moment, by ${num(f.found)}`,
   flicker: (f) => (f.unit ? `flickers: ${f.what === 'text' ? 'its text went back to what it was' : 'it was away'} after ${num(f.found)}` : `flickers in ${f.what} by ${num(f.found)}`),
   'suddenly-there': (f) => `is suddenly there with ${num(f.found)}`, 'suddenly-gone': (f) => `is suddenly gone with ${num(f.found)}`,
   outside: (f) => `is outside of the picture by ${num(f.found)}`, 'no-number': (f) => `has a ${f.what} that is no number`, count: (f) => `goes up to ${num(f.found)}`,
@@ -33,7 +36,7 @@ export function line(f: Finding, step: number): string {
   return `${f.rule}: ${f.thing} ${SAYS[f.rule](f)}${WITHOUT.has(f.rule) ? '' : `${unit(f)}${f.worst > f.found ? ` and up to ${num(f.worst)}` : ''}, ${num(f.limit)} is fine`}. "${f.play}", ${when} (${((f.step * step) / 1000).toFixed(2)} s), at ${f.rates.join(', ')} pictures per second${rowsOf(f.chances)}`;
 }
 /** Whatever is suddenly there is always there with nearly everything */
-const MEASURED = new Set<Rule>(['back-and-forth', 'jump', 'outside', 'count']);
+const MEASURED = new Set<Rule>(['back-and-forth', 'jump', 'uneven', 'hop', 'outside', 'count']);
 const upTo = ({ most, mostTurn }: Report['excepted'][number]): string => { const all = [...(most === undefined ? [] : [num(most)]), ...(mostTurn === undefined ? [] : [`${num(mostTurn)} degrees`])]; return all.length ? `, up to ${all.join(' and ')}` : ''; };
 /** Empty findings: one line that says what was looked at. Otherwise the findings by rule, each rule with what to do next. */
 export function textOf(report: Report, { step }: Pick<Subject, 'step'>, most = 10): string {

@@ -2,6 +2,7 @@
  * Looks at the things of one play, picture by picture. Everything is measured in time and not in pictures, so a fault is the same one
  * at 60 and at 165 pictures per second.
  */
+import { Way, type EvenSteps, type Suspect } from './even';
 import { Broken, type Limits, type Moment, type Rule, type Thing } from './game';
 
 /** Something wrong as it was seen, in seconds. It may go on for a while. */
@@ -16,6 +17,8 @@ const SHAKES = { often: 8, within: 0.25 }, FLASHES = { often: 4, within: 0.5 };
 const UNSEEN = 0.02, AT_ONCE = 0.5;
 /** Jumps are looked for on an even row of places, whatever the pictures are. A jump is a way that neither comes from how quick it was before nor after. */
 const CELL = 1 / 60, CELLS = 5, QUICKER = 2;
+/** A hop is over after so many places: one step out and one back, and what a picture that comes between them makes of it. Two more before and after it say where the thing belongs. */
+const HOPS = [1, 2, 3] as const, HOP_CELLS = 7;
 const DEGREES = 180 / Math.PI;
 
 // What is followed of a thing: x, y, z, three directions of turning, size, opacity
@@ -58,6 +61,8 @@ class Track {
   private readonly last = new Float64Array(ALL);
   readonly row: Float64Array[] = [];                // the last places on the even row, the oldest first
   readonly swings: Swing[] = [];
+  readonly way = new Way();
+  readonly hops: (readonly number[])[] = [];        // like the row, but only of kinds that are looked at for it
   readonly open = new Map<string, Seen>();
   turn: Thing['turn'];
   text: string | undefined;
@@ -87,7 +92,7 @@ class Track {
     this.time = time;
   }
   /** Begins anew here, without a way from where it was */
-  land(time: number): void { this.last.set(this.now); this.time = time; this.row.length = 0; }
+  land(time: number): void { this.last.set(this.now); this.time = time; this.row.length = this.hops.length = 0; this.way.begin(); }
 }
 
 const apart = (a: Float64Array, b: Float64Array, from: number, to: number): number => {
@@ -113,6 +118,16 @@ const badNumber = (t: Thing): string | null => {
   return t.screen && !t.screen.every(Number.isFinite) ? 'place in the picture' : null;
 };
 
+/** How far the places in the middle are from where the two before and the two after them say that it belongs. A jump or a turn belongs to one of the two sides. */
+function hopOf(places: readonly (readonly number[])[]): number {
+  const n = places.length, [first, from] = places as [readonly number[], readonly number[]], to = places[n - 2]!, last = places[n - 1]!, far = (of: (i: number) => number): number => Math.hypot(of(0), of(1), of(2));
+  const before = from.map((v, i) => v - first[i]!), after = last.map((v, i) => v - to[i]!);
+  // Whoever turns back, speeds up or stops is not where they would have been: that much is not held against them
+  const turned = far((i) => after[i]! - before[i]!), aside = far((i) => to[i]! - from[i]! - ((before[i]! + after[i]!) * (n - 3)) / 2);
+  const off = places.slice(2, -2).map((at, k) => Math.min(far((i) => at[i]! - from[i]! - before[i]! * (k + 1)), far((i) => at[i]! - to[i]! + after[i]! * (n - 4 - k))));
+  return Math.max(...off) - QUICKER * turned - aside;
+}
+
 export class Watch {
   readonly found: Seen[] = [];
   readonly kinds = new Set<string>();
@@ -122,7 +137,10 @@ export class Watch {
   private fresh = true;
   private readonly bad = new Map<string, Seen>();
 
-  constructor(private readonly limits: Readonly<Record<string, Limits>>) {}
+  private suspects: Suspect[] = [];
+
+  /** step: seconds */
+  constructor(private readonly limits: Readonly<Record<string, Limits>>, private readonly step: number) {}
 
   next(time: number, { things, cut, around }: Moment): void {
     this.picture++;
@@ -174,7 +192,8 @@ export class Watch {
       if (Math.min(before, opacity) > AT_ONCE && !wasAway && !track.away) this.tell(track, { rule: 'flicker', thing: t.id, what: 'was away', from: track.gone, until: time, found: away * 1000, limit: GONE * 1000, unit: 'ms' });
       track.gone = -1;
       track.land(time);
-    } else track.fill(time, () => this.jumps(t, track, limits));
+    } else track.fill(time, () => { this.jumps(t, track, limits); if (limits.hop !== undefined) this.hop(t, track, limits.hop); });
+    this.goes(t, track, limits, time);
     this.swings(t, track, limits, time);
     this.words(t, track, time);
     this.edges(t, track, limits, time);
@@ -214,6 +233,40 @@ export class Watch {
       this.tell(track, { rule: 'jump', thing: id, what: from === 0 ? 'place' : NAMES[from]!, from: at, until: at, found: far * by, limit: most * by, unit });
       track.quiet = CELLS - 1;
     }
+  }
+
+  /** Somewhere else for one step and then where it would have been without that */
+  private hop({ id }: Thing, track: Track, most: number): void {
+    const { hops, row, cell } = track;
+    hops.push(Array.from(row[row.length - 1]!.subarray(0, TURN)));
+    if (hops.length > HOP_CELLS) hops.shift();
+    for (const long of HOPS) {
+      const first = hops.length - long - 4;
+      if (first < 0) continue;
+      const off = hopOf(hops.slice(first)), until = cell - 2 * CELL;
+      if (off <= most) continue;
+      const open = this.goesOn(track.open, 'hop', until, () => ({ rule: 'hop', thing: id, kind: track.kind, what: 'place', from: until - (long - 1) * CELL, until, found: 0, limit: most, unit: '' }));
+      open.found = Math.max(open.found, off);
+    }
+  }
+
+  /** Only remembered: whether it is a fault says the same play with one picture for each step */
+  private goes({ id, size }: Thing, track: Track, limits: Limits, time: number): void {
+    if (track.away) { track.way.begin(); return; }
+    const suspect = track.way.add(time, track.now, limits.uneven ?? limits.back ?? size / 100, this.step);
+    if (suspect) this.suspects.push({ id, kind: track.kind, ...suspect });
+  }
+  /** Things that seem to go unevenly */
+  get suspected(): string[] { return this.suspects.map((s) => s.id); }
+  judge(steps: EvenSteps): void {
+    const open = new Map<string, Seen>();
+    for (const s of this.suspects) {
+      if (!steps.confirms(s, this.step)) continue;
+      const { times } = s.trail, until = times[times.length - 1]!, seen = this.goesOn(open, s.id, times[0]!, () => ({ rule: 'uneven', thing: s.id, kind: s.kind, what: 'place', from: times[0]!, until, found: 0, limit: s.limit, unit: '' }));
+      seen.until = until;
+      if (s.found > seen.found) Object.assign(seen, { found: s.found, limit: s.limit });
+    }
+    this.suspects = [];
   }
 
   private words({ id, text }: Thing, track: Track, time: number): void {
