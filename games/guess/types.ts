@@ -145,6 +145,8 @@ export interface SecondsQuestion {
   text: string;
   /** 4 to 25 */
   answer: number;
+  /** Shown with the answer, like that of the others. Chosen from the language files of this kind. */
+  fact?: string;
 }
 
 /** Draw a shape from memory. The shapes are a list in draw/. */
@@ -153,6 +155,8 @@ export interface DrawQuestion {
   id: string;
   text: string;
   shape: string;
+  /** Shown with the answer, like that of the others. Chosen from the language files of this kind. */
+  fact?: string;
 }
 
 /** The rest of a proverb, typed in. The text is its beginning: "Morgenstund hat ..." */

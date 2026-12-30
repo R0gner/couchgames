@@ -1,6 +1,6 @@
 import type { PlaceQuestion } from '../types';
 
-const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
+const wiki = (page: string) => (page.startsWith('https://') ? page : `https://de.wikipedia.org/wiki/${encodeURI(page)}`);
 
 /** The page proves the fact, the coordinates are those of Wikipedia for the place. Ids stay as they are for ever. */
 type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string];
@@ -59,7 +59,7 @@ const germany: Row[] = [
   ['husum', 'Wo liegt Husum?', 'Husum, Schleswig-Holstein', 54.477, 9.051,
     'Theodor Storm nannte sie „graue Stadt am Meer“. Im Frühling blühen hier Millionen Krokusse.', 'Husum'],
   ['wilhelmshaven', 'Wo liegt Wilhelmshaven?', 'Wilhelmshaven, Niedersachsen', 53.522, 8.107,
-    'Ein Wahrzeichen der Stadt ist die Kaiser-Wilhelm-Brücke. Sie wurde ab 1905 gebaut.', 'Wilhelmshaven'],
+    'Preußen hatte keinen Hafen an der Nordsee mehr. Darum kaufte es 1853 hier ein Stück Land von Oldenburg.', 'Wilhelmshaven'],
   ['emden', 'Wo liegt Emden?', 'Emden, Niedersachsen', 53.367, 7.206,
     'Hier wurde der Komiker Otto Waalkes geboren. Ein eigenes Museum hat er auch: das „Otto-Huus“.', 'Emden'],
   ['lindau', 'Wo liegt Lindau?', 'Lindau, Bayern', 47.546, 9.684,
@@ -84,9 +84,9 @@ const germany: Row[] = [
   ['goslar', 'Wo liegt Goslar?', 'Goslar, Niedersachsen', 51.907, 10.43,
     'In der Stadt stehen über 1500 Fachwerkhäuser. Die Altstadt gehört zum Welterbe.', 'Goslar'],
   ['quedlinburg', 'Wo liegt Quedlinburg?', 'Quedlinburg, Sachsen-Anhalt', 51.793, 11.151,
-    'Hier stehen über 2100 Fachwerkhäuser aus acht Jahrhunderten.', 'Quedlinburg'],
+    'Der Domschatz wurde 1945 zum Teil gestohlen. 1992 kam er zurück, aus Texas.', 'Quedlinburg'],
   ['zwickau', 'Wo liegt Zwickau?', 'Zwickau, Sachsen', 50.719, 12.492,
-    'Hier wurde der Trabant gebaut, bis April 1991.', 'Zwickau'],
+    'August Horch baute hier Autos, dann noch einmal unter neuem Namen: Audi ist Latein und heißt „horch!“', 'Audi'],
   ['bautzen', 'Wo liegt Bautzen?', 'Bautzen, Sachsen', 51.181, 14.424,
     'Dem Senf aus der Stadt ist hier ein eigenes Museum gewidmet.', 'Bautzen'],
   ['gotha', 'Wo liegt Gotha?', 'Gotha, Thüringen', 50.949, 10.718,
@@ -129,7 +129,7 @@ const germany: Row[] = [
   ['leer', 'Wo liegt Leer in Ostfriesland?', 'Leer, Niedersachsen', 53.231, 7.453,
     'Mit einem leeren Ort hat der Name nichts zu tun. Er bedeutet wahrscheinlich „Weideplatz“.', 'Leer (Ostfriesland)'],
   ['wacken', 'Wo liegt Wacken?', 'Wacken, Schleswig-Holstein', 54.02, 9.378,
-    'Jeden Sommer kommen Fans von harter Rockmusik aus der ganzen Welt in das Dorf.', 'Wacken'],
+    '1990 fing das Festival in einer Kiesgrube an. Kaum 800 Leute kamen, der Eintritt kostete 12 Mark.', 'Wacken_Open_Air'],
   ['kuhschnappel', 'Wo liegt Kuhschnappel?', 'Kuhschnappel, Sachsen', 50.807, 12.645,
     'Schon der Dichter Jean Paul ließ einen Roman in einem erfundenen Ort namens Kuhschnappel spielen.', 'Kuhschnappel'],
   ['linsengericht', 'Wo liegt die Gemeinde Linsengericht?', 'Linsengericht, Hessen', 50.175, 9.201,
@@ -201,11 +201,11 @@ const world: Row[] = [
   ['gran-canaria', 'Wo liegt Gran Canaria?', 'Gran Canaria, Spanien', 27.967, -15.6,
     'Nach alten Berichten heißt die Insel nicht nach Kanarienvögeln, sondern nach großen Hunden.', 'Gran Canaria'],
   ['teneriffa', 'Wo liegt Teneriffa?', 'Teneriffa, Spanien', 28.317, -16.567,
-    'Von oben gesehen haben die Gebirge der Insel zusammen die Form eines Y.', 'Teneriffa'],
+    'Der höchste Berg von Spanien steht nicht auf dem Festland, sondern hier: der Vulkan Teide, 3715 Meter hoch.', 'Teneriffa'],
   ['ibiza', 'Wo liegt Ibiza?', 'Ibiza, Spanien', 38.949, 1.393,
     'In den 1960er Jahren kamen auch Aussteiger und Hippies auf die Insel.', 'Ibiza'],
   ['kreta', 'Wo liegt Kreta?', 'Kreta, Griechenland', 35.202, 24.9,
-    'Sie ist die größte griechische Insel. Ihre Küste ist über 1000 Kilometer lang.', 'Kreta'],
+    'In einem Labyrinth auf dieser Insel lebte der Sage nach der Minotaurus, halb Mensch und halb Stier.', 'Minotauros'],
   ['rhodos', 'Wo liegt Rhodos?', 'Rhodos, Griechenland', 36.184, 27.964,
     'Der Koloss von Rhodos war ein Weltwunder. Dann kam ein Erdbeben, und er fiel um.', 'Rhodos'],
   ['korfu', 'Wo liegt Korfu?', 'Korfu, Griechenland', 39.624, 19.82,
@@ -219,7 +219,7 @@ const world: Row[] = [
   ['elba', 'Wo liegt Elba?', 'Elba, Italien', 42.775, 10.28,
     'Napoleon wurde hierher verbannt. Nach nicht einmal einem Jahr floh er wieder.', 'Elba'],
   ['dubrovnik', 'Wo liegt Dubrovnik?', 'Dubrovnik, Kroatien', 42.641, 18.109,
-    'Der alte Name der Stadt ist Ragusa. Ihr Symbol ist der Mauersegler.', 'Dubrovnik'],
+    'Schon ab 1377 mussten Reisende hier erst einmal 30 Tage warten, später 40. Es war die erste Quarantäne in Europa.', 'Dubrovnik'],
   ['nizza', 'Wo liegt Nizza?', 'Nizza, Frankreich', 43.705, 7.262,
     'Erst seit 1860 gehört die Stadt zu Frankreich. Die Bewohner durften darüber abstimmen.', 'Nizza'],
   ['monaco', 'Wo liegt Monaco?', 'Monaco', 43.733, 7.417,
@@ -254,7 +254,7 @@ const world: Row[] = [
   ['sansibar', 'Wo liegt Sansibar?', 'Sansibar, Tansania', -6.133, 39.333,
     'Hier wurde Freddie Mercury geboren, der Sänger von Queen.', 'Freddie Mercury'],
   ['st-helena', 'Wo liegt die Insel St. Helena?', 'St. Helena, im Atlantik', -15.95, -5.7,
-    'Auf dieser Insel lebte Napoleon in der Verbannung, bis zu seinem Tod.', 'St. Helena'],
+    'Hier lebt Jonathan, eine Schildkröte, geboren um 1832. Älter ist wohl kein Landtier auf der Welt.', 'Jonathan_(Schildkröte)'],
   ['timbuktu', 'Wo liegt Timbuktu?', 'Timbuktu, Mali', 16.773, -3.007,
     'Der Name steht für einen Ort, der unerreichbar weit weg ist. Dabei gibt es ihn wirklich.', 'Timbuktu'],
   ['bermuda', 'Wo liegen die Bermuda-Inseln?', 'Bermuda, im Atlantik', 32.3, -64.75,
