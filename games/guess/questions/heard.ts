@@ -1,6 +1,7 @@
 import type { CountryQuestion } from '../types';
 
 const commons = (file: string) => `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replaceAll(' ', '_'))}`;
+const youtube = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 const anthems = (page: string) => `https://nationalanthems.info/${page}.htm`;
 const wiki = (page: string) => `https://en.wikipedia.org/wiki/${page}`;
 /** All played by the same band, as work of the US government in the public domain. The composers have been dead for more than 70 years. */
@@ -48,40 +49,179 @@ export const heard: CountryQuestion[] = [
     colors: ['blue', 'red', 'white'], source: anthems('au'), sound: navy('anthem-au.mp3', 14.9, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
   },
 
+  // The page of the file has the words and an English translation
   {
     kind: 'country', id: 'speech-fi', show: 'speech', country: 'FI', name: 'Finnland', text: SPEECH,
-    fact: 'Für „er“ und „sie“ gibt es nur ein einziges Wort: „hän“.',
+    fact: 'Hier geht es darum, andere Kulturen zu verstehen. Für „er“ und „sie“ hat die Sprache nur ein Wort: „hän“.',
     source: wiki('Finnish_grammar'),
-    sound: { file: 'speech-fi.mp3', seconds: 14.2, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Jenni speaking Finnish.webm') },
+    sound: { file: 'speech-fi.mp3', seconds: 21.8, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Jenni speaking Finnish.webm') },
   },
+  // Speech recognition heard the whole recording and the clip, both agree. The country is named earlier in the recording
   {
     kind: 'country', id: 'speech-hu', show: 'speech', country: 'HU', name: 'Ungarn', text: SPEECH,
-    fact: 'Unser Wort „Kutsche“ kommt wohl aus dieser Sprache, vom Ort Kocs.',
+    fact: 'Geschwärmt wird vom Kosovo: ein guter Ort mit netten Menschen. Unser Wort „Kutsche“ kommt wohl vom ungarischen Ort Kocs.',
     source: wiki('Coach_(carriage)'),
-    sound: { file: 'speech-hu.mp3', seconds: 13.9, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Orsolya speaking Hungarian.webm') },
+    sound: { file: 'speech-hu.mp3', seconds: 23.7, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Orsolya speaking Hungarian.webm') },
   },
+  // Speech recognition heard the whole recording and the clip, both agree. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-pl', show: 'speech', country: 'PL', name: 'Polen', text: SPEECH,
-    fact: 'Unser Wort „Grenze“ stammt aus dieser Sprache. Dort heißt es „granica“.',
+    fact: 'Geklagt wird über die vielen Ausnahmen der eigenen Sprache. Unser Wort „Grenze“ stammt aus ihr: „granica“.',
     source: 'https://de.wikipedia.org/wiki/Grenze',
-    sound: { file: 'speech-pl.mp3', seconds: 11.4, author: 'Wikitongues, Marta Sawicka', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Marta speaking Polish.webm') },
+    sound: { file: 'speech-pl.mp3', seconds: 25.2, author: 'Wikitongues, Marta Sawicka', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Marta speaking Polish.webm') },
   },
+  // Speech recognition heard the whole recording and the clip, both agree. The city is named just before. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-gr', show: 'speech', country: 'GR', also: ['CY'], name: 'Griechenland', text: SPEECH,
-    fact: 'Diese Sprache wird seit mindestens 3.400 Jahren aufgeschrieben.',
+    fact: 'Heimweh nach Athen und den Freunden dort. Aufgeschrieben wird diese Sprache seit mindestens 3.400 Jahren.',
     source: wiki('Greek_language'),
-    sound: { file: 'speech-gr.mp3', seconds: 11.7, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Kostas speaking Greek.webm') },
+    sound: { file: 'speech-gr.mp3', seconds: 20.4, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Kostas speaking Greek.webm') },
   },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about honey products
   {
     kind: 'country', id: 'speech-tr', show: 'speech', country: 'TR', also: ['CY'], name: 'Türkei', text: SPEECH,
-    fact: 'Bis 1928 schrieb man diese Sprache mit arabischen Buchstaben.',
+    fact: 'Was man aus Honig alles macht: Essig, Seife, sogar Duftwasser. Bis 1928 schrieb man Türkisch mit arabischen Buchstaben.',
     source: wiki('Turkish_language'),
-    sound: { file: 'speech-tr.mp3', seconds: 8.7, author: 'Haluk Uygur', license: 'CC BY-SA 4.0', origin: commons('H Uygur ses.ogg') },
+    sound: { file: 'speech-tr.mp3', seconds: 22.0, author: 'beykozunsesi', license: 'CC BY 4.0', origin: youtube('4l817WN01qw') },
   },
+  // Speech recognition heard the whole recording and the clip, both agree. Two passages, joined at a pause
   {
     kind: 'country', id: 'speech-tz', show: 'speech', country: 'TZ', also: ['KE', 'UG', 'RW', 'CD'], name: 'Tansania', text: SPEECH,
-    fact: '„Safari“ ist ein Wort aus dieser Sprache. Es heißt einfach „Reise“.',
+    fact: 'Kultur, Reisen, Sport: alles schön, aber die meiste Zeit gehört der Arbeit. „Safari“ heißt hier einfach „Reise“.',
     source: wiki('Safari'),
-    sound: { file: 'speech-tz.mp3', seconds: 8.7, author: 'Bogreudell', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Iddy speaking Swahili.webm') },
+    sound: { file: 'speech-tz.mp3', seconds: 22.4, author: 'Bogreudell', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Iddy speaking Swahili.webm') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about growing basil
+  {
+    kind: 'country', id: 'speech-it', show: 'speech', country: 'IT', also: ['CH', 'SM', 'VA'], name: 'Italien', text: SPEECH,
+    fact: 'Lässt man beim Basilikum die Blüten stehen, vertrocknet die Pflanze. „Ciao“ hieß einmal „Ich bin dein Sklave“.',
+    source: wiki('Ciao'),
+    sound: { file: 'speech-it.mp3', seconds: 17.1, author: 'Un Orso in Campagna!', license: 'CC BY 4.0', origin: youtube('ksrZh4UV0xE') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about strawberries
+  {
+    kind: 'country', id: 'speech-fr', show: 'speech', country: 'FR', also: ['BE', 'CH', 'LU', 'MC', 'CA', 'HT', 'SN', 'CI', 'CD', 'CG', 'CM', 'GA', 'BJ', 'TG', 'GN', 'TD', 'CF', 'DJ', 'BI', 'RW', 'MG', 'KM', 'GQ', 'VU', 'SC'], name: 'Frankreich', text: SPEECH,
+    fact: 'Erdbeeren pflanzt man im Herbst, „aber ich vergesse es immer“. Und 80 heißt auf Französisch „vier Zwanziger“.',
+    source: wiki('French_language'),
+    sound: { file: 'speech-fr.mp3', seconds: 21.4, author: 'Hortus Focus, le Vivant d’abord', license: 'CC BY 4.0', origin: youtube('5665ldoowNQ') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the lecture on history
+  {
+    kind: 'country', id: 'speech-es', show: 'speech', country: 'ES', also: ['MX', 'GT', 'HN', 'SV', 'NI', 'CR', 'PA', 'CU', 'DO', 'PR', 'CO', 'VE', 'EC', 'PE', 'BO', 'PY', 'UY', 'AR', 'CL', 'GQ', 'US'], name: 'Spanien', text: SPEECH,
+    fact: 'Viele haben Angst vor Geschichte oder finden sie langweilig, sagt die Uni. Das Fragezeichen auf dem Kopf gibt es seit 1754.',
+    source: wiki('Inverted_question_and_exclamation_marks'),
+    sound: { file: 'speech-es.mp3', seconds: 22.0, author: 'Universidad Rey Juan Carlos', license: 'CC BY 4.0', origin: youtube('waXLoGOhUtk') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree. What the pavilion is for is said just before
+  {
+    kind: 'country', id: 'speech-pt', show: 'speech', country: 'PT', also: ['BR', 'AO', 'MZ', 'GW', 'CV', 'ST', 'TL'], name: 'Portugal', text: SPEECH,
+    fact: 'Eingeladen wird in einen Pavillon der Sprachen. „Marmelade“ kommt vom portugiesischen „marmelo“, der Quitte.',
+    source: wiki('Marmalade'),
+    sound: { file: 'speech-pt.mp3', seconds: 17.0, author: 'Wikitongues, Guillem Belmar', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Sara speaking Portuguese.webm') },
+  },
+  // The page of the file has an English translation. Two passages, joined at a pause
+  {
+    kind: 'country', id: 'speech-nl', show: 'speech', country: 'NL', also: ['BE', 'SR'], name: 'Niederlande', text: SPEECH,
+    fact: 'Erst in Amerika fiel auf, was von zu Hause fehlt. Brooklyn in New York heißt nach dem niederländischen Ort Breukelen.',
+    source: wiki('Brooklyn'),
+    sound: { file: 'speech-nl.mp3', seconds: 19.5, author: 'Wikitongues', license: 'CC BY 3.0', origin: commons('WIKITONGUES- Eva speaking Dutch.webm') },
+  },
+  // The recording is about this one word, both meanings are explained in it
+  {
+    kind: 'country', id: 'speech-se', show: 'speech', country: 'SE', also: ['FI'], name: 'Schweden', text: SPEECH,
+    fact: '„Anden“ bedeutet hier zweierlei: der Geist oder die Ente. Nur die Melodie des Wortes verrät, was gemeint ist.',
+    source: wiki('Swedish_phonology'),
+    sound: { file: 'speech-se.mp3', seconds: 29.8, author: 'Wikitongues', license: 'CC BY-SA 4.0', origin: commons('Johanna SjöbergOlson Swe.webm') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video of the National Library about old maps
+  {
+    kind: 'country', id: 'speech-no', show: 'speech', country: 'NO', name: 'Norwegen', text: SPEECH,
+    fact: 'Alte Landkarten wurden von Hand ausgemalt, darum gleicht keine der anderen. Norwegisch schreibt man auf zwei Arten.',
+    source: wiki('Norwegian_language'),
+    sound: { file: 'speech-no.mp3', seconds: 20.8, author: 'Nasjonalbiblioteket', license: 'CC BY 4.0', origin: youtube('-dj0TF8LfNY') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the lecture on history
+  {
+    kind: 'country', id: 'speech-dk', show: 'speech', country: 'DK', name: 'Dänemark', text: SPEECH,
+    fact: 'Es geht um das Ende des Römischen Reichs. Die Laute sind so schwierig, dass dänische Kinder sie wohl langsamer lernen.',
+    source: wiki('Danish_language'),
+    sound: { file: 'speech-dk.mp3', seconds: 21.8, author: 'Aarhus Universitet', license: 'CC BY 4.0', origin: youtube('xGsTzGNuRt4') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about the psychology department
+  {
+    kind: 'country', id: 'speech-is', show: 'speech', country: 'IS', name: 'Island', text: SPEECH,
+    fact: 'Eine Uni wirbt für Psychologie. Das Telefon heißt auf Isländisch „sími“, nach einem alten Wort für „langer Faden“.',
+    source: wiki('Linguistic_purism_in_Icelandic'),
+    sound: { file: 'speech-is.mp3', seconds: 16.5, author: 'Háskólinn í Reykjavík', license: 'CC BY 4.0', origin: youtube('OPkv7io3QPo') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the talk about bees
+  {
+    kind: 'country', id: 'speech-cz', show: 'speech', country: 'CZ', name: 'Tschechien', text: SPEECH,
+    fact: 'Eine Arbeitsbiene lebt im Sommer etwa einen Monat, im Winter drei. „Roboter“ ist ein Wort aus dieser Sprache.',
+    source: wiki('Robot'),
+    sound: { file: 'speech-cz.mp3', seconds: 18.7, author: 'jOpenSpace, Tomáš Hubálek', license: 'CC BY 4.0', origin: youtube('NOEB3b_OsiA') },
+  },
+  // Recites the poem “La steaua”, compared with the text on Wikisource
+  {
+    kind: 'country', id: 'speech-ro', show: 'speech', country: 'RO', also: ['MD'], name: 'Rumänien', text: SPEECH,
+    fact: 'Ein Gedicht von Mihai Eminescu: Das Licht des Sterns kommt erst jetzt an, er selbst ist vielleicht längst erloschen.',
+    source: 'https://ro.wikisource.org/wiki/La_steaua',
+    sound: { file: 'speech-ro.mp3', seconds: 15.9, author: 'Wikitongues, Nick Panzarella', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Raluca speaking Romanian.webm') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree
+  {
+    kind: 'country', id: 'speech-ua', show: 'speech', country: 'UA', name: 'Ukraine', text: SPEECH,
+    fact: 'Hier übersetzt jemand für Wikipedia und freut sich über jeden Leser. Die Wörter ähneln eher den polnischen als den russischen.',
+    source: wiki('Ukrainian_language'),
+    sound: { file: 'speech-ua.mp3', seconds: 25.7, author: 'Wikitongues, Kristen Tcherneshoff', license: 'CC BY-SA 4.0', origin: commons('WIKITONGUES- Vira speaking Ukrainian.webm') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the title of the story
+  {
+    kind: 'country', id: 'speech-il', show: 'speech', country: 'IL', name: 'Israel', text: SPEECH,
+    fact: 'Ein Märchen: Löwe und Schildkröte sind beste Freunde. Itamar Ben-Avi, geboren 1882, wuchs als Erster wieder mit Hebräisch auf.',
+    source: wiki('Itamar_Ben-Avi'),
+    sound: { file: 'speech-il.mp3', seconds: 26.0, author: "דר' בני סיפורים לילדים", license: 'CC BY 4.0', origin: youtube('XD6f4Dj3pm8') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the title of the video
+  {
+    kind: 'country', id: 'speech-in', show: 'speech', country: 'IN', name: 'Indien', text: SPEECH,
+    fact: 'So zieht man Tomaten aus Stecklingen. „Shampoo“ kommt aus dieser Sprache und hieß zuerst „drücken, kneten“.',
+    source: wiki('Shampoo'),
+    sound: { file: 'speech-in.mp3', seconds: 16.5, author: 'help gardening', license: 'CC BY 4.0', origin: youtube('R15QB4_k8xM') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about peat
+  {
+    kind: 'country', id: 'speech-cn', show: 'speech', country: 'CN', also: ['TW', 'SG'], name: 'China', text: SPEECH,
+    fact: 'Es geht um gute Erde für Blumen. Auf Chinesisch gibt es ein Gedicht, in dem jedes Wort „shi“ klingt, nur der Ton wechselt.',
+    source: wiki('Lion-Eating_Poet_in_the_Stone_Den'),
+    sound: { file: 'speech-cn.mp3', seconds: 20.3, author: '老花医Fun with Plants in China', license: 'CC BY 4.0', origin: youtube('4wSJaKn-Aok') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about okra
+  {
+    kind: 'country', id: 'speech-jp', show: 'speech', country: 'JP', name: 'Japan', text: SPEECH,
+    fact: 'Okra wächst auch im eigenen Garten gut. Hasen zählt man in Japan mit demselben Wort wie Vögel.',
+    source: wiki('Japanese_counter_word'),
+    sound: { file: 'speech-jp.mp3', seconds: 23.6, author: 'いなよし農園農業日誌', license: 'CC BY 4.0', origin: youtube('VcRxGxmySsQ') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video of the museum about tigers
+  {
+    kind: 'country', id: 'speech-kr', show: 'speech', country: 'KR', also: ['KP'], name: 'Südkorea', text: SPEECH,
+    fact: 'Ein altes Buch nennt neun Arten, einen Tiger zu fangen. Das Alphabet dieser Sprache verdankt man einem König: Sejong.',
+    source: wiki('Hangul'),
+    sound: { file: 'speech-kr.mp3', seconds: 24.1, author: '국립민속박물관', license: 'CC BY 4.0', origin: youtube('uH76hJKIhPQ') },
+  },
+  // Speech recognition heard the whole recording and the clip, both agree, and they fit the video about growing vegetables
+  {
+    kind: 'country', id: 'speech-vn', show: 'speech', country: 'VN', name: 'Vietnam', text: SPEECH,
+    fact: 'Vor zwei Wochen gesät, jetzt wächst das Gemüse. „Ma“ heißt je nach Tonhöhe Geist, aber, Wange oder Grab.',
+    source: wiki('Vietnamese_language'),
+    sound: { file: 'speech-vn.mp3', seconds: 21.2, author: 'Vườn To', license: 'CC BY 4.0', origin: youtube('zPjbAig65w8') },
+  },
+  // The video has English subtitles by the archive
+  {
+    kind: 'country', id: 'speech-nz', show: 'speech', country: 'NZ', name: 'Neuseeland', text: SPEECH,
+    fact: 'Im Nationalarchiv hütet man Schätze. 1984 wurde jemand am Telefonamt herabgestuft, nur wegen des Grußes „Kia ora“.',
+    source: wiki('Māori_language'),
+    sound: { file: 'speech-nz.mp3', seconds: 19.5, author: 'Archives New Zealand', license: 'CC BY 4.0', origin: youtube('GnIp0YXfEL4') },
   },
 ];
