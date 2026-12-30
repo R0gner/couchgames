@@ -623,4 +623,16 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'So viel trüge ein Spinnfaden, wenn er gut einen Millimeter dick wäre. Im Netz ist er viel dünner als ein Haar.',
     source: en('Ultimate_tensile_strength'),
   },
+  // also: https://www.archdaily.com/en/879757/which-building-has-the-worlds-fastest-moving-elevator https://de.wikipedia.org/wiki/Pedelec https://de.wikipedia.org/wiki/Fahrtreppe (0.5 meters a second)
+  {
+    kind: 'order', id: 'order-slow-rides', by: 'speed', text: 'Sortiere danach, wie schnell man damit fährt', ends: ['am schnellsten', 'am langsamsten'],
+    things: [
+      { name: 'Aufzug in Schanghai', value: 74, shown: '74 km/h' },
+      { name: 'E-Bike mit Motorhilfe', value: 25, shown: '25 km/h' },
+      { name: 'Rolltreppe', value: 1.8, shown: '1,8 km/h' },
+      { name: 'Riesenrad in London', value: 0.9, shown: '0,9 km/h' },
+    ],
+    fact: 'Das Riesenrad in London ist so langsam, dass es zum Einsteigen meistens gar nicht anhalten muss.',
+    source: en('London_Eye'),
+  },
 ];

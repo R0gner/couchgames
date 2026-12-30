@@ -167,4 +167,7 @@ export const words: WordsById<WordsOf['order']> = {
   'order-threads': ['Sort by how much a thread of it holds, all equally thick', ['most', 'least'],
     [['Carbon fiber', '420 kilos'], ['Spider silk', '100 kilos'], ['Ordinary steel', '45 kilos'], ['Human hair', '22 kilos']],
     'That is what spider silk would hold if it were just over a millimeter thick. In a web it is much thinner than a hair.'],
+  'order-slow-rides': ['Sort these by how fast you ride in or on them', ['fastest', 'slowest'],
+    [['Elevator in Shanghai', '74 km/h'], ['E-bike in Europe', '25 km/h'], ['Escalator', '1.8 km/h'], ['London Eye', '0.9 km/h']],
+    'The London Eye is so slow that it usually does not have to stop for people to get on.'],
 };
