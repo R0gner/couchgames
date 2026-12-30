@@ -201,7 +201,7 @@ function GuestPhone({ state, you, send }: PhoneProps) {
   const all = divide(list, size, size.height <= 640 ? 182 : 210, false), page = Math.min(turned, all.length - 1);
   return (
     <div class="phone lb-choose lb-guest">
-      <div class="lb-lead">
+      <div class={`lb-lead ${all.length > 1 ? 'paged' : ''}`}>
         <div><h1>{wish ? text.hostSees(host?.name ?? '') : text.whatWouldYouLike}</h1><p>{wish && looks ? text.hostLooks(host?.name ?? '', nameOf(looks.game)) : text.tapOne(host?.name ?? '')}</p></div>
         {size.lying && <button type="button" class="lb-crew" onClick={() => send({ t: 'myself' })}><span><Person of={me} /></span>{text.myselfShort}</button>}
         {size.lying && <button type="button" class="lb-crew lb-send" onClick={() => invite.send(me.name)}>{invite.words ?? text.sendLinkShort}</button>}
