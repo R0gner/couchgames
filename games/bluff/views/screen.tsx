@@ -50,11 +50,12 @@ function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
   );
 }
 
-function Card({ option: o, now, players }: { option: OptionView; now: boolean; players: Seat[] }) {
+/** many: the cards are flat then, and two lines only fit in the small letters */
+function Card({ option: o, now, many, players }: { option: OptionView; now: boolean; many: boolean; players: Seat[] }) {
   const authors = seats(players, o.by), wrong = o.truth === false;
   return (
     <div class={`bluff-card ${now ? 'now' : ''} ${wrong ? 'lie' : ''} ${o.truth ? 'truth' : ''}`} data-option={o.id}>
-      <p class={o.text.length > 24 ? 'long' : ''}>{o.text}</p>
+      <p class={o.text.length > (many ? 18 : 24) ? 'long' : ''}>{o.text}</p>
       {(o.believed || wrong || o.truth) && (
         <div class="bluff-under">
           <span class="bluff-believers">{seats(players, o.believed).map((p, i) => <i key={p.id} style={{ '--delay': `${i * 130}ms` }}><Figure look={p.look} color={p.color} mood="happy" /></i>)}</span>
@@ -150,7 +151,7 @@ export function Screen({ session, view }: Props) {
       <main key={`${n}-${phase === 'write'}`}>
         {phase === 'write'
           ? <div class="bluff-thinking">{players.map((p, i) => <i key={p.id} class={done.includes(p.id) ? 'done' : ''} style={{ '--delay': `${i * -370}ms` }}><Figure look={p.look} color={p.color} mood={done.includes(p.id) ? 'happy' : 'wait'} /><u>{!done.includes(p.id) && <><s /><s /><s /></>}</u></i>)}</div>
-          : <div class={`bluff-cards ${options.length > 6 ? 'nine' : ''} ${options.length === 4 ? 'four' : ''}`}>{options.map((o) => <Card key={o.id} option={o} now={o.id === now} players={players} />)}</div>}
+          : <div class={`bluff-cards ${options.length > 6 ? 'nine' : ''} ${options.length === 4 ? 'four' : ''}`}>{options.map((o) => <Card key={o.id} option={o} now={o.id === now} many={options.length > 6} players={players} />)}</div>}
       </main>
       <p class={`bluff-below ${line.length > 90 ? 'long' : ''}`} key={`${phase}-${stage}-${now}`}>{line}</p>
       <Row players={players} view={view} />

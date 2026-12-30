@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { ROUND_POINTS, type Context, type PlayerInfo } from '../../frame/game';
 import { FIGURES } from '../../frame/look';
 import { clean } from './compare';
-import { questions } from './questions/index';
+import { content, questions } from './questions/index';
 import { LENGTHS, USUAL, bluff, only, type State } from './rules';
 import { TIME } from './shared';
 import { CHOOSING, OPENINGS, OPENING_IDS, nameOf, THINKING } from './show';
@@ -341,7 +341,11 @@ test('whoever has not chosen it gets the same game as before', () => {
 });
 
 test('with the presenter what can be read aloud comes first, but only among what nobody has seen', () => {
-  const { ctx, seen } = table(['A']), loud = questions.filter((q) => q.spoken).map((q) => q.id);
+  // All of them have their words now, so the odd ones lose them here
+  const mixed: readonly BluffQuestion[] = questions.map((q, i) => { const { spoken, ...rest } = q; return i % 2 || !spoken ? rest : q; });
+  vi.spyOn(content, 'in').mockReturnValue(mixed);
+  onTestFinished(() => { vi.restoreAllMocks(); });
+  const { ctx, seen } = table(['A']), loud = mixed.filter((q) => q.spoken).map((q) => q.id);
   const start = (show: string) => (bluff.start(ctx, { length: 12, show }) as State).questions;
   expect(loud.length).toBeGreaterThanOrEqual(12);
   seen.clear();

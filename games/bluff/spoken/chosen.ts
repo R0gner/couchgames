@@ -49,8 +49,8 @@ export const chosen: Record<string, { ask: string; tell: string }> = {
     tell: 'Frankreich schickte eine Straßenkatze in den Weltraum. Félicette kam von den Straßen von Paris, und sie hat den Flug überlebt.',
   },
   'bluff-pickles': {
-    ask: 'Kurz vor der Fußball-Weltmeisterschaft 1966 wurde der Pokal gestohlen. Er ist wieder aufgetaucht. Gefunden hat ihn … wer?',
-    tell: 'Ein Hund hat den Pokal gefunden. Pickles entdeckte ihn beim Spaziergang im Gebüsch, eingewickelt in Zeitungspapier.',
+    ask: 'Im Jahr 1966 findet ein Hund den gestohlenen Pokal der Fußball-Weltmeisterschaft. Dafür wird er zu einem Festessen eingeladen. Und was darf er dort tun?',
+    tell: 'Der Hund Pickles durfte die Teller ablecken. Den Pokal hatte er beim Spaziergang im Gebüsch gefunden.',
   },
   'bluff-bubble-wrap': {
     ask: 'Ihr kennt die Folie mit den kleinen Luftpolstern. Im Jahr 1957 war sie eigentlich für etwas anderes gedacht. Nur … wofür?',
