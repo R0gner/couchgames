@@ -1,4 +1,4 @@
-/* "Schätz mal" on one page, in pixels. Upright: question, picture, answer, everybody. Lying: the answer on the right, the rest on the left. On a computer: the picture beside the answer. */
+/* "Schlaumeier" on one page, in pixels. Upright: question, picture, answer, everybody. Lying: the answer on the right, the rest on the left. On a computer: the picture beside the answer. */
 .phone.guess-own { grid-template-areas: "head" "pic" "body" "foot"; grid-template-rows: auto minmax(84px, 1fr) auto auto; }
 .phone.guess-own.unseen { grid-template-areas: "head" "body" "foot"; grid-template-rows: auto minmax(0, 1fr) auto; }
 .guess-own > header { grid-area: head; }

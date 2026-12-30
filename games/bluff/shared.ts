@@ -7,6 +7,10 @@ export const LONGEST = 40;
 export const TIME = {
   /** What the game is about, before the first question */
   intro: 14_000,
+  /** The same if the presenter explains it: until the longest opening is over */
+  spoken: 19_000,
+  /** A screen that comes later than this does not hear any more what was said when the phase began */
+  said: 5000,
   /** After the last "Fertig": time to change it after all */
   settle: 2500,
   /** One wrong answer: who has fallen for it, then whose it was. Less for each if there are many, all together at most `lies`. */

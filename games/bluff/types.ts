@@ -19,6 +19,8 @@ export interface BluffQuestion {
   fact: string;
   /** The page that proves it */
   source: string;
+  /** How the presenter asks it, only in German: questions/aloud.ts */
+  aloud?: string;
   /** Which language the words are in, German if it is left out. Set while they are put together, never written down. */
   language?: Language;
 }

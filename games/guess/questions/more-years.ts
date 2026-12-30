@@ -2,7 +2,7 @@ import type { YearQuestion } from '../types';
 
 const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 
-type Row = [id: string, text: string, year: number, fact: string, source: string];
+type Row = [id: string, text: string, year: number, fact: string, source: string, about?: string];
 
 /** Years without a photo. Every year and every fact was read on the page named with it, in December 2026. Ids stay as they are for ever. */
 const rows: Row[] = [
@@ -180,7 +180,7 @@ const rows: Row[] = [
   ['asterix', 'In welchem Jahr erschien in Frankreich die erste Geschichte von Asterix?', 1959,
     'Sie kam in einer Jugendzeitschrift heraus, immer nur ein bis zwei Seiten auf einmal.', wiki('Asterix')],
   ['elvis-soldier', 'In welchem Jahr kam Elvis Presley als Soldat nach Deutschland?', 1958,
-    'Hier lernte er auf einer seiner Partys seine spätere Frau Priscilla kennen.', wiki('Elvis_Presley')],
+    'Hier lernte er auf einer seiner Partys seine spätere Frau Priscilla kennen.', wiki('Elvis_Presley'), 'person-elvis'],
   ['merci-cherie', 'In welchem Jahr gewann Udo Jürgens mit „Merci, Chérie“ den Grand Prix?', 1966,
     'Es war sein dritter Versuch in drei Jahren.', wiki('Merci,_Chérie')],
   ['beatles-split', 'In welchem Jahr gab Paul McCartney die Trennung der Beatles bekannt?', 1970,
@@ -339,5 +339,5 @@ const rows: Row[] = [
     'Der Bildschirm zum Antippen war eigentlich für einen Tablet-Computer gedacht.', wiki('iPhone')],
 ];
 
-export const moreYears: YearQuestion[] = rows.map(([id, text, year, fact, source]) => (
-  { kind: 'year', id: `year-${id}`, text, year, fact, source }));
+export const moreYears: YearQuestion[] = rows.map(([id, text, year, fact, source, about]) => (
+  { kind: 'year', id: `year-${id}`, text, year, fact, source, ...(about ? { about } : {}) }));

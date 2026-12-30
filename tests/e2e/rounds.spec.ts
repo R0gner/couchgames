@@ -140,7 +140,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   expect(problems).toEqual([]);
 });
 
-test('Wer flunkert? and Schätz mal: every device in its language, and the keyboard finds its place', async ({ browser }) => {
+test('Wer flunkert? and Schlaumeier: every device in its language, and the keyboard finds its place', async ({ browser }) => {
   for (const game of ['bluff', 'guess']) {
     const visit = `visit-${game}-${Date.now()}`, two = group(1, 0, 1);
     const tv = await device(browser, game, visit, two, null, undefined, 'de', 'en'), max = await device(browser, game, visit, two, 0, { width: 384, height: 750 }, 'en', 'en'), ute = await device(browser, game, visit, two, 1, { width: 780, height: 360 }, 'de', 'en');

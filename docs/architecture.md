@@ -22,7 +22,7 @@ lobby/            the lobby as a library of games
 games/
   index.ts        list for the server: rules only
   views.ts        list for the browser: loads the views of a game when it is played
-  guess/          "Schätz mal"
+  guess/          "Schlaumeier"
     rules.ts      state, moves, points. No DOM.
     screen.tsx    the TV
     phone.tsx     the phone
@@ -83,7 +83,7 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## Publishing
 
-`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
+`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs". The build also fetches the speech and music that may not be public (`docs/bluff.md`); if that fails it goes on without them.
 
 ## Before the start
 
