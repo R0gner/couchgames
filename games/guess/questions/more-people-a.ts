@@ -13,7 +13,9 @@ const gretaPicture = { file: 'people-a-09.webp', author: 'Anders Hellberg', lice
 const beckenbauerPicture = { file: 'people-a-14.webp', author: 'Bert Verhoeff / Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Muller,_Beckenbauer_en_trainer_Schon_1974.jpg' };
 const bieberPicture = { file: 'people-a-25.webp', author: 'Daniel Ogren', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Justin_Bieber_at_Easter_Egg_roll_-_crop.jpg' };
 const fridaPicture = { file: 'people-a-28.webp', author: 'Guillermo Kahlo', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Guillermo_Kahlo_-_Frida_Kahlo,_June_15,_1919_-_Google_Art_Project_(restored).jpg' };
+const teresaPicture = { file: 'people-a-39.webp', author: 'Willy Pragher / Staatsarchiv Freiburg', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Freiburg-_Mutter_Teresa_-_LABW_-_Staatsarchiv_Freiburg_W_134_Nr._111744a.jpeg' };
 const mandelaPicture = { file: 'people-a-40.webp', author: 'South Africa The Good News', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Nelson_Mandela-2008_(edit).jpg' };
+const knefPicture = { file: 'people-a-43.webp', author: 'Wim van Rossem / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Hildegard_Knef_treedt_op_Nicht_von_gestern_in_de_Philips_Schouwburg_te_Eindhov,_Bestanddeelnr_911-9780.jpg' };
 const fdrPicture = { file: 'people-a-46.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Franklin-Roosevelt-1884.jpg' };
 
 export const morePeople: WhoQuestion[] = [
@@ -41,14 +43,14 @@ export const morePeople: WhoQuestion[] = [
   {
     kind: 'who', id: 'who-nowitzki', about: 'person-nowitzki', era: 2011, text: 'Welcher deutsche Riese spielt hier?', answer: 'Dirk Nowitzki',
     also: ['Nowitzki', 'Dirk', 'Nowitzky', 'Novitzki'],
-    fact: 'Dezember 2008. In Dallas ist heute eine Straße nach ihm benannt. Auch seine Mutter und seine Schwester waren Nationalspielerinnen.',
+    fact: 'Dezember 2008. In Dallas ist heute eine Straße nach ihm benannt. Seine Mutter und seine Schwester spielten auch für Deutschland.',
     source: 'https://de.wikipedia.org/wiki/Dirk_Nowitzki',
     picture: { file: 'people-a-04.webp', author: 'Keith Allison', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_2_(cropped).jpg' },
   },
   {
     kind: 'who', id: 'who-klum', about: 'person-klum', era: 2006, text: 'Wer strahlt hier ganz in Gold?', answer: 'Heidi Klum',
     also: ['Klum', 'Heidi'],
-    fact: 'Cannes, Mai 2026. Mit 18 gewann sie in einer Show von Thomas Gottschalk einen Modelvertrag, gegen 25.000 andere.',
+    fact: 'Cannes, Mai 2026. Mit 18 gewann sie in einer Show von Thomas Gottschalk gegen 25.000 andere einen Modelvertrag.',
     source: 'https://de.wikipedia.org/wiki/Heidi_Klum',
     picture: { file: 'people-a-05.webp', author: 'Gabriel Hutchinson', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Heidi_Klum_at_the_2026_Cannes_Film_Festival.jpg' },
   },
@@ -97,7 +99,7 @@ export const morePeople: WhoQuestion[] = [
   },
   {
     // The year is that of the photographer’s series. Bricklayer: https://en.wikipedia.org/wiki/Whoopi_Goldberg
-    kind: 'who', id: 'who-goldberg', about: 'person-goldberg', era: 1992, text: 'Wer lächelt hier über die Brille?', answer: 'Whoopi Goldberg',
+    kind: 'who', id: 'who-goldberg', about: 'person-goldberg', era: 1992, text: 'Wer schaut hier über die Brille?', answer: 'Whoopi Goldberg',
     also: ['Goldberg', 'Whoopi', 'Whoopy'],
     fact: 'Das war 2008. Ihren Vornamen hat sie vom Furzkissen, das heißt auf Englisch „whoopee cushion“.',
     source: 'https://de.wikipedia.org/wiki/Whoopi_Goldberg',
@@ -132,11 +134,25 @@ export const morePeople: WhoQuestion[] = [
     picture: { file: 'people-a-16.webp', author: 'Department of Foreign Affairs and Trade', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:(14)_1987_Bob_Hawke,_Moscow,_meeting_with_Gorbachev_(cropped).jpg' },
   },
   {
+    kind: 'who', id: 'who-mutter-teresa', about: 'person-mutter-teresa', era: 1985, text: 'Wer ist die Frau mit dem weißen Tuch?', answer: 'Mutter Teresa',
+    also: ['Teresa', 'Mutter Theresa', 'Theresa', 'Teresa von Kalkutta'],
+    fact: 'Freiburg, September 1978. Ein Jahr später bekam sie den Friedensnobelpreis. Vorher war sie lange Lehrerin in Kalkutta.',
+    source: 'https://de.wikipedia.org/wiki/Mutter_Teresa',
+    picture: teresaPicture,
+  },
+  {
     kind: 'who', id: 'who-mandela', about: 'person-mandela', era: 1994, text: 'Welcher Präsident lächelt hier?', answer: 'Nelson Mandela',
     also: ['Mandela', 'Madiba'],
     fact: 'Johannesburg, Mai 2008. Als junger Mann boxte er im Schwergewicht. Sein Vorname Rolihlahla bedeutet „Unruhestifter“.',
     source: 'https://de.wikipedia.org/wiki/Nelson_Mandela',
     picture: mandelaPicture,
+  },
+  {
+    kind: 'who', id: 'who-curie', about: 'person-curie', era: 1911, text: 'Wer schaut hier so entschlossen?', answer: 'Marie Curie',
+    options: ['Rosa Luxemburg', 'Marie Curie', 'Maria Montessori', 'Käthe Kollwitz'],
+    fact: 'Das war um 1895. Ihr Abitur hatte sie schon mit 15. Später bekam sie als erster Mensch zwei Nobelpreise.',
+    source: 'https://de.wikipedia.org/wiki/Marie_Curie',
+    picture: { file: 'people-a-41.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Marie_Sklodowska,_étudiante,_en_1895.jpg' },
   },
   {
     kind: 'who', id: 'who-christie', about: 'person-christie', era: 1935, text: 'Wer lehnt sich hier aus dem Fenster?', answer: 'Agatha Christie',
@@ -146,11 +162,25 @@ export const morePeople: WhoQuestion[] = [
     picture: { file: 'people-a-42.webp', author: 'Unbekannt / Christie Archive Trust', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Agatha_Christie_as_a_young_woman.jpg' },
   },
   {
+    kind: 'who', id: 'who-knef', about: 'person-knef', era: 1965, text: 'Wer trägt hier den Hut aus Federn?', answer: 'Hildegard Knef',
+    options: ['Nadja Tiller', 'Hildegard Knef', 'Marika Rökk', 'Ruth Leuwerik'],
+    fact: 'Januar 1961, im Theater in Eindhoven. Ella Fitzgerald nannte sie die „beste Sängerin ohne Stimme“.',
+    source: 'https://de.wikipedia.org/wiki/Hildegard_Knef',
+    picture: knefPicture,
+  },
+  {
     kind: 'who', id: 'who-bud-spencer', about: 'person-bud-spencer', era: 1975, text: 'Welcher Filmstar schwimmt hier?', answer: 'Bud Spencer',
     options: ['Kirk Douglas', 'Marcello Mastroianni', 'Burt Lancaster', 'Bud Spencer'],
     fact: 'Das war 1950. Als erster Italiener schwamm er 100 Meter in weniger als einer Minute. Er war auch zweimal bei Olympia.',
     source: 'https://de.wikipedia.org/wiki/Bud_Spencer',
     picture: { file: 'people-a-44.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Carlo_Pedersoli_1950.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-gandhi', about: 'person-gandhi', era: 1945, text: 'Wer war dieser Anwalt mit der Mütze?', answer: 'Mahatma Gandhi',
+    options: ['Rabindranath Tagore', 'Haile Selassie', 'Mahatma Gandhi', 'Jawaharlal Nehru'],
+    fact: 'Johannesburg 1905, vor seiner Kanzlei. In Indien hatte er wenig Erfolg gehabt. In Südafrika begann sein Kampf ohne Gewalt.',
+    source: 'https://de.wikipedia.org/wiki/Mohandas_Karamchand_Gandhi',
+    picture: { file: 'people-a-45.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Gandhi_Johannesburg_1905.jpg' },
   },
   {
     // Dresses: https://en.wikipedia.org/wiki/Breeching_(boys)
@@ -255,11 +285,39 @@ export const moreAges: AgeQuestion[] = [
     picture: { file: 'people-a-47.webp', author: 'Bert Verhoeff / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Agnetha_Fältskog_1976.jpg' },
   },
   {
+    // Born 1937-03-06, photo 1963-06-22
+    kind: 'age', id: 'age-tereschkowa', about: 'person-tereschkowa', era: 1963, text: 'Wie alt ist Walentina Tereschkowa, die erste Frau im All, auf diesem Foto?', name: 'Walentina Tereschkowa', answer: 26,
+    fact: 'Juni 1963, gerade zurück aus dem All. Allein war bis heute keine andere Frau dort. Vorher hatte sie in einer Spinnerei gebügelt.',
+    source: 'https://de.wikipedia.org/wiki/Walentina_Wladimirowna_Tereschkowa',
+    picture: { file: 'people-a-48.webp', author: 'B. E. Wdowenko / Главархив Москвы', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Vostok-6_greeting_04.jpg' },
+  },
+  {
+    // Born 1925-12-28, photo 1961-01-13
+    kind: 'age', id: 'age-knef', about: 'person-knef', era: 1965, text: 'Wie alt ist Hildegard Knef auf diesem Foto?', name: 'Hildegard Knef', answer: 35,
+    fact: 'Januar 1961. Am Broadway hatte sie da schon gesungen. Angefangen hatte sie mit 15 beim Trickfilm, als Zeichnerin.',
+    source: 'https://de.wikipedia.org/wiki/Hildegard_Knef',
+    picture: knefPicture,
+  },
+  {
     // Born 1964-09-02, photo 2019-04-03
     kind: 'age', id: 'age-reeves', about: 'person-reeves', era: 1999, text: 'Wie alt ist Keanu Reeves auf diesem Foto?', name: 'Keanu Reeves', answer: 54,
     fact: 'April 2019. In der Schule war er Torwart beim Eishockey. Sein Spitzname war „The Wall“, die Mauer.',
     source: 'https://de.wikipedia.org/wiki/Keanu_Reeves',
     picture: { file: 'people-a-49.webp', author: 'Governo do Estado de São Paulo', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Keanu_Reeves_2019_(cropped).jpg' },
+  },
+  {
+    // Born 1910-08-26, photo 1978-09
+    kind: 'age', id: 'age-mutter-teresa', about: 'person-mutter-teresa', era: 1985, text: 'Wie alt ist Mutter Teresa auf diesem Foto?', name: 'Mutter Teresa', answer: 68,
+    fact: 'September 1978. Sie ist in Skopje geboren und sprach fünf Sprachen. Ihr Geburtsname war Agnes Bojaxhiu.',
+    source: 'https://en.wikipedia.org/wiki/Mother_Teresa',
+    picture: teresaPicture,
+  },
+  {
+    // Born 1937-12-21, photo 2019-12-06
+    kind: 'age', id: 'age-fonda', about: 'person-fonda', era: 1982, text: 'Wie alt ist Jane Fonda auf diesem Foto?', name: 'Jane Fonda', answer: 81,
+    fact: 'Washington, Dezember 2019: Sie protestierte für das Klima. Von ihren Aerobic-Videos wurden 17 Millionen verkauft.',
+    source: 'https://en.wikipedia.org/wiki/Jane_Fonda',
+    picture: { file: 'people-a-50.webp', author: 'Ted Eytan', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:2019.12.06_Fire_Drill_Fridays,_Washington,_DC_USA_340_60024_(49180015037)_(cropped).jpg' },
   },
   {
     // Born 1918-07-18, photo 2008-05-13
