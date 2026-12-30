@@ -33,14 +33,15 @@ import { TIME } from '../shared';
 import { text } from '../texts/index';
 import { WordInput } from '../words/input';
 import { beginning, quoted } from '../words/texts/index';
-import { SoundAsk } from './choice';
+import { Near, Worth } from '../close/picture';
+import { SoundAsk, useUnveil } from './choice';
 import { useNumber } from './inputs';
 import { viewsOf } from './kinds';
 import { scale } from './line';
 import { Photo, Scene } from './pictures';
 import { closeness } from './phone';
 import { useSounds } from './screen';
-import { More, Skip } from './sure';
+import { Skip } from './sure';
 
 type Props = OwnProps<PhoneView, ScreenView>;
 type Asked = Props & { q: QuestionView };
@@ -51,22 +52,26 @@ const whom = (list: readonly string[]): string => (list.length > 3 ? text.own.pe
 /* ---- what there is to look at ---- */
 
 /** What can be tapped to see it on the whole page, null if this question has nothing (any more) */
-function pictureOf(q: QuestionView): { small: ComponentChildren; vector: boolean } | null {
+function pictureOf(q: QuestionView, picture: ScreenView): { small: ComponentChildren; vector: boolean } | null {
+  if (q.crops) return { small: <Closeup key={picture.phase} q={q} picture={picture} />, vector: false };
   if (q.drawn) return { small: <Scene question={q} />, vector: true };
   if (q.kind === 'draw') return q.shape && q.visible ? { small: <DrawPicture shape={q.shape} />, vector: true } : null;
   if (q.kind === 'country') return q.show ? { small: <CountryPicture show={q.show} picture={q.picture ?? ''} />, vector: true } : null;
   return q.picture ? { small: <Photo question={q} />, vector: false } : null;
 }
 
-/** On this page everybody hears a sound again for themselves */
-function Listen({ q, again }: { q: QuestionView; again: number }) {
-  const [more, setMore] = useState(0);
-  return <><SoundAsk question={q} again={again + more} /><Button kind="second" onClick={() => setMore((n) => n + 1)}>{text.hear}</Button></>;
+/** Everybody may hear it again, and all pages play it then. Not before it is over. */
+const Listen = ({ q, picture, view, move }: Asked) => <><SoundAsk question={q} again={picture.again} /><Button kind="second" disabled={!view.hear} onClick={() => move({ t: 'hear' })}>{text.hear}</Button></>;
+
+/** From very near: as near as the question says, and once everybody has guessed slowly back to the whole picture */
+function Closeup({ q, picture }: { q: QuestionView; picture: ScreenView }) {
+  const showing = picture.phase === 'show', late = useRef(showing && picture.step > 0), delay = useUnveil(picture);
+  return <Near question={q} unveil={showing ? delay : undefined} whole={late.current} />;
 }
 
 /* ---- answering ---- */
 
-interface Input { q: QuestionView; start: Guess | null; onSend(value: Guess): void; onDraft(value: Guess | null): void; hint?: { most: number; onYes(): void } }
+interface Input { q: QuestionView; start: Guess | null; onSend(value: Guess): void; onDraft(value: Guess | null): void }
 
 /** Two rows of digits, so that the picture has room above them. On a computer the keys do the same. */
 function Numbers({ q, start, onSend, onDraft }: Input) {
@@ -127,10 +132,10 @@ function Country({ start, onSend, onDraft }: Input) {
   );
 }
 
-const Choice = ({ q, start, onSend, hint }: Input) => (
+const Choice = ({ q, start, onSend }: Input) => (
   <div class="own-choices">
+    {q.kind === 'zoom' && <Worth question={q} />}
     {q.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}
-    {hint && <More key={hint.most} {...hint} />}
   </div>
 );
 
@@ -139,7 +144,7 @@ function InputOf(props: Input) {
   switch (q.kind) {
     case 'place': return <Spot {...props} />;
     case 'country': return <Country {...props} />;
-    case 'sound': case 'close': return <Choice {...props} />;
+    case 'sound': case 'close': case 'zoom': case 'who': return <Choice {...props} />;
     case 'order': return <div class="own-order"><OrderInput options={q.options!} ends={q.ends!} start={start} onSend={onSend} onDraft={onDraft} /></div>;
     case 'draw': return <DrawInput question={q} start={start as Drawing | null} onSend={onSend} onDraft={onDraft} />;
     case 'seconds': return <SecondsInput question={q} onSend={onSend} />;
@@ -171,6 +176,7 @@ function Sent({ q, view, move }: Asked) {
     <div class="own-sent">
       <p>{text.sent}</p>
       <h2 class={said.length > 24 ? 'long' : ''}>{said}</h2>
+      {view.worth !== null && <p>{text.close.sent(view.worth)}</p>}
       {view.change && <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
     </div>
   );
@@ -226,11 +232,19 @@ function Line({ all, q, picture }: { all: One[]; q: QuestionView; picture: Scree
   );
 }
 
+/** What is right, below what was said. A name keeps to one line. */
+const Right = ({ line }: { line: string }) => <strong class="own-right" ref={useFit(line)}>{line}</strong>;
+
 function Words({ all, q, picture, room }: { all: One[]; q: QuestionView; picture: ScreenView; room: number }) {
+  const answer = (): string => {
+    if (!picture.answer) return '...';
+    const right = picture.answer.value as string;
+    return q.kind === 'word' ? `${room > 1 ? '...' : beginning(q.text)} ${right}` : right;
+  };
   return (
-    <div class="own-words">
-      {all.map((one) => <Row key={one.seat.id} one={one} what={quoted(one.value as string, q.text)} />)}
-      <strong class="own-right">{picture.answer ? `${room > 1 ? '...' : beginning(q.text)} ${picture.answer.value as string}` : '...'}</strong>
+    <div class={`own-words ${q.kind === 'who' ? 'names' : ''}`}>
+      {all.map((one) => <Row key={one.seat.id} one={one} what={quoted(one.value as string, q.kind === 'word' ? q.text : '')} />)}
+      <Right line={answer()} />
     </div>
   );
 }
@@ -283,7 +297,7 @@ function Solution(props: Asked & { room: number }) {
   const { q, picture } = props;
   // Came back in the middle: do not play what is over
   const late = useRef(picture.step > 0), all = everybody(props, late.current), amount = all.length, given = { all, q, picture };
-  const line = !['word', 'sound', 'close', 'order', 'draw', 'place', 'country'].includes(q.kind);
+  const line = !['word', 'who', 'sound', 'close', 'zoom', 'order', 'draw', 'place', 'country'].includes(q.kind);
   useEffect(() => {
     if (late.current || !line) return;
     const timers = Array.from({ length: amount }, (_, i) => window.setTimeout(() => play('guess'), TIME.beforeGuesses + i * TIME.perGuess));
@@ -292,7 +306,8 @@ function Solution(props: Asked & { room: number }) {
   }, [amount]);
   switch (q.kind) {
     case 'word': return <Words {...given} room={props.room} />;
-    case 'sound': case 'close': return <Choices {...given} />;
+    case 'who': return q.options ? <Choices {...given} /> : <Words {...given} room={props.room} />;
+    case 'sound': case 'close': case 'zoom': return <Choices {...given} />;
     case 'order': return (
       <OrderSolved options={q.options!} ends={q.ends!} answer={picture.answer && { value: picture.answer.value as string, shown: picture.answer.shown! }}
         guesses={all.map(({ seat, value }) => ({ seat, value: value as string }))} mine={props.view.mine as string | null} />
@@ -335,28 +350,27 @@ function Question(props: Asked) {
   const { page, room } = useRoom(`${view.n} ${showing ? `show ${scored}` : asking}`, '.own-body, header, footer');
   useArrows(page);
   const time = view.left === null ? null : <TimeLeft seconds={view.left} />, foot = <Foot {...props} />;
-  const hint = view.hint ? { most: view.hint, onYes: () => move({ t: 'hint' }) } : undefined;
-  const input = { q, hint, start: view.draft ?? view.mine, onSend: (value: Guess) => move({ t: 'guess', value }), onDraft: (value: Guess | null) => { if (view.limit) move({ t: 'draft', value }); } };
-  if (asking && q.kind === 'word') {
+  const input = { q, start: view.draft ?? view.mine, onSend: (value: Guess) => move({ t: 'guess', value }), onDraft: (value: Guess | null) => { if (view.limit) move({ t: 'draft', value }); } };
+  if (asking && (q.kind === 'word' || (q.kind === 'who' && !q.options))) {
+    const photo = q.picture && <Picture resetKey={view.n} left={view.left} label={text.look}><Photo question={q} /></Picture>;
     return (
-      <div class="phone own-page kind-word own-typing">
-        <WordInput key={view.n} text={q.text} value={input.start as string | null} onSend={input.onSend} onDraft={input.onDraft} time={time} foot={<footer>{foot}</footer>} />
+      <div class={`phone own-page kind-${q.kind} own-typing`}>
+        <WordInput key={view.n} text={q.text} picture={photo} value={input.start as string | null} onSend={input.onSend} onDraft={input.onDraft} time={time} foot={<footer>{foot}</footer>} />
       </div>
     );
   }
-  // Everybody has asked for as much of it as they need
-  const alone = asking && ALONE.includes(q.kind), shown = pictureOf(q.kind === 'close' && !showing ? view.question! : q), sound = !!q.sound && !showing, seen = !alone && (sound || !!shown) && !(scored && room > 1) && !(!open && !showing && room > 2);
+  const alone = asking && ALONE.includes(q.kind), shown = pictureOf(q, picture), sound = !!q.sound && !showing, seen = !alone && (sound || !!shown) && !(scored && room > 1) && !(!open && !showing && room > 2);
   const body = (): ComponentChildren => {
     if (showing) return <Solution {...props} room={room} />;
     if (looking) return <p class="own-hint">{text.own.look[q.kind]}</p>;
     if (over) return <div class="own-sent"><h2>{text.timeOver}</h2><p>{text.allCounts}</p></div>;
     return asking ? <InputOf key={view.n} {...input} /> : <Sent {...props} />;
   };
-  const looks = [alone && 'alone', sound && 'listens', seen ? 'seen' : 'unseen', looking && 'looking', showing && 'solved', scored && 'scored', asking && 'answers'].filter(Boolean).join(' ');
+  const looks = [alone && 'alone', sound && 'listens', seen ? 'seen' : 'unseen', q.options && q.picture && 'pictured', looking && 'looking', showing && 'solved', scored && 'scored', asking && 'answers'].filter(Boolean).join(' ');
   return (
     <div ref={page} class={`phone own-page guess-own kind-${q.kind} ${looks} room-${room}`}>
       <header>{time}{!alone && <h1 class={q.text.length > 80 ? 'longest' : ''}>{q.text}</h1>}{asking && q.kind === 'order' && <p>{text.order.how}</p>}</header>
-      {seen && <div class="own-pic">{sound ? <Listen key={view.n} q={q} again={picture.again} /> : <Picture resetKey={`${view.n} ${q.visible ?? ''} ${view.hint ?? ''}`} left={view.left} vector={shown!.vector} label={text.look}>{shown!.small}</Picture>}</div>}
+      {seen && <div class="own-pic">{sound ? <Listen key={view.n} {...props} /> : <Picture resetKey={`${view.n} ${view.phase} ${q.visible ?? ''}`} left={view.left} vector={shown!.vector} label={text.look}>{shown!.small}</Picture>}</div>}
       <main class="own-body" key={showing ? 'show' : 'ask'}>{body()}</main>
       <footer>{showing ? scored && <><Fact picture={picture} room={room} /><Mine {...props} /></> : foot}</footer>
     </div>

@@ -20,7 +20,7 @@ const numbersIn = (text: string): number[] => (text.replace(/(\d)[.,](?=\d{3})/g
 const thisYear = new Date().getFullYear();
 
 /** The longest text for each, 90 if it is not here */
-const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40, zoom: 40, who: 60 };
+const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40, zoom: 40, who: 40 };
 /** How an order begins, so that everybody knows at once what to do */
 const SORT: Readonly<Record<Language, RegExp>> = { de: /^Sortiere [^.!]+$/, en: /^Sort [^.!]+$/ };
 /** What a question may end with */
@@ -90,7 +90,7 @@ function checkKind(q: WrittenQuestion): void {
       expect(q.show === 'anthem' || q.show === 'speech').toBe(!!q.sound);
       if (q.sound) checkRecording(q.sound, q.show === 'speech' ? 30.2 : 15.2);
       expect(q.show === 'anthem', 'the colours of the flag').toBe(!!q.colors);
-      if (q.colors) { expect(q.colors.length).toBeGreaterThan(1); expect(new Set(q.colors).size).toBe(q.colors.length); }
+      if (q.colors) { expect(q.colors.length).toBeGreaterThan(1); expect(q.colors.length).toBeLessThanOrEqual(6); expect(new Set(q.colors).size).toBe(q.colors.length); }
       for (const code of q.also ?? []) expect(isCountry(code), code).toBe(true);
       if (q.show === 'flag') expect(there('flags', `${q.country.toLowerCase()}.svg`), 'the flag is missing').toBe(true);
       { const box = countryBox(q.country); expect(Math.max(box.right - box.left, box.bottom - box.top) * 360, 'too small to be hit').toBeGreaterThan(2); }
@@ -118,6 +118,7 @@ function checkKind(q: WrittenQuestion): void {
       expect(q.id).toMatch(/^who-/);
       for (const part of q.answer.split(' ').filter((w) => w.length > 3)) expect(q.text).not.toContain(part);
       if (q.options) { fourOptions({ options: q.options, answer: q.answer }); return; }
+      expect(q.answer.length).toBeLessThanOrEqual(30);
       // Nobody has to know the first name
       for (const right of [q.answer, q.answer.split(' ').pop()!].concat(q.also ?? [])) {
         expect(right.length).toBeLessThanOrEqual(SHOWN);

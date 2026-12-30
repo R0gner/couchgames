@@ -153,7 +153,12 @@ export function pilesOf(
     if (isNew(q)) return first.has(q.id) ? -3 : -2;
     return age.get(q.id) ?? -1;
   };
-  for (const q of shuffled(pool, ctx.random).sort((a, b) => turn(a) - turn(b))) piles.set(sortOf(q), (piles.get(sortOf(q)) ?? []).concat(q));
+  // Asked once for each: sorting would ask again and again
+  const turns = new Map(pool.map((q) => [q, turn(q)]));
+  for (const q of shuffled(pool, ctx.random).sort((a, b) => turns.get(a)! - turns.get(b)!)) {
+    const sort = sortOf(q), pile = piles.get(sort);
+    if (pile) pile.push(q); else piles.set(sort, [q]);
+  }
   for (const sort of Object.keys(makers) as Sort[]) piles.set(sort, Array.from({ length: most(sort) }, (_, n) => makers[sort]!(ctx, n)));
   return piles;
 }
@@ -187,13 +192,10 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
   const times = (sort: Sort) => had.get(sort) ?? 0;
   const fits = (q: Question): boolean => !chosen.some((c) => sameTarget(c, q));
   // Those of TIMED are only counted at first, so they are all still in their pile
-  const there = (sort: Sort, wanted: (q: Question) => boolean): boolean => {
-    const pile = (piles.get(sort) ?? []).filter(wanted);
-    return TIMED.includes(sort) ? pile.length > times(sort) : pile.some(fits);
-  };
-  const free = (sort: Sort): boolean => on(sort) && times(sort) < most(sort) && there(sort, () => true);
+  const news = new Map(TIMED.map((sort) => [sort, (piles.get(sort) ?? []).filter(isNew).length]));
+  const free = (sort: Sort): boolean => on(sort) && times(sort) < most(sort) && (TIMED.includes(sort) ? (piles.get(sort)?.length ?? 0) > times(sort) : !!piles.get(sort)?.some(fits));
   /** Has something that nobody here has had yet. What chance makes up is always new. */
-  const fresh = (sort: Sort): boolean => free(sort) && there(sort, isNew);
+  const fresh = (sort: Sort): boolean => free(sort) && (TIMED.includes(sort) ? news.get(sort)! > times(sort) : piles.get(sort)!.some((q) => isNew(q) && fits(q)));
   const take = (sort: Sort): void => {
     had.set(sort, times(sort) + 1);
     if (TIMED.includes(sort)) return;

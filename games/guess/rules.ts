@@ -225,7 +225,7 @@ function questionView(s: State, ctx: Context, forTv: boolean): QuestionView | nu
 export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random, ctx.language), seconds: secondsMaker(ctx.random, ctx.language), draw: drawMaker(ctx.random, ctx.language) });
 
 /** What is one kind for the host */
-const CHOSEN_AS: Partial<Record<Sort, string>> = { photo: 'place', town: 'place', riddle: 'place', then: 'year', clues: 'year', music: 'sound', anthem: 'sound', speech: 'sound', who: 'age', zoom: 'close' };
+const CHOSEN_AS: Partial<Record<Sort, string>> = { photo: 'place', town: 'place', riddle: 'place', then: 'year', clues: 'year', music: 'sound', anthem: 'country', speech: 'country', who: 'age', zoom: 'close' };
 /** What the host has switched on. Empty, which means all, if it makes no sense. */
 const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
   const on = Array.isArray(kinds) ? kinds : [];

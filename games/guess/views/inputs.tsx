@@ -5,10 +5,10 @@ import type { LatLon } from '../kinds';
 import { countryName } from '../map/countries';
 import { CountryInput, MapInput } from '../map/input';
 import { text } from '../texts/index';
+import { Near, Worth } from '../close/picture';
 import type { InputProps } from './kinds';
 import { Corner } from './look';
 import { Photo } from './pictures';
-import { More } from './sure';
 
 /** Why a year cannot be sent yet. Nothing is wrong before all four digits are there. */
 const yearProblem = (typed: string): string => {
@@ -35,7 +35,7 @@ const longOf = ({ length }: string): string => {
   return length > 60 ? 'long' : '';
 };
 
-export function NumberInput({ question, start, onSend, onDraft, onLook, onHear }: InputProps) {
+export function NumberInput({ question, start, onSend, onDraft, onLook, hear }: InputProps) {
   const { typed, digits, hint, unit, problem, year, ready, change } = useNumber({ question, start, onDraft });
   return (
     <div class={`ask ask-number ${question.text.length > 90 ? 'tight' : ''}`}>
@@ -47,7 +47,7 @@ export function NumberInput({ question, start, onSend, onDraft, onLook, onHear }
           {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
       </div>
-      <Keypad corner={(onLook ?? onHear) && <Corner onLook={onLook} onHear={onHear} />} value={typed} digits={digits} onChange={change} />
+      <Keypad corner={(onLook ?? hear) && <Corner onLook={onLook} hear={hear} />} value={typed} digits={digits} onChange={change} />
       {/* Why it cannot be sent stands on the button itself */}
       <Button class={`send ${problem ? 'why' : ''}`} disabled={!ready} onClick={() => onSend(Number(typed))}>{problem || (typed || !unit ? text.send : hint)}</Button>
     </div>
@@ -66,13 +66,13 @@ export function PlaceInput({ question, start, onSend, onDraft, onLook }: InputPr
   );
 }
 
-export function CountryAnswer({ question, start, onSend, onDraft, onLook, onHear }: InputProps) {
+export function CountryAnswer({ question, start, onSend, onDraft, onLook, hear }: InputProps) {
   const [code, setCode] = useState(typeof start === 'string' ? start : null);
   return (
-    <div class={`ask ask-place ${onLook ?? onHear ? 'with-look' : ''}`}>
+    <div class={`ask ask-place ${onLook ?? hear ? 'with-look' : ''}`}>
       <div class="ask-top"><h1 class="long">{question.text}</h1></div>
       <div class="ask-map"><CountryInput value={code} onChange={(c) => { setCode(c); onDraft(c); }} /></div>
-      <Corner onLook={onLook} onHear={onHear} />
+      <Corner onLook={onLook} hear={hear} />
       <Button class="send" disabled={!code} onClick={() => code && onSend(code)}>{code ? text.thisCountry(countryName(code)) : text.tapCountry}</Button>
     </div>
   );
@@ -88,14 +88,13 @@ export function ChoiceInput({ question, start, onSend }: InputProps) {
   );
 }
 
-/** What is it? The picture is on the phone as well, because everybody can see more of it on their own. */
-export function CloseInput({ question, start, onSend, hint, onLook }: InputProps) {
+/** What or who is it? The picture is on the phone as well, for whoever does not see the TV so well. */
+export function PictureInput({ question, start, onSend, onLook }: InputProps) {
   return (
     <div class="ask ask-close">
-      <div class="ask-top"><h1>{question.text}</h1></div>
-      <button type="button" class="ask-picture" aria-label={text.look} onClick={onLook}><Photo question={question} /></button>
+      <div class="ask-top"><h1>{question.text}</h1>{question.kind === 'zoom' && <Worth question={question} />}</div>
+      <button type="button" class="ask-picture" aria-label={text.look} onClick={onLook}>{question.crops ? <Near question={question} /> : <Photo question={question} />}</button>
       <div class="choices">{question.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
-      {hint && <More key={hint.most} {...hint} />}
     </div>
   );
 }

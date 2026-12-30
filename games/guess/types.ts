@@ -125,11 +125,11 @@ export interface AgeQuestion extends Base {
 
 /**
  * Who is this on the photo? The name is typed in if nearly everybody knows it. Otherwise there are four answers, and all of them are people
- * who could be on this photo. The text does not say the name, at most 60 characters.
+ * who could be on this photo. The text does not say the name, at most 40 characters.
  */
 export interface WhoQuestion extends Base {
   kind: 'who';
-  /** "Angela Merkel" */
+  /** "Angela Merkel", at most 30 characters, 26 with options */
   answer: string;
   /** What is just as right: "Merkel". The last word of the name has to be enough. */
   also?: string[];

@@ -5,5 +5,5 @@ import * as de from './de';
 import * as en from './en';
 
 const textsIn: Readonly<Record<Language, typeof de>> = { de, en };
-export let { goesOn, typeHere, send, quoted, beginning } = de;
-onLanguage((language) => { ({ goesOn, typeHere, send, quoted, beginning } = textsIn[language]); });
+export let { goesOn, typeHere, send, see, quoted, beginning } = de;
+onLanguage((language) => { ({ goesOn, typeHere, send, see, quoted, beginning } = textsIn[language]); });

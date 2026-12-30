@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { bar } from '../../../frame/client/bar';
 import { Button } from '../../../frame/client/parts';
 import { LONGEST, checkWord } from './match';
-import { goesOn, send, typeHere } from './texts/index';
+import { goesOn, see, send, typeHere } from './texts/index';
 import './words.css';
 
 /** The part of the page that the keyboard has left */
@@ -34,18 +34,23 @@ export interface WordInputProps {
   onDraft?(text: string): void;
   /** The time that is left, instead of the line above the question */
   time?: ComponentChildren;
+  /** What it is about, instead of the line above the question. Gets all the room that is left. */
+  picture?: ComponentChildren;
+  /** Left out if the picture itself can be tapped */
+  onLook?: () => void;
   /** Below it, as long as the keyboard leaves room */
   foot?: ComponentChildren;
 }
 
-export function WordInput({ text, value: before, onSend, onDraft, time, foot }: WordInputProps) {
+export function WordInput({ text, value: before, onSend, onDraft, time, picture, onLook, foot }: WordInputProps) {
   const [typed, setTyped] = useState(before ?? ''), room = useRoom(), field = useRef<HTMLInputElement>(null);
   const value = checkWord(typed);
   return (
-    <form class={`word ${room.height < FLAT ? 'flat' : ''} ${time ? 'timed' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
+    <form class={`word ${room.height < FLAT ? 'flat' : ''} ${time ? 'timed' : ''} ${picture ? 'pictured' : ''}`} style={{ top: `${room.top}px`, height: `${room.height}px` }}
       onSubmit={(e) => { e.preventDefault(); if (value) { field.current?.blur(); onSend(value); } }}>
-      {time ?? <p>{goesOn}</p>}
+      {time ?? (!picture && <p>{goesOn}</p>)}
       <h1>{text}</h1>
+      {picture && (onLook ? <button type="button" class="word-picture" aria-label={see} onClick={onLook}>{picture}</button> : <div class="word-picture">{picture}</div>)}
       <input ref={field} type="text" value={typed} maxLength={LONGEST} placeholder={typeHere} aria-label={text} autocomplete="off" autocapitalize="sentences" spellcheck={false} enterkeyhint="done"
         onInput={(e) => { setTyped(e.currentTarget.value); onDraft?.(e.currentTarget.value); }} />
       <Button type="submit" class="send" disabled={!value}>{send}</Button>

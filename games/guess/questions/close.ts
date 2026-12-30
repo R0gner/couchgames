@@ -15,18 +15,18 @@ export const closeups: CloseQuestion[] = [
   },
   {
     kind: 'close', id: 'close-nagel', about: 'closeup-nagel', text: 'Was ist hier so nah vor der Kamera?', answer: 'Rostiger Nagel',
-    options: ['Waffeleisen', 'Rostiger Nagel', 'Gullydeckel', 'Fleischklopfer'],
+    options: ['Alter Stempel', 'Rostiger Nagel', 'Gullydeckel', 'Fleischklopfer'],
     fact: 'Nägel waren einst so teuer, dass Leute in Virginia beim Umzug ihr Haus anzündeten, um sie zu retten. Das wurde verboten.',
     source: 'https://en.wikipedia.org/wiki/Nail_(fastener)',
-    crops: [[0.4444, 0.649, 0.1049], [0.3367, 0.5312, 0.3108]],
+    crops: [[0.415, 0.62, 0.13], [0.3, 0.5, 0.32]],
     picture: { file: 'nagel', author: 'Dietmar Rabich', license: 'CC BY-SA 4.0', origin: commons('Rostige_N%C3%A4gel_--_2021_--_4236.jpg') },
   },
   {
-    kind: 'close', id: 'close-igel', about: 'closeup-igel', text: 'Was sieht aus der Nähe so aus?', answer: 'Igel',
-    options: ['Stachelschwein', 'Kaktus', 'Igel', 'Schuhbürste'],
+    kind: 'close', id: 'close-igel', about: 'closeup-igel', text: 'Wem gehört diese Nase?', answer: 'Igel',
+    options: ['Hund', 'Maulwurf', 'Igel', 'Fuchs'],
     fact: 'Seine Stacheln sind hohle Haare. Bei der Geburt sind sie noch weich, zum Glück für die Mutter.',
     source: wiki('Igel'),
-    crops: [[0.3784, 0.3132, 0.1557], [0.2352, 0.1569, 0.4417]],
+    crops: [[0.765, 0.5, 0.11], [0.6, 0.4, 0.27]],
     picture: { file: 'igel', author: 'George Chernilevsky', license: 'Public domain', origin: commons('Erinaceus_roumanicus_2020_G2.jpg') },
   },
   {
@@ -63,10 +63,10 @@ export const closeups: CloseQuestion[] = [
   },
   {
     kind: 'close', id: 'close-feuerwehrschlauch', about: 'closeup-feuerwehrschlauch', text: 'Was sieht aus der Nähe so aus?', answer: 'Feuerwehrschlauch',
-    options: ['Lauch', 'Schilf', 'Bambus', 'Feuerwehrschlauch'],
+    options: ['Zwiebel', 'Baumrinde', 'Kohlkopf', 'Feuerwehrschlauch'],
     fact: 'Ein Maler machte ihn bekannt: Jan van der Heyden war auch Brandmeister und baute ab 1673 Schläuche für die Feuerwehr.',
     source: wiki('Feuerwehrschlauch'),
-    crops: [[0.6394, 0.4282, 0.1491], [0.4185, 0.3198, 0.4417]],
+    crops: [[0.2, 0.42, 0.18], [0.16, 0.22, 0.42]],
     picture: { file: 'feuerwehrschlauch', author: 'CEphoto, Uwe Aranas', license: 'CC BY-SA 3.0', origin: commons('Cologne_Germany_Hose-Coil-01.jpg') },
   },
   {
@@ -82,7 +82,7 @@ export const closeups: CloseQuestion[] = [
     options: ['Armbanduhr', 'Angelrolle', 'Rasierapparat', 'Küchenmixer'],
     fact: 'Der erste Trockenrasierer von 1915 brauchte keinen Strom. Man musste ihn aufziehen wie eine Uhr.',
     source: wiki('Trockenrasierer'),
-    crops: [[0.5417, 0.3744, 0.1567], [0.4558, 0.3312, 0.3908]],
+    crops: [[0.575, 0.6, 0.1], [0.5, 0.4, 0.36]],
     picture: { file: 'rasierer', author: 'Colin / Wikimedia Commons', license: 'CC BY-SA 4.0', origin: commons('Philips_Series_7000_shaver_head.jpg') },
   },
   {
@@ -95,10 +95,10 @@ export const closeups: CloseQuestion[] = [
   },
   {
     kind: 'close', id: 'close-wolle', about: 'closeup-wolle', text: 'Was leuchtet hier so bunt?', answer: 'Wollknäuel',
-    options: ['Wollknäuel', 'Hängematte', 'Teppich', 'Zuckerwatte'],
+    options: ['Wollknäuel', 'Perücke', 'Papageienfeder', 'Malerpinsel'],
     fact: 'Im 16. Jahrhundert war Stricken Männersache. Man lernte es sechs Jahre lang und strickte am Ende einen Teppich.',
     source: wiki('Stricken'),
-    crops: [[0.346, 0.5086, 0.1563], [0.2028, 0.3208, 0.3907]],
+    crops: [[0.46, 0.22, 0.1], [0.4, 0.02, 0.35]],
     picture: { file: 'wolle', author: 'Lusi Lindwurm', license: 'CC BY-SA 4.0', origin: commons('Rainbow_yarn_for_knitting%2C_display_in_front_of_a_needlework_shop_in_Graz%2C_Austria%2C_GW23-100.jpg') },
   },
 ];

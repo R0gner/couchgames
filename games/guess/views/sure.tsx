@@ -17,6 +17,3 @@ function Sure({ ask, question, yes, no, onYes }: SureProps) {
 
 /** Goes on without the others, nobody shall lose their turn */
 export const Skip = ({ who, onYes }: { who: string; onYes(): void }) => <Sure ask={text.skip(who)} question={text.skipSure(who)} yes={text.yes} no={text.no} onYes={onYes} />;
-
-/** Shows more of the picture, for fewer points */
-export const More = ({ most, onYes }: { most: number; onYes(): void }) => <Sure ask={text.more.ask} question={text.more.sure(most)} yes={text.more.yes} no={text.more.no} onYes={onYes} />;
