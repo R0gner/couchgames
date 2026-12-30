@@ -43,7 +43,7 @@ export const text: typeof german = {
       'No name and no email address from Google, and no internet address either.',
     ] },
     { title: 'What for', lines: [
-      'So that you have your name and your figure on every device, and new questions come when you play.',
+      'So that you are you on every device, and new questions come when you play.',
       'There are no ads and no statistics, and we sell nothing.',
       'It is only stored if you sign in and so agree to it (Article 6(1)(a) GDPR).',
     ] },

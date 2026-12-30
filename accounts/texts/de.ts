@@ -46,7 +46,7 @@ export const text = {
       'Von Google keinen Namen und keine E-Mail-Adresse, und auch keine Internet-Adresse.',
     ] },
     { title: 'Wofür', lines: [
-      'Damit du auf jedem Gerät deinen Namen und deine Figur hast und beim Spielen neue Fragen kommen.',
+      'Damit du auf jedem Gerät du bist und beim Spielen neue Fragen kommen.',
       'Es gibt keine Werbung und keine Statistik, und wir verkaufen nichts.',
       'Gespeichert wird nur, wenn du dich anmeldest und damit einwilligst (Artikel 6 Absatz 1a DSGVO).',
     ] },
