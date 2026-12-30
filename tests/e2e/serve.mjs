@@ -5,6 +5,7 @@ import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { PretendedGoogle } from '../../accounts/server/pretend.ts';
 
 const ROOT = join(import.meta.dirname, '../..'), OUT = process.env.COUCH_OUT ?? join(ROOT, 'dist-test');
 const web = Number(process.env.COUCH_PORT) || 5210, game = web + 1;
@@ -105,14 +106,52 @@ async function restart(how) {
   await wait(2000);
   online = version;
 }
+/**
+ * The process of the accounts, as at the real address: the same file, a socket and a folder of its own. Usually without Google's id, so
+ * nothing about signing in is shown. `POST /accounts?google` switches it on, with a pretended Google that is another site for the browser.
+ */
+const ACCOUNTS = await mkdtemp(join(tmpdir(), 'couch-accounts-')), accountSocket = join(ACCOUNTS, 'accounts.sock'), google = new PretendedGoogle();
+await writeFile(join(ACCOUNTS, 'certs.json'), google.certs);
+const askPage = createServer((req, res) => {
+  if (req.url === '/favicon.ico') { res.writeHead(204).end(); return; }
+  const asked = new URL(req.url, 'http://x').searchParams, to = asked.get('redirect_uri'), state = asked.get('state');
+  if (asked.get('client_id') !== PretendedGoogle.client || asked.get('response_type') !== 'id_token' || asked.get('scope') !== 'openid' || to !== `http://127.0.0.1:${web}/signin.html`) { res.writeHead(400).end('wrong request'); return; }
+  const way = (name, answer) => `<p><a href="${to}#${new URLSearchParams({ ...answer, state })}">${name}</a></p>`, token = (more) => ({ id_token: google.token(google.claims(asked.get('nonce'), Date.now(), more)) });
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(`<!doctype html><title>Pretended Google</title><h1>Pretended Google</h1>${[
+    way('Ada', token({ sub: '1001' })), way('Ben', token({ sub: '1002' })), way('Wrong', token({ aud: 'another site' })), way('Cancel', { error: 'access_denied' }),
+  ].join('')}`);
+});
+await new Promise((done) => { askPage.listen(0, '127.0.0.1', done); });
+let accounts = null;
+async function serveAccounts(on) {
+  const old = accounts, gone = old && new Promise((done) => { old.on('exit', done); });
+  accounts = null;
+  old?.kill('SIGTERM');
+  await gone;
+  const child = run([join(OUT, `server-${version}/server.mjs`)], {
+    ACCOUNTS: join(ACCOUNTS, 'all'), SOCKET: accountSocket, ORIGINS: `http://127.0.0.1:${web}`, GOOGLE_KEYS: join(ACCOUNTS, 'certs.json'), CONTACT: 'Erika Mustermann | Musterstraße 1, 12345 Musterstadt | kontakt@example.org',
+    GOOGLE_PAGE: `http://localhost:${askPage.address().port}/`, GOOGLE_CLIENT: on ? PretendedGoogle.client : '',
+  });
+  child.on('exit', (code) => { if (child === accounts) { console.error(`the server of the accounts has ended (${code})`); process.exit(1); } });
+  accounts = child;
+  while (!await new Promise((done) => { request({ socketPath: accountSocket, path: '/healthz' }, (res) => { res.resume(); done(res.statusCode === 200); }).on('error', () => done(false)).end(); })) await wait(50);
+}
 await build();
 start();
+await serveAccounts(false);
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws:; frame-src 'self' https://*.maxkroner.de; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 const pages = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x'), path = normalize(url.pathname), file = path.endsWith('/') ? `${path}index.html` : path;
   if (req.method === 'POST' && path === '/restart') { await restart(url.searchParams); res.end(); return; }
+  if (req.method === 'POST' && path === '/accounts') { await serveAccounts(url.searchParams.has('google')); res.end(); return; }
+  if (path.startsWith('/account/')) {
+    const to = request({ socketPath: accountSocket, path: req.url, method: req.method, headers: req.headers }, (answer) => { res.writeHead(answer.statusCode, answer.headers); answer.pipe(res); });
+    to.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });
+    req.pipe(to);
+    return;
+  }
   // The engine is tested without the real lobby around it
   if (path === '/lobby') { res.writeHead(200, { 'content-type': TYPES['.html'] }).end(await readFile(join(import.meta.dirname, 'lobby.html'))); return; }
   try {
