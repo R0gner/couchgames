@@ -1,6 +1,6 @@
 /** People and devices (#27): several at one screen with controllers and the keyboard, and their phones next to it. */
-import { expect, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads } from './helpers';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); await looksRight(page, what); };
 const seats = (page: Page) => page.locator('.lb-seat'), choosing = (page: Page) => page.locator('.lb-seat.choosing');
@@ -201,7 +201,7 @@ test('the keyboard helps the host, until somebody plays with it', async ({ brows
   await expect(tv.locator('.lb-box .lb-wishes .figure')).toHaveCount(1);
 
   // Max notices that both are the same person
-  await max.locator('.lb-crew').tap();
+  await max.locator('.lb-ask').tap();
   await max.getByRole('button', { name: 'Über mich' }).tap();
   await fine(max, 'myself');
   await max.getByRole('button', { name: 'Ich habe auch einen Controller' }).tap();
@@ -213,32 +213,31 @@ test('the keyboard helps the host, until somebody plays with it', async ({ brows
 });
 
 for (const [width, height] of [[360, 560], [740, 360]] as const) {
-  test(`the host on the phone frees a seat on ${width} x ${height}`, async ({ browser }) => {
+  test(`the host on the phone takes somebody out of the round on ${width} x ${height}`, async ({ browser }) => {
     const { page: tv, press, plug, code } = await newTvWithPads(browser, 1), max = await join(browser, code, 'Max', width, height);
     await press('choose');
     await press('choose');
     await expect(seats(tv)).toHaveCount(2);
-    const free = async (what: string) => {
-      await max.locator('.lb-crew').tap();
-      await max.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
-      await max.locator('.lb-people button').tap();
-      await fine(max, `${what}-${width}`);
-    };
-    await free('sure');
-    await expect(max.getByRole('button', { name: /^Ja, / })).toBeVisible();
-    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
+    const other = async (what: string) => { await max.locator('.lb-there').tap(); await max.locator('.lb-card').nth(1).tap(); await fine(max, `${what}-${width}`); };
+    const remove = async () => { await max.getByRole('button', { name: 'Entfernen' }).tap(); await max.getByRole('button', { name: 'Ja, entfernen' }).tap(); };
+    await other('person');
+    await expect(max.getByRole('button', { name: / soll aussuchen$/ })).toBeVisible();
+    // A wrong tap costs nothing
+    await max.getByRole('button', { name: 'Entfernen' }).tap();
+    await fine(max, `remove-${width}`);
+    await max.getByRole('button', { name: 'Nein' }).tap();
+    await expect(seats(tv)).toHaveCount(2);
+    await remove();
+    await max.getByRole('button', { name: 'Zurück zum Regal' }).tap();
     await expect(seats(tv)).toHaveCount(1);
     await press('choose');
     await press('choose');
     await expect(seats(tv)).toHaveCount(2);
     await plug(0, false);
     await max.waitForTimeout(6500);
-    await max.locator('.lb-crew').tap();
-    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
-    await max.locator('.lb-people button').tap();
+    await other('away');
     await expect(max.getByRole('heading', { name: /ist gerade weg$/ })).toBeVisible();
-    await fine(max, `away-${width}`);
-    await max.getByRole('button', { name: 'Platz frei machen' }).tap();
+    await remove();
     await expect(seats(tv)).toHaveCount(1);
   });
 }
@@ -284,18 +283,139 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   await expect(max.getByRole('heading', { name: /fehlt noch/ })).toHaveCount(0);
   // Handing over to the person on the far laptop brings the start button there, and takes it off the TV
   await tv.locator('.lb-seat', { hasText: 'Cem' }).click();
-  await tv.getByRole('button', { name: 'Ja, Cem' }).click();
+  await tv.getByRole('button', { name: 'Cem soll aussuchen' }).click();
   await expect(far.locator('.lb-go')).toBeVisible();
   await expect(tv.locator('.lb-go')).toHaveCount(0);
   // Back to Max from Cem's phone, and start
-  await phone.locator('.lb-crew').tap();
-  await phone.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
+  await phone.locator('.lb-there').tap();
   await phone.locator('[data-person=p1]').tap();
-  await phone.getByRole('button', { name: 'Ja, Max' }).tap();
+  await phone.getByRole('button', { name: 'Max soll aussuchen' }).tap();
   await expect(far.locator('.lb-go')).toHaveCount(0);
-  await choose(max, 'Schätz mal');
+  await choose(max, 'Schlaumeier');
   for (const page of [tv, max, far, phone]) await expect(page.locator('iframe.visit')).toBeVisible();
   // Both screens show the picture for people looking at them, so both keep the code
   await expect(tv.locator('.late')).toBeVisible();
   await expect(far.locator('.late')).toBeVisible();
+});
+
+test.describe('an evening with five controllers', () => {
+  // With a game for controllers that can be begun here
+  const publish = async (request: APIRequestContext, version: string) => expect((await request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
+  test.beforeAll(async ({ request }) => { await publish(request, 'e2e-others'); });
+  test.afterAll(async ({ request }) => { await publish(request, 'e2e'); });
+
+  test('one sits out, four play, everybody is back with their phones, and one with a phone is taken out', async ({ browser }) => {
+    const { page: tv, press, plug, code } = await newTvWithPads(browser, 6), pads = [0, 1, 2, 3, 4], people = async (n: number) => { await expect(tv.locator('.visit')).toHaveCount(1); await expect(inside(tv).locator('.people img')).toHaveCount(n); };
+    await plug(5, false);
+    for (const pad of pads) { await press('choose', pad); await expect(seats(tv)).toHaveCount(pad + 1); await press('choose', pad); }
+    await expect(choosing(tv)).toHaveCount(0);
+    const names = await tv.locator('.lb-name > span').allTextContents(), resting = tv.locator('.lb-seat.resting');
+
+    // To the view with everybody: up from the button that starts it, and left of the settings
+    await until(async () => (await tv.locator('.lb-panel .on').count()) > 0, () => press('right'));
+    await until(async () => (await tv.locator('.lb-more.on:not(.lb-all)').count()) > 0, () => press('up'));
+    await press('left');
+    await expect(tv.locator('.lb-all.on')).toHaveCount(1);
+    await fine(tv, 'evening-way');
+    await press('choose');
+    await expect(tv.locator('.lb-card')).toHaveCount(5);
+    await press('right'); await press('right');
+    await expect(tv.locator('.lb-card.on')).toContainText(names[2]!);
+    await fine(tv, 'evening-everybody');
+    await press('choose');
+    await until(has(tv, '.lb-list .lb-go', 'macht Pause'), () => press('down'));
+    await fine(tv, 'evening-person');
+    await press('choose');
+    // The same view again, so that it can be seen what has happened
+    await expect(tv.locator('.lb-card.resting.on')).toContainText('macht Pause');
+    await fine(tv, 'evening-one-out');
+    await press('back');
+    await expect(resting).toHaveCount(1);
+    await expect(resting).toContainText('Pause');
+    await fine(tv, 'evening-sofa');
+
+    // Four are in the game, and the fifth one can press what they like
+    await tv.locator('.lb-box[data-game=mygame]').click();
+    await press('choose');
+    await inGame(tv);
+    await people(4);
+    for (const what of ['choose', 'other', 'wish'] as const) await press(what, 2);
+    await expect(tv.locator('.asking')).toHaveCount(0);
+    await plug(2, false); await tv.waitForTimeout(600); await plug(2, true); await tv.waitForTimeout(600);
+    await people(4);
+    await tv.reload();
+    await inGame(tv);
+    await people(4);
+    const lobby = async () => { await press('back'); await expect(tv.getByRole('heading', { name: 'Für alle aufhören?' })).toBeVisible(); await press('down'); await press('choose'); await expect(tv.locator('iframe')).toHaveCount(0); };
+    await lobby();
+    await expect(tv.locator('.lb-name > span')).toHaveText(names);
+
+    // Sat upon: it only asks, and keeps nobody from going on
+    await expect(resting).toHaveCount(1);
+    await press('choose', 2);
+    await expect(tv.getByRole('heading', { name: 'macht gerade Pause' })).toBeVisible();
+    await fine(tv, 'evening-back');
+    await press('right');
+    await expect(tv.getByRole('dialog')).toHaveCount(0);
+    await expect(resting).toHaveCount(1);
+    await press('choose', 2);
+    await press('choose', 2);
+    await expect(resting).toHaveCount(0);
+
+    // Everybody adds their phone, and they stay five
+    const phones: Page[] = [];
+    for (const i of pads) {
+      const p = listen(await (await phoneContext(browser)).newPage());
+      await p.goto(`/#${code}`);
+      await p.locator(`[data-person=p${i + 1}]`).tap();
+      await p.locator('#name').fill(`Person ${i + 1}`);
+      await p.getByRole('button', { name: 'Mitspielen' }).tap();
+      await expect(p.locator('.lb-choose, .lb-back')).toBeVisible();
+      phones.push(p);
+    }
+    await expect(seats(tv)).toHaveCount(5);
+    const [host, , third, fourth] = phones as [Page, Page, Page, Page];
+
+    await host.getByRole('button', { name: 'Ein anderes Spiel' }).tap();
+    // One of them sits out with the phone, and the phone of the host shows it
+    await third.getByRole('button', { name: 'Über mich' }).tap();
+    await fine(third, 'evening-about-me');
+    await third.getByRole('button', { name: 'Pause machen' }).tap();
+    await expect(third.getByRole('heading', { name: 'Du machst Pause' })).toBeVisible();
+    await fine(third, 'evening-phone-out');
+    await third.reload();
+    await expect(third.getByRole('heading', { name: 'Du machst Pause' })).toBeVisible();
+    await host.locator('.lb-there').tap();
+    await expect(host.locator('.lb-card.resting')).toHaveCount(1);
+    await fine(host, 'evening-host');
+    await host.getByRole('button', { name: 'Zurück zum Regal' }).tap();
+    await choose(host, 'Münzen');
+    await inGame(tv);
+    await people(4);
+    // Into the game that is running, with one tap
+    await fine(third, 'evening-phone-while-they-play');
+    await third.getByRole('button', { name: 'Wieder mitspielen' }).tap();
+    await people(5);
+    await lobby();
+    await expect(seats(tv)).toHaveCount(5);
+    await expect(resting).toHaveCount(0);
+
+    // Taken out although the phone is there: it says so, and one tap brings them back
+    await host.locator('.lb-there').tap();
+    await host.locator('.lb-card').nth(3).tap();
+    await host.getByRole('button', { name: 'Entfernen' }).tap();
+    await host.getByRole('button', { name: 'Ja, entfernen' }).tap();
+    await expect(seats(tv)).toHaveCount(4);
+    await expect(fourth.getByRole('heading', { name: /nicht mehr dabei/ })).toBeVisible();
+    await fine(fourth, 'evening-removed');
+    await fourth.getByRole('button', { name: 'Wieder mitspielen' }).tap();
+    await expect(fourth.locator('.lb-choose')).toBeVisible();
+    await expect(seats(tv)).toHaveCount(5);
+    // The controller they had belongs to nobody, and a sixth one is somebody new as well
+    await press('choose', 3);
+    await expect(seats(tv)).toHaveCount(6);
+    await plug(5, true);
+    await press('choose', 5);
+    await expect(seats(tv)).toHaveCount(7);
+  });
 });

@@ -1,4 +1,4 @@
-import type { AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, DrawQuestion, NumberQuestion, OrderQuestion, PlaceQuestion, SecondsQuestion, SoundQuestion, WhoQuestion, WordQuestion, YearQuestion, ZoomQuestion } from '../types';
+import type { AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, DrawQuestion, NumberQuestion, OrderQuestion, PlaceQuestion, SecondsQuestion, SoundQuestion, WhoQuestion, WordQuestion, YearQuestion } from '../types';
 
 /** One of every kind, for tests. Never shown to players. */
 const picture = { file: 'example.webp', author: 'Niemand', license: 'CC0', origin: 'https://example.org/' };
@@ -52,7 +52,6 @@ export const close: CloseQuestion = {
   kind: 'close', id: 'example-close', text: 'Was ist das?', picture: { ...picture, file: 'example' }, crops: [[0.4, 0.3, 0.15], [0.3, 0.2, 0.4]], options: ['Erdbeere', 'Teppich', 'Waffel', 'Schwamm'], answer: 'Erdbeere',
   fact: 'Außen sitzen rund 200 kleine Nüsse.', source: 'https://example.org/',
 };
-export const zoom: ZoomQuestion = { ...close, kind: 'zoom', id: 'example-zoom', about: 'closeup-example' };
 export const who: WhoQuestion = {
   kind: 'who', id: 'example-who', text: 'Wer ist das?', answer: 'Erika Mustermann', also: ['Mustermann'], picture, fact: 'Sie steht auf vielen Ausweisen.', source: 'https://example.org/',
 };

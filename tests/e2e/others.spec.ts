@@ -133,8 +133,6 @@ test('on phones: it stands on the shelf with its icon, and its link leads back i
   await tv.goto('/#play=nothing');
   await tv.getByRole('button', { name: 'Neue Runde' }).click();
   const max = await join(browser, (await tv.locator('.lb-code').textContent())!, 'Max'), icon = max.locator('[data-game=mygame] img');
-  // Nobody has a controller, so it is the last of all
-  await max.locator('.lb-pages button').tap();
   await expect.poll(() => icon.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
   await looksRight(max);
   await shot(max, 'others-phone');

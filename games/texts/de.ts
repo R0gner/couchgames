@@ -1,5 +1,5 @@
 export const gameTexts = {
-  guess: { name: 'Schätz mal', about: 'Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt.' },
+  guess: { name: 'Schlaumeier', about: 'Fragen, die keiner genau weiß. Wer am besten schätzt, gewinnt.' },
   bluff: { name: 'Wer flunkert?', about: 'Alle erfinden etwas Falsches. Wer findet die Wahrheit?' },
   painter: { name: 'Meisterwerk', about: 'Alle malen dasselbe, dann gibt es Noten. Ab drei Personen.' },
 };
@@ -20,6 +20,16 @@ export const bluffLength = {
     { value: 5, name: 'Kurz: 5 Runden', short: '5 Runden' },
     { value: 8, name: 'Mittel: 8 Runden', short: '8 Runden', usual: true },
     { value: 12, name: 'Lang: 12 Runden', short: '12 Runden' },
+  ],
+};
+
+/** The presenter only speaks German (#93), so the other languages do not offer one, and music is usual there */
+export const bluffShow = {
+  title: 'Musik und Moderator?',
+  options: [
+    { value: 'presenter', name: 'Mit Moderator', usual: true },
+    { value: 'music', name: 'Nur Musik' },
+    { value: 'off', name: 'Ohne', short: 'Ohne Musik' },
   ],
 };
 
@@ -54,15 +64,11 @@ export const guessKinds = {
   title: 'Was soll drankommen?',
   several: (on: number, of: number) => (on === of ? 'Alle Arten' : on === 1 ? 'Nur eine Art' : `${on} von ${of} Arten`),
   options: [
-    { value: 'number', name: 'Zahlen' },
-    { value: 'year', name: 'Jahre' },
-    { value: 'place', name: 'Orte' },
-    { value: 'order', name: 'Sortieren' },
-    { value: 'country', name: 'Länder und Flaggen' },
-    { value: 'age', name: 'Wie alt?' },
-    { value: 'sound', name: 'Geräusche und Musik' },
-    { value: 'word', name: 'Sprüche' },
-    { value: 'draw', name: 'Zeichnen' },
-    { value: 'amount', name: 'Zählen und Stoppen' },
+    { value: 'numbers', name: 'Zahlen und Jahre' },
+    { value: 'places', name: 'Orte und Länder' },
+    { value: 'sounds', name: 'Alles zum Hören' },
+    { value: 'people', name: 'Wer oder was ist das?' },
+    { value: 'words', name: 'Sprüche und Filme' },
+    { value: 'extras', name: 'Zeichnen und Zählen' },
   ],
 };

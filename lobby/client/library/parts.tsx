@@ -4,7 +4,7 @@ import type { Input } from '../../../sdk/contract';
 import { pick } from '../../../sdk/contract';
 import { Figure } from '../../../frame/client/figures';
 import { language } from '../../../frame/texts/language';
-import type { LibraryGame, Member, State } from './data';
+import type { Held, LibraryGame, Member, State } from './data';
 import { modeFor, type Fit, type Reason } from '../../fits';
 import { Sign, type SignId } from './signs';
 import { reasonText, text } from './texts/index';
@@ -19,6 +19,9 @@ export const Picture = ({ game }: { game: LibraryGame }) => (
   </span>
 );
 export const Person = ({ of, mood }: { of: Member; mood?: 'wait' | 'happy' }) => <Figure look={of.figure} color={of.color} mood={of.here ? mood ?? 'happy' : 'sleep'} />;
+
+/** The kinds of things they play with */
+export const withWhat = (p: Member): Held['with'][] => Array.from(new Set(p.inputs.map((h) => h.with)));
 
 /** The names of these people, in the order in which they sit */
 export const people = (state: State, ids: readonly string[]): Member[] => state.company.people.filter((p) => ids.includes(p.id));
@@ -71,7 +74,7 @@ export function tagOf(state: State, fit: Fit): string | undefined {
 export const codeHelps = (fit: Fit): boolean => fit.reasons.length > 0 && !fit.reasons.some((r) => r.why === 'apart' || r.why === 'many');
 export const needsScreen = (fit: Fit): boolean => fit.reasons.some((r) => r.why === 'screen');
 
-/** By game: everybody who would like to play it, without whoever chooses */
-export const wishesFor = (state: State, game: string): Member[] => state.company.people.filter((p) => p.id !== state.company.host && state.wishes[p.id] === game);
+/** By game: everybody who would like to play it, without whoever chooses or sits out */
+export const wishesFor = (state: State, game: string): Member[] => state.company.people.filter((p) => p.id !== state.company.host && !p.rests && state.wishes[p.id] === game);
 export const hostOf = (state: State): Member | undefined => state.company.people.find((p) => p.id === state.company.host);
 export const Wishes = ({ of }: { of: Member[] }) => (of.length ? <span class="lb-wishes">{of.map((p) => <Person key={p.id} of={p} />)}</span> : null);

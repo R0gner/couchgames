@@ -22,7 +22,7 @@ lobby/            the lobby as a library of games
 games/
   index.ts        list for the server: rules only
   views.ts        list for the browser: loads the views of a game when it is played
-  guess/          "Schätz mal"
+  guess/          "Schlaumeier"
     rules.ts      state, moves, points. No DOM.
     screen.tsx    the TV
     phone.tsx     the phone
@@ -83,11 +83,11 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## Publishing
 
-`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
+`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs". The build also fetches the speech and music that may not be public (`docs/bluff.md`); if that fails it goes on without them.
 
 ## Before the start
 
-A game says in `choices` in `games/views.ts` what the host decides. The frame shows one screen with a large "Los geht's" on the phone of the host (`frame/client/ready.tsx`), from which each of them can be changed, and sends one object with an entry for every `key` as `option` to `start()`. A choice with `several` is a list of things that can be switched on and off, at least one stays on. The phone remembers all of it for the next game, and what there was to choose from: something new is on, unless only a few were (`frame/client/chosen.ts`). "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.
+A game says in `choices` in `games/views.ts` what the host decides. The frame shows one screen with a large "Los geht's" on the phone of the host (`frame/client/ready.tsx`), from which each of them can be changed, and sends one object with an entry for every `key` as `option` to `start()`. A choice with `several` is a list of things that can be switched on and off, at least one stays on. Each of them can have a picture, and `before` says what it was called earlier, so that what somebody has switched off stays off. The phone remembers for the next game what somebody has changed, and only that (`frame/client/chosen.ts`): whatever was never changed follows the usual choice, also when that becomes another one later. For it the phone keeps next to a value what was usual then; `formerly` says it for phones from before that. For a list it keeps what there was to choose from: something new is on, unless only a few were. "Again" uses the same. Games with a time limit show it with `TimeLeft` from `frame/client/time.tsx`, on the TV and on the phone; the seconds come from their rules.
 
 ## A game
 

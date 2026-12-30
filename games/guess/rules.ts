@@ -1,4 +1,4 @@
-/** "Schätz mal": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
+/** "Schlaumeier": 10 to 20 questions, everybody guesses on the phone, the closer the more points. */
 import { type Context, type Game, type PlayerId } from '../../frame/game';
 import { amountMaker } from './amounts/make';
 import { LIMITS, TIME } from './shared';
@@ -27,10 +27,6 @@ export interface State {
   /** How often somebody wanted to hear the sound once more, and when it began the last time */
   again: number;
   heardAt: number;
-  /** Where being early counts: after so many milliseconds they have sent what they have guessed now */
-  sentAt: Record<PlayerId, number>;
-  /** How long the question was open, in milliseconds */
-  took: number;
   /** Seconds for every question, 0 is as long as everybody needs */
   limit: number;
   /** Milliseconds of them that are left. Stands still while the game does, because all phones are gone. */
@@ -97,8 +93,6 @@ export interface PhoneView {
   change: boolean;
   /** The sound can be played again, for everybody. false: not yet, because it is still to be heard. null: there is none. */
   hear: boolean | null;
-  /** Where being early counts: what the answer that was sent brings if it is right */
-  worth: number | null;
   /** Host only: may go on without those who are missing */
   skip: boolean;
   /** Host only: may go on earlier */
@@ -132,8 +126,6 @@ function ask(s: State, at: number, ctx: Context): void {
   s.readyAt = 0;
   s.again = 0;
   s.heardAt = ctx.now;
-  s.sentAt = {};
-  s.took = 0;
   ctx.use(current(s).id);
 }
 
@@ -143,14 +135,9 @@ function show(s: State, ctx: Context): void {
   s.editing = [];
   s.phase = 'show';
   s.step = 0;
-  s.took = ctx.now - s.since;
   s.since = ctx.now;
   const q = current(s), kind = kindOf(q);
-  const raw = Object.fromEntries(Object.keys(s.guesses).map((id) => [id, kind.points(q, s.guesses[id]!, today(ctx)) * (kind.share?.(s.sentAt[id] ?? s.took) ?? 1)]));
-  if (kind.first) {
-    const right = Object.keys(raw).filter((id) => raw[id]! > 0), earliest = Math.min(...right.map((id) => s.sentAt[id] ?? s.took));
-    for (const id of right) if ((s.sentAt[id] ?? s.took) === earliest) raw[id]! += kind.first;
-  }
+  const raw = Object.fromEntries(Object.keys(s.guesses).map((id) => [id, kind.points(q, s.guesses[id]!, today(ctx))]));
   s.points = award(raw);
 }
 
@@ -213,7 +200,7 @@ const creditOf = (q: Question) => {
 function questionView(s: State, ctx: Context, forTv: boolean): QuestionView | null {
   if (s.phase === 'intro' || s.phase === 'end') return null;
   const q = current(s), kind = kindOf(q), showing = s.phase === 'show';
-  const moment: Moment = { visible: !showing && visible(s, ctx), ms: showing ? s.took : ctx.now - s.since, over: showing && (forTv || s.step === 2) };
+  const moment: Moment = { visible: !showing && visible(s, ctx), over: showing && (forTv || s.step === 2) };
   const view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '', ...kind.both?.(q, moment) };
   if (kind.seconds) view.visible = moment.visible;
   if (!forTv) return Object.assign(view, kind.phone?.(q, moment));
@@ -224,12 +211,15 @@ function questionView(s: State, ctx: Context, forTv: boolean): QuestionView | nu
 /** Kinds that are made up by chance */
 export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random, ctx.language), seconds: secondsMaker(ctx.random, ctx.language), draw: drawMaker(ctx.random, ctx.language) });
 
-/** What is one kind for the host */
-const CHOSEN_AS: Partial<Record<Sort, string>> = { photo: 'place', town: 'place', riddle: 'place', then: 'year', clues: 'year', music: 'sound', anthem: 'country', speech: 'country', who: 'age', zoom: 'close', seconds: 'amount' };
-/** What the host has switched on. Empty, which means all, if it makes no sense. */
+/** The six groups the host can switch on and off. Everything there is to hear is one, for whoever has no sound. */
+const CHOSEN_AS: Readonly<Record<Sort, string>> = {
+  number: 'numbers', year: 'numbers', then: 'numbers', clues: 'numbers', order: 'numbers', photo: 'places', town: 'places', riddle: 'places', country: 'places',
+  sound: 'sounds', music: 'sounds', speech: 'sounds', anthem: 'sounds', age: 'people', who: 'people', close: 'people', word: 'words', draw: 'extras', amount: 'extras', seconds: 'extras',
+};
+/** What the host has switched on, groups or single kinds. Empty, which means all, if it makes no sense. */
 const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
   const on = Array.isArray(kinds) ? kinds : [];
-  return new Set((Object.keys(PLAN) as Sort[]).filter((sort) => on.includes(CHOSEN_AS[sort] ?? sort)));
+  return new Set((Object.keys(PLAN) as Sort[]).filter((sort) => on.includes(CHOSEN_AS[sort]) || on.includes(sort)));
 };
 
 const ranks = (s: State, id: PlayerId, ctx: Context) => 1 + ctx.players.filter((p) => (s.total[p.id] ?? 0) > (s.total[id] ?? 0)).length;
@@ -252,7 +242,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
     const count = LENGTHS.find((l) => l === wanted.length) ?? USUAL, limit = LIMITS.find((l) => l === wanted.limit) ?? 0;
     return {
       phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx), undefined, sortsOf(wanted.kinds)), at: 0,
-      limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, heardAt: 0, sentAt: {}, took: 0, points: {}, total: {},
+      limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, heardAt: 0, points: {}, total: {},
     };
   },
 
@@ -264,8 +254,6 @@ export const guess: Game<State, ScreenView, PhoneView> = {
         if (s.phase !== 'ask' || (kindOf(current(s)).final && player in s.guesses)) return;
         const value = kindOf(current(s)).check(m.value, today(ctx), current(s));
         if (value === null) return;
-        // Whoever looks at it again and stays with what it was does not lose anything
-        if (kindOf(current(s)).share && s.guesses[player] !== value) s.sentAt[player] = ctx.now - s.since;
         s.guesses[player] = value;
         delete s.drafts[player];
         s.editing = s.editing.filter((id) => id !== player);
@@ -348,7 +336,6 @@ export const guess: Game<State, ScreenView, PhoneView> = {
       mine, draft: s.drafts[player] ?? null, limit: s.limit > 0, left: leftOf(s, ctx), editing: s.editing.includes(player),
       waiting: s.phase === 'ask' ? awaited(s, ctx).map((p) => p.id) : [],
       change: s.phase === 'ask' && mine !== null && !kind.final, hear: mayHear(s, ctx),
-      worth: s.phase === 'ask' && player in s.sentAt ? Math.round(100 * kind.share!(s.sentAt[player]!)) : null,
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),
       result: answered && mine !== null ? { points: s.points[player] ?? 0, off: kind.off?.(q, mine), answer: kind.answer(q) } : null,
       total: s.total[player] ?? 0, rank: ranks(s, player, ctx),

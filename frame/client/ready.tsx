@@ -29,9 +29,9 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
     <div class="phone several">
       <h1>{last ? text.oneStays : choice.title}</h1>
       <div class="several-all">
-        {choice.options.map((o) => <button type="button" key={o.value} class={on.includes(o.value) ? 'on' : ''} aria-pressed={on.includes(o.value)} onClick={() => tap(o.value)}><Tick on={on.includes(o.value)} /><span>{o.name}</span></button>)}
-        <Button onClick={() => onDone(on)}>{text.done}</Button>
+        {choice.options.map((o) => <button type="button" key={o.value} class={on.includes(o.value) ? 'on' : ''} aria-pressed={on.includes(o.value)} onClick={() => tap(o.value)}><Tick on={on.includes(o.value)} />{o.picture && <img src={o.picture} alt="" />}<span>{o.name}</span></button>)}
       </div>
+      <Button onClick={() => onDone(on)}>{text.done}</Button>
     </div>
   );
 }
@@ -39,17 +39,17 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
 export function Ready({ game, note, back = text.back, few = false, onStart, onBack }: { game: GameEntry; /** One sentence below the name */ note?: string | false; back?: string; /** Too few people to begin */ few?: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;
   const [picked, setPicked] = useState<Picked>(() => {
-    const kept = load<Kept>(key) ?? {} as Kept;
+    const kept = load<Kept>(key) ?? {};
     return Object.fromEntries(choices.map((c) => [c.key, chosen(c, kept)]));
   });
   const [changing, setChanging] = useState('');
+  const choice = choices.find((c) => c.key === changing);
   const pick = (value: Value | Value[]) => {
     const next = { ...picked, [changing]: value };
     setPicked(next);
-    save(key, keep(choices, next));
+    save(key, keep(choice!, value, load<Kept>(key) ?? {}));
     setChanging('');
   };
-  const choice = choices.find((c) => c.key === changing);
   if (choice?.several) return <Several choice={choice} value={picked[changing] as Value[]} onDone={pick} />;
   if (choice) {
     return (

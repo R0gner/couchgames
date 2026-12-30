@@ -1,5 +1,5 @@
 """
-Our own recordings for "Schätz mal": plays melodies that belong to nobody any more, from the notes written down here.
+Our own recordings for "Schlaumeier": plays melodies that belong to nobody any more, from the notes written down here.
 
     python3 tools/melodies.py              all of them into games/guess/sounds/tune-<name>.mp3
     python3 tools/melodies.py danube       only this one

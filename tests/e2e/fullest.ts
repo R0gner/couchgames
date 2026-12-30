@@ -1,6 +1,7 @@
 /** What the games can show at the most: the longest texts, the widest numbers, answers of eight people */
 import { first } from '../../games/bluff/questions/first';
 import { second } from '../../games/bluff/questions/second';
+import { third } from '../../games/bluff/questions/third';
 import { drawnFor } from '../../games/guess/amounts/scenes';
 import { shapeList } from '../../games/guess/draw/shapes';
 import { close } from '../../games/guess/questions/examples';
@@ -8,7 +9,7 @@ import { hash } from '../../games/guess/shared';
 import { words as EN_THINGS } from '../../games/painter/questions/en/things';
 import { THINGS } from '../../games/painter/questions/things';
 
-// ---- "Schätz mal"
+// ---- "Schlaumeier"
 export interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; ends?: [string, string]; drawn?: object; shape?: string; crops?: object; wider?: string[]; at?: number; colors?: string[] }
 /** The longest there may be (questions/limits.test.ts), and what the eight have answered */
 export interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string; shown?: string[] }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }
@@ -36,7 +37,6 @@ export const cases = (english: boolean): Case[] => {
     { name: 'music', q: { kind: 'year', text: ask(90), sound: hash('gefluegel.mp3') }, values: [1911, 1912, 1912, 1913, 1914, 1910, 1700, 1990], answer: { value: 1912, fact }, off: true },
     { name: 'clues', q: { kind: 'year', text: ask(140) }, values: [1911, 1912, 1912, 1913, 1914, 1910, 1700, 1990], answer: { value: 1912, fact }, off: true },
     { name: 'close', q: { kind: 'close', text: ask(40), ...near, options: things }, values: one, answer: { value: 0, fact } },
-    { name: 'zoom', q: { kind: 'zoom', text: ask(40), ...near, at: 9, options: things }, values: one, answer: { value: 0, fact } },
     { name: 'who', q: { kind: 'who', text: ask(40), picture: hash('age-elvis.webp') }, values: Array.from({ length: 8 }, (_, i) => (i % 2 ? long(80, '.', english ? EN : DE) : 'Elvis Presley')), answer: { value: 'Papst Johannes Paul der Zweite', fact } },
     { name: 'who-4', q: { kind: 'who', text: ask(40), picture: hash('age-elvis.webp'), options: ['Wolfgang Amadeus Mozartin', 'Elisabeth von Österreich', 'Fritz Walter', 'Maria Theresia'] }, values: one, answer: { value: 0, fact } },
     { name: 'order', q: { kind: 'order', text: `${english ? 'Sort' : 'Sortiere'} ${ask(60).slice(0, -1)}`, options: ['Washington-Monument'.padEnd(24, 'i'), 'Kölner Dom', 'Freiheitsstatue mit Fuß', 'Eiffelturm'], ends: english ? ['the highest of all', 'the lowest one of all'] : ['am allerhöchsten', 'am allerniedrigsten'] }, values: ['0123', '2103', '2103', '2130', '0321', '3210', '2013', '1230'], answer: { value: '2103', shown: ['330 Meter mit Antenne'.slice(0, 16), '169,05 Meter', '157,4 Meter', '93 Meter'], fact } },
@@ -51,7 +51,8 @@ export const gone = (q: Q): object => ({ ...q, drawn: undefined, shape: undefine
 export const credit = (q: Q): object | null => ((q.picture && q.kind !== 'country') || q.sound ? { author: 'Work With Sounds / Museum of Municipal Engineering', license: 'CC BY-SA 3.0 nl' } : null);
 
 // ---- "Wer flunkert?"
-const QUESTIONS = [...first, ...second], most = (all: readonly string[]): string => all.slice().sort((a, b) => b.length - a.length || (a < b ? -1 : 1))[0]!;
+/** Every list there is: the tests swap the words of whichever question was drawn */
+const QUESTIONS = [...first, ...second, ...third], most = (all: readonly string[]): string => all.slice().sort((a, b) => b.length - a.length || (a < b ? -1 : 1))[0]!;
 export const BLUFF = { questions: QUESTIONS, text: most(QUESTIONS.map((q) => q.text)), truth: most(QUESTIONS.map((q) => q.truth)), fact: most(QUESTIONS.map((q) => q.fact)) };
 /** Eight of 40 letters that nobody takes for the same one. Some begin with the widest letters. */
 export const TYPED = ['Wwww', 'Mmmm', 'Gggg', 'Oooo', 'Qqqq', 'Dddd', 'Hhhh', 'Bbbb'].map((c) => `${c}Siebenundneunzig zerquetschte Zwetschgen`.slice(0, 40));

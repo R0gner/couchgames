@@ -105,7 +105,12 @@ export const text: typeof german = {
   again: 'Start over',
   here: 'Go on playing here',
   reload: 'Reload the page',
+  rest: 'Take a break',
+  comeBack: 'Join in again',
+  comeBackNext: 'Join in again for the next game',
+  youRest: 'You are taking a break',
   errors: {
+    removed: 'You are not in this round any more. You are welcome back.',
     notFound: 'There is no game with this code. Take another look at the TV.',
     gone: 'This game has ended. You can start a new one on the TV.',
     goneTv: 'This game has ended.',

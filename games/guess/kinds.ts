@@ -8,13 +8,12 @@ import * as drawing from './draw/make';
 import * as seconds from './seconds/make';
 import { secondsOff } from './seconds/rules';
 import { checkOrder, mixed, orderPoints, rightOrder } from './order/rules';
-import { FIRST, shareAt, widerAt } from './close/zoom';
 import { checkWord, namePoints, wordPoints } from './words/match';
 import { agePoints, numberPoints, placePoints, ratioPoints, yearPoints } from './points';
 import { hash } from './shared';
 import type {
   AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, Crop, DrawQuestion, FlagColor, NumberQuestion, OrderQuestion, PlaceQuestion, Question, Recording, SecondsQuestion,
-  SoundQuestion, WhoQuestion, WordQuestion, YearQuestion, ZoomQuestion,
+  SoundQuestion, WhoQuestion, WordQuestion, YearQuestion,
 } from './types';
 
 export interface LatLon { lat: number; lon: number }
@@ -25,8 +24,6 @@ export type Guess = number | LatLon | string | Drawing;
 export interface Moment {
   /** What is only there for some seconds is there */
   visible: boolean;
-  /** Milliseconds since the question appeared, or how long it was open */
-  ms: number;
   /** Whoever sees this may see all of the picture: the TV once the guesses are shown, a phone with its points */
   over: boolean;
 }
@@ -41,10 +38,6 @@ export interface Kind<Q extends Question = Question> {
   seconds?(q: Q): number;
   /** Cannot be changed any more once it is sent */
   final?: true;
-  /** What an answer is still worth after so many milliseconds, from 1 down to 0. Only for the kinds where being early counts. */
-  share?(ms: number): number;
-  /** More points for the first one who is right */
-  first?: number;
   /** Before the answer all of the picture is shown, and that takes some time */
   unveils?: true;
   /** More for the view during the question than its text. tv is only sent to the TV, phone only to the phones, both to everybody. Never the answer. */
@@ -62,8 +55,6 @@ export interface QuestionExtra {
   /** For something from very near: the names of the pictures that show more, as far as they may be seen, and where the nearer ones are in the last one */
   wider?: string[];
   crops?: Crop[];
-  /** So many seconds it has been getting wider */
-  at?: number;
   /** What is to see of a country */
   show?: 'flag' | 'outline';
   /** What amounts/ draws, while it is visible: the things without their number */
@@ -178,14 +169,11 @@ const chosen = {
 };
 const tiles = (q: { id: string; options: string[] }): string[] => q.options.slice().sort((a, b) => (hash(q.id + a) < hash(q.id + b) ? -1 : 1));
 const sound: Kind<SoundQuestion> = { ...chosen, both: (q) => ({ options: tiles(q) }), tv: heard };
-const cut = (q: CloseQuestion | ZoomQuestion, n: number): string => hash(`${q.picture.file}-${n}.webp`);
-/** The nearest of the three pictures, and as many of the wider ones as may be seen */
-const near = (q: CloseQuestion | ZoomQuestion, wider: number): QuestionExtra => ({ options: tiles(q), picture: cut(q, 1), crops: q.crops, wider: [cut(q, 2), cut(q, 3)].slice(0, wider) });
-const close: Kind<CloseQuestion> = { ...chosen, unveils: true, both: (q, { over }) => near(q, over ? 2 : 0) };
-const zoom: Kind<ZoomQuestion> = {
-  ...chosen, unveils: true, share: shareAt, first: FIRST,
-  // Whole seconds, so that not every look at it is a new message. The pages reckon on from there.
-  both: (q, { ms, over }) => ({ ...near(q, over ? 2 : widerAt(ms, q.crops)), at: over ? ms / 1000 : Math.floor(ms / 1000) }),
+const cut = (q: CloseQuestion, n: number): string => hash(`${q.picture.file}-${n}.webp`);
+/** The nearest of the three pictures. The wider ones only once it is over: nobody shall find them on their phone. */
+const close: Kind<CloseQuestion> = {
+  ...chosen, unveils: true,
+  both: (q, { over }) => ({ options: tiles(q), picture: cut(q, 1), crops: q.crops, wider: over ? [cut(q, 2), cut(q, 3)] : [] }),
 };
 /** Typed if nearly everybody knows who it is, otherwise chosen */
 const who: Kind<WhoQuestion> = {
@@ -207,5 +195,5 @@ const word: Kind<WordQuestion> = {
 };
 
 /** Kinds that are not there yet must not be switched on in PLAN */
-const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind, draw, age, who, country, sound, word, order, close, zoom };
+const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind, draw, age, who, country, sound, word, order, close };
 export const kindOf = (q: Question): Kind => kinds[q.kind] as Kind;

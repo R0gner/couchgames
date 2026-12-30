@@ -1,5 +1,5 @@
 export const gameTexts = {
-  guess: { name: 'Take a Guess', about: 'Questions nobody knows exactly. The closest guess wins.' },
+  guess: { name: 'Know-It-Alls', about: 'Questions nobody knows exactly. The closest guess wins.' },
   bluff: { name: 'Who’s Fibbing?', about: 'Everybody makes something up. Who can find the truth?' },
   painter: { name: 'Masterpiece', about: 'Everybody paints the same thing, then come the grades. For three or more.' },
 };
@@ -20,6 +20,14 @@ export const bluffLength = {
     { value: 5, name: 'Short: 5 rounds', short: '5 rounds' },
     { value: 8, name: 'Medium: 8 rounds', short: '8 rounds', usual: true },
     { value: 12, name: 'Long: 12 rounds', short: '12 rounds' },
+  ],
+};
+
+export const bluffShow = {
+  title: 'With music?',
+  options: [
+    { value: 'music', name: 'With music', usual: true },
+    { value: 'off', name: 'Without', short: 'No music' },
   ],
 };
 
@@ -54,15 +62,11 @@ export const guessKinds = {
   title: 'What should come up?',
   several: (on: number, of: number) => (on === of ? 'All kinds' : on === 1 ? 'Only one kind' : `${on} of ${of} kinds`),
   options: [
-    { value: 'number', name: 'Numbers' },
-    { value: 'year', name: 'Years' },
-    { value: 'place', name: 'Places' },
-    { value: 'order', name: 'Sorting' },
-    { value: 'country', name: 'Countries and flags' },
-    { value: 'age', name: 'How old?' },
-    { value: 'sound', name: 'Sounds and music' },
-    { value: 'word', name: 'Sayings' },
-    { value: 'draw', name: 'Drawing' },
-    { value: 'amount', name: 'Counting and timing' },
+    { value: 'numbers', name: 'Numbers and years' },
+    { value: 'places', name: 'Places and countries' },
+    { value: 'sounds', name: 'Things to hear' },
+    { value: 'people', name: 'Who or what is this?' },
+    { value: 'words', name: 'Sayings and movies' },
+    { value: 'extras', name: 'Drawing and counting' },
   ],
 };

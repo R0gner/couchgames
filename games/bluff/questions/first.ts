@@ -1,6 +1,5 @@
+import { sourceOf } from '../source';
 import type { BluffQuestion } from '../types';
-
-const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 
 type Row = [id: string, text: string, truth: string, also: string[], lies: [string, string, string], fact: string, page: string];
 
@@ -117,5 +116,5 @@ const rows: Row[] = [
 ];
 
 export const first: BluffQuestion[] = rows.map(([id, text, truth, also, lies, fact, page]) => ({
-  id: `bluff-${id}`, text, truth, also, lies, fact, source: wiki(page),
+  id: `bluff-${id}`, text, truth, also, lies, fact, source: sourceOf(page),
 }));

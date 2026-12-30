@@ -4,6 +4,7 @@ import { checkLie, clean, sameAnswer, tooClose } from './compare';
 import { roundPoints } from './points';
 import { content } from './questions/index';
 import { LIMITS, LONGEST, TIME } from './shared';
+import { CHOOSING, OPENINGS, OPENING_IDS, SHOWS, THEMES, THINKING, nameOf, type Show } from './show';
 import type { BluffQuestion } from './types';
 
 export const LENGTHS = [5, 8, 12] as const;
@@ -59,6 +60,9 @@ export interface State {
   stage: number;
   points: Record<PlayerId, number>;
   total: Record<PlayerId, number>;
+  /** Music and presenter, and which of the openings. Neither is in a state from before there were any. */
+  show?: Show;
+  opening?: number;
 }
 
 export interface OptionView {
@@ -70,6 +74,16 @@ export interface OptionView {
   /** Empty: nobody has invented it, the game has */
   by?: PlayerId[];
   truth?: boolean;
+}
+
+/** What is heard besides the usual sounds, everything by the name of its recording */
+export interface ShowView {
+  /** null: silence */
+  music: string | null;
+  /** What the presenter says once. Only for a moment, so that nobody hears it again who comes later. */
+  say: string | null;
+  /** Needed next */
+  soon: string[];
 }
 
 export interface ScreenView {
@@ -88,6 +102,7 @@ export interface ScreenView {
   left: number | null;
   options: OptionView[];
   fact: string;
+  show: ShowView | null;
   /** Only with the stage "points" */
   points: Record<PlayerId, number>;
   total: Record<PlayerId, number>;
@@ -135,11 +150,43 @@ const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
   return out;
 };
 
-/** What this group has not seen, and then what it has seen the longest ago */
-function pick(ctx: Context, count: number): BluffQuestion[] {
+/** What this group has not seen, and then what it has seen the longest ago. With the presenter first of all what can be read aloud. */
+function pick(ctx: Context, count: number, show: Show): BluffQuestion[] {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const best = shuffled(content.in(ctx.language), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1)).slice(0, count);
+  const silent = (q: BluffQuestion): number => (show === 'presenter' && !q.spoken ? 1 : 0);
+  const best = shuffled(content.in(ctx.language), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1) || silent(a) - silent(b)).slice(0, count);
   return shuffled(best, ctx.random);
+}
+
+/** One that they have not heard, or the longest ago */
+function pickOpening(ctx: Context): number {
+  const heard = Array.from(ctx.seen), order = shuffled(OPENING_IDS, ctx.random).sort((a, b) => heard.indexOf(a) - heard.indexOf(b));
+  ctx.use(order[0]!);
+  return OPENING_IDS.indexOf(order[0]!);
+}
+/** The presenter speaks only German */
+function showOf(ctx: Context, wanted: unknown): Show {
+  const show = SHOWS.find((x) => x === wanted) ?? 'off';
+  return show === 'presenter' && ctx.language !== 'de' ? 'music' : show;
+}
+
+/** What is heard now, and what comes next. No music at the reveal: it has its own sounds, and only the truth is told. */
+function showView(s: State, ctx: Context): ShowView | null {
+  const { show = 'off', opening = 0 } = s;
+  if (show === 'off') return null;
+  const speaks = show === 'presenter', theme = THEMES[opening % THEMES.length]!, thinking = (at: number): string => THINKING[(opening + at) % THINKING.length]!;
+  const asked = (at: number): string[] => { const text = speaks && s.questions[at]?.spoken?.ask; return text ? [nameOf(text)] : []; };
+  // With the truth and never before: its name is only known once it is there
+  const told = speaks && s.phase === 'reveal' && s.stages[s.stage]!.t === 'truth' ? current(s).spoken?.tell : undefined;
+  const choosing = speaks && s.at === 0 ? [nameOf(CHOOSING)] : [], after = s.at + 1;
+  const now = (music: string | null, say: string[], soon: string[]): ShowView => ({ music, say: ctx.now - s.since < TIME.said ? say[0] ?? null : null, soon });
+  switch (s.phase) {
+    case 'intro': return now(theme, speaks ? [nameOf(OPENINGS[opening]!)] : [], [...asked(0), thinking(0)]);
+    case 'write': return now(thinking(s.at), asked(s.at), choosing);
+    case 'choose': return now(thinking(s.at), choosing, []);
+    case 'reveal': return now(null, told ? [nameOf(told)] : [], after < s.questions.length ? [...asked(after), thinking(after)] : [theme]);
+    case 'end': return now(theme, [], []);
+  }
 }
 
 /** Who has not finished what this phase asks for. absent ones count as long as nobody has given up on them. */
@@ -221,6 +268,12 @@ function reveal(s: State, ctx: Context): void {
   enter(s, 'reveal', ctx);
 }
 
+/** So long the presenter needs from the truth on, 0 if he says nothing */
+function telling(s: State): number {
+  const tell = s.show === 'presenter' ? current(s).spoken?.tell : undefined;
+  return tell ? TIME.chord + TIME.breath + TIME.letter * tell.length + TIME.pause : 0;
+}
+
 function long(s: State): number {
   const pairs = s.stages.filter((x) => x.t === 'who').length, squeeze = Math.min(1, TIME.lies / Math.max(1, pairs * (TIME.who + TIME.liar)));
   switch (s.stages[s.stage]!.t) {
@@ -229,7 +282,7 @@ function long(s: State): number {
     case 'rest': return TIME.rest;
     case 'drum': return TIME.drum;
     case 'truth': return TIME.truth;
-    case 'points': return TIME.points;
+    case 'points': return TIME.points + Math.max(0, Math.min(TIME.more, telling(s) - TIME.truth - TIME.points));
   }
 }
 
@@ -300,11 +353,12 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
 
   start(ctx, option) {
     // It comes straight from a browser. A number alone is how many rounds.
-    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown };
+    const wanted = (option && typeof option === 'object' ? option : { length: option }) as { length?: unknown; limit?: unknown; show?: unknown }, show = showOf(ctx, wanted.show);
     return {
-      phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === wanted.length) ?? USUAL), at: 0,
+      phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === wanted.length) ?? USUAL, show), at: 0,
       limit: LIMITS.find((l) => l === wanted.limit) ?? 0, left: 0, ticked: ctx.now, drafts: {},
       lies: {}, close: {}, options: [], choices: {}, editing: [], absent: [], readyAt: 0, stages: [], stage: 0, points: {}, total: {},
+      show, ...(show === 'off' ? {} : { opening: pickOpening(ctx) }),
     };
   },
 
@@ -356,7 +410,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
     s.absent = s.absent.filter((id) => !ctx.players.some((p) => p.id === id && p.here));
     switch (s.phase) {
       case 'intro':
-        if (passed > TIME.intro) write(s, 0, ctx);
+        if (passed > (s.show === 'presenter' ? TIME.spoken : TIME.intro)) write(s, 0, ctx);
         return;
       case 'write':
       case 'choose': {
@@ -394,6 +448,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
       done, waiting, left: leftOf(s), ready: done.length > 0 && !waiting.length,
       options: s.phase === 'choose' || s.phase === 'reveal' ? s.options.map((o, i) => optionView(s, o, i)) : [],
       fact: open ? current(s).fact : '',
+      show: showView(s, ctx),
       points: scored(s) ? s.points : {},
       total: s.total,
     };

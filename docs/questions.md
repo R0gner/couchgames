@@ -1,6 +1,6 @@
 # A cookbook for questions
 
-For whoever writes new questions for "Schätz mal", people and agents. What a question looks like in the code is in `games/guess/types.ts`, how it gets its English words in `docs/translating.md`, what the game makes of it in `docs/guess.md`.
+For whoever writes new questions for "Schlaumeier", people and agents. What a question looks like in the code is in `games/guess/types.ts`, how it gets its English words in `docs/translating.md`, what the game makes of it in `docs/guess.md`.
 
 ## What makes a good one
 
@@ -78,13 +78,13 @@ Whoever has found a good photo, recording or fact asks: what else can one ask wi
 | Kind | What it needs |
 |---|---|
 | `order`: four things in order | The text begins with "Sortiere", in English with "Sort", and says by what: "Sortiere nach dem Gewicht". What it asks for is on top: the heaviest, the fastest, the most. All four known to everybody, neighbours at least a quarter apart, and one that is not where one would expect it. The names stay plain things ("Skifliegen", not "Mensch auf Skiern"): nobody shall have to puzzle over what is meant. At most every tenth one is about time. |
-| `close`, `zoom`: seen from very near | Something from everyday life. The nearest picture is a puzzle but not hopeless, the next one helps, the third shows all of it. The other three answers could look the same from so near. How hard it is has to be measured, not felt: somebody who has not seen the name, the file or the other pictures gets the nearest one and the four answers. Right at once and without a doubt: too easy, cut it nearer. Pure guessing: too hard, show an edge or take other wrong answers. `tools/closeup.py` cuts the three pictures out of a photo. |
+| `close`: seen from very near | Something from everyday life. The nearest picture is a puzzle but not hopeless, the next one helps, the third shows all of it. The other three answers could look the same from so near. How hard it is has to be measured, not felt: somebody who has not seen the name, the file or the other pictures gets the nearest one and the four answers. Right at once and without a doubt: too easy, cut it nearer. Pure guessing: too hard, show an edge or take other wrong answers. `tools/closeup.py` cuts the three pictures out of a photo. |
 | `clues`: a year from three things | One from politics or history, one from everyday life, one from music, film or sport. Each alone is hard, together they are enough. All three in the same calendar year, for sure. |
 | `music` | Known to nearly everybody in the first five seconds. The year it was first played, and only if that is certain. Or four answers: what is it called, who wrote it, where does everybody know it from. Pop songs, title tunes of series and music of computer games are protected, and playing the melody anew does not change that: both the work and the recording have to be free. But a lot that everybody knows from films, series, sport and games is older than they are, like Korobeiniki from Tetris. |
 | `anthem`: which country? | Alone too hard for nearly everybody, so the colours of the flag are shown with it. An anthem that says something about its country by its sound. |
 | `speech`: where do people speak like this? | A language that one has heard on holiday or on television, 15 to 30 seconds of somebody who speaks it from childhood, clear and calm. Never the name of the country, the language or a big city in the recording. |
 | `age`: how old on this photo? | Every age as often as any other: a child, a teenager, twenty, forty, ninety. Best where nobody would have thought so. The date of the photo and the date of birth are both certain. |
-| `who`: who is this? | Typed if nearly everybody of every age knows the person. Otherwise four answers that could all be on this photo: of the same time, the same sex, the same field. An old photo from before they were famous is the best there is. |
+| `who`: who is this? | Typed whenever nearly everybody knows this face, even if it takes a moment to find the name: with four answers beside it that would be given away. Four answers only where nobody can know it from the photo (a child, somebody before they were famous, which one of the Beatles) or where the person is known to some only. They could all be on this photo: of the same time, the same sex, the same field. One and the same person may be typed in German and chosen in English. An old photo from before they were famous is the best there is. |
 | `sound`: what is that? | Four answers that really sound alike. Not a dog between three machines. Better one where the table is split than one where all are right. |
 
 ## Before it is done

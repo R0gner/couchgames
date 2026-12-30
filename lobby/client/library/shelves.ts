@@ -1,4 +1,4 @@
-/** Which game is where: what fits first, then the rest, sorted by what is missing. Then pages of rows, so that nobody has to scroll. */
+/** Which game is where: what fits first, then the rest, sorted by what is missing. Then pages of rows for the TV, so that nobody has to scroll there. */
 import type { Company, LibraryGame, State } from './data';
 import { fit, type Fit, type Reason } from '../../fits';
 
@@ -39,7 +39,7 @@ export type Page = Part[];
 export interface Costs { columns: number; row: number; heading: number; between: number; room: number }
 
 const heightOf = (page: Page, c: Costs): number => page.reduce((n, p) => n + c.heading + p.rows.length * c.row, 0) + Math.max(0, page.length - 1) * c.between;
-const rowsOf = (shelf: Shelf, columns: number): Entry[][] => Array.from({ length: Math.ceil(shelf.entries.length / columns) }, (_, i) => shelf.entries.slice(i * columns, (i + 1) * columns));
+export const rowsOf = (shelf: Shelf, columns: number): Entry[][] => Array.from({ length: Math.ceil(shelf.entries.length / columns) }, (_, i) => shelf.entries.slice(i * columns, (i + 1) * columns));
 
 /** At least one row on every page, however little room there is */
 export function pages(list: readonly Shelf[], costs: Costs): Page[] {
@@ -56,20 +56,6 @@ export function pages(list: readonly Shelf[], costs: Costs): Page[] {
   return out;
 }
 export const fitsOnOne = (list: readonly Shelf[], costs: Costs): boolean => pages(list, costs).length <= 1;
-
-/** All of a page in one row, shelf next to shelf: for a phone that lies on its side */
-export function inOneRow(list: readonly Shelf[], most: number): Page[] {
-  const out: Page[] = [];
-  let left = 0;
-  for (const shelf of list) for (let i = 0; i < shelf.entries.length;) {
-    if (!left) { out.push([]); left = most; }
-    const row = shelf.entries.slice(i, i + left);
-    out[out.length - 1]!.push({ reason: shelf.reason, rows: [row], more: i > 0 });
-    i += row.length;
-    left -= row.length;
-  }
-  return out;
-}
 
 /** Only the ids, for whoever moves through them */
 export const grid = (all: readonly Page[]): string[][][] => all.map((page) => page.flatMap((part) => part.rows.map((row) => row.map((e) => e.id))));

@@ -7,7 +7,7 @@ import type { LobbyView } from '../../frame/protocol';
 import { KNOWN } from './known';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
-export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'order', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
+export const KINDS = ['age', 'amount', 'close', 'country', 'draw', 'number', 'order', 'place', 'seconds', 'sound', 'who', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
 
 /** With SHOTS=<folder> the tests save what every screen looks like, with movements at their end */
 export const shot = async (page: Pick<Page, 'screenshot'>, name: string): Promise<void> => {
@@ -101,9 +101,12 @@ export async function change(host: View, what: string | RegExp, to: string | Reg
   await expect(host.locator('.ready')).toBeVisible();
 }
 
-/** In the menu of "Schätz mal": the host starts a game of this length, usually without a time limit */
+/** "Wer flunkert?" usually has a time limit. For whatever looks at one screen after the other: everybody has as long as they need. */
+export const unhurried = (host: View): Promise<void> => change(host, /60 (Sekunden|seconds)/, /So viel jeder braucht|As long as you need/);
+
+/** In the menu of "Schlaumeier": the host starts a game of this length, usually without a time limit */
 export async function start(host: View, length = 'Kurz', before?: (page: View, what: string) => Promise<void>, limit = ''): Promise<void> {
-  await expect(host.getByRole('heading')).toHaveText('Schätz mal');
+  await expect(host.getByRole('heading')).toHaveText('Schlaumeier');
   if (before) await before(host, 'ready');
   await change(host, 'Fragen', length, () => before?.(host, 'length') ?? Promise.resolve());
   if (limit || before) await change(host, 'Zeit', limit || 'So viel', () => before?.(host, 'limit') ?? Promise.resolve());

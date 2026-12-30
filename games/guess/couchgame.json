@@ -2,8 +2,8 @@
   "contract": 1,
   "id": "guess",
   "name": {
-    "en": "Take a Guess",
-    "de": "Schätz mal"
+    "en": "Know-It-Alls",
+    "de": "Schlaumeier"
   },
   "about": {
     "en": "Questions nobody knows exactly. The closest guess wins.",

@@ -1,4 +1,4 @@
-/** The questions of "Schätz mal". The files of questions/ are German, questions/<language>/ has the words for others. Everything has a source. */
+/** The questions of "Schlaumeier". The files of questions/ are German, questions/<language>/ has the words for others. Everything has a source. */
 import type { Language } from '../../frame/content';
 
 interface Base {
@@ -199,8 +199,6 @@ export interface CloseQuestion extends Base {
   options: string[];
   answer: string;
 }
-/** The same, but the picture slowly gets wider while everybody is guessing. The earlier, the more points. Made from the ones above in questions/zoom.ts. */
-export interface ZoomQuestion extends Omit<CloseQuestion, 'kind'> { kind: 'zoom' }
 
 /**
  * What is to be heard? Four answers, one of them is right. The file is in games/guess/sounds/, MP3.
@@ -215,7 +213,7 @@ export interface SoundQuestion extends Base, Recording {
 
 export type Question =
   | NumberQuestion | PlaceQuestion | YearQuestion | AmountQuestion
-  | CountryQuestion | AgeQuestion | WhoQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion | OrderQuestion | CloseQuestion | ZoomQuestion;
+  | CountryQuestion | AgeQuestion | WhoQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion | OrderQuestion | CloseQuestion;
 /** Those that are written down in questions/ */
 export type WrittenQuestion = Exclude<Question, AmountQuestion | SecondsQuestion | DrawQuestion>;
 
@@ -243,6 +241,5 @@ export interface WordsOf {
   order: [text: string, ends: [string, string], things: [name: string, shown: string][], fact: string];
   /** options: in the same order as the German ones */
   close: [text: string, options: [string, string, string, string], fact: string];
-  zoom: [text: string, options: [string, string, string, string], fact: string];
   word: never;
 }

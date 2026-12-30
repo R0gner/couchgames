@@ -37,18 +37,20 @@ async function scribble(phone: View): Promise<void> {
 }
 
 for (const [width, height] of [[360, 640], [384, 722], [915, 412]] as const) {
-  test(`Schätz mal: full-screen picture, pinch zoom, back gesture and timer at ${width} x ${height}`, async ({ browser }) => {
+  test(`Schlaumeier: full-screen picture, pinch zoom, back gesture and timer at ${width} x ${height}`, async ({ browser }) => {
     const size = `${width}x${height}`;
     const { tv: screen, code } = await newTv(browser);
     const phonePage = await join(browser, code, 'Max', width, height);
-    const [, host] = await enter('Schätz mal', phonePage, screen, phonePage);
+    // The host chooses whole groups of kinds, and this needs the one that has a photo and a keypad
+    await phonePage.routeWebSocket(/\/ws\?rounds/, (socket) => { const server = socket.connectToServer(); socket.onMessage((m) => server.send(String(m).replace('"kinds":["people"]', '"kinds":["age"]'))); });
+    const [, host] = await enter('Schlaumeier', phonePage, screen, phonePage);
 
-    // Choose a timed age question so every round has a photo and a visible clock
+    // A timed age question, so every round has a photo and a visible clock
     await change(host, 'Zeitlimit', '90 Sekunden');
     await host.locator('.ready-choices button', { hasText: 'Arten' }).tap();
     const kinds = host.locator('.several-all button[aria-pressed]');
     for (const kind of await kinds.all()) {
-      if ((await kind.textContent()) !== 'Wie alt?') await kind.tap();
+      if ((await kind.textContent()) !== 'Wer oder was ist das?') await kind.tap();
     }
     await host.getByRole('button', { name: 'Fertig' }).tap();
     await host.getByRole('button', { name: 'Los geht' }).tap();

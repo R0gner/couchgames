@@ -5,7 +5,7 @@ import type { LatLon } from '../kinds';
 import { countryName } from '../map/countries';
 import { CountryInput, MapInput } from '../map/input';
 import { text } from '../texts/index';
-import { Near, Worth } from '../close/picture';
+import { Near } from '../close/picture';
 import type { InputProps } from './kinds';
 import { Corner } from './look';
 import { Photo } from './pictures';
@@ -92,7 +92,7 @@ export function ChoiceInput({ question, start, onSend }: InputProps) {
 export function PictureInput({ question, start, onSend, onLook }: InputProps) {
   return (
     <div class="ask ask-close">
-      <div class="ask-top"><h1>{question.text}</h1>{question.kind === 'zoom' && <Worth question={question} />}</div>
+      <div class="ask-top"><h1>{question.text}</h1></div>
       <button type="button" class="ask-picture" aria-label={text.look} onClick={onLook}>{question.crops ? <Near question={question} /> : <Photo question={question} />}</button>
       <div class="choices">{question.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
     </div>
