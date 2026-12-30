@@ -63,10 +63,17 @@ A recording is called after a hash of the voice and the spoken text (`nameOf` in
 
 ## More questions
 
-Every list that a file in `games/bluff/questions/` exports takes part by itself. One row in `first.ts` is one question: id, sentence with `...` as the gap, truth, other ways to say it, three prepared wrong answers, a sentence for the end, and the page of the German Wikipedia it was read on.
+Every list that a file in `games/bluff/questions/` exports takes part by itself. One row in `first.ts` is one question: id, sentence with `...` as the gap, truth, other ways to say it, three prepared wrong answers, a sentence for the end, and where it was read: the title of a page of the German Wikipedia, or a whole URL for any other page (`source.ts`).
 
 - The truth is so strange that a wrong answer can stand next to it, and it can be explained in one sentence.
-- Nothing about its form gives it away: the article is in the sentence, or all four answers have one.
+- **The gap says at once what belongs into it**: a thing, a person, a reason or a deed, in one to five words. The rest of the sentence holds it, best with something behind the gap that closes the sentence.
+  - Good: "Prinzessin Alexandra von Bayern war fest überzeugt, sie habe ... verschluckt." (a thing one can swallow) and "Ein britischer Major trug 1944 im Kampf immer einen Regenschirm, denn er ..." (a reason).
+  - Bad, an open end: "Ein Chemiker rettete 1940 zwei goldene Nobelpreise vor den deutschen Soldaten. Er ..." and "1937 stand Torwart Sam Bartram im dichten Nebel und wartete auf den Ball. Da kam ...". Half a sentence is missing, and nobody knows how it is meant to go on.
+- **The sentence is strange before anybody knows the truth**, and invites nonsense. Bad: "Ein Physiker schrieb 1975 einen Fachartikel. Als zweiten Autor nannte er ..." and "2021 kam heraus: Ein belgischer Bauer hatte einfach ... verschoben." Then the gap belongs somewhere else in the story: try at least three quite different sentences.
+- Not so narrow that everybody writes the same kind of word, some animal for example. The test: ten answers that people would type at once. If the truth or something close is among them, or eight are of the same kind, the question is out.
+- The sentence for the end tells something new. It does not repeat what is on the screen.
+- The id does not say what the truth is, so that questions can be talked about without giving them away.
+- Nothing about the form of the truth gives it away: the article is in the sentence, or all four answers have one.
 - Other ways to say it are single telling words: "Bus" also catches "den Reifen vom Bus". Whatever else would be true belongs in there too, so that nobody invents a second truth.
 - A word that also begins good inventions gets "=" in front of it: "=Wäsche" is only taken for the truth when nothing else is said, "Wäsche aufhängen" is a fine invention.
 - The prepared answers must be wrong for sure.
