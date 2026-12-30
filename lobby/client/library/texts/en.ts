@@ -89,7 +89,6 @@ export const text: typeof de.text = {
 
   previousPage: 'Previous games',
   nextPage: 'More games',
-  morePages: (n) => (n === 1 ? '1 more game' : `${n} more games`),
   page: (n, of) => `${n} of ${of}`,
 
   no: 'No',

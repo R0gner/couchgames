@@ -1,15 +1,18 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { ages } from './ages';
+import { ages as firstAges } from './ages';
+import { moreAges, morePeople } from './more-people-a';
 import { morePlaces } from './more-places';
 import { moreThen } from './more-then-1';
 import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
-import { people } from './who';
+import { people as firstPeople } from './who';
 import { years as firstYears } from './years';
 
 const places = [...firstPlaces, ...morePlaces];
 const years = [...firstYears, ...morePhotoYears, ...moreThen];
+const ages = [...firstAges, ...moreAges];
+const people = [...firstPeople, ...morePeople];
 const folder = new URL('../pictures/', import.meta.url);
 const all = [...places, ...years, ...ages, ...people].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;

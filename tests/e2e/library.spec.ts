@@ -78,27 +78,43 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
     const page = listen(await (await phoneContext(browser, width, height)).newPage());
     const size = `phone ${width}`, quiet = page.getByRole('button', { name: 'Zurück zum Regal' });
     for (const group of GROUPS) for (const games of COUNTS) for (const view of ['host', 'guest']) {
-      const what = `${size} ${view} ${group} ${games}`, next = page.getByRole('button', { name: /^(Weitere|Noch)( \d+)? Spiele?$/ });
+      const what = `${size} ${view} ${group} ${games}`;
       await open(page, view, group, games, games === 12 ? 'stars' : 'rotbox');
+      await expect(page.locator('.lb-tile')).toHaveCount(games);
       await fine(page, what);
-      for (let i = 2; await next.count() && await next.isEnabled(); i++) { await next.tap(); await fine(page, `${what} page ${i}`); }
     }
     for (const group of GROUPS) {
       await open(page, 'host', group, 12);
-      const next = page.getByRole('button', { name: /^(Weitere|Noch)( \d+)? Spiele?$/ });
+      expect(await page.locator('.lb-there').evaluate((e) => e.getBoundingClientRect().right - Math.max(...Array.from(e.querySelectorAll('.figure'), (f) => f.getBoundingClientRect().right))), 'all figures are inside of their button').toBeGreaterThanOrEqual(8);
       // Every game, whether it fits or not
-      for (;;) {
-        for (const id of await page.locator('.lb-tile').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.game!))) {
-          await page.locator(`[data-game=${id}]`).tap();
-          await fine(page, `${size} ${group} game ${id}`);
-          await quiet.tap();
-        }
-        if (!await next.count() || !await next.isEnabled()) break;
-        await next.tap();
+      for (const id of await page.locator('.lb-tile').evaluateAll((all) => all.map((e) => (e as HTMLElement).dataset.game!))) {
+        await page.locator(`[data-game=${id}]`).tap();
+        await fine(page, `${size} ${group} game ${id}`);
+        await quiet.tap();
       }
+      // Whoever comes back from a game, a person or the invitation is where they were in the list
+      const shelf = page.locator('.lb-choose'), lastId = await page.locator('.lb-tile').last().getAttribute('data-game'), back = page.getByRole('button', { name: 'Zurück', exact: true });
+      const where = () => shelf.evaluate((e) => e.scrollTop);
+      await shelf.evaluate((e) => { e.scrollTop = e.scrollHeight; });
+      const before = await where();
+      expect(before).toBeGreaterThan(0);
+      await page.locator(`[data-game=${lastId}]`).tap();
+      await quiet.tap();
+      expect(await where()).toBe(before);
+      // A little down the row with the people is still there. A tap of Playwright would scroll all of it into the picture first
+      await shelf.evaluate((e) => { e.scrollTop = 20; });
+      await page.locator('.lb-there').evaluate((e: HTMLElement) => e.click());
+      await page.locator('.lb-card').last().tap();
+      await back.tap();
+      await quiet.tap();
+      expect(await where()).toBe(20);
+      await page.locator('.lb-ask').evaluate((e: HTMLElement) => e.click());
+      await back.tap();
+      expect(await where()).toBe(20);
+      await shelf.evaluate((e) => { e.scrollTop = 0; });
       await page.locator('.lb-ask').tap();
       await fine(page, `${size} ${group} invite`);
-      await page.getByRole('button', { name: 'Zurück' }).tap();
+      await back.tap();
       await page.locator('.lb-there').tap();
       await fine(page, `${size} ${group} who`);
       await page.locator('.lb-card').last().tap();
@@ -110,7 +126,10 @@ for (const [width, height] of [[360, 560], [740, 360], [384, 780], [780, 384]] a
       await page.getByRole('button', { name: 'Entfernen' }).tap();
       await fine(page, `${size} ${group} remove`);
       await page.getByRole('button', { name: 'Nein' }).tap();
-      await page.getByRole('button', { name: 'Zurück' }).tap();
+      await back.tap();
+      await quiet.tap();
+      await fine(page, `${size} ${group} shelf while one sits out`);
+      await page.locator('.lb-there').tap();
       await page.locator('.lb-card').first().tap();
       await fine(page, `${size} ${group} the host`);
       await page.getByRole('button', { name: 'Pause machen' }).tap();
