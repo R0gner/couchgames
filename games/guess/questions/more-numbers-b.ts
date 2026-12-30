@@ -147,6 +147,7 @@ const eras: Readonly<Record<string, number>> = {
 /** Others ask about the same, and one of the texts would give the other one away */
 const abouts: Readonly<Record<string, string>> = {
   'train-diana': 'person-diana', 'age-adenauer-end': 'person-adenauer', 'price-hamburger-1971': 'first-mcdonalds', 'price-barbie-1959': 'barbie-doll', 'copies-harry-potter': 'harry-potter',
+  'hoops-1958': 'hula-hoop',
 };
 
 export const moreNumbersB: NumberQuestion[] = rows.map(([id, text, answer, unit, fact, page]) => (

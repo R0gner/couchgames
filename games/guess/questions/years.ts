@@ -255,7 +255,7 @@ export const years: YearQuestion[] = [
     picture: { file: '2014-finale.webp', author: 'Danilo Borges / copa2014.gov.br', license: 'CC BY 3.0 br', origin: 'https://commons.wikimedia.org/wiki/File:Germany_and_Argentina_face_off_in_the_final_of_the_World_Cup_2014_-2014-07-13_(6).jpg' },
   },
   {
-    kind: 'year', id: 'year-2020-nudeln', text: 'Im Supermarkt sind die Nudeln fast ausverkauft. In welchem Jahr war das?', year: 2020,
+    kind: 'year', id: 'year-2020-nudeln', about: 'covid-shopping', text: 'Im Supermarkt sind die Nudeln fast ausverkauft. In welchem Jahr war das?', year: 2020,
     fact: 'In Deutschland wurde damals am liebsten Toilettenpapier gehamstert.',
     source: 'https://de.wikipedia.org/wiki/Hamsterkauf',
     picture: { file: '2020-nudeln.webp', author: 'Spar-Tanius', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:20200321_COVID19_nofood_germany_noodles_hamsterkaufland_nudeln.jpg' },

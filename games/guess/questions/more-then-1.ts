@@ -22,11 +22,12 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'blumenwagen.webp', author: 'Jules Beau', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Mi-Car%C3%AAme_1903_1.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-schleuse', text: 'Der Schleusenwärter hier ist 84 Jahre alt. Aus welchem Jahr ist das Farbfoto?', year: 1909,
-    fact: 'Es sind drei Fotos nacheinander, durch rotes, grünes und blaues Glas. Das Wasser floss dabei weiter, darum schillert es.',
+    kind: 'year', id: 'year-then-schleuse', text: 'Dieser Schleusenwärter im Reich des Zaren ist 84 Jahre alt. Wann war das?', year: 1909,
+    fact: 'Die Farben sind echt: drei Fotos nacheinander, durch rotes, grünes und blaues Glas. Das Wasser floss weiter, darum schillert es.',
     source: 'https://en.wikipedia.org/wiki/Sergey_Prokudin-Gorsky',
     picture: { file: 'schleuse.webp', author: 'Sergei Prokudin-Gorskii', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Pinkhus_Karlinskii._Eighty-four_years_(old)._Sixty-six_years_of_service._Supervisor_of_Chernigov_floodgate._-03900-03966v.jpg' },
   },
+  // Commons says January. It is the show from 25 September to 17 October: https://www.nature.com/articles/451630a prints the same photo as 1909, and others of that show have the same decoration.
   // The Channel, 25 July: https://en.wikipedia.org/wiki/Louis_Blériot
   {
     kind: 'year', id: 'year-then-ballons', text: 'In Paris wird alles ausgestellt, was fliegen kann. Welches Jahr schreibt man?', year: 1909,
@@ -35,7 +36,7 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'ballons.webp', author: 'Léon Gimpel', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:LeonGimpelGrandPalais.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-trachten', text: 'Zwei Frauen aus der Bretagne neben ihrem Fischkorb. Wann wurden sie fotografiert?', year: 1909,
+    kind: 'year', id: 'year-then-trachten', text: 'Zwei Frauen in der Bretagne, und es ist eins der frühen Farbfotos. Wann war das?', year: 1909,
     fact: 'Später wurden die Hauben dort immer höher, jedes Jahr einen Zentimeter. Am Ende maßen sie mehr als 30.',
     source: 'https://fr.wikipedia.org/wiki/Coiffe_bigoudène',
     picture: { file: 'trachten.webp', author: 'Léon Gimpel', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Pont-l%27Abb%C3%A9_1909.jpg' },
@@ -45,12 +46,6 @@ export const moreThen: YearQuestion[] = [
     fact: 'Sie heißen Takypod und haben Pedale. Der Erfinder aus Schweden versprach, man sei damit so schnell wie mit dem Rad.',
     source: 'https://sv.wikipedia.org/wiki/Takypod',
     picture: { file: 'rollschuhe-riesig.webp', author: 'Bain News Service / Library of Congress', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Roller_skating,_Nov._8,_1910_LCCN2004676514.jpg' },
-  },
-  {
-    kind: 'year', id: 'year-then-rollschuhbahn', text: 'Rollschuhlaufen mit Hut und langem Rock, hier in Barcelona. Welches Jahr war das?', year: 1912,
-    fact: 'Die Bahn gehörte zu einem Vergnügungspark. Heute ist dort ein stiller Stadtpark mit einem Teich voller Seerosen.',
-    source: 'https://ca.wikipedia.org/wiki/Turó_Park',
-    picture: { file: 'rollschuhbahn.webp', author: 'Juandó', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Pista_de_patinatge_al_Tur%C3%B3_Park_1_-_1912.jpg' },
   },
   {
     kind: 'year', id: 'year-then-ostende', text: 'Badetag in Ostende an der Nordsee. In welchem Sommer kamen diese Leute ans Wasser?', year: 1913,
@@ -72,20 +67,8 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'studentinnen.webp', author: 'Spaarnestad Photo', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Drie_meisjesstudenten_gekleed_in_het_college-uniform_van_een_Hogeschool,_SFA022819489.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-oper', text: 'Autos und rote Busse vor der Oper in Stockholm. Aus welchem Jahr ist dieses Farbfoto?', year: 1934,
-    fact: 'In Schweden fuhr man damals links. Das Lenkrad war bei den meisten Autos trotzdem auf der linken Seite.',
-    source: 'https://en.wikipedia.org/wiki/Dagen_H',
-    picture: { file: 'oper.webp', author: 'Gustaf Cronquist', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Gustaf_Adolfs_torg_1934.jpg' },
-  },
-  {
-    kind: 'year', id: 'year-then-dauerwelle', text: 'Beim Friseur steht die Maschine für die Dauerwelle bereit. Wann sah es dort so aus?', year: 1939,
-    fact: 'Die ersten Kundinnen saßen sechs Stunden still. Ihre zwölf Wickler waren aus Messing, jeder fast ein Kilo schwer.',
-    source: 'https://en.wikipedia.org/wiki/Perm_(hairstyle)',
-    picture: { file: 'dauerwelle.webp', author: 'Werner Wångström', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Damfrisering_1939.jpg' },
-  },
-  {
-    kind: 'year', id: 'year-then-trachtenzug', text: 'Ein Umzug in Tracht durch Zürich. In welchem Sommer standen die Leute hier am Rand?', year: 1939,
-    fact: 'In der Stadt war Landesausstellung. Dort fuhren 705.000 Leute im Boot auf einem Bach, mitten durch die Hallen.',
+    kind: 'year', id: 'year-then-trachtenzug', text: 'Zürich feiert die Landesausstellung mit einem Umzug in Tracht. Welcher Sommer ist das?', year: 1939,
+    fact: 'In der Ausstellung fuhren 705.000 Leute im Boot auf einem Bach, mitten durch die Hallen. Einen Monat später begann der Krieg.',
     source: 'https://de.wikipedia.org/wiki/Schweizerische_Landesausstellung_1939',
     picture: { file: 'trachtenzug.webp', author: 'Leo Wehrli', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:ETH-BIB-Luzerner-Aufmarsch_30.VII.1939,_Landesausstellung_Z%C3%BCrich-Dia_247-12133.tif' },
   },
@@ -98,7 +81,7 @@ export const moreThen: YearQuestion[] = [
   {
     kind: 'year', id: 'year-then-avenue', text: 'Sommer in Detroit, der Stadt der Autos. Aus welchem Jahr ist das Farbfoto?', year: 1942,
     fact: 'Im Februar war hier der letzte neue Wagen vom Band gelaufen. Seitdem bauten die Fabriken nur noch für den Krieg.',
-    source: 'https://macsmotorcitygarage.com/the-year-in-cars-1942/',
+    source: 'https://en.wikipedia.org/wiki/Automotive_industry_in_the_United_States',
     picture: { file: 'avenue.webp', author: 'Arthur S. Siegel / Library of Congress', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Woodward_Ave_Detroit_1942.jpg' },
   },
   {
@@ -110,7 +93,7 @@ export const moreThen: YearQuestion[] = [
   {
     kind: 'year', id: 'year-then-rollschuhpaar', text: 'Zu zweit über die Rollschuhbahn in Tennessee. In welchem Jahr liefen die beiden hier?', year: 1945,
     fact: 'Die Stadt stand auf keiner Karte. Fast keiner der 75.000 Einwohner wusste, dass man hier an der Atombombe baute.',
-    source: 'https://www.atlasobscura.com/articles/how-to-build-secret-nuclear-city',
+    source: 'https://www.historyhit.com/oak-ridge-the-secret-city-that-built-the-atomic-bomb/',
     picture: { file: 'rollschuhpaar.webp', author: 'Ed Westcott / US Department of Energy', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Roller_Skating_Rink_1945_Oak_Ridge.jpg' },
   },
   {
@@ -134,19 +117,13 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'schreibkurs.webp', author: 'Nordiska museet', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Modellerna_visar_passande_kl%C3%A4desplagg_f%C3%B6r_kontoristen,_februari_1952._Tre_kvinnor_skriver_p%C3%A5_maskin_-_Nordiska_museet_-_NMA.0043609.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-skizug', text: 'Skifahrer stehen im Wienerwald hinter dem Zaun, ihr Zug ist da. In welchem Jahr?', year: 1956,
-    fact: 'Seit fünf Jahren hielt hier eigentlich kein Personenzug mehr. Für ein Skirennen rollten an zwei Tagen 40 Wagen an.',
-    source: 'https://commons.wikimedia.org/wiki/File:Bhf._Kaltenleutgeben_Schifahrermenge_1956.jpg',
-    picture: { file: 'skizug.webp', author: 'Josef Moser', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Bhf._Kaltenleutgeben_Schifahrermenge_1956.jpg' },
-  },
-  {
     kind: 'year', id: 'year-then-einkaufsstrasse', text: 'Heute ist Sommerschlussverkauf in Kiel. Aus welchem Jahr ist das Foto?', year: 1957,
     fact: 'Billig wurde es nicht, wann das Kaufhaus wollte. Die zwei Wochen im Sommer schrieb der Staat vor, und zwar bis 2004.',
     source: 'https://de.wikipedia.org/wiki/Schlussverkauf',
     picture: { file: 'einkaufsstrasse.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Sommerschlussverkauf_(SSV)_(Kiel_13.479).jpg' },
   },
   {
-    kind: 'year', id: 'year-then-reifen', text: 'Mit Tracht und Reifen am Hafen von Volendam in Holland. Wann kreisten hier die Hüften?', year: 1958,
+    kind: 'year', id: 'year-then-reifen', about: 'hula-hoop', text: 'Mit Tracht und Reifen am Hafen von Volendam in Holland. Wann kreisten hier die Hüften?', year: 1958,
     fact: 'Das Hüftenschwingen war damals ein Wettkampf. Wer in Holland gewann, durfte sich Reifenkönigin nennen.',
     source: 'https://nl.wikipedia.org/wiki/Hoelahoep',
     picture: { file: 'reifen.webp', author: 'Harry Pot / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Hoelahoep_rage_in_Volendam,_Bestanddeelnr_909-9349.jpg' },
@@ -165,7 +142,7 @@ export const moreThen: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-then-teddys', text: 'Zwei Damen haben auf einer Hausfrauenmesse gut eingekauft. In welchem Jahr?', year: 1963,
-    fact: 'Die Dame mit dem Papierhut war Politikerin: Ida Hinz, stellvertretende Stadtpräsidentin von Kiel.',
+    fact: 'Die Dame rechts war Politikerin: Ida Hinz, stellvertretende Stadtpräsidentin von Kiel.',
     source: 'https://commons.wikimedia.org/wiki/File:5._Hauswirtschftliche_Landesausstellung_des_Deutschen_Hausfrauenbundes_(Kiel_30.251).jpg',
     picture: { file: 'teddys.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:5._Hauswirtschftliche_Landesausstellung_des_Deutschen_Hausfrauenbundes_(Kiel_30.251).jpg' },
   },
@@ -208,7 +185,7 @@ export const moreThen: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-then-schuelerlotsin', text: 'Eine Schülerlotsin bringt die Kleinen über die Straße. Wann war das?', year: 1968,
-    fact: 'Die Verkehrswacht zählte nach: Wo Lotsen standen, gab es in Deutschland in 60 Jahren keinen tödlichen Unfall.',
+    fact: 'Die Verkehrswacht ist stolz darauf: Wo Lotsen standen, gab es in über 60 Jahren keinen einzigen tödlichen Unfall.',
     source: 'https://de.wikipedia.org/wiki/Schülerlotse',
     picture: { file: 'schuelerlotsin.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Sch%C3%BClerlotsinnen_geleiten_ABC-Sch%C3%BCtzen_der_Schule_am_Sonderburger_Platz_%C3%BCber_die_Holtenauer_Stra%C3%9Fe_(Kiel_42.539).jpg' },
   },
@@ -221,7 +198,7 @@ export const moreThen: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-then-weihnachtsmann', text: 'Der Weihnachtsmann kommt heute mit dem Hubschrauber. In welchem Jahr?', year: 1970,
-    fact: 'Hinter dem Bart steckt Arnim Dahl, ein berühmter Stuntman. Er hat sich im Leben über hundert Knochen gebrochen.',
+    fact: 'Hinter dem Bart steckt Arnim Dahl, ein berühmter Stuntman. In seinem Leben kam er auf über hundert Knochenbrüche.',
     source: 'https://de.wikipedia.org/wiki/Arnim_Dahl',
     picture: { file: 'weihnachtsmann.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Er%C3%B6ffnung_der_Texaco-Tankstelle_an_der_Adelheidstra%C3%9Fe_13-19_mit_Arnim_Dahl_(Kiel_47.813).jpg' },
   },
@@ -232,19 +209,13 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'elefanten.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Die_20_Elefanten_des_Cirkus_Althoff_marschieren_auf_dem_Westring_(Kiel_47.479).jpg' },
   },
   {
-    kind: 'year', id: 'year-then-wohnschau', text: 'So sollten wir einmal wohnen. In welchem Jahr zeigte eine Sparkasse dieses Modell?', year: 1970,
-    fact: 'Die Ausstellung hieß „Wohnen im Jahre 2000“. Hinten sieht man noch den Schalter, an dem man fremdes Geld bekam.',
-    source: 'https://commons.wikimedia.org/wiki/File:Ausstellung_der_Landesbausparkasse_%22Wohnen_im_Jahre_2000%22_in_der_Kieler_Spar-_und_Leihkasse_(Kiel_46.558).jpg',
-    picture: { file: 'wohnschau.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Ausstellung_der_Landesbausparkasse_%22Wohnen_im_Jahre_2000%22_in_der_Kieler_Spar-_und_Leihkasse_(Kiel_46.558).jpg' },
-  },
-  {
     kind: 'year', id: 'year-then-schaufensterpuppen', text: 'Ein Herr schaut kurz ins Schaufenster und geht lieber weiter. Wann kam er hier vorbei?', year: 1972,
     fact: 'In der Scheibe spiegelt sich eine Straßenbahn. In Kiel, wo das Foto entstand, fuhr die letzte 1985.',
     source: 'https://de.wikipedia.org/wiki/Straßenbahn_Kiel',
     picture: { file: 'schaufensterpuppen.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Schaufensterpuppen_im_Kaufhaus_DEFAKA_an_der_Holstenstra%C3%9Fe_(Kiel_54.011).jpg' },
   },
   {
-    kind: 'year', id: 'year-then-ladenschilder', text: 'In Holland hängen plötzlich Schilder im Supermarkt. Welches Jahr ist es?', year: 1973,
+    kind: 'year', id: 'year-then-ladenschilder', about: 'oil-crisis', text: 'In Holland hängen plötzlich Schilder im Supermarkt. Welches Jahr ist es?', year: 1973,
     fact: 'Auf Deutsch: „Bleiben Sie normal. Kaufen Sie, was Sie immer kaufen.“ In der Ölkrise wurde nämlich gehamstert.',
     source: 'https://nl.wikipedia.org/wiki/Oliecrisis_van_1973',
     picture: { file: 'ladenschilder.webp', author: 'Rob Croes / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:De_borden_boven_de_winkelpaden,_Bestanddeelnr_926-8842.jpg' },
@@ -257,13 +228,13 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'affe.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Affe_Judy_bei_den_Kieler_Nachrichten_(Kiel_55.665).jpg' },
   },
   {
-    kind: 'year', id: 'year-then-kimonos', text: 'Zwei Frauen aus Japan führen auf einer Messe in Amsterdam Radios vor. Wann war das?', year: 1974,
+    kind: 'year', id: 'year-then-kimonos', text: 'Zwei junge Frauen führen auf einer Messe in Amsterdam Radios vor. Wann war das?', year: 1974,
     fact: 'Die Kassette, die da hineinkommt, war eine holländische Erfindung. Sie kam von Philips.',
     source: 'https://de.wikipedia.org/wiki/Compact_Cassette',
     picture: { file: 'kimonos.webp', author: 'Hans Peters / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Firato_74_in_de_RAI_Japanse_meisjes_tonen_radio-cassettercorders,_Bestanddeelnr_927-4174.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-tankstelle-shop', text: 'Selbst tanken, billiger tanken! In welchem Jahr hing das an dieser Tankstelle?', year: 1974,
+    kind: 'year', id: 'year-then-tankstelle-shop', about: 'oil-crisis', text: 'Selbst tanken, billiger tanken! In welchem Jahr hing das an dieser Tankstelle?', year: 1974,
     fact: '72,9 Pfennig kostet der Liter. Am nächsten Tag sollte es teurer werden, und trotzdem steht keiner Schlange.',
     source: 'https://commons.wikimedia.org/wiki/File:Shell-Tankstelle_im_Knooper_Weg,_Ecke_Beselerallee_(Kiel_56.242).jpg',
     picture: { file: 'tankstelle-shop.webp', author: 'Friedrich Magnussen / Stadtarchiv Kiel', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Shell-Tankstelle_im_Knooper_Weg,_Ecke_Beselerallee_(Kiel_56.242).jpg' },
@@ -273,12 +244,6 @@ export const moreThen: YearQuestion[] = [
     fact: 'Im Spiel sitzt man im Flugzeug. Die echten stehen gleich nebenan, denn das hier ist der Flughafen von Amsterdam.',
     source: 'https://commons.wikimedia.org/wiki/File:Speelautomaten_op_Schiphol,_Bestanddeelnr_930-6276.jpg',
     picture: { file: 'spielhalle.webp', author: 'Hans van Dijk / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Speelautomaten_op_Schiphol,_Bestanddeelnr_930-6276.jpg' },
-  },
-  {
-    kind: 'year', id: 'year-then-schreibmaschine', text: 'Eine Studentin hilft in New Orleans bei einem Radiosender aus. In welchem Jahr?', year: 1982,
-    fact: 'Unter dem Sender lag ein Musikclub. Für Live-Konzerte ließ man ein Mikrofon durch ein Loch im Fußboden hinunter.',
-    source: 'https://en.wikipedia.org/wiki/WWOZ',
-    picture: { file: 'schreibmaschine.webp', author: 'Infrogmation of New Orleans', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Loyola_Student_at_Typewriter_New_Orleans_1982.jpg' },
   },
   // also: https://en.wikipedia.org/wiki/Tartu_Ülikool_350
   {
@@ -314,13 +279,13 @@ export const moreThen: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-then-strassenparty', text: 'So viele Leute, und alle tanzen durch Berlin. In welchem Sommer war das?', year: 1998,
-    fact: 'Auf dem Papier war das eine Demonstration. Darum musste die Stadt den Müll wegräumen und bezahlen.',
+    fact: 'Neun Jahre vorher waren es nur 150. Angemeldet hatten sie eine Demonstration, für „Friede, Freude, Eierkuchen“.',
     source: 'https://de.wikipedia.org/wiki/Loveparade',
     picture: { file: 'strassenparty.webp', author: 'Ago76', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Berlino_Love_Parade_1998.jpg' },
   },
   {
     kind: 'year', id: 'year-then-fotoautomaten', text: 'In Südkorea steht man für lustige Fotos am Automaten an. Wann war das?', year: 2001,
-    fact: 'Die Idee hatte eine Angestellte in Japan, und die Firma wollte sie erst nicht. Später brachte sie eine Milliarde Dollar.',
+    fact: 'Die Idee hatte eine Angestellte in Japan, und die Firma wollte sie erst nicht. 1997 standen dort schon 45.000 Automaten.',
     source: 'https://en.wikipedia.org/wiki/Photo_sticker_booth',
     picture: { file: 'fotoautomaten.webp', author: 'Alex C', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Photo_booth_in_South_Korea,_2001.jpg' },
   },
@@ -349,7 +314,7 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'brille.webp', author: 'D. Myles Cullen', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Gen._Martin_E._Dempsey_receives_a_demonstration_of_Google_Glasses,_July_2012.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-eiswasser', text: 'Ein Eimer Eiswasser über den Kopf, und alle machen mit. Welcher Sommer war das?', year: 2014,
+    kind: 'year', id: 'year-then-eiswasser', about: 'ice-bucket', text: 'Ein Eimer Eiswasser über den Kopf, und alle machen mit. Welcher Sommer war das?', year: 2014,
     fact: 'Es ging um Geld für Menschen mit der Krankheit ALS. In einem Monat kamen in den USA 100 Millionen Dollar zusammen.',
     source: 'https://en.wikipedia.org/wiki/Ice_Bucket_Challenge',
     picture: { file: 'eiswasser.webp', author: 'slgckgc', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Doing_the_ALS_Ice_Bucket_Challenge_(14927191426).jpg' },
@@ -361,13 +326,13 @@ export const moreThen: YearQuestion[] = [
     picture: { file: 'selfie.webp', author: 'cloud.shepherd', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Hong_Kong_selfie_(19721363943).jpg' },
   },
   {
-    kind: 'year', id: 'year-then-handyjagd', text: 'Eine Brücke in Düsseldorf, und alle schauen aufs Handy. Welches Jahr ist es?', year: 2016,
+    kind: 'year', id: 'year-then-handyjagd', about: 'pokemon-go', text: 'Eine Brücke in Düsseldorf, und alle schauen aufs Handy. Welches Jahr ist es?', year: 2016,
     fact: 'Sie fangen Pokémon. Es kamen so viele, dass die Stadt die Brücke für Autos sperrte und Toiletten aufstellte.',
     source: 'https://de.wikipedia.org/wiki/Pokémon_Go',
     picture: { file: 'handyjagd.webp', author: '-wuppertaler', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:GER_D%C3%BCsseldorf_K%C3%B6nigsallee_001_2016.jpg' },
   },
   {
-    kind: 'year', id: 'year-then-moebelhaus', text: 'Diese Leute wollen nur ins Möbelhaus. Wann musste man dafür so anstehen?', year: 2020,
+    kind: 'year', id: 'year-then-moebelhaus', about: 'covid-shopping', text: 'Diese Leute wollen nur ins Möbelhaus. Wann musste man dafür so anstehen?', year: 2020,
     fact: 'Im März waren weltweit rund 300 der 380 Häuser geschlossen. Jetzt durfte man wieder, aber bitte mit Abstand.',
     source: 'https://news.cision.com/ingka-group/r/covid-19--ikea-stores-begin-to-safely-re-open,c3101905',
     picture: { file: 'moebelhaus.webp', author: 'Ralf Lotys', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:2020-05_Nova_(03)_Ikea.jpg' },
