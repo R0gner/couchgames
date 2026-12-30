@@ -61,7 +61,53 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Sparkasse.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-post', kind: 'logo', text: 'Das Zeichen der Deutschen Post', paints: ['#000000'],
+    id: 'logo-post', kind: 'logo', text: 'Das Zeichen der Deutschen Post', paints: ['#ffcc00', '#000000'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Posthorn-Deutschland.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-bvb', kind: 'logo', text: 'Das Wappen von Borussia Dortmund', paints: ['#ffd900', '#000000'],
+    fact: { text: 'Den Namen Borussia sollen die Gründer von der Reklame einer Brauerei an der Wirtshauswand haben.', source: 'https://de.wikipedia.org/wiki/Borussia_Dortmund' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Borussia_Dortmund_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-edeka', kind: 'logo', text: 'Das Logo von Edeka', paints: ['#ffde00', '#005ca9'],
+    fact: { text: 'Edeka hieß einmal E. d. K., kurz für eine Einkaufsgenossenschaft der Kolonialwarenhändler in Berlin.', source: 'https://de.wikipedia.org/wiki/Edeka' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Edeka_Logo_Aktuell.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-lidl', kind: 'logo', text: 'Das Logo von Lidl', paints: ['#0050aa', '#fff000', '#e60a14'],
+    fact: { text: 'Den Namen kaufte der Chef für 1000 Mark einem Berufsschullehrer im Ruhestand ab, der Ludwig Lidl hieß.', source: 'https://de.wikipedia.org/wiki/Lidl' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Lidl-Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-bayer', kind: 'logo', text: 'Das Logo von Bayer', paints: ['#10384f', '#89d329', '#00bcff'],
+    fact: { text: 'Ab 1933 leuchtete es zwischen zwei Schornsteinen in Leverkusen, 72 Meter groß: damals die größte frei schwebende Leuchtreklame der Welt.', source: 'https://de.wikipedia.org/wiki/Bayer_AG' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Logo_Bayer.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-ikea', kind: 'logo', text: 'Das Logo von IKEA', paints: ['#0058a3', '#fbd914'],
+    fact: { text: 'I und K sind der Gründer Ingvar Kamprad, E und A sein elterlicher Bauernhof Elmtaryd und das Dorf Agunnaryd.', source: 'https://de.wikipedia.org/wiki/Ikea' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Ikea_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-aral', kind: 'logo', text: 'Das Logo von Aral', paints: ['#1670b8'],
+    fact: { text: 'Der Name kommt aus der Chemie: Benzol gehört zu den Aromaten, Benzin zu den Aliphaten.', source: 'https://de.wikipedia.org/wiki/Aral' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Aral_Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-adac', kind: 'logo', text: 'Das Logo vom ADAC', paints: ['#ffcf00', '#231f20'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:ADAC-Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-apotheke', kind: 'logo', text: 'Das Zeichen der Apotheke', paints: ['#df091d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Deutsche_Apotheke_Logo.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-bio-siegel', kind: 'logo', text: 'Das deutsche Bio-Siegel', paints: ['#71bf44', '#231f20'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Bio-Siegel-EG-Öko-VO-Deutschland.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-volksbank', kind: 'logo', text: 'Das Zeichen der Volksbank', paints: ['#0066b3', '#ff6600'],
+    from: { page: 'https://www.vr.de/privatkunden.html', licence: 'own' },
   },
 ];
