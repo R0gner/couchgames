@@ -15,7 +15,10 @@ export interface Thing {
   /** 0 to 1, left out: 1. What nobody can see is not there. */
   opacity?: number;
   text?: string;
-  /** Where its middle is in the picture, 0 to 1 from the left and from the top. Only for what has to be inside of it. */
+  /**
+   * Where its middle is in the picture, 0 to 1 from the left and from the top. For what has to be inside of it, and with `outside: Infinity`
+   * for what may leave it: beyond the edge nothing is suddenly there or gone. What may leave says the point of it nearest to the middle of the picture instead, so that half of it is not gone unseen.
+   */
   screen?: readonly [number, number];
 }
 /** Something that has happened since the last picture. of: the ids of the things it is about, left out: all. */
@@ -71,8 +74,10 @@ export interface Limits {
   jump?: number;
   /** The same in degrees. Default: 45 */
   jumpTurn?: number;
-  /** So far its middle may be outside of the picture, as a part of it. Default: 0 */
+  /** So far its middle may be outside of the picture, as a part of it. Default: 0. Infinity: it may leave. */
   outside?: number;
+  /** There may be plays without one. Otherwise a kind that is never seen means that the check looks past the game. */
+  rare?: boolean;
 }
 export type Rule = 'back-and-forth' | 'jump' | 'flicker' | 'suddenly-there' | 'suddenly-gone' | 'outside' | 'no-number' | 'count' | 'unused-exception';
 
@@ -88,7 +93,7 @@ export type Exception = {
   /** The same for turning, in degrees. Whoever names only one of the two covers nothing of the other sort. */
   mostTurn?: number;
 } & ({ kind: string; id?: undefined } | { id: string; kind?: undefined })
-  & ({ /** Steps, both included */ from: number; to: number; on?: undefined; within?: undefined; before?: undefined } | { /** Name of an event */ on: string; /** Seconds after it, default 0.25 */ within?: number; /** Seconds before it, default: two steps */ before?: number; from?: undefined; to?: undefined });
+  & ({ /** Steps, both included */ from: number; to: number; on?: undefined; within?: undefined; before?: undefined } | { /** Name of an event. One that is said in every step goes on until the last time. */ on: string; /** Seconds after it, default 0.25 */ within?: number; /** Seconds before it, default: two steps */ before?: number; from?: undefined; to?: undefined });
 
 /** The adapter: all that a game says about itself */
 export interface Subject<Input = unknown> {
@@ -98,7 +103,7 @@ export interface Subject<Input = unknown> {
   begin(start: Start): Play<Input> | Promise<Play<Input>>;
   /** The games that are worth playing again, by their name */
   plays: Readonly<Record<string, Recording<Input>>>;
-  /** Every kind that has to be seen. One that never is means that the check looks past the game. Others are checked with the defaults. */
+  /** Every kind that has to be seen, but for those that are `rare`. Others are checked with the defaults. */
   kinds: Readonly<Record<string, Limits>>;
   /** The most there may be of what is in `counts` of a picture */
   counts?: Readonly<Record<string, number>>;

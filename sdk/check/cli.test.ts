@@ -28,6 +28,7 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 test('0: nothing is wrong, and nothing is different', () => {
   expect(run()).toMatchObject({ status: 0, out: expect.stringMatching(/^toy: nothing found in \d+ things/) });
+  expect(run('--chances', '3', '--chance', '9').out).toMatch(/, with chance 9, 1, 2, 3\. /);
   expect(run('--against', 'HEAD')).toMatchObject({ status: 0, out: '"one": the same in HEAD and here, all 100 steps\n' });
 });
 test('1: something was found, or is different', () => {
@@ -42,7 +43,7 @@ test('1: something was found, or is different', () => {
   expect(existsSync(join(root, 'node_modules/.cache')) ? readdirSync(join(root, 'node_modules/.cache')) : []).toEqual([]);
 });
 test('2: the check itself is broken', () => {
-  for (const [args, why] of [[['--play', 'two'], /no play "two"/], [['--against', 'nowhere'], /git has no such version/], [['--build', 'false'], /"false" has failed/], [['--rate', 'x'], /--rate/], [['--what'], /--what/]] as const) expect(run(...args)).toMatchObject({ status: 2, out: '', wrong: expect.stringMatching(why) });
+  for (const [args, why] of [[['--play', 'two'], /no play "two"/], [['--against', 'nowhere'], /git has no such version/], [['--build', 'false'], /"false" has failed/], [['--rate', 'x'], /--rate/], [['--chance', 'x'], /--chance/], [['--chances', '-1'], /--chances/], [['--what'], /--what/]] as const) expect(run(...args)).toMatchObject({ status: 2, out: '', wrong: expect.stringMatching(why) });
   writeFileSync(join(root, 'game.mjs'), 'export default 1;');
   expect(run()).toMatchObject({ status: 2, wrong: expect.stringMatching(/no adapter as its default export/) });
 });

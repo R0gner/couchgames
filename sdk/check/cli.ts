@@ -17,6 +17,8 @@ const HELP = `Finds what looks wrong in a game without drawing it, and where two
   --build <command>      makes the adapter first, in the folder of the game
   --play <name>          only this one, may be given several times
   --rate <number>        only so many pictures per second, may be given several times
+  --chance <number>      another row of numbers for Math.random(), which is 1 otherwise. May be given several times.
+  --chances <number>     tries the rows from 1 to this one, for limits that have to hold for all of them
   --recording <file>     plays this recording instead of those of the adapter
   --thing <id> --at <step>   shows this thing around this step, picture by picture. Needs one --play and one --rate.
   --against <version>    compares the rules instead of looking at the picture: a branch or commit, or a folder with another checkout.
@@ -61,24 +63,27 @@ async function other<T>(version: string, command: string | undefined, more: read
 async function run(): Promise<number> {
   const { values, positionals: [adapter] } = parseArgs({
     allowPositionals: true,
-    options: { build: { type: 'string' }, play: { type: 'string', multiple: true }, rate: { type: 'string', multiple: true }, recording: { type: 'string' }, thing: { type: 'string' }, at: { type: 'string' }, against: { type: 'string' }, with: { type: 'string', multiple: true }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
+    options: { build: { type: 'string' }, play: { type: 'string', multiple: true }, rate: { type: 'string', multiple: true }, chance: { type: 'string', multiple: true }, chances: { type: 'string' }, recording: { type: 'string' }, thing: { type: 'string' }, at: { type: 'string' }, against: { type: 'string' }, with: { type: 'string', multiple: true }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' } },
   });
   if (values.help) { console.log(HELP); return 0; }
   if (!adapter) throw new Broken('Which adapter? couchgames-check --help');
   const rates = values.rate?.map(Number), at = Number(values.at);
   if (rates?.some((r) => !(r >= 10 && r <= 1000))) throw new Broken('--rate has to be a number from 10 to 1000');
+  const rows = values.chances === undefined ? 0 : Number(values.chances), given = values.chance?.map((c) => (c.trim() ? Number(c) : NaN)) ?? [];
+  if (!given.every(Number.isSafeInteger) || !(Number.isInteger(rows) && rows >= 0 && rows <= 1000)) throw new Broken('--chance has to be a whole number, --chances one up to 1000');
+  const all = [...new Set([...given, ...Array.from({ length: rows }, (_, i) => i + 1)])], chance = all.length ? all : undefined;
   build(values.build, root);
   const loaded = await load(resolve(root, adapter)), subject = values.recording === undefined ? loaded : { ...loaded, plays: { [values.recording]: read(readFileSync(values.recording, 'utf8')) } }, plays = values.play ?? Object.keys(subject.plays);
   for (const p of plays) if (!subject.plays[p]) throw new Broken(`There is no play "${p}", only ${Object.keys(subject.plays).join(', ')}.`);
 
   if (values.thing !== undefined) {
     if (plays.length !== 1 || rates?.length !== 1 || !Number.isInteger(at)) throw new Broken('--thing needs one --play, one --rate and --at <step>');
-    console.log(await trace(subject, { play: plays[0]!, rate: rates[0]!, thing: values.thing, at }));
+    console.log(await trace(subject, { play: plays[0]!, rate: rates[0]!, thing: values.thing, at, chance: chance?.[0] }));
     return 0;
   }
   if (values.against === undefined) {
     // A recording of somebody need not have everything in it, so it counts as a part
-    const report = await check(values.recording === undefined ? subject : { ...subject, plays: { ...loaded.plays, ...subject.plays } }, { plays, rates });
+    const report = await check(values.recording === undefined ? subject : { ...subject, plays: { ...loaded.plays, ...subject.plays } }, { plays, rates, chance });
     console.log(values.json ? JSON.stringify(report) : textOf(report, subject));
     return report.findings.length ? 1 : 0;
   }
