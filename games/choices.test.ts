@@ -11,6 +11,7 @@ test('whoever writes or guesses usually has 60 seconds, whoever paints has as lo
   expect(usual('bluff').limit).toBe(60);
   expect(usual('guess').limit).toBe(60);
   expect(usual('painter').limit ?? 0).toBe(0);
+  expect(usual('recall').limit).toBe(0);
   const show = (options: readonly { value: string; usual?: boolean }[]) => options.filter((o) => o.usual).map((o) => o.value);
   expect(show(german.options)).toEqual(['presenter']);
   expect(show(english.options)).toEqual(['music']);
