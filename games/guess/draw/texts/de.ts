@@ -157,7 +157,6 @@ export const shapeNames = {
   igloo: 'das Iglu',
   bridge: 'die Hängebrücke',
   pisa: 'den Schiefen Turm von Pisa',
-  stonehenge: 'Stonehenge',
   bigben: 'den Big Ben',
   tajmahal: 'das Taj Mahal',
   // Tools and devices: shapes/tech.ts
@@ -225,7 +224,6 @@ export const shapeNames = {
   scandinavia: 'Norwegen, Schweden und Finnland',
   japan: 'Japan',
   sicily: 'Sizilien',
-  sylt: 'Sylt',
   mallorca: 'Mallorca',
   bavaria: 'Bayern',
 };
@@ -336,8 +334,6 @@ export const shapeFacts: Partial<Record<keyof typeof shapeNames, string>> = {
   windmill: 'In Holland sprechen Mühlen: An der Stellung der Flügel sah man, ob der Müller ein Kind bekam oder trauerte.',
   // https://en.wikipedia.org/wiki/Igloo
   igloo: 'Draußen 45 Grad unter null, drinnen bis zu 16 Grad darüber: Dafür reicht schon die Wärme der Menschen.',
-  // https://en.wikipedia.org/wiki/Stonehenge
-  stonehenge: 'Ein Teil der Steine kommt aus Wales. Das ist 240 Kilometer weit weg.',
   // https://en.wikipedia.org/wiki/Big_Ben
   bigben: 'Geht die Uhr falsch, legt man eine alte Penny-Münze auf das Pendel oder nimmt eine weg.',
   // https://en.wikipedia.org/wiki/Taj_Mahal
@@ -376,6 +372,4 @@ export const shapeFacts: Partial<Record<keyof typeof shapeNames, string>> = {
   switzerland: 'Laut Gesetz hat die Schweiz gar keine Hauptstadt. Bern nennt sich nur Bundesstadt.',
   // https://en.wikipedia.org/wiki/Japan
   japan: 'Zu Japan gehören 14.125 Inseln. Da darf man beim Zeichnen ein paar vergessen.',
-  // https://en.wikipedia.org/wiki/Sylt
-  sylt: 'Eine Straße nach Sylt gibt es nicht. Über den Damm fährt nur die Bahn, und die nimmt die Autos mit.',
 };

@@ -155,7 +155,6 @@ export const shapeNames = {
   igloo: 'the igloo',
   bridge: 'the suspension bridge',
   pisa: 'the Leaning Tower of Pisa',
-  stonehenge: 'Stonehenge',
   bigben: 'Big Ben',
   tajmahal: 'the Taj Mahal',
   // Tools and devices: shapes/tech.ts
@@ -223,7 +222,6 @@ export const shapeNames = {
   scandinavia: 'Norway, Sweden, and Finland',
   japan: 'Japan',
   sicily: 'Sicily',
-  sylt: 'the island of Sylt',
   mallorca: 'Mallorca',
   bavaria: 'Bavaria',
 };
@@ -281,7 +279,6 @@ export const shapeFacts: Partial<Record<keyof typeof shapeNames, string>> = {
   pyramids: 'For more than 3,700 years nobody built anything taller than the biggest pyramid.',
   windmill: 'In Holland, windmills talk: the way the sails stood told people of a new baby or of a death.',
   igloo: '45 degrees below zero outside, up to 16 above inside: the warmth of the people is enough for that.',
-  stonehenge: 'Some of the stones come from Wales. That is 240 kilometers away.',
   bigben: 'If the clock is wrong, an old penny is put on its pendulum or taken away.',
   tajmahal: 'The four towers lean outward a little. If one ever falls, it will not hit the tomb.',
   thermometer: 'Mr. Celsius had it the other way around: water boiled at 0 degrees and froze at 100.',
@@ -301,5 +298,4 @@ export const shapeFacts: Partial<Record<keyof typeof shapeNames, string>> = {
   iceland: 'Most people in Iceland have no family name. They are called after the first name of their father.',
   switzerland: 'By law, Switzerland has no capital at all. Bern is only called the federal city.',
   japan: 'Japan has 14,125 islands. You may forget a few of them when you draw it.',
-  sylt: 'There is no road to Sylt. Only trains cross the causeway, and they carry the cars.',
 };
