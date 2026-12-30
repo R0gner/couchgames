@@ -97,7 +97,7 @@ export const words: WordsById<WordsOf['who'] | WordsOf['age']> = {
   'age-carrell': null,
   'age-lopez': ['How old is Jennifer Lopez in this photo?', 'Jennifer Lopez',
     'Toronto, September 2019. The whole world wanted to see a green dress of hers. That is why Google invented image search.'],
-  'age-nena': ['How old is Nena, who sang “99 Luftballons”, in this photo?', 'Nena',
+  'age-nena': ['How old is Nena, who sang about the red balloons, in this photo?', 'Nena',
     'December 2018, at a gala. She got her name on vacation in Spain as a toddler. It means “girl”.'],
   'age-otto': null,
   'age-schwarzenegger': ['How old is Arnold Schwarzenegger in this photo?', 'Arnold Schwarzenegger',
