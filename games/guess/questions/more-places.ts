@@ -40,8 +40,8 @@ export const morePlaces: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-budapest', text: 'Wo steht dieses Parlament am Fluss?', lat: 47.5068, lon: 19.0456, name: 'Parlament an der Donau, Budapest',
-    fact: 'Es hat 691 Räume und 365 Türmchen. Beim Bau wurden etwa 40 Kilogramm Gold verwendet.',
-    source: 'https://de.wikipedia.org/wiki/Parlamentsgebäude_(Budapest)',
+    fact: 'Der Bau ist genau 96 Meter hoch. Das erinnert an das Jahr 896, als die Ungarn ins Land kamen.',
+    source: 'https://en.wikipedia.org/wiki/Hungarian_Parliament_Building',
     picture: { file: 'budapest.webp', author: 'Gabinho', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Parliament_of_Hungary_November_2017.jpg' },
   },
   {

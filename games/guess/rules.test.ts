@@ -192,7 +192,7 @@ test('nonsense from a browser is ignored', () => {
 test('no answer is in any view before it is revealed', () => {
   const strange = [
     { ...number, answer: 424_242, fact: 'FACT' }, { ...year, year: 1377, fact: 'FACT' },
-    { ...place, lat: 12.3456, lon: 65.4321, name: 'SECRET', fact: 'FACT' }, { ...amount, answer: 137, seed: 987_654 },
+    { ...place, lat: 12.3456, lon: 65.4321, name: 'SECRET', fact: 'FACT' }, { ...amount, answer: 137, seed: 987_654, fact: 'FACT' },
   ];
   // 987654 is what the picture is made from, whoever has it has the number as well
   const secrets = ['987654', '424242', '1377', '12.3456', '65.4321', 'SECRET', 'FACT', 'example', 'https:'];
@@ -221,9 +221,9 @@ test('no answer is in any view before it is revealed', () => {
 const DRAWING = [[10, 10, 90, 10, 90, 90, 10, 90, 10, 10]];
 
 test('no kind tells its answer too early', () => {
-  const { ctx, state, wait, send } = table(['A', 'B'], [{ ...age, answer: 97, fact: 'FACT' }, { ...sound, fact: 'FACT' }, { ...word, answer: 'SECRET', fact: 'FACT' }, { ...country, fact: 'FACT' }, draw,
+  const { ctx, state, wait, send } = table(['A', 'B'], [{ ...age, answer: 97, fact: 'FACT' }, { ...sound, fact: 'FACT' }, { ...word, answer: 'SECRET', fact: 'FACT' }, { ...country, fact: 'FACT' }, { ...draw, fact: 'FACT' }, { ...seconds, fact: 'FACT' },
     { ...anthem, fact: 'FACT' }, { ...music, year: 1797, fact: 'FACT' }, { ...order, things: order.things.map((t) => ({ ...t, shown: 'SECRET' })), fact: 'FACT' }, { ...close, fact: 'FACT' }, { ...who, fact: 'FACT' }, { ...zoom, fact: 'FACT' }]);
-  const guesses: Record<string, unknown> = { age: 55, sound: 'Eule', word: 'Mond', country: 'BR', draw: DRAWING, year: 1888, order: START, close: 'Waffel', zoom: 'Waffel', who: 'Max' };
+  const guesses: Record<string, unknown> = { age: 55, sound: 'Eule', word: 'Mond', country: 'BR', draw: DRAWING, seconds: 6.5, year: 1888, order: START, close: 'Waffel', zoom: 'Waffel', who: 'Max' };
   const revealed = new Set<string>(), right = rightOrder(order);
   for (let i = 0; i < 4000 && state.phase !== 'end'; i++) {
     wait(250);
@@ -238,7 +238,7 @@ test('no kind tells its answer too early', () => {
     if (state.phase === 'ask') { send('A', guesses[q.kind]); if (i % 40 === 0) send('B', guesses[q.kind]); }
   }
   expect(state.phase).toBe('end');
-  expect([...revealed].sort()).toEqual(['age', 'close', 'country', 'draw', 'order', 'sound', 'who', 'word', 'year', 'zoom']);
+  expect([...revealed].sort()).toEqual(['age', 'close', 'country', 'draw', 'order', 'seconds', 'sound', 'who', 'word', 'year', 'zoom']);
 });
 
 test('the order of the answers to choose from says nothing', () => {

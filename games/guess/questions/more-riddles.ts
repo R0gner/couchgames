@@ -1,6 +1,6 @@
 import type { PlaceQuestion } from '../types';
 
-const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
+const wiki = (page: string) => (page.startsWith('https://') ? page : `https://de.wikipedia.org/wiki/${encodeURI(page)}`);
 
 /** The page proves the fact, the coordinates are those of Wikipedia for the place. Ids stay as they are for ever. */
 type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string];
@@ -52,7 +52,7 @@ const germany: Row[] = [
   ['burghausen', 'Die längste Burg der Welt: Wer hinten seinen Schlüssel vergisst, muss einen Kilometer zurücklaufen. Wo steht sie?', 'Burghausen, in Bayern', 48.1561, 12.829,
     'Genau sind es 1051 Meter. Damit steht sie im Guinness-Buch der Rekorde.', 'Burg zu Burghausen'],
   ['hanau', 'Zwei Brüder sammelten Märchen, von Rotkäppchen bis Rumpelstilzchen. In welcher Stadt wurden sie geboren?', 'Hanau, in Hessen', 50.1333, 8.9167,
-    'Seit 2006 darf sich die Stadt ganz amtlich „Brüder-Grimm-Stadt“ nennen.', 'Hanau'],
+    'Eigentlich waren sie Sprachforscher. Sie fingen auch das große „Deutsche Wörterbuch“ an.', 'Brüder_Grimm'],
   ['sababurg', 'Hinter einer Dornenhecke soll hier eine Prinzessin hundert Jahre geschlafen haben. Wo steht das Schloss?', 'Sababurg, bei Kassel', 51.5436, 9.5375,
     'Eine Dornenhecke soll es wirklich gegeben haben: fünf Kilometer lang, zum Schutz der Tiere.', 'Sababurg'],
   ['xanten', 'Er badete in Drachenblut, aber ein Lindenblatt klebte an seinem Rücken. Aus welcher Stadt kam der Held Siegfried?', 'Xanten, am Niederrhein', 51.6603, 6.4506,
@@ -157,7 +157,7 @@ const world: Row[] = [
   ['marathon', 'Ein Bote lief von hier nach Athen, rief „Wir haben gesiegt!“ und fiel tot um. Wo lief er los?', 'Marathon, Griechenland', 38.155, 23.9636,
     'Wahrscheinlich ist das nur eine Legende. Übersetzt heißt der Ort Fenchelfeld.', 'Marathon (Griechenland)'],
   ['maranello', 'Rot, laut, teuer und mit einem springenden Pferd vorne drauf: In welcher Stadt wird der Ferrari gebaut?', 'Maranello, Italien', 44.5256, 10.8664,
-    'Michael Schumacher ist dort Ehrenbürger.', 'Maranello'],
+    'Das Pferd war erst auf dem Flugzeug eines italienischen Fliegers im Ersten Weltkrieg. Ferrari hat es übernommen.', 'Ferrari'],
   ['odense', 'Das hässliche Entlein und die Prinzessin auf der Erbse: Aus welcher Stadt kam ihr Erfinder Hans Christian Andersen?', 'Odense, Dänemark', 55.3987, 10.3919,
     'Der berühmteste Dichter des Landes war der Sohn von einem armen Schuhmacher und einer Wäscherin.', 'Hans Christian Andersen'],
   ['nazca', 'Ein Affe, Vögel und ein Wal sind hier in den Wüstenboden gezeichnet, so groß, dass man sie nur von oben sieht. Wo?', 'Nazca-Linien, Peru', -14.7206, -75.1503,
@@ -195,9 +195,9 @@ const world: Row[] = [
   ['kitzbuehel', 'Jeden Januar stürzen sich hier die mutigsten Skifahrer die „Streif“ hinunter. In welchem Ort?', 'Kitzbühel, Österreich', 47.4464, 12.3919,
     'Das steilste Stück heißt Mausefalle. Dort springen die Läufer bis zu 60 Meter weit.', 'Streif'],
   ['mallorca', 'Man nennt sie das 17. Bundesland, und am Strand liegen schon früh die Handtücher. Wo ist diese Insel?', 'Mallorca, Spanien', 39.6167, 2.9758,
-    'Von Osten nach Westen misst sie 98 Kilometer. Da ist Platz für viele Handtücher.', 'Mallorca'],
+    'Der Name heißt einfach „die Größere“. Nebenan liegt Menorca, „die Kleinere“.', 'Mallorca'],
   ['amsterdam', 'Tausend rote, tausend gelbe: Von hier kamen im Schlager die Tulpen. Aus welcher Stadt?', 'Amsterdam, Niederlande', 52.3702, 4.8904,
-    'Die Stadt hat auch fast 1300 alte Brücken, denn überall sind Grachten.', 'Amsterdam'],
+    'Das Lied ist gar nicht holländisch. Den Text schrieben zwei Deutsche, einer nach einem Auftritt in Amsterdam.', 'Tulpen_aus_Amsterdam'],
   ['hawaii', 'Hier gibt es kein Bier, sang Paul Kuhn 1963, und darum fuhr er auch nicht hin. Wohin?', 'Honolulu, Hawaii', 21.3114, -157.7964,
     'Im Lied kann er darum auch nicht heiraten: Seine Verlobte will unbedingt dort in die Flitterwochen.', 'Es gibt kein Bier auf Hawaii'],
   ['capri', 'Die rote Sonne versinkt im Meer, und die Fischer fahren mit ihren Booten hinaus. Vor welcher Insel?', 'Capri, Italien', 40.55, 14.2333,

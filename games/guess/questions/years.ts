@@ -52,8 +52,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1908-automobil', text: 'Ein Auto im Städtchen, das war noch etwas zum Fotografieren. Welches Jahr war es?', year: 1908,
-    fact: 'Im selben Jahr begann in Amerika der Bau von Fords Modell T. Davon wurden 15 Millionen verkauft.',
-    source: 'https://de.wikipedia.org/wiki/Ford_Modell_T',
+    fact: 'Das ist Stein am Rhein in der Schweiz. Im Kanton Graubünden blieben Autos noch bis 1925 verboten.',
+    source: 'https://de.wikipedia.org/wiki/Graub%C3%BCnden',
     picture: { file: '1908-automobil.webp', author: 'Sigurd Curman', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Automobil_i_Stein_am_Rhein_-_TEK_-_TEKA0118311.tif' },
   },
   {
@@ -76,8 +76,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1938-spaziergang', text: 'Drei Damen schieben ihre Kinderwagen durch den Park. In welchem Jahr war das?', year: 1938,
-    fact: 'Im selben Jahr kam in der Schweiz der erste Nescafé in die Läden.',
-    source: 'https://de.wikipedia.org/wiki/Nescaf%C3%A9',
+    fact: 'Die allerersten Kinderwagen hat niemand geschoben. Davor gespannt waren Ziegen oder Hunde.',
+    source: 'https://de.wikipedia.org/wiki/Kinderwagen',
     picture: { file: '1938-spaziergang.webp', author: 'Fortepan / Tivadar Lissák', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:H%C3%A1rom_n%C5%91,_Budapest_Fortepan_73191.jpg' },
   },
   {
@@ -100,8 +100,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1951-schaufenster', text: 'Fernsehen durchs Schaufenster in Holland. In welchem Jahr war das?', year: 1951,
-    fact: 'In Deutschland lief die erste Tagesschau ein Jahr später, am zweiten Weihnachtsfeiertag 1952.',
-    source: 'https://de.wikipedia.org/wiki/Tagesschau_(ARD)',
+    fact: 'Das Fernsehen war in Holland gerade acht Tage alt. Vor diesem Laden sammelte sich gleich die halbe Straße.',
+    source: 'https://nl.wikipedia.org/wiki/Televisie_in_Nederland',
     picture: { file: '1951-schaufenster.webp', author: 'Harry Pot / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Publiek_kijkt_naar_televisie_in_een_etalage_te_Zandvoort,_Bestanddeelnr_904-8018.jpg' },
   },
   {
@@ -118,8 +118,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1960-wohnzimmer', text: 'Ein Wohnzimmer in Berlin. In welchem Jahr wurde dieses Foto gemacht?', year: 1960,
-    fact: 'Im selben Sommer spielten die Beatles in Hamburg zum ersten Mal unter diesem Namen.',
-    source: 'https://de.wikipedia.org/wiki/The_Beatles',
+    fact: 'Das ist in Ost-Berlin, bei einer Genossenschaft. Wer einziehen wollte, half Hunderte Stunden beim Bauen mit.',
+    source: 'https://de.wikipedia.org/wiki/Arbeiterwohnungsbaugenossenschaft',
     picture: { file: '1960-wohnzimmer.webp', author: 'Bundesarchiv, DH 2 Bild-F-03811 / Wolter', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_DH_2_Bild-F-03811,_Berlin,_Wohnzimmer_AWG-Wohnung.jpg' },
   },
   {
@@ -160,14 +160,14 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1970-neapel', text: 'Obst und Gemüse in Neapel. In welchem Jahr wurde dieses Foto gemacht?', year: 1970,
-    fact: 'Für 1000 Lire bekam man bei der Umstellung auf den Euro 52 Cent.',
+    fact: 'Seht ihr das Schild mit 160 Lire? Das wären heute gerade einmal acht Cent.',
     source: 'https://de.wikipedia.org/wiki/Italienische_Lira',
     picture: { file: '1970-neapel.webp', author: 'Fortepan / Pál Kristek', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Naples_1970,_Via_Cesare_Carmignano,_greengrocer_Fortepan_75612.jpg' },
   },
   {
     kind: 'year', id: 'year-1973-tankstelle', text: 'Trabis an einer Tankstelle in Ungarn. In welchem Jahr wurde dieses Foto gemacht?', year: 1973,
-    fact: 'Im selben Jahr gab es in Westdeutschland vier autofreie Sonntage, weil das Öl knapp war.',
-    source: 'https://de.wikipedia.org/wiki/Sonntagsfahrverbot',
+    fact: 'Schaut mal aufs Dach: Da steht Shell, und das mitten im sozialistischen Ungarn.',
+    source: 'https://commons.wikimedia.org/wiki/File:M%C3%A1jus_1._%C3%BAt,_benzink%C3%BAt._Fortepan_99240.jpg',
     picture: { file: '1973-tankstelle.webp', author: 'Fortepan / UVATERV', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:M%C3%A1jus_1._%C3%BAt,_benzink%C3%BAt._Fortepan_99240.jpg' },
   },
   {
@@ -178,8 +178,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1979-disco', text: 'Es wird getanzt. In welchem Jahr wurde dieses Foto gemacht?', year: 1979,
-    fact: 'In den 1970er Jahren gab es allein in Aachen 42 Diskotheken.',
-    source: 'https://de.wikipedia.org/wiki/Diskothek',
+    fact: 'Das war in Bautzen in der DDR. Wer dort Platten auflegte, brauchte dafür eine staatliche Prüfung.',
+    source: 'https://de.wikipedia.org/wiki/Schallplattenunterhalter',
     picture: { file: '1979-disco.webp', author: 'Deutsche Fotothek / Eugen Nosko', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Fotothek_df_n-22_0000458_Disko.jpg' },
   },
   {
@@ -196,8 +196,8 @@ export const years: YearQuestion[] = [
   },
   {
     kind: 'year', id: 'year-1985-studentenbude', text: 'Ein Zimmer im Studentenwohnheim in Budapest. In welchem Jahr war das?', year: 1985,
-    fact: 'Im selben Jahr gewann Boris Becker Wimbledon, mit 17 Jahren.',
-    source: 'https://de.wikipedia.org/wiki/Boris_Becker',
+    fact: 'Die Uni heißt heute nach dem Arzt Semmelweis. Er brachte den Ärzten bei, sich die Hände zu waschen.',
+    source: 'https://de.wikipedia.org/wiki/Ignaz_Semmelweis',
     picture: { file: '1985-studentenbude.webp', author: 'Fortepan / Semmelweis Egyetem Levéltára', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:T%C3%B6m%C5%91_utca_35._SOTE_(ma_Semmelweis_Egyetem)_Balassa_J%C3%A1nos_koll%C3%A9gium_szob%C3%A1ja._Fortepan_74588.jpg' },
   },
   {

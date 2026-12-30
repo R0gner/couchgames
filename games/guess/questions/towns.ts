@@ -29,8 +29,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-frankfurt-am-main', map: 'germany', text: 'Wo liegt Frankfurt am Main?', name: 'Frankfurt am Main', lat: 50.111, lon: 8.682,
-    fact: 'Hier steht das Haus, in dem Johann Wolfgang von Goethe geboren wurde.',
-    source: 'https://de.wikipedia.org/wiki/Frankfurt_am_Main',
+    fact: 'Im Tresor der Bundesbank liegt hier mehr als die Hälfte vom Gold der Deutschen.',
+    source: 'https://de.wikipedia.org/wiki/Goldreserve',
   },
   {
     kind: 'place', id: 'town-stuttgart', map: 'germany', text: 'Wo liegt Stuttgart?', name: 'Stuttgart', lat: 48.776, lon: 9.183,
@@ -74,8 +74,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-kiel', map: 'germany', text: 'Wo liegt Kiel?', name: 'Kiel', lat: 54.323, lon: 10.140,
-    fact: 'Hier endet der Nord-Ostsee-Kanal, die meistbefahrene künstliche Wasserstraße der Welt.',
-    source: 'https://de.wikipedia.org/wiki/Kiel',
+    fact: 'Kieler Sprotten kommen meist gar nicht aus Kiel. Gefangen wurden sie vor allem bei Eckernförde.',
+    source: 'https://de.wikipedia.org/wiki/Kieler_Sprotte',
   },
   {
     kind: 'place', id: 'town-luebeck', map: 'germany', text: 'Wo liegt Lübeck?', name: 'Lübeck', lat: 53.868, lon: 10.685,
@@ -84,7 +84,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-flensburg', map: 'germany', text: 'Wo liegt Flensburg?', name: 'Flensburg', lat: 54.783, lon: 9.436,
-    fact: 'Es ist die nördlichste kreisfreie Stadt in Deutschland.',
+    fact: 'Reich wurde die Stadt mit Rum. Der Zucker dafür kam mit dem Schiff aus der Karibik.',
     source: 'https://de.wikipedia.org/wiki/Flensburg',
   },
   {
@@ -94,18 +94,18 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-aachen', map: 'germany', text: 'Wo liegt Aachen?', name: 'Aachen', lat: 50.775, lon: 6.084,
-    fact: 'Es ist die westlichste Großstadt in Deutschland.',
+    fact: 'Bei den heißen Quellen dürfte sie sich „Bad Aachen“ nennen. Sie hat das aber nie beantragt.',
     source: 'https://de.wikipedia.org/wiki/Aachen',
   },
   {
     kind: 'place', id: 'town-trier', map: 'germany', text: 'Wo liegt Trier?', name: 'Trier', lat: 49.760, lon: 6.644,
-    fact: 'Das Stadttor der Römer, die Porta Nigra, ist rund 1850 Jahre alt.',
+    fact: 'Im Stadttor der Römer lebte vor fast 1000 Jahren ein Einsiedler. Danach machte man eine Kirche daraus.',
     source: 'https://de.wikipedia.org/wiki/Porta_Nigra',
   },
   {
     kind: 'place', id: 'town-saarbruecken', map: 'germany', text: 'Wo liegt Saarbrücken?', name: 'Saarbrücken', lat: 49.233, lon: 6.996,
-    fact: 'Das Saarland kam erst 1957 zur Bundesrepublik, wirtschaftlich sogar erst 1959.',
-    source: 'https://de.wikipedia.org/wiki/Saarbr%C3%BCcken',
+    fact: 'Das Saarland hatte einmal eine eigene Fußballmannschaft. Für die WM 1954 spielte sie sogar gegen Deutschland.',
+    source: 'https://de.wikipedia.org/wiki/Fu%C3%9Fballnationalmannschaft_des_Saarlandes',
   },
   {
     kind: 'place', id: 'town-heidelberg', map: 'germany', text: 'Wo liegt Heidelberg?', name: 'Heidelberg', lat: 49.410, lon: 8.697,
@@ -119,8 +119,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-ulm', map: 'germany', text: 'Wo liegt Ulm?', name: 'Ulm', lat: 48.401, lon: 9.987,
-    fact: 'Der Turm des Münsters war von 1890 bis 2025 der höchste Kirchturm der Welt.',
-    source: 'https://de.wikipedia.org/wiki/Ulm',
+    fact: '1811 wollte hier ein Schneider über die Donau fliegen. Er fiel hinein, und Fischer zogen ihn heraus.',
+    source: 'https://de.wikipedia.org/wiki/Albrecht_Ludwig_Berblinger',
   },
   {
     kind: 'place', id: 'town-augsburg', map: 'germany', text: 'Wo liegt Augsburg?', name: 'Augsburg', lat: 48.372, lon: 10.898,
@@ -129,8 +129,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-regensburg', map: 'germany', text: 'Wo liegt Regensburg?', name: 'Regensburg', lat: 49.015, lon: 12.102,
-    fact: 'Die Steinerne Brücke über die Donau wurde schon von 1135 bis 1146 gebaut.',
-    source: 'https://de.wikipedia.org/wiki/Regensburg',
+    fact: 'Der Sage nach half der Teufel beim Bau der alten Brücke. Als Lohn bekam er nur einen Hahn und eine Henne.',
+    source: 'https://de.wikipedia.org/wiki/Steinerne_Br%C3%BCcke',
   },
   {
     kind: 'place', id: 'town-passau', map: 'germany', text: 'Wo liegt Passau?', name: 'Passau', lat: 48.573, lon: 13.457,
@@ -144,13 +144,13 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-bamberg', map: 'germany', text: 'Wo liegt Bamberg?', name: 'Bamberg', lat: 49.892, lon: 10.892,
-    fact: 'Das Alte Rathaus steht mitten im Fluss.',
+    fact: 'Der Bischof gab den Bürgern keinen Platz fürs Rathaus, so die Sage. Da bauten sie es mitten in den Fluss.',
     source: 'https://de.wikipedia.org/wiki/Altes_Rathaus_(Bamberg)',
   },
   {
     kind: 'place', id: 'town-bayreuth', map: 'germany', text: 'Wo liegt Bayreuth?', name: 'Bayreuth', lat: 49.947, lon: 11.578,
-    fact: 'Das Opernhaus der Markgrafen gehört seit 2012 zum Welterbe.',
-    source: 'https://de.wikipedia.org/wiki/Bayreuth',
+    fact: 'Richard Wagner kam wegen der großen Bühne im alten Opernhaus. Dann gefiel ihm der Saal nicht, und er baute selbst.',
+    source: 'https://de.wikipedia.org/wiki/Markgr%C3%A4fliches_Opernhaus',
   },
   {
     kind: 'place', id: 'town-erfurt', map: 'germany', text: 'Wo liegt Erfurt?', name: 'Erfurt', lat: 50.978, lon: 11.029,
@@ -174,8 +174,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-halle-an-der-saale', map: 'germany', text: 'Wo liegt Halle an der Saale?', name: 'Halle an der Saale', lat: 51.483, lon: 11.970,
-    fact: 'Hier steht das Haus, in dem Georg Friedrich Händel geboren wurde.',
-    source: 'https://de.wikipedia.org/wiki/Halle_(Saale)',
+    fact: 'Die Halloren-Kugeln kommen von hier. Sie sehen aus wie die Silberknöpfe an der Tracht der Salzarbeiter.',
+    source: 'https://de.wikipedia.org/wiki/Halloren-Kugeln',
   },
   {
     kind: 'place', id: 'town-chemnitz', map: 'germany', text: 'Wo liegt Chemnitz?', name: 'Chemnitz', lat: 50.832, lon: 12.924,
@@ -184,7 +184,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-goerlitz', map: 'germany', text: 'Wo liegt Görlitz?', name: 'Görlitz', lat: 51.153, lon: 14.987,
-    fact: 'Es ist die östlichste Stadt Deutschlands. Am anderen Ufer der Neiße beginnt Polen.',
+    fact: 'Weil hier so viele Filme gedreht werden, nennt man die Stadt auch „Görliwood“.',
     source: 'https://de.wikipedia.org/wiki/G%C3%B6rlitz',
   },
   {
@@ -199,8 +199,8 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-stralsund', map: 'germany', text: 'Wo liegt Stralsund?', name: 'Stralsund', lat: 54.314, lon: 13.090,
-    fact: 'Von hier führen der alte Rügendamm und eine neue, hohe Brücke auf die Insel Rügen.',
-    source: 'https://de.wikipedia.org/wiki/Stralsund',
+    fact: 'Der Bismarckhering soll von hier sein: Ein Fischhändler schickte dem Kanzler ein Fässchen davon.',
+    source: 'https://de.wikipedia.org/wiki/Bismarckhering',
   },
   {
     kind: 'place', id: 'town-goettingen', map: 'germany', text: 'Wo liegt Göttingen?', name: 'Göttingen', lat: 51.534, lon: 9.936,
@@ -214,7 +214,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-wolfsburg', map: 'germany', text: 'Wo liegt Wolfsburg?', name: 'Wolfsburg', lat: 52.423, lon: 10.787,
-    fact: 'Der berühmte finnische Architekt Alvar Aalto baute hier ein Kulturhaus und zwei Kirchen.',
+    fact: 'Bis 1945 hieß sie „Stadt des KdF-Wagens“. So nannte man damals den späteren VW Käfer.',
     source: 'https://de.wikipedia.org/wiki/Wolfsburg',
   },
   {
@@ -244,7 +244,7 @@ export const towns: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'town-koblenz', map: 'germany', text: 'Wo liegt Koblenz?', name: 'Koblenz', lat: 50.357, lon: 7.594,
-    fact: 'Am Deutschen Eck fließt die Mosel in den Rhein.',
+    fact: 'Der Name kommt vom lateinischen Wort für „zusammenfließen“. Hier trifft die Mosel auf den Rhein.',
     source: 'https://de.wikipedia.org/wiki/Koblenz',
   },
   {

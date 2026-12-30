@@ -1,6 +1,6 @@
 import type { NumberQuestion } from '../types';
 
-const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
+const wiki = (page: string) => (page.startsWith('https://') ? page : `https://de.wikipedia.org/wiki/${encodeURI(page)}`);
 
 type Row = [id: string, text: string, answer: number, unit: string, fact: string, page: string, span?: number];
 
@@ -8,7 +8,7 @@ type Row = [id: string, text: string, answer: number, unit: string, fact: string
 const rows: Row[] = [
   // What did it cost, what did one get?
   ['price-300sl-1954', 'Was kostete 1954 der Mercedes 300 SL mit den Flügeltüren?', 29000, 'D-Mark',
-    'Mercedes hatte noch einen teureren Wagen. Der kostete 5500 Mark mehr.', 'Mercedes-Benz_W_198'],
+    'Der Rahmen war so hoch, dass normale Türen nicht passten. Darum gehen sie nach oben auf.', 'Mercedes-Benz_W_198'],
   ['price-kabinenroller-1953', 'Was kostete 1953 der Messerschmitt Kabinenroller mit drei Rädern?', 2100, 'D-Mark',
     'Man saß hintereinander, unter einer Haube aus Plexiglas wie im Flugzeug.', 'Messerschmitt_Kabinenroller'],
   ['price-manta-1972', 'Was kostete 1972 der Opel Manta mit 60 PS?', 8528, 'D-Mark',
@@ -36,15 +36,15 @@ const rows: Row[] = [
   ['penguin-depth', 'Wie tief kann ein Kaiserpinguin höchstens tauchen?', 535, 'Meter',
     'Wenn es sein muss, bleibt er bis zu 20 Minuten unter Wasser.', 'Kaiserpinguin'],
   ['horse-oldest', 'Wie alt wurde das älteste Pferd, von dem man sicher weiß?', 62, 'Jahre',
-    'Normal sind 20 bis 35 Jahre.', 'Hauspferd'],
+    'Es hieß Old Billy und zog in England Lastkähne die Kanäle entlang.', 'https://en.wikipedia.org/wiki/Old_Billy'],
   ['swift-months', 'Wie viele Monate im Jahr ist der Mauersegler fast ohne Pause in der Luft?', 10, 'Monate',
-    'Im Sturzflug wird er mehr als 200 Kilometer pro Stunde schnell.', 'Mauersegler'],
+    'Sogar die Nacht verbringt er in der Luft. Dann fliegt er nur gemütliche 23 Kilometer pro Stunde.', 'Mauersegler'],
   ['falcon-speed', 'Wie schnell wird der Wanderfalke, wenn er sich auf seine Beute stürzt?', 320, 'Kilometer pro Stunde',
     'Kein anderes Tier, das man kennt, ist schneller.', 'Wanderfalke'],
   ['sloth-toilet', 'Alle wie viele Tage muss ein Faultier aufs Klo?', 8, 'Tage',
     'Es hat auch sonst keine Eile: Eine Mahlzeit liegt ihm bis zu 150 Stunden im Magen.', 'Faultiere'],
   ['stork-journey', 'Wie weit ziehen Störche aus Deutschland im Herbst, nur der Hinweg?', 10000, 'Kilometer',
-    'Ihre Stimme ist sehr schwach. Deshalb klappern sie zur Begrüßung mit dem Schnabel.', 'Weißstorch'],
+    'Sie segeln auf warmer Luft und sparen so Kraft. Über dem Meer gibt es die nicht, also fliegen sie außen herum.', 'Weißstorch'],
   ['knut-birth', 'Wie schwer war der kleine Eisbär Knut, als er in Berlin geboren wurde?', 810, 'Gramm',
     'Seine ersten 44 Tage verbrachte er im Brutkasten.', 'Knut_(Eisbär)'],
 
@@ -54,11 +54,11 @@ const rows: Row[] = [
   ['muscles-human', 'Wie viele Muskeln hat ein Mensch?', 656, 'Muskeln',
     'Der dickste ist der Muskel, auf dem wir sitzen.', 'Muskulatur'],
   ['sneeze-speed', 'Wie schnell kann die Luft sein, wenn wir niesen?', 160, 'Kilometer pro Stunde',
-    'Auf einer Landstraße gäbe es dafür einen Strafzettel.', 'Niesen'],
+    'Manche müssen schon niesen, wenn sie nur ins helle Licht schauen.', 'Niesen'],
   ['blood-cell-days', 'Wie viele Tage lebt ein rotes Blutkörperchen?', 120, 'Tage',
     'Danach wird es abgebaut. Auch die Farben von einem blauen Fleck kommen von so einem Abbau.', 'Blut'],
   ['lung-bubbles', 'Wie viele Millionen Lungenbläschen hat ein Erwachsener?', 300, 'Millionen',
-    'In die ganze Lunge passen im Durchschnitt fünf bis sechs Liter Luft.', 'Lunge'],
+    'Ausgebreitet wären sie zusammen 80 bis 120 Quadratmeter groß, so viel wie eine ganze Wohnung.', 'Lungenbläschen'], // The number: https://de.wikipedia.org/wiki/Lunge
   ['brain-energy', 'Wie viel Prozent der Energie verbraucht das Gehirn, wenn der Körper ruht?', 20, 'Prozent',
     'Dabei macht es nur etwa 2 Prozent vom Gewicht aus.', 'Gehirn', 30],
 
@@ -72,13 +72,13 @@ const rows: Row[] = [
   ['saffron-flowers', 'Wie viele Blüten braucht man mindestens für ein Kilo Safran?', 150000, 'Blüten',
     'Alles wird von Hand gepflückt. Einer schafft am Tag nur 60 bis 80 Gramm.', 'Safran'],
   ['beer-2019', 'Wie viel Bier trank 2019 jeder in Deutschland, im Durchschnitt?', 92, 'Liter',
-    'Zehn Jahre davor waren es noch 105 Liter.', 'Bier'],
+    'Weltmeister sind die Tschechen. Nirgends auf der Welt trinkt jeder im Schnitt mehr Bier.', 'Tschechien'], // The number: https://de.wikipedia.org/wiki/Bier
   ['stollen-1730', 'August der Starke ließ 1730 einen Riesenstollen backen. Wie viele Portionen gab das?', 24000, 'Portionen',
     'In den Teig sollen 3600 Eier gekommen sein. 60 Bäckerknechte halfen mit.', 'Dresdner_Stollenfest'],
   ['sausage-1999', 'Wie lang war die Bratwurst, die 1999 in Kumhausen gemacht wurde?', 5888, 'Meter',
     'Eine Nürnberger Rostbratwurst ist nur 7 bis 9 Zentimeter lang.', 'Bratwurst'],
   ['doner-2011', 'Wie viele Dönerbuden gab es 2011 in Deutschland?', 16000, 'Dönerbuden',
-    'Jeden Tag werden in Deutschland 200 bis 300 Tonnen Dönerfleisch gemacht.', 'Döner_Kebab'],
+    'Erfunden haben soll ihn Kadir Nurman. Sein Imbiss stand Anfang der 1970er Jahre in Berlin am Bahnhof Zoo.', 'Döner_Kebab'],
   ['cocoa-turkey', 'Die Azteken zahlten mit Kakaobohnen. Wie viele kostete ein Truthahn?', 200, 'Bohnen',
     'Das Wort für ihr Kakaogetränk heißt übersetzt „bitteres Wasser“.', 'Kakao'],
 
@@ -86,11 +86,11 @@ const rows: Row[] = [
   ['length-golden-gate', 'Wie lang ist die Golden Gate Bridge in San Francisco?', 2737, 'Meter',
     'Die Marine hätte sie lieber schwarz mit gelben Streifen gehabt.', 'Golden_Gate_Bridge'],
   ['length-china-wall', 'Wie lang sind alle Teile der Chinesischen Mauer zusammen?', 21196, 'Kilometer',
-    'So hat es das chinesische Amt für Kulturerbe 2012 gemessen. Sie geht durch 15 Provinzen und Gebiete.', 'Chinesische_Mauer'],
+    'Im Mörtel steckt Klebreis. Deshalb halten die Steine bis heute so gut zusammen.', 'Chinesische_Mauer'],
   ['rivets-muengsten', 'Wie viele Nieten halten die Müngstener Brücke zwischen Remscheid und Solingen?', 950000, 'Nieten',
     'Vor dem Bau musste man mit dem Zug 42 Kilometer fahren. Dabei liegen die Städte nur 8 auseinander.', 'Müngstener_Brücke'],
   ['height-kochertal', 'Wie hoch ist die höchste Brücke Deutschlands, die Kochertalbrücke?', 185, 'Meter',
-    'Oben fährt die Autobahn von Heilbronn nach Nürnberg.', 'Kochertalbrücke'],
+    'Der Turm vom Ulmer Münster würde glatt darunter passen.', 'Kochertalbrücke'],
   ['cost-elbphilharmonie', 'Wie viele Millionen Euro kostete die Elbphilharmonie in Hamburg?', 866, 'Millionen',
     'Geplant waren am Anfang 77 Millionen.', 'Elbphilharmonie'],
   ['crates-liberty', 'In wie vielen Kisten kam die Freiheitsstatue 1885 mit dem Schiff nach New York?', 214, 'Kisten',
@@ -104,7 +104,7 @@ const rows: Row[] = [
   ['length-reeperbahn', 'Wie lang ist die Reeperbahn in Hamburg?', 930, 'Meter',
     'Reepschläger waren Seiler. Sie brauchten eine lange, gerade Bahn für die Taue der Schiffe.', 'Reeperbahn'],
   ['windows-empire', 'Wie viele Fenster wurden in das Empire State Building in New York eingebaut?', 6379, 'Fenster',
-    'Es hat 73 Aufzüge für 102 Stockwerke.', 'Empire_State_Building'],
+    'An der Spitze sollten Luftschiffe anlegen. Das klappte nur ein einziges Mal, für ein paar Minuten.', 'Empire_State_Building'],
 
   // Cars, trains, aeroplanes
   ['minutes-hamburger', 'Wie lange fuhr der „Fliegende Hamburger“ 1933 von Berlin nach Hamburg?', 138, 'Minuten',
@@ -120,7 +120,7 @@ const rows: Row[] = [
 
   // Sports
   ['goals-klose', 'Wie viele Tore schoss Miroslav Klose für die deutsche Nationalmannschaft?', 71, 'Tore',
-    'Mehr Tore für Deutschland hat bis heute niemand geschossen.', 'Miroslav_Klose'],
+    'Er hat Zimmermann gelernt. Bekannt war auch sein Salto nach dem Tor.', 'Miroslav_Klose'],
   ['games-koerbel', 'Wie viele Spiele machte Karl-Heinz „Charly“ Körbel in der Bundesliga?', 602, 'Spiele',
     'Alle für Eintracht Frankfurt. Das hat bis heute keiner übertroffen.', 'Karl-Heinz_Körbel'],
   ['games-maier', 'Wie viele Bundesligaspiele hintereinander stand Sepp Maier im Tor?', 442, 'Spiele',
@@ -130,9 +130,9 @@ const rows: Row[] = [
   ['medals-phelps', 'Wie viele olympische Medaillen gewann der Schwimmer Michael Phelps?', 28, 'Medaillen',
     '23 davon sind aus Gold. Acht holte er allein 2008 in Peking.', 'Michael_Phelps'],
   ['wins-schumacher', 'Wie viele Rennen der Formel 1 gewann Michael Schumacher?', 91, 'Rennen',
-    'Er startete bei 307 Rennen und wurde siebenmal Weltmeister.', 'Michael_Schumacher'],
+    'Sein erstes Kart baute ihm der Vater, als er vier war: ein Kettcar mit dem Motor von einem Moped.', 'Michael_Schumacher'],
   ['jump-beamon', 'Wie weit sprang Bob Beamon bei Olympia in Mexiko-Stadt?', 890, 'Zentimeter',
-    'Er übertraf den Weltrekord gleich um 55 Zentimeter.', 'Bob_Beamon'],
+    'Er kannte sich mit Metern nicht aus. Erst als ihm ein Freund den Rekord erklärte, wurden ihm die Knie weich.', 'https://en.wikipedia.org/wiki/Bob_Beamon'],
   ['steps-bolt', 'Wie viele Schritte brauchte Usain Bolt für 100 Meter, als er Weltrekord lief?', 41, 'Schritte',
     'Sein Konkurrent Yohan Blake brauchte 46.', 'Usain_Bolt'],
   ['serve-tennis', 'Wie schnell war der schnellste Aufschlag im Tennis, vom Australier Sam Groth?', 263, 'Kilometer pro Stunde',
@@ -168,7 +168,7 @@ const rows: Row[] = [
   ['sms-letters', 'Wie viele Zeichen passen in eine einfache SMS?', 160, 'Zeichen',
     'Der Erfinder hatte Postkarten gezählt. Auf den meisten stand weniger.', 'Short_Message_Service'],
   ['phonebook-1878', 'Wie viele Einträge hatte das erste Telefonbuch der Welt, 1878 in Amerika?', 50, 'Einträge',
-    'Das erste in Berlin kam drei Jahre später heraus.', 'Telefonbuch'],
+    'Das erste in Berlin nannten die Leute „Buch der Narren“. Sie hielten das Telefon für Schwindel aus Amerika.', 'Telefonbuch'],
   ['postcode-book', 'Wie viele Millionen Bücher mit den fünfstelligen Postleitzahlen wurden verschenkt?', 40, 'Millionen',
     'Die Hand in der Werbung hieß Rolf. Ihr Spruch war: „Fünf ist Trümpf.“', 'Postleitzahl_(Deutschland)'],
   ['duden-1880', 'Wie viele Stichwörter hatte der erste Duden im Jahr 1880?', 27000, 'Wörter',
@@ -194,7 +194,7 @@ const rows: Row[] = [
   ['beach-sylt', 'Wie lang ist der Strand im Westen von Sylt?', 40, 'Kilometer',
     'An der schmalsten Stelle ist die Insel nur etwa 320 Meter breit.', 'Sylt'],
   ['length-mosel', 'Wie lang ist die Mosel, von der Quelle bis zum Rhein?', 544, 'Kilometer',
-    'Der größere Teil davon liegt in Frankreich.', 'Mosel'],
+    'Der Name ist Latein und heißt „kleine Maas“.', 'Mosel'],
   ['countries-danube', 'Durch wie viele Länder fließt die Donau, oder an ihnen entlang?', 10, 'Länder',
     'Kein anderer Fluss auf der Erde schafft so viele.', 'Donau'],
   ['depth-baikal', 'Wie tief ist der tiefste See der Welt, der Baikalsee in Sibirien?', 1642, 'Meter',

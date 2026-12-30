@@ -15,7 +15,7 @@ export const words: WordsById<WordsOf['place']> = {
   'place-grand-canyon': ['Where is this canyon?', 'Grand Canyon, USA',
     'It is about 450 kilometers long and up to 1800 meters deep.'],
   'place-budapest': ['Where is this parliament by the river?', 'Parliament on the Danube, Budapest',
-    'It has 691 rooms and 365 little towers. About 40 kilograms of gold went into the building.'],
+    'It is exactly 96 meters high. That is a reminder of the year 896, when the Hungarians came to this land.'],
   'place-borobudur': ['Where is this gigantic temple?', 'Borobudur, Java, Indonesia',
     'For centuries it lay forgotten under volcanic ash and jungle, until it was found again in 1814.'],
   'place-geirangerfjord': ['Where do ships sail between mountains like these?', 'Geirangerfjord, Norway',

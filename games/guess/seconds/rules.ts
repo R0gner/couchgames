@@ -8,8 +8,8 @@ export const SHORTEST = 4, LONGEST = 25;
 export const MOST = 99;
 
 export function makeSeconds(random: () => number, language: Language = 'de'): SecondsQuestion {
-  const answer = SHORTEST + Math.floor(random() * (LONGEST - SHORTEST + 1));
-  return { kind: 'seconds', id: `seconds-${answer}`, text: textsIn[language].secondsText.question(answer), answer };
+  const { secondsFacts, secondsText } = textsIn[language], answer = SHORTEST + Math.floor(random() * (LONGEST - SHORTEST + 1));
+  return { kind: 'seconds', id: `seconds-${answer}`, text: secondsText.question(answer), answer, fact: secondsFacts[Math.floor(random() * secondsFacts.length)]! };
 }
 
 /** Seconds with one digit after the point, null for nonsense */

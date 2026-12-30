@@ -113,7 +113,7 @@ const amount: Kind<AmountQuestion> = {
   seconds: (q) => amountSeconds(q.answer),
   tv: drawnAmount,
   phone: drawnAmount,
-  answer: (q) => ({ value: q.answer }),
+  answer: (q) => ({ value: q.answer, fact: q.fact }),
 };
 const year: Kind<YearQuestion> = {
   check: (v, today) => whole(v, 1000, today),
@@ -140,7 +140,7 @@ const secondsKind: Kind<SecondsQuestion> = {
   points: (q, g) => seconds.points(q, g as number),
   off: (q, g) => secondsOff(q.answer, g as number),
   final: true,
-  answer: (q) => ({ value: q.answer }),
+  answer: (q) => ({ value: q.answer, fact: q.fact }),
 };
 
 const draw: Kind<DrawQuestion> = {
@@ -149,7 +149,7 @@ const draw: Kind<DrawQuestion> = {
   seconds: () => drawing.SHOW_SECONDS,
   tv: (q, { visible }) => (visible ? { shape: q.shape } : {}),
   phone: (q, { visible }) => (visible ? { shape: q.shape } : {}),
-  answer: (q) => ({ value: '', name: q.shape }),
+  answer: (q) => ({ value: '', name: q.shape, fact: q.fact }),
 };
 const age: Kind<AgeQuestion> = {
   check: (v) => whole(v, 1, 120),

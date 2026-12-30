@@ -76,8 +76,8 @@ export const places: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-lofoten', text: 'Wo liegt dieses Fischerdorf zwischen den Bergen?', lat: 67.9324, lon: 13.0886, name: 'Reine auf den Lofoten, Norwegen',
-    fact: 'Das Dorf heißt Reine, liegt auf den Lofoten und hat nur rund 300 Einwohner.',
-    source: 'https://de.wikipedia.org/wiki/Reine_(Norwegen)',
+    fact: 'Die roten Hütten am Wasser gehörten den Fischern. Sie wohnten nur darin, solange der Dorsch da war.',
+    source: 'https://de.wikipedia.org/wiki/Rorbu',
     picture: { file: 'lofoten.webp', author: 'Simo Räsänen', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Reine_at_Reinefjorden,_2010_September.jpg' },
   },
   {
@@ -184,14 +184,14 @@ export const places: PlaceQuestion[] = [
   },
   {
     kind: 'place', id: 'place-fuji', text: 'Wo steht dieser Vulkan?', lat: 35.3606, lon: 138.7274, name: 'Fuji, Japan',
-    fact: 'Er ruht nur: Zuletzt brach er 1707 aus, zwei Wochen lang.',
-    source: 'https://de.wikipedia.org/wiki/Fuji_(Vulkan)',
+    fact: 'Fotografiert ist er vom Ōwakudani aus. In den heißen Quellen dort kocht man Eier, bis sie außen schwarz sind.',
+    source: 'https://en.wikipedia.org/wiki/Ōwakudani',
     picture: { file: 'fuji.webp', author: 'Suicasmo', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:View_of_Mount_Fuji_from_%C5%8Cwakudani_20211202.jpg' },
   },
   {
     kind: 'place', id: 'place-banaue', text: 'Wo wächst Reis auf solchen Treppen?', lat: 16.9341, lon: 121.1353, name: 'Reisterrassen von Banaue, Philippinen',
-    fact: 'Die Ifugao legten sie vor rund 2000 Jahren an, von Hand.',
-    source: 'https://en.wikipedia.org/wiki/Banaue_Rice_Terraces',
+    fact: 'Das Wasser fließt von einem Feld ins nächste, bis ganz nach unten. Niemand darf es für sich behalten.',
+    source: 'https://de.wikipedia.org/wiki/Reisterrassen_in_den_philippinischen_Kordilleren',
     picture: { file: 'banaue.webp', author: 'Roundtheworld', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Banaue-terrace.JPG' },
   },
   {
