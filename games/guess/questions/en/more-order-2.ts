@@ -76,7 +76,7 @@ export const words: WordsById<WordsOf['order']> = {
     [['A full bath', '150 liters'], ['Washing machine, once', 'about 50 liters'], ['Dishwasher, once', 'about 15 liters'], ['Washing your hands', 'about 1.5 liters']],
     'Washing a full load of dishes by hand takes three times as much water on average as the dishwasher does.'],
   'order-to-make-a-kilo': ['Sort by how much you need to make one kilo of it', ['most', 'least'],
-    [['Rose oil', '3,000 kg roses'], ['Maple syrup', '30 liters of sap'], ['Swiss cheese', '12 liters of milk'], ['Raisins', '4 kilos of grapes']],
+    [['Rose oil', '3,000 kg roses'], ['Maple syrup', '30 liters sap'], ['Swiss cheese', '12 liters milk'], ['Raisins', '4 kilos grapes']],
     'In a whole year, one maple tree gives only enough sap for about a liter of syrup.'],
   'order-watts': ['Sort these by how many watts they need', ['most', 'least'],
     [['Electric kettle', '2,000 watts'], ['Vacuum in Europe', 'up to 900 watts'], ['Person sitting still', 'about 100 watts'], ['LED light bulb', 'about 10 watts']],
