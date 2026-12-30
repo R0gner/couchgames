@@ -384,7 +384,7 @@ export const words: WordsById<WordsOf['year']> = {
   'year-1911-suedpol': ['Roald Amundsen and his men are the first at the South Pole. What year was that?',
     'They had brought along 97 sled dogs from Greenland.'],
   'year-1927-physiker': ['The most famous physicists in the world meet in Brussels. What year was that?',
-    'Albert Einstein is in the middle of the front row, and Marie Curie is further to the left.'],
+    'Of the 29 people who came, 17 won a Nobel Prize. Marie Curie won two.'],
   'year-1997-komet': ['For weeks, this comet was in the evening sky. What year was that?',
     'It is called Hale-Bopp. Thomas Bopp, one of its discoverers, had never seen a comet before.'],
   'year-2000-roller': ['Many people rode scooters like this at the World’s Fair in Hanover. What year was that?',
