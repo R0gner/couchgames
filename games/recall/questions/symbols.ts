@@ -119,7 +119,7 @@ export const SYMBOLS: readonly Sign[] = [
   },
   {
     id: 'symbol-hazard-lights', kind: 'symbol', text: 'Der Knopf für die Warnblinker', paints: ['#d40000'],
-    from: { page: 'https://de.wikipedia.org/wiki/Fahrtrichtungsanzeiger', licence: 'own' },
+    from: { page: commons('ISO_7000_-_Ref-No_0085.svg'), licence: 'public domain' },
   },
   {
     id: 'symbol-washing', kind: 'symbol', text: 'Das Pflegezeichen fürs Waschen', paints: BLACK,
@@ -127,7 +127,7 @@ export const SYMBOLS: readonly Sign[] = [
   },
   {
     id: 'symbol-ironing', kind: 'symbol', text: 'Das Pflegezeichen fürs Bügeln', paints: BLACK,
-    from: { page: 'https://de.wikipedia.org/wiki/Textilpflegesymbol', licence: 'own' },
+    from: { page: commons('ISO_7000_-_Ref-No_3081.svg'), licence: 'public domain' },
   },
   {
     id: 'symbol-no-tumble-dry', kind: 'symbol', text: 'Das Zeichen „nicht in den Trockner“', paints: BLACK,
