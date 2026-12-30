@@ -14,7 +14,7 @@ For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of wha
 
 - **While painting the paper comes first.** It is as large as on a phone in front of a TV: 260 pixels in the worst case, which is the longest task and a time limit on 360 x 560. From what everybody shares only the time and the task are always there. Who is done is shown where it takes nothing away from the paper: below it on a long phone, beside it lying and on a computer, otherwise only after "Fertig".
 - **Rating** has the same ten numbers. On a computer the digits do the same, 0 is the 10. What appears after the tap has its room from the beginning, so that no number moves away from the finger.
-- **The wall** hangs as many pictures beside each other as make them the largest. The points are on the frame, the name is below it in the colour of the painter, shortened where the picture is small. A tap shows a picture on the whole page. The best one has the frame of gold.
+- **The wall** hangs as many pictures beside each other as make them the largest. The points are on the frame, the name is below it in the colour of the painter. Without a TV the plate with the name is wider than a small picture, a long name gets smaller letters (`useFit`), and what still has no room ends at the right edge. A tap shows a picture on the whole page. The best one has the frame of gold.
 - **Nothing scrolls.** What goes first if there is too little room: the question above the numbers, who is done, the points so far.
 
 `tests/e2e/own-painter.spec.ts` shows every page with the longest task and with eight people, and plays a whole game with a phone and two computers.

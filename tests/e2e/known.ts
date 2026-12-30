@@ -16,6 +16,9 @@ const DECIDED: readonly Known[] = [
   { rule: 'small-target', at: '.mw-numbers button', limit: 48, reason: 'Ten numbers in two rows below the picture that they are for.', needed: [['own-painter', 'eight people, upright']] },
   { rule: 'small-target', at: '.mw-paints button, .mw-tools button', limit: 50, reason: 'Every pixel for the colours is taken from the paper. A wrong colour costs nothing.', needed: [['own-painter', 'eight people, upright']] },
   { rule: 'broken-word', at: '.big-value.long', limit: 1, reason: 'Somebody has typed a word that is wider than the phone, and nobody can say where it may be split.', needed: [] },
+  { rule: 'small-text', at: '.own-one span, .mw-hanging figcaption b', limit: 14, reason: 'A long name gets smaller letters where all the room is used: better than half of it. Nobody needs it to play, there is the colour as well.', needed: [['own-guess', 'eight people, upright'], ['own-painter', 'eight people, upright']] },
+  { rule: 'cut-off', at: '.mw-hanging figcaption b', limit: 4, reason: 'On a phone that lies four pictures hang beside each other: a name of twelve wide letters ends at the right edge of its plate. Its beginning is enough.', needed: [['own-painter', 'eight people, lying']] },
+  { rule: 'cut-off', at: '.own-line .own-one span', limit: 11, reason: 'A long name beside a number in the millions ends before the number. Its beginning is enough.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'small-text', at: '.own-credit', limit: 13, reason: 'Who took the photo: the licence wants it said, nobody needs it to play.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'small-text', at: '.below small, .place-fact small, .photo-note', limit: 2, reason: 'Who took the photos: the licence wants it said, nobody needs it to play.', needed: [['tv-full', 'Schätz mal']] },
 ];
@@ -23,8 +26,7 @@ const DECIDED: readonly Known[] = [
 /** Real, but a repair would change how something looks or works, and that is not decided yet */
 const FAULTS: readonly Known[] = [
   { rule: 'cut-off', at: '.bluff-tag', limit: 71, reason: 'Two people have written the same answer and four believe it: there is no room for both names below it.', needed: [['tv-full', 'Wer flunkert?']] },
-  { rule: 'cut-off', at: '.own-one span', limit: 186, reason: 'With eight people a name or what somebody wrote does not fit beside the points on a phone.', needed: [['own-guess', 'eight people, upright']] },
-  { rule: 'cut-off', at: '.mw-hanging figcaption b', limit: 70, reason: 'Eight pictures on a phone are narrower than a long name.', needed: [['own-painter', 'eight people, upright']] },
+  { rule: 'cut-off', at: '.own-words .own-one span', limit: 63, reason: 'With eight people there is one line for what somebody wrote on a phone, and that may be a whole sentence.', needed: [['own-guess', 'eight people, upright']] },
   { rule: 'covered', at: '.pad-field span', limit: 11, reason: 'The knob of the second stick lies on what it is for, on the smallest phones. There is no other free place.', needed: [['others', 'two sticks']] },
 ];
 

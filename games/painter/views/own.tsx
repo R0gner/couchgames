@@ -9,7 +9,7 @@ import { Button, COLORS } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
 import { TimeLeft } from '../../../frame/client/time';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
-import { Faces, Ranking, Rules, useArrows, useRoom } from '../../../sdk/rounds/client/own';
+import { Faces, Ranking, Rules, useArrows, useFit, useRoom } from '../../../sdk/rounds/client/own';
 import { Picture } from '../../../sdk/rounds/client/picture';
 import type { OwnProps } from '../../views';
 import type { PhoneView, ScreenView } from '../rules';
@@ -103,10 +103,14 @@ function Rate(props: Props) {
 
 /** The name below a picture, the gap between two, so large a picture is if there is room for it, and so small it may get */
 const NAME = 32, GAP = 8, GOOD = 100, LEAST = 72;
+/** So wide a name is at the most, and the figure beside it if the picture is large enough for one */
+const PLATE = 136, FACE = 30, LARGE = 120, /** Between two of them */ BETWEEN = 4, /** Narrower than this nobody can read one */ NARROW = 90;
+/** So many can hang beside each other at the most without that */
+const abreast = (amount: number, width: number): number => Math.max(1, Math.min(amount, Math.floor(width / NARROW)));
 /** As many beside each other as make the pictures the largest */
 function hang(amount: number, width: number, height: number): { size: number; columns: number } {
   let best = { size: 0, columns: 1 };
-  for (let columns = 1; columns <= amount; columns++) {
+  for (let columns = 1; columns <= abreast(amount, width); columns++) {
     const rows = Math.ceil(amount / columns), size = Math.floor(Math.min((width - (columns + 1) * GAP) / columns, height / rows - NAME - GAP));
     if (size > best.size) best = { size, columns };
   }
@@ -114,9 +118,11 @@ function hang(amount: number, width: number, height: number): { size: number; co
 }
 /** So high the wall has to be that each of them is at least so large */
 function heightFor(amount: number, width: number, size: number): number {
-  const columns = Math.max(1, Math.min(amount, Math.floor((width - GAP) / (size + GAP))));
+  const columns = Math.max(1, Math.min(abreast(amount, width), Math.floor((width - GAP) / (size + GAP))));
   return Math.ceil(amount / columns) * (size + NAME + GAP);
 }
+
+const Name = ({ of }: { of: string }) => <b ref={useFit(of)}>{of}</b>;
 
 function Wall(props: Props) {
   const { session, view, picture, you } = props, { box, width, height } = useSize();
@@ -125,19 +131,21 @@ function Wall(props: Props) {
   useHanging(picture);
   const items = picture.wall.flatMap((h) => { const seat = session.players.find((p) => p.id === h.id); return seat ? [{ ...h, seat }] : []; });
   const best = items[0]?.points, { size: side, columns } = hang(items.length, width, height), after = `${TIME.before + items.length * TIME.each}ms`;
+  // On a phone the pictures leave room at both sides, and the names need it
+  const plate = Math.max(side, Math.min(PLATE + (side > LARGE ? FACE : 0), Math.floor(width / columns) - BETWEEN));
   const totals = session.players.slice().sort((a, b) => (picture.total[b.id] ?? 0) - (picture.total[a.id] ?? 0)).map((p) => `${p.id === you ? text.own.you : p.name} ${formatNumber(picture.total[p.id] ?? 0)}`).join(', ');
   return (
     <div ref={page} class={`phone own-page mw-own mw-hanging room-${room} ${late ? 'mw-back' : ''}`}>
       <header><h1>{view.thing}</h1></header>
       <main ref={box} style={{ minHeight: `${width ? heightFor(items.length, width, room < 1 ? GOOD : LEAST) : 0}px` }}>
-        <div style={{ width: `${columns * (side + GAP)}px`, '--size': `${Math.max(0, side)}px` }}>
+        <div style={{ width: `${columns * (plate + (plate > side ? BETWEEN : GAP))}px`, '--size': `${Math.max(0, side)}px`, '--plate': `${Math.max(0, plate)}px`, '--between': `${(plate > side ? BETWEEN : GAP) / 2}px` }}>
           {side > 0 && items.map((h, i) => {
             const name = h.id === you ? text.own.you : h.seat.name;
             return (
               <figure key={h.id} class={h.points === best ? 'best' : ''} data-player={h.seat.name} style={{ '--delay': `${TIME.before + (items.length - 1 - i) * TIME.each}ms` }}>
                 <div><Picture vector label={`${name}: ${view.thing}`}><Paper picture={h.picture} /></Picture></div>
                 <strong>+{h.points}</strong>
-                <figcaption style={{ background: COLORS[h.seat.color] }}>{side > 120 && <Figure look={h.seat.look} color={h.seat.color} mood="happy" />}<b>{name}</b></figcaption>
+                <figcaption style={{ background: COLORS[h.seat.color] }}>{side > LARGE && <Figure look={h.seat.look} color={h.seat.color} mood="happy" />}<Name of={name} /></figcaption>
               </figure>
             );
           })}
