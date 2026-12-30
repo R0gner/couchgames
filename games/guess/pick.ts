@@ -221,6 +221,8 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
     else if (EVERYTHING) some.forEach(take);
     else if (some.length && ctx.random() < often) take(some[Math.floor(ctx.random() * some.length)]!);
   }
+  // The longest game of the browser tests has one of each kind for certain
+  if (EVERYTHING && !few && count === Math.max(...LENGTHS)) fill(size() + extra.filter((group) => group.some(on)).length, extra, fresh);
   // With few kinds all of them come evenly
   if (few) fill(count, MAIN.concat(extra), free);
   // As long as anything is new, nothing comes that they have had
