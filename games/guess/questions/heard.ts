@@ -108,6 +108,36 @@ export const heard: CountryQuestion[] = [
     fact: 'Sie begann als Lied für die Sonntagsschule. Man singt sie in zwei Sprachen: Niederländisch und Sranantongo.',
     colors: ['green', 'red', 'white', 'yellow'], source: anthems('sr'), sound: navy('anthem-sr.mp3', 11.7, 'Surinamese national anthem, performed by the U.S. Navy Band.ogg'),
   },
+  // Calixa Lavallée, died 1891
+  {
+    kind: 'country', id: 'anthem-ca', show: 'anthem', country: 'CA', name: 'Kanada', text: ANTHEM,
+    fact: '1880 gab es sie nur auf Französisch. Der englische Text von heute ist keine Übersetzung, er sagt etwas anderes.',
+    colors: ['red', 'white'], source: wiki('O_Canada'), sound: navy('anthem-ca.mp3', 15.2, 'United States Navy Band - O Canada.ogg'),
+  },
+  // Carlos Hartling, died 1920
+  {
+    kind: 'country', id: 'anthem-hn', show: 'anthem', country: 'HN', name: 'Honduras', text: ANTHEM,
+    fact: 'Ein Thüringer hat sie komponiert: Carlos Hartling aus Schlotheim. Er kam 1896 als Musiklehrer ins Land.',
+    colors: ['blue', 'white'], source: wiki('Carlos_Hartling'), sound: navy('anthem-hn.mp3', 14.8, 'Honduras National Anthem.ogg'),
+  },
+  // Manuel María Gutiérrez, died 1887
+  {
+    kind: 'country', id: 'anthem-cr', show: 'anthem', country: 'CR', name: 'Costa Rica', text: ANTHEM,
+    fact: '1852 kamen Gäste aus Großbritannien und den USA, und eine Hymne fehlte. Ein Musiker, 22, schrieb sie in wenigen Tagen.',
+    colors: ['blue', 'red', 'white'], source: wiki('Noble_patria,_tu_hermosa_bandera'), sound: navy('anthem-cr.mp3', 14.3, 'Costa Rica National Anthem.ogg'),
+  },
+  // Santos Jorge, died 1941
+  {
+    kind: 'country', id: 'anthem-pa', show: 'anthem', country: 'PA', name: 'Panama', text: ANTHEM,
+    fact: '1903 kam der erste Botschafter der USA, und es gab keine Hymne. Da nahm man ein Schülerlied, das alle mochten.',
+    colors: ['blue', 'red', 'white'], source: wiki('Himno_Istmeño'), sound: navy('anthem-pa.mp3', 12.3, 'Panama National Anthem.ogg'),
+  },
+  // José Rufino Reyes y Siancas, died 1905
+  {
+    kind: 'country', id: 'anthem-do', show: 'anthem', country: 'DO', name: 'Dominikanische Republik', text: ANTHEM,
+    fact: 'Der Komponist sah in einer Pariser Zeitung die Hymne von Argentinien. So etwas wollte er auch für sein Land.',
+    colors: ['blue', 'red', 'white'], source: wiki('National_Anthem_of_the_Dominican_Republic'), sound: navy('anthem-do.mp3', 14.8, 'Dominican Republic National Anthem.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
