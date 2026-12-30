@@ -4,7 +4,8 @@
  */
 import { useEffect } from 'preact/hooks';
 import { forgetFile, loadFile, playFile, soundReady } from '../../../frame/client/sound';
-import type { Phase, ShowView } from '../rules';
+import type { Phase, ScreenView, ShowView } from '../rules';
+import { TIME } from '../shared';
 
 interface Recording { address: string; loop?: readonly [number, number]; /** Seconds, when each of the four rules begins */ cues?: readonly number[] }
 
@@ -20,6 +21,13 @@ export const cuesOf = (name: string | null | undefined): readonly number[] | nul
 /** The welcome begins so long after the music, and everything else after the chime of the new page. In milliseconds. */
 export const SPEAKS_AT = 1500;
 const AFTER_CHIME = 1000;
+const delayOf = (phase: Phase): number => {
+  switch (phase) {
+    case 'intro': return SPEAKS_AT;
+    case 'reveal': return TIME.chord;
+    default: return AFTER_CHIME;
+  }
+};
 /** Whoever has not begun to speak by then does not do it any more */
 const TOO_LATE = 4000;
 /** Far below the voice, and once more below that while it speaks */
@@ -35,7 +43,7 @@ export class Player {
   /** Goes up with every page: whoever was waiting for something knows that it is too late */
   private turn = 0;
   private voice: Stop | null = null;
-  private music: { name: string; stop: Stop | null } | null = null;
+  private music: { name: string; address: string; stop: Stop | null } | null = null;
 
   /** A new page: what belonged to the old one stops, and the new one begins */
   enter({ music, say }: ShowView, phase: Phase): void {
@@ -44,13 +52,14 @@ export class Player {
     if (this.music && this.music.name !== music) this.hush(music ? FADE.music : FADE.silence);
     // A question is read in silence, everything else has the music below it
     const go = (): void => { if (music && turn === this.turn) void this.accompany(music); };
-    if (spoken) void this.speak(spoken, turn, phase === 'intro' ? SPEAKS_AT : AFTER_CHIME).then(phase === 'write' ? go : undefined);
+    if (spoken) void this.speak(spoken, turn, delayOf(phase)).then(phase === 'write' ? go : undefined);
     if (!spoken || phase !== 'write') go();
   }
   leave(): void { this.turn++; this.quiet(); this.hush(FADE.silence); }
 
   private quiet(): void { this.voice?.(FADE.voice); this.voice = null; }
-  private hush(fade: number): void { this.music?.stop?.(fade); this.music = null; }
+  /** The next round has another piece, and unpacked each of them is large */
+  private hush(fade: number): void { if (this.music) forgetFile(this.music.address); this.music?.stop?.(fade); this.music = null; }
 
   /** Over when it was said, or when it is clear that it will not be */
   private async speak({ address }: Recording, turn: number, after: number): Promise<void> {
@@ -71,7 +80,7 @@ export class Player {
     const recording = this.find(name);
     if (!recording || this.music?.name === name) return;
     this.hush(FADE.music);
-    const mine = this.music = { name, stop: null as Stop | null }, gone = (): boolean => this.music !== mine;
+    const mine = this.music = { name, address: recording.address, stop: null as Stop | null }, gone = (): boolean => this.music !== mine;
     // It has time: a browser may only want a touch
     while (!soundReady()) { if (gone()) return; await wait(500); }
     try {
@@ -82,18 +91,19 @@ export class Player {
   }
 }
 
-/** show: null if nobody has chosen it. Then nothing is ever fetched. */
-export function useShow(show: ShowView | null, phase: Phase, n: number): void {
-  const on = !!show;
+/** If nobody has chosen it, or it is not heard here, nothing is ever fetched */
+export function useShow({ show, phase, n, stage }: Pick<ScreenView, 'show' | 'phase' | 'n' | 'stage'>, silent = false): void {
+  // The solution is told over two stages, and like a page of its own
+  const on = !!show && !silent, told = stage === 'truth' || stage === 'points';
   useEffect(() => {
     if (!on) return undefined;
     const p = new Player();
     player = p;
     return () => { p.leave(); if (player === p) player = null; };
   }, [on]);
-  useEffect(() => { if (show) player?.enter(show, phase); }, [on, phase, n]);
+  useEffect(() => { if (show && on) player?.enter(show, phase); }, [on, phase, n, told]);
   // One after the other, and only once the page itself has what it needs
-  const soon = (show?.soon ?? []).join(' ');
+  const soon = (on ? show!.soon : []).join(' ');
   useEffect(() => {
     let over = false;
     const timer = window.setTimeout(() => {

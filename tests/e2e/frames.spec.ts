@@ -1,6 +1,6 @@
 /** The real lobby with the games in frames: into a game together, out of it, and everything that can happen in between (#26). */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test } from './helpers';
+import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, unhurried } from './helpers';
 
 const tap = (page: Page, name: string | RegExp) => inside(page).getByRole('button', { name }).tap();
 /** In the middle of a game: only the name is asked, and the game is there */
@@ -109,6 +109,7 @@ test('reload, a lost line, a restart and a new version in the middle of a game: 
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute');
   await choose(max, 'Wer flunkert');
   await inGame(tv, max, ute);
+  await unhurried(inside(max));
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
   await inside(max).locator('.bluff-write input').fill('ein alter Hut');
