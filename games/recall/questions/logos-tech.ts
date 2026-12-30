@@ -132,17 +132,9 @@ export const LOGOS_TECH: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Amazon_2024.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-snapchat', kind: 'logo', text: 'Das Logo von Snapchat', paints: ['#fffc00', '#000000'],
-    from: { page: 'https://en.wikipedia.org/wiki/File:Snapchat_logo.svg', licence: 'own' },
-  },
-  {
     id: 'logo-twitter', kind: 'logo', text: 'Das frühere Logo von Twitter', paints: ['#1d9bf0'],
     fact: { text: 'Der blaue Vogel von Twitter hatte einen Namen: Larry, nach dem Basketballstar Larry Bird.', source: 'https://www.wrtv.com/sports/pacers/did-you-know-the-twitter-logo-was-named-after-larry-bird' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Logo_of_Twitter.svg', licence: 'own' },
-  },
-  {
-    id: 'logo-android', kind: 'logo', text: 'Das Zeichen von Android', paints: ['#a4c639'],
-    from: { page: 'https://commons.wikimedia.org/wiki/File:Android_robot.svg', licence: 'own' },
   },
   {
     id: 'logo-hp', kind: 'logo', text: 'Das Logo von HP', paints: ['#0096d6'],
