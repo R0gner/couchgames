@@ -14,7 +14,7 @@ import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
 import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
-import { grid, shelves } from './shelves';
+import { rowsOfIds, shelves } from './shelves';
 import { KeyCap, PadButton, Sign } from './signs';
 import { find, firstOf, keep, move, step, type Plan, type Press, type Side, type Spot, type Where } from './steer';
 import { text } from './texts/index';
@@ -70,7 +70,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   /** Whoever chooses is at this screen or in the same room. Otherwise this is a guest screen: wishes only, never a start button. */
   const canChoose = !!host && placeOf(company, host) === here;
   const arranged = useMemo(() => arrange(shelves(state), notice ? NOTICE : 0), [state.games, state.company, state.last, state.phonePads, !!notice]);
-  const entries = arranged.pages.flatMap((page) => page.flatMap((part) => part.rows.flat()));
+  const entries = arranged.sections.flatMap((part) => part.rows.flat());
 
   const [where, setWhere] = useState<Where | null>(null);
   // What was sent comes back later. Until then this device is already further.
@@ -81,10 +81,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const invite = useInvite(state), sendLink = (by?: Member): Answer => ({ name: invite.words ?? text.sendLink, stays: true, does: () => invite.send(by?.name) });
   const [nudge, setNudge] = useState(0), [shake, setShake] = useState(0);
 
-  const pages = grid(arranged.pages), order = seatOrder(state, here);
+  const rows = rowsOfIds(arranged.sections), order = seatOrder(state, here);
   const planFor = (id: string | null): Plan => {
     const fits = entries.find((e) => e.id === id)?.fit.fits.length ?? 0;
-    return { pages, side: [...(canChoose ? ['who' as const] : []), ...(extras.length ? ['more' as const] : []), ...(canChoose && fits > 1 ? ['mode' as const] : []), ...(canChoose && fits ? ['go' as const] : [])], people: order };
+    return { rows, side: [...(canChoose ? ['who' as const] : []), ...(extras.length ? ['more' as const] : []), ...(canChoose && fits > 1 ? ['mode' as const] : []), ...(canChoose && fits ? ['go' as const] : [])], people: order };
   };
   let wanted: string | null = null;
   if (seen.current !== state.focus) {
@@ -278,7 +278,6 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
     const p = whoPressed(company, device, { from: 'mouse' });
     if (p?.rests && p === keyboardOf) show({ what: 'back', person: p.id }); else if (p === host) does(); else if (p && others) others(p); else setNudge((n) => n + 1);
   };
-  const page = find(plan, now.game)?.page ?? 0, turn = (to: number): void => { const game = pages[to]?.[0]?.[0]; if (game) go({ game, spot: { at: 'game' } }); };
   const at = (what: Side): string => (now.spot.at === 'side' && now.spot.what === what ? 'on' : '');
   const signsOfChoosing = Object.fromEntries(company.people.filter((p) => choosing.includes(p.id)).map((p) => { const pad = padAt(p, device); return [p.id, pad === null ? <KeyCap>{text.enter}</KeyCap> : <PadButton at={signOf(nameOfPad(pad), 'choose')} />]; }));
   const hostPad = padAt(host, device), others = company.people.filter((p) => p !== host), otherPad = others.map((p) => padAt(p, device)).find((n) => n !== null) ?? null;
@@ -295,14 +294,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       <Backdrop />
       <div class={`lb-stage ${notice ? 'noticed' : ''}`}>
         {line}
-        <Shelves arranged={arranged} page={page} state={state} game={now.game} here={now.spot.at === 'game'} wished={guest ? state.wishes[guest.id] : undefined} looking={!canChoose ? host?.name : undefined} onPick={(g) => byHand(() => go({ game: g, spot: { at: 'game' } }), (p) => wish(p, g))()} />
-        {pages.length > 1 && (
-          <div class="lb-pager">
-            <button type="button" tabIndex={-1} disabled={!page} aria-label={text.previousPage} onClick={byHand(() => turn(page - 1))}><Sign id="left" /></button>
-            <span>{text.page(page + 1, pages.length)}</span>
-            <button type="button" tabIndex={-1} disabled={page >= pages.length - 1} aria-label={text.nextPage} onClick={byHand(() => turn(page + 1))}><Sign id="right" /></button>
-          </div>
-        )}
+        <Shelves arranged={arranged} state={state} game={now.game} here={now.spot.at === 'game'} wished={guest ? state.wishes[guest.id] : undefined} looking={!canChoose ? host?.name : undefined} onPick={(g) => byHand(() => go({ game: g, spot: { at: 'game' } }), (p) => wish(p, g))()} />
         <div key={shake} class={`lb-panel ${helps ? 'helps' : ''} ${shake ? 'shake' : ''}`} data-open={open.id}>
           <div class="lb-cover">
             <Picture game={game} />
