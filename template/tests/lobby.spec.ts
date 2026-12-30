@@ -20,6 +20,8 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     await expect(lobby.game().getByRole('button')).toHaveCount(0);
     // Ben runs from coin to coin, Cem runs into a corner
     const frame = await lobby.frame(), ben = lobby.idOf('Ben');
+    const across = (name: string) => frame.evaluate((id) => (window as unknown as { match(): Match }).match().players.find((q) => q.id === id)!.x, lobby.idOf(name));
+    const from = await across('Cem');
     lobby.hold('Cem', { left: [-1, -1] });
     await expect.poll(async () => {
       const to = await frame.evaluate((id) => {
@@ -30,7 +32,8 @@ test('a match, from the menu to the result, with a real controller, a phone and 
       return lobby.results.length;
     }, { timeout: 40_000, intervals: [50] }).toBe(1);
     lobby.hold('Ben');
-    expect(await frame.evaluate((id) => (window as unknown as { match(): Match }).match().players.find((q) => q.id === id)!.x, lobby.idOf('Cem'))).toBeLessThan(10);
+    // Not in the corner yet if Ben was lucky with the coins
+    expect(await across('Cem')).toBeLessThan(from);
     expect(lobby.results[0]).toMatchObject({ winners: [ben], points: { [ben]: 100 } });
     await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeVisible();
     lobby.check();
