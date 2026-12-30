@@ -390,7 +390,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .lb-panel.shake, .nudge { animation: none; } }
 /* The arrows take their room from the words beside them, and those would need so many lines that nothing is left for the games */
-@media (orientation: landscape) and (max-width: 700px) and (max-height: 480px) {
+@media (orientation: landscape) and (max-width: 800px) and (max-height: 480px) {
   .lb-guest .paged > div:first-child > h1 { font-size: 21px; }
   .lb-guest .paged p { line-height: 1.1; }
   .lb-guest .paged .lb-crew { flex: none; margin-left: 5px; padding: 0 10px; font-size: 20px; }
