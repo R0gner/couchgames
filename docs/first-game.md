@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.17/couchgames-sdk-1.0.0-beta.17.tgz
+npm install https://github.com/R0gner/couchgames/releases/download/sdk-v1.0.0-beta.18/couchgames-sdk-1.0.0-beta.18.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/R0gner/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
@@ -118,6 +118,10 @@ test('Cem comes late', async ({ browser }) => {
 | `problems`, `check()`, `results`, `playing`, `host` | What has happened. Problems are also errors in the page and requests to other servers. |
 | `surface()`, `surface('Ada')` | What is wrong with menus, texts and buttons: cut off, covered, too small, too pale. [surfaces.md](surfaces.md) |
 | `tooSmall('Ada')` | Less than `surface()`: only what is cut off, has to be scrolled or is too low to tap on phones |
+
+### Without a browser
+
+`couchgames-sdk/check` plays the game without drawing it and says what shakes, jumps or flickers, at 60 to 165 pictures per second. The template has it from the start, in `tests/steady.test.ts`: [check.md](check.md).
 
 ## 5. Before anybody else can play it
 
