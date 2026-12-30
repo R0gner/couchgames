@@ -57,10 +57,10 @@
 .photo { position: absolute; top: 0; left: 0; }
 
 .below { text-align: center; font-size: 2.3rem; font-weight: 700; line-height: 1.25; min-height: 2.9rem; animation: rise .5s both; }
-.showing .below { min-height: 5.8rem; font-weight: 600; display: grid; align-content: center; padding: 0 5rem; }
+.showing .below { min-height: 5.8rem; font-size: 2.2rem; font-weight: 600; display: grid; align-content: center; padding: 0 5rem; }
 .below small { font-size: 1.1rem; font-weight: 400; opacity: .85; }
 
-.row { display: flex; justify-content: center; }
+.row { display: flex; justify-content: center; margin: 0 -3.4rem; }
 .row-seat { position: relative; display: flex; align-items: center; background: #fff; border-radius: 2.6rem; padding: .5rem 1.7rem .5rem .7rem; margin: 0 .7rem; min-width: 13rem; height: 6.2rem; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .row-seat .cushion { width: 4.6rem; flex: none; margin-right: 1rem; }
 .row-seat b { display: block; font-size: 1.9rem; line-height: 1.15; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -69,11 +69,14 @@
 .row-seat.done { transform: translateY(-.6rem); }
 .row-seat.got { animation: bump .45s; }
 .tick { position: absolute; right: -.7rem; top: -1rem; width: 2.8rem; animation: pop .4s cubic-bezier(.3, 1.8, .5, 1); }
-.row.many .row-seat { margin: 0 .3rem; padding: .3rem .8rem .3rem .4rem; min-width: 0; }
-.row.many .cushion { width: 3rem; margin-right: .5rem; }
-.row.many b { max-width: 7.6rem; font-size: 1.7rem; }
-.row.many span { font-size: 1.8rem; }
-.row.many em { font-size: 1.7rem; margin-left: .4rem; }
+/* With six people or long names the name has the whole width of its seat, below the figure and the points */
+.row.many .row-seat { flex: 1 1 0; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 14rem; margin: 0 .15rem; padding: .2rem .3rem; min-width: 0; border-radius: 1.8rem; }
+.row.many .row-seat > div { display: contents; }
+.row.many .cushion { width: 2.5rem; margin-right: .2rem; }
+.row.many b { order: 1; flex: 0 0 100%; max-width: 100%; font-size: 1.7rem; letter-spacing: -.02em; text-align: center; }
+.row.many span { font-size: 1.7rem; letter-spacing: -.02em; white-space: nowrap; }
+.row.many em { font-size: 1.7rem; margin-left: .2rem; }
+.row.many .tick { right: -.2rem; top: -1rem; width: 2.4rem; }
 @keyframes bump { 40% { transform: scale(1.12); } }
 @keyframes pop { from { transform: scale(0); } }
 .flyer { position: fixed; z-index: 10; left: 0; top: 0; background: var(--green, #16834a); color: #fff; font-size: 3.6rem; font-weight: 800; padding: .3rem 1.6rem; border-radius: 3rem; will-change: transform; }
@@ -83,20 +86,25 @@
 .line-guess { position: absolute; bottom: 0; width: 0; transition: left 1.4s cubic-bezier(.4, 0, .2, 1); }
 .line-guess i { position: absolute; bottom: 0; left: -.2rem; width: .4rem; background: var(--color); border-radius: .2rem; transform-origin: bottom; animation: grow .5s var(--delay) both; transition: height 1.4s; }
 .line-guess i::after { content: ""; position: absolute; bottom: -1.1rem; left: -.8rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--color); border: .3rem solid #fff; }
-.line-label { z-index: 1; position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
-.line-label span { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; font-weight: 600; margin-right: .7rem; }
+.line-label { z-index: 1; position: absolute; left: 0; transform: translateX(-50%); display: flex; align-items: center; background: var(--color); color: #fff; border-radius: 2.6rem; padding: 0 1.4rem; white-space: nowrap; transition: bottom 1.4s, height 1.4s, font-size 1.4s, box-shadow .6s; animation: label .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
+.line-label span { max-width: 8em; overflow: hidden; text-overflow: ellipsis; font-weight: 600; margin-right: .7rem; }
 .best .line-label { box-shadow: 0 0 0 .5rem var(--sun), 0 0 0 .8rem var(--ink); }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes label { from { opacity: 0; transform: translateX(-50%) translateY(-2.4rem) scale(.6); } }
 .line-axis { height: .8rem; border-radius: .4rem; background: var(--ink); }
 .line-answer-space { position: relative; height: 9rem; }
 .line-answer b { position: absolute; top: 2.4rem; left: 50%; background: var(--ink); color: #fff; border-radius: 3.2rem; font-size: 4.2rem; line-height: 6.2rem; padding: 0 2.6rem; white-space: nowrap; }
+/* The labels above it need the room */
+.crowded .line-answer-space { height: 6.4rem; }
+.crowded .line-answer b { top: 2.2rem; font-size: 3rem; line-height: 4.2rem; padding: 0 2rem; }
+.crowded .line-answer i { border-width: 1.4rem; border-top: 0; border-bottom-width: 2.5rem; margin-left: -1.4rem; }
 .line-wait { text-align: center; padding-top: 3rem; animation: rise .3s var(--delay) both; }
 .line-wait u { display: inline-block; width: 1.8rem; height: 1.8rem; margin: 0 .7rem; border-radius: 50%; background: var(--ink); animation: hop .7s ease-in-out infinite alternate; }
 .line-wait u:nth-child(2) { animation-delay: .2s; }
 .line-wait u:nth-child(3) { animation-delay: .4s; }
 @keyframes hop { to { transform: translateY(-1.4rem); } }
 
+.showing { grid-gap: 1rem; }
 .kind-place.showing, .kind-country.showing { grid-template-rows: auto 1fr auto; }
 .kind-place .place, .kind-country .place { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 27rem; grid-gap: 2.4rem; }
 .place-side { display: grid; grid-template-rows: 1fr 1fr; grid-gap: 1.4rem; min-height: 0; }
@@ -120,11 +128,11 @@
 .rank-bar span { font-weight: 700; margin-left: 2rem; }
 .rank.first .cushion { width: 8.4rem; }
 .rank.first .rank-bar { height: 8rem; border-radius: 4rem; font-size: 3.6rem; }
-.many .rank .cushion { width: 4rem; }
-.many .rank-bar { height: 4rem; font-size: 2.1rem; }
-.many .rank.first .cushion { width: 5.6rem; }
-.many .rank.first .rank-bar { height: 5.4rem; font-size: 2.8rem; }
-.many { grid-gap: .7rem; }
+.many .rank .cushion { width: 3.8rem; }
+.many .rank-bar { height: 3.9rem; font-size: 2.1rem; }
+.many .rank.first .cushion { width: 4.6rem; }
+.many .rank.first .rank-bar { height: 4.4rem; font-size: 2.6rem; }
+.ranking.many { grid-gap: .6rem; }
 .evening { position: relative; text-align: center; font-size: 2rem; font-weight: 700; }
 @keyframes slide { from { opacity: 0; transform: translateX(-8rem); } }
 .line-answer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; animation: label2 .7s .9s cubic-bezier(.3, 1.6, .5, 1) both; }

@@ -63,7 +63,7 @@
 @keyframes bluff-dot { 50% { opacity: .2; } }
 
 .bluff-cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; width: 100%; }
-.bluff-card { width: 28.6rem; height: 11.6rem; margin: .5rem .8rem; padding: .6rem 1.2rem; background: #fff; border-radius: 2.2rem; display: flex; flex-direction: column; justify-content: center; text-align: center; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), opacity .5s, background-color .5s, box-shadow .5s; }
+.bluff-card { width: 28.6rem; height: 12.1rem; margin: .5rem .8rem; padding: .6rem 1.2rem; background: #fff; border-radius: 2.2rem; display: flex; flex-direction: column; justify-content: center; text-align: center; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), opacity .5s, background-color .5s, box-shadow .5s; }
 .bluff-card p { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; font-size: 2.9rem; font-weight: 800; line-height: 1.08; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; overflow: hidden; }
 .bluff-card p.long { font-size: 2.3rem; }
 .four .bluff-card { width: 41rem; }
@@ -72,14 +72,15 @@
 .nine .bluff-card p.long { font-size: 1.9rem; }
 .bluff-card.now { transform: scale(1.07); z-index: 1; box-shadow: 0 0 0 .5rem var(--ink); }
 .bluff-card.lie { background: #e9dfee; }
-.bluff-card.lie:not(.now) { opacity: .72; }
+/* Not the names below, they have to be read */
+.bluff-card.lie:not(.now) p, .bluff-card.lie:not(.now) .bluff-believers { opacity: .72; }
 .bluff-card.truth { background: #d8f5dc; box-shadow: 0 0 0 .6rem var(--green); }
 .bluff-under { flex: none; display: flex; align-items: center; justify-content: center; height: 3.4rem; }
 .nine .bluff-under { height: 2.8rem; }
 .bluff-believers { display: flex; }
 .bluff-believers i { width: 2.9rem; margin: 0 .1rem; animation: bluff-land .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
 .nine .bluff-believers i { width: 2.4rem; }
-.bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 1rem; margin-left: .6rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 .9rem; margin-left: .6rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 .truth .bluff-tag { background: var(--green); }
 @keyframes bluff-land { from { opacity: 0; transform: translateY(-3rem) scale(.4); } }
 /* Never leaves its place: the seats are right below */
@@ -91,7 +92,7 @@
 .bluff-below.long { font-size: 2.2rem; }
 .stage-liar .bluff-below, .stage-truth .bluff-below { font-weight: 800; }
 
-.bluff-row { display: flex; justify-content: center; }
+.bluff-row { display: flex; justify-content: center; margin: 0 -3.4rem; }
 .bluff-seat { position: relative; display: flex; align-items: center; background: #fff; border-radius: 2.6rem; padding: .4rem 1.7rem .4rem .7rem; margin: 0 .7rem; min-width: 13rem; height: 5.8rem; transition: transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 .bluff-seat .cushion { width: 4.4rem; flex: none; margin-right: 1rem; }
 .bluff-seat b { display: block; font-size: 1.9rem; line-height: 1.15; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -100,10 +101,13 @@
 .bluff-seat.done { transform: translateY(-.5rem); }
 .bluff-seat.got { animation: bluff-bump .5s; }
 .bluff-tick { position: absolute; right: -.6rem; top: -.9rem; width: 2.8rem; animation: bluff-land .4s cubic-bezier(.3, 1.8, .5, 1); }
-.bluff-row.many .bluff-seat { margin: 0 .3rem; padding: .3rem .8rem .3rem .4rem; min-width: 0; }
-.bluff-row.many .cushion { width: 3rem; margin-right: .5rem; }
-.bluff-row.many b { max-width: 7.3rem; font-size: 1.7rem; }
-.bluff-row.many span { font-size: 1.8rem; }
+/* With six people or long names the name has the whole width of its seat, below the figure and the points */
+.bluff-row.many .bluff-seat { flex: 1 1 0; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 14rem; margin: 0 .15rem; padding: .2rem .3rem; min-width: 0; border-radius: 1.8rem; }
+.bluff-row.many .bluff-seat > div { display: contents; }
+.bluff-row.many .cushion { width: 2.8rem; margin-right: .4rem; }
+.bluff-row.many b { order: 1; flex: 0 0 100%; max-width: 100%; font-size: 1.7rem; letter-spacing: -.02em; text-align: center; }
+.bluff-row.many span { font-size: 1.7rem; }
+.bluff-row.many .bluff-tick { right: -.2rem; top: -1rem; width: 2.4rem; }
 .bluff-row.many em { font-size: 1.7rem; margin-left: .3rem; }
 @keyframes bluff-bump { 40% { transform: scale(1.12); } }
 
