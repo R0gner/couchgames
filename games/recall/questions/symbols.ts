@@ -131,7 +131,7 @@ export const SYMBOLS: readonly Sign[] = [
   },
   {
     id: 'symbol-no-tumble-dry', kind: 'symbol', text: 'Das Zeichen „nicht in den Trockner“', paints: BLACK,
-    from: { page: 'https://de.wikipedia.org/wiki/Textilpflegesymbol', licence: 'own' },
+    from: { page: commons('ISO_7000_-_Ref-No_3109.svg'), licence: 'public domain' },
   },
   {
     id: 'symbol-high-beam', kind: 'symbol', text: 'Die Kontrollleuchte fürs Fernlicht', paints: ['#0a4fc4'],
