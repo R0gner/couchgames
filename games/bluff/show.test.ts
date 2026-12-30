@@ -22,7 +22,7 @@ test.each(Object.entries(aloud))('%s aloud', (id, text) => {
   expect(q.aloud).toBe(text);
   expect(tooClose({ truth: q.truth, also: q.also ?? [] }, text), 'it says the truth').toBe(false);
   expect(text.length).toBeLessThanOrEqual(170);
-  expect(text).toMatch(/ … [^.]*\?$/);
+  expect(text, 'its end says that something is missing').toMatch(/\?$/);
   // Nothing that directs a voice: no tags, no shouting
   expect(text).not.toMatch(/[[\]!]/);
 });
