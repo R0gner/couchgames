@@ -25,12 +25,13 @@ function Ask({ session, view, you, move, onLook }: WithLook) {
       <div class="phone centered">
         <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
           <p class={`big-value ${said.length > 24 ? 'long' : ''}`}>{said}</p>
+          {view.worth !== null && <p>{text.close.sent(view.worth)}</p>}
           <p>{others ? text.waiting(others) : text.ready}</p>
           <div class={onLook && view.change ? 'pair' : ''}>
             {onLook && <Button kind="second" onClick={onLook}>{text.look}</Button>}
             {view.change && <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
           </div>
-          {view.hear && <Button kind="second" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
+          {view.hear !== null && <Button kind="second" disabled={!view.hear} onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
           {view.skip && others && <Skip who={others} onYes={() => move({ t: 'skip' })} />}
         </Message>
       </div>
@@ -40,12 +41,12 @@ function Ask({ session, view, you, move, onLook }: WithLook) {
   if (view.left === 0) return <LookAtTv title={text.timeOver}><p>{text.allCounts}</p></LookAtTv>;
   const time = view.left === null ? null : <TimeLeft seconds={view.left} />;
   // Where there is a keypad or a map the button has its place beside them
-  const below = view.hear && q.kind === 'sound', { hint } = view;
+  const hear = view.hear === null ? undefined : { ready: view.hear, again: () => move({ t: 'hear' }) }, below = hear && q.kind === 'sound', typed = q.kind === 'word' || (q.kind === 'who' && !q.options);
   return (
-    <div class={`phone ${below ? 'with-hear' : ''} ${view.limit && q.kind !== 'word' ? 'timed' : ''}`}>
-      {q.kind !== 'word' && time}
-      <kind.Input key={view.n} question={q} start={view.draft ?? view.mine} time={time} onLook={onLook} onHear={view.hear ? () => move({ t: 'hear' }) : undefined} hint={hint ? { most: hint, onYes: () => move({ t: 'hint' }) } : undefined} onSend={(value) => move({ t: 'guess', value })} onDraft={(value) => { if (view.limit) move({ t: 'draft', value }); }} />
-      {below && <Button kind="quiet" onClick={() => move({ t: 'hear' })}>{text.hear}</Button>}
+    <div class={`phone ${below ? 'with-hear' : ''} ${view.limit && !typed ? 'timed' : ''}`}>
+      {!typed && time}
+      <kind.Input key={view.n} question={q} start={view.draft ?? view.mine} time={time} onLook={onLook} hear={hear} onSend={(value) => move({ t: 'guess', value })} onDraft={(value) => { if (view.limit) move({ t: 'draft', value }); }} />
+      {below && <Button kind="quiet" disabled={!hear.ready} onClick={hear.again}>{text.hear}</Button>}
     </div>
   );
 }
@@ -85,10 +86,10 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 /** For the kinds that do not say how far away: right, or nearly, or nothing */
 export const closeness = (kind: string, points: number, known: boolean): string => {
   if (points === 100 && known) return text.exact;
-  const least = { country: 60, word: 1, order: 75, close: 1 }[kind];
+  const least = { country: 60, word: 1, who: 1, order: 75, zoom: 1 }[kind];
   if (!least || points < least) return '';
-  // Right with a hint is right
-  return { country: text.neighbour, close: text.exact }[kind] ?? text.almost;
+  // Right and late is right
+  return { country: text.neighbour, zoom: text.exact }[kind] ?? text.almost;
 };
 
 export function Phone(props: Props) {
@@ -100,7 +101,7 @@ export function Phone(props: Props) {
   return (
     <>
       <Page {...props} onLook={onLook} />
-      {q && onLook && looking === now && <Look question={q} left={view.left} onBack={() => setLooking('')} />}
+      {q && onLook && looking === now && <Look question={q} left={view.left} over={view.phase === 'show'} onBack={() => setLooking('')} />}
     </>
   );
 }

@@ -2,7 +2,8 @@
 import type { GameEntry } from '../../../games/views';
 import { Figure } from '../../../frame/client/figures';
 import { Button, Message } from '../../../frame/client/parts';
-import { Ready, type Picked } from '../../../frame/client/ready';
+import type { Picked } from '../../../frame/client/chosen';
+import { Ready } from '../../../frame/client/ready';
 import { Backdrop, Couch } from '../../../frame/client/tv';
 import type { Leaving } from '../../contract';
 import type { SessionView } from '../../../frame/protocol';

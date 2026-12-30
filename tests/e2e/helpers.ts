@@ -7,7 +7,7 @@ import type { LobbyView } from '../../frame/protocol';
 import { KNOWN } from './known';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
-export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
+export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'order', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
 
 /** With SHOTS=<folder> the tests save what every screen looks like, with movements at their end */
 export const shot = async (page: Pick<Page, 'screenshot'>, name: string): Promise<void> => {
@@ -134,6 +134,9 @@ export async function answer(page: View, number = '450', sent = true): Promise<v
       await page.mouse.down();
       for (const [x, y] of [[0.8, 0.25], [0.7, 0.8], [0.25, 0.7], [0.2, 0.2]] as const) await page.mouse.move(...at(x, y), { steps: 4 });
       await page.mouse.up();
+    } else if (await there('.order-list')) {
+      // Two that are tapped change places. It can also be sent the way it lies there.
+      for (const place of [Number(number) % 2, 3]) await page.locator(`.order-list button[data-place="${place}"]`).tap();
     } else if (await there('.map-input')) await page.locator('.map-input').tap({ position: { x: 215, y: 150 } });
     else {
       const typed = (await there('text=Tippe ein Jahr')) ? '1975' : (await there('text=Tippe ein Alter')) ? '64' : number;

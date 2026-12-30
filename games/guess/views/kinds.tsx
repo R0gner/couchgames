@@ -19,10 +19,11 @@ import { quoted } from '../words/texts/index';
 import { OrderInput } from '../order/input';
 import { rowsOf } from '../order/rules';
 import { OrderReveal } from '../order/show';
-import { ChoiceReveal, CloseAsk, CloseReveal, SoundAsk } from './choice';
+import { ChoiceReveal, CloseAsk, CloseReveal, SoundAsk, WhoAsk, WhoReveal } from './choice';
 import { CountryPicture } from '../flags/picture';
 import { countryName } from '../map/countries';
-import { ChoiceInput, CloseInput, CountryAnswer, NumberInput, PlaceInput } from './inputs';
+import { ChoiceInput, CountryAnswer, NumberInput, PictureInput, PlaceInput } from './inputs';
+import type { Hear } from './look';
 import { LineReveal } from './line';
 import { CountryReveals, PlaceReveal } from './place';
 import { SecondsInput } from '../seconds/input';
@@ -36,10 +37,8 @@ export interface InputProps {
   onDraft(value: Guess | null): void;
   /** Shows the picture of the question on the whole phone, if it has one. What was typed stays. */
   onLook?: () => void;
-  /** Host only: plays the sound of the question again */
-  onHear?: () => void;
-  /** Shows more of what this is about. With it nobody can get more points than most. */
-  hint?: { most: number; onYes(): void };
+  /** For a question with a sound */
+  hear?: Hear;
   /** The time that is left, for inputs that have to find a place for it themselves */
   time: ComponentChildren;
 }
@@ -83,7 +82,13 @@ const views: Partial<Record<Question['kind'], KindViews>> = {
   age: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => text.age(g as number), answer: (a) => text.age(a.value as number) },
   country: { Input: CountryAnswer, Ask: CountryAsk, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
   sound: { Input: ChoiceInput, Ask: SoundAsk, Reveal: ChoiceReveal, say: (g) => g as string, answer: (a) => a.value as string },
-  close: { Input: CloseInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  close: { Input: PictureInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  zoom: { Input: PictureInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  who: {
+    Input: (props) => (props.question.options ? <PictureInput {...props} />
+      : <WordInput text={props.question.text} picture={<Photo question={props.question} />} onLook={props.onLook} value={props.start as string | null} onSend={props.onSend} onDraft={props.onDraft} time={props.time} />),
+    Ask: WhoAsk, Reveal: WhoReveal, say: (g, q) => (q.options ? g as string : quoted(g as string)), answer: (a) => a.value as string,
+  },
   order: {
     Input: ({ question, start, onSend, onDraft }) => (
       <div class="ask ask-order">

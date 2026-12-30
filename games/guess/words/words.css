@@ -16,6 +16,27 @@
 .word.flat input { height: 64px; padding: 0 18px; font-size: 21px; }
 .word.flat .send { padding: 4px; font-size: 21px; }
 
+.word.pictured { grid-template-rows: auto auto minmax(0, 1fr) 68px 64px; align-content: stretch; padding-bottom: 8px; }
+.word.pictured:not(.timed) { grid-template-rows: auto minmax(0, 1fr) 68px 64px; }
+.word-picture { position: relative; padding: 0; min-height: 0; background: none; }
+.word-picture .photo img { width: 100%; height: 100%; object-fit: contain; border: 0; border-radius: 0; box-shadow: none; }
+.word.pictured.flat { grid-template-rows: auto minmax(0, 1fr) 64px; align-content: stretch; }
+.word.pictured.flat .word-picture { grid-column: 1 / 3; }
+/* Lying, the photo is beside the rest */
+@media (orientation: landscape) and (max-height: 480px) {
+  .word.pictured { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); grid-template-rows: auto minmax(0, 1fr) 68px 64px; }
+  .word.pictured:not(.timed) { grid-template-rows: minmax(0, 1fr) 68px 64px; }
+  .word.pictured > * { grid-column: 2; }
+  .word.pictured > .word-picture { grid-column: 1; grid-row: 1 / 5; }
+  .word.pictured:not(.timed) > .word-picture { grid-row: 1 / 4; }
+  .word.pictured h1 { align-self: center; }
+  .word.pictured.flat, .word.pictured.flat:not(.timed) { grid-template-columns: 24% minmax(0, 1fr) 116px; grid-template-rows: minmax(0, 1fr) 64px; }
+  .word.pictured.flat > .word-picture, .word.pictured.flat:not(.timed) > .word-picture { grid-row: 1 / 3; }
+  .word.pictured.flat h1 { grid-column: 2 / 4; }
+  .word.pictured.flat.timed h1 { grid-column: 2; }
+  .word.pictured.flat .time, .word.pictured.flat .send { grid-column: 3; }
+}
+
 /* ---- the TV ---- */
 .words { width: 100%; height: 100%; display: grid; grid-template-rows: 1fr 7rem; grid-gap: 1.2rem; min-height: 0; }
 .words-cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: stretch; min-height: 0; }

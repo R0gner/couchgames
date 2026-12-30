@@ -2,23 +2,11 @@
 import { useState } from 'preact/hooks';
 import type { Choice, GameEntry } from '../../games/views';
 import { text } from '../texts/index';
+import { allOf, chosen, keep, type Kept, type Picked, type Value } from './chosen';
 import { Button } from './parts';
 import { load, save } from './store';
 import './ready.css';
 
-type Value = string | number;
-/** What was chosen under every key: one value, or a list where several can be on */
-export type Picked = Record<string, Value | Value[]>;
-
-const all = (c: Choice): Value[] => c.options.map((o) => o.value);
-/** What was chosen the last time on this phone, as far as it still exists */
-function valid(c: Choice, was: unknown): Value | Value[] {
-  if (c.several) {
-    const list = Array.isArray(was) ? all(c).filter((v) => was.includes(v)) : [];
-    return list.length ? list : all(c);
-  }
-  return (c.options.find((o) => o.value === was) ?? c.options.find((o) => o.usual) ?? c.options[0]!).value;
-}
 const words = (c: Choice, value: Value | Value[]): string => {
   if (Array.isArray(value)) return c.several!(value.length, c.options.length);
   const o = c.options.find((x) => x.value === value)!;
@@ -32,7 +20,7 @@ const Tick = ({ on }: { on: boolean }) => (
 function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; onDone(value: Value[]): void }) {
   const [on, setOn] = useState(value), [last, setLast] = useState(false);
   const tap = (v: Value) => {
-    const next = all(choice).filter((x) => (x === v) !== on.includes(x));
+    const next = allOf(choice).filter((x) => (x === v) !== on.includes(x));
     // One has to stay
     setLast(!next.length);
     if (next.length) setOn(next);
@@ -51,14 +39,14 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
 export function Ready({ game, note, back = text.back, few = false, onStart, onBack }: { game: GameEntry; /** One sentence below the name */ note?: string | false; back?: string; /** Too few people to begin */ few?: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;
   const [picked, setPicked] = useState<Picked>(() => {
-    const was = load<Picked>(key) ?? {};
-    return Object.fromEntries(choices.map((c) => [c.key, valid(c, was[c.key])]));
+    const kept = load<Kept>(key) ?? {} as Kept;
+    return Object.fromEntries(choices.map((c) => [c.key, chosen(c, kept)]));
   });
   const [changing, setChanging] = useState('');
   const pick = (value: Value | Value[]) => {
     const next = { ...picked, [changing]: value };
     setPicked(next);
-    save(key, next);
+    save(key, keep(choices, next));
     setChanging('');
   };
   const choice = choices.find((c) => c.key === changing);

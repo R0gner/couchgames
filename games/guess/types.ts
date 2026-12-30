@@ -15,6 +15,11 @@ interface Base {
    * Left out for what is timeless, and for questions about years: there it is the answer, see eraOf().
    */
   era?: number;
+  /**
+   * The same photo, recording or thing asked in another way: the year of a piece of music, and its name. All of them have the same word here, like
+   * "music-aida". Never two of them in one game, and one comes only once there is nothing left that is entirely new.
+   */
+  about?: string;
   /** Which language the words are in, German if it is left out. Set while they are put together, never written down. */
   language?: Language;
 }
@@ -28,7 +33,7 @@ export interface Picture {
   origin: string;
 }
 
-/** A sound in games/guess/sounds/: MP3, 4 to 8 seconds, music and speech up to 15, 120 KB at most (15 seconds: 240) */
+/** A sound in games/guess/sounds/: MP3, 4 to 8 seconds and 120 KB at most, music and anthems up to 15, speech up to 30 seconds and 240 KB */
 export interface Recording {
   file: string;
   /** How long it is */
@@ -101,9 +106,13 @@ export interface CountryQuestion extends Base {
   also?: string[];
   /** For an anthem and for speech */
   sound?: Recording;
+  /** An anthem alone is too hard: the colours of the flag, in an order that does not say anything */
+  colors?: FlagColor[];
   /** "Peru" */
   name: string;
 }
+
+export type FlagColor = 'black' | 'blue' | 'gold' | 'green' | 'lightblue' | 'orange' | 'red' | 'white' | 'yellow';
 
 /** How old is this person on the photo? Typed in with the keypad, 1 to 120. The text does not say the year. */
 export interface AgeQuestion extends Base {
@@ -111,6 +120,21 @@ export interface AgeQuestion extends Base {
   answer: number;
   /** "Konrad Adenauer" */
   name: string;
+  picture: Picture;
+}
+
+/**
+ * Who is this on the photo? The name is typed in if nearly everybody knows it. Otherwise there are four answers, and all of them are people
+ * who could be on this photo. The text does not say the name, at most 40 characters.
+ */
+export interface WhoQuestion extends Base {
+  kind: 'who';
+  /** "Angela Merkel", at most 30 characters, 26 with options */
+  answer: string;
+  /** What is just as right: "Merkel". The last word of the name has to be enough. */
+  also?: string[];
+  /** Exactly four, the right one is among them. Left out: it is typed. */
+  options?: string[];
   picture: Picture;
 }
 
@@ -139,32 +163,45 @@ export interface WordQuestion extends Base {
   also?: string[];
 }
 
-/** Four things that have to be put in order, by weight, by speed, by price, by whatever can be measured. The text at most 70 characters. */
+/**
+ * Four things that have to be put in order, by weight, by speed, by price, by whatever can be measured. The text begins with "Sortiere" and says
+ * by what, at most 70 characters. What it asks for is at the top: the heaviest, the fastest, the most.
+ */
 export interface OrderQuestion extends Base {
   kind: 'order';
   /** What is compared, one word like "weight". The more different ones there are, the better. */
   by: string;
-  /** What stands above the first and below the last one: ["am leichtesten", "am schwersten"], at most 20 characters each */
-  ends: [first: string, last: string];
-  /** Exactly four in the right order, the smallest value first. The name at most 24 characters. shown: the value in words, "5,4 Tonnen", at most 16. */
+  /** What stands above the first and below the last one: ["am schwersten", "am leichtesten"], at most 20 characters each */
+  ends: [top: string, bottom: string];
+  /** Exactly four in the right order, from top to bottom. The name at most 24 characters. shown: the value in words, "5,4 Tonnen", at most 16. */
   things: OrderThing[];
 }
 export interface OrderThing { name: string; value: number; shown: string }
 
+/** A part of a photo: its left edge, its upper edge and its width, all from 0 to 1. It is as wide for its height as the whole photo. */
+export type Crop = [left: number, top: number, width: number];
+
 /**
  * Something seen from very near: what is it? Four answers. Three pictures in games/guess/closeups/, cut out of the same photo:
- * <name>-1.webp is so near that hardly anybody knows it, -2 shows more, -3 shows all of it. Whoever wants to see more gets fewer points. The text at most 40 characters.
+ * <name>-1.webp is so near that hardly anybody knows it, -2 shows more, -3 shows all of it. The text at most 40 characters.
  */
 export interface CloseQuestion extends Base {
   kind: 'close';
   /** file: the <name> of the three */
   picture: Picture;
+  /** Where -1 and -2 are in -3 */
+  crops: [near: Crop, wider: Crop];
   /** Exactly four, the right one is among them */
   options: string[];
   answer: string;
 }
+/** The same, but the picture slowly gets wider while everybody is guessing. The earlier, the more points. Made from the ones above in questions/zoom.ts. */
+export interface ZoomQuestion extends Omit<CloseQuestion, 'kind'> { kind: 'zoom' }
 
-/** What is to be heard? Four answers, one of them is right. The file is in games/guess/sounds/, MP3. */
+/**
+ * What is to be heard? Four answers, one of them is right. The file is in games/guess/sounds/, MP3.
+ * music-... is about a piece of music: what it is called, who wrote it, where everybody knows it from.
+ */
 export interface SoundQuestion extends Base, Recording {
   kind: 'sound';
   /** Exactly four, the right one is among them. The game shuffles them. */
@@ -174,7 +211,7 @@ export interface SoundQuestion extends Base, Recording {
 
 export type Question =
   | NumberQuestion | PlaceQuestion | YearQuestion | AmountQuestion
-  | CountryQuestion | AgeQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion | OrderQuestion | CloseQuestion;
+  | CountryQuestion | AgeQuestion | WhoQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion | OrderQuestion | CloseQuestion | ZoomQuestion;
 /** Those that are written down in questions/ */
 export type WrittenQuestion = Exclude<Question, AmountQuestion | SecondsQuestion | DrawQuestion>;
 
@@ -191,11 +228,17 @@ export interface WordsOf {
   country: [fact: string];
   /** name: "Pope Francis" */
   age: [text: string, name: string, fact: string];
+  /**
+   * options: in the same order as the German ones, null if it is typed. Some are typed in German and have four answers here:
+   * whom everybody in Germany knows, not everybody abroad does.
+   */
+  who: [text: string, answer: string, also: string[], options: [string, string, string, string] | null, fact: string];
   /** options: in the same order as the German ones, so the right one is where it was */
   sound: [text: string, options: [string, string, string, string], fact: string];
   /** things: name and value of each, in the same order as the German ones */
   order: [text: string, ends: [string, string], things: [name: string, shown: string][], fact: string];
   /** options: in the same order as the German ones */
   close: [text: string, options: [string, string, string, string], fact: string];
+  zoom: [text: string, options: [string, string, string, string], fact: string];
   word: never;
 }

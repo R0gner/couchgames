@@ -27,6 +27,8 @@ export interface Choice {
   options: readonly { value: string | number; name: string; short?: string; usual?: boolean }[];
   /** Several can be on, at least one, all of them usually. The game gets a list. This says how many of how many are on. */
   several?(on: number, of: number): string;
+  /** Those that phones do not know which have only kept what was on (frame/client/chosen.ts) */
+  fresh?: readonly (string | number)[];
 }
 
 export interface GameEntry {
@@ -53,7 +55,7 @@ export const entries: readonly GameEntry[] = [
   named('guess', {
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
-  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds }]),
+  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, fresh: ['order'] }]),
   named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },

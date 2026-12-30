@@ -52,7 +52,7 @@ test('on a laptop as well', async ({ browser }) => {
   expect(problems).toEqual([]);
 });
 
-test('a sound plays by itself and again when the host wants to', async ({ browser }) => {
+test('a sound plays by itself and again when somebody wants to', async ({ browser }) => {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await page.goto('/#test');
   await page.getByRole('button', { name: /^Geräusch/ }).click();

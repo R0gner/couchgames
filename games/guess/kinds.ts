@@ -8,17 +8,28 @@ import * as drawing from './draw/make';
 import * as seconds from './seconds/make';
 import { secondsOff } from './seconds/rules';
 import { checkOrder, mixed, orderPoints, rightOrder } from './order/rules';
-import { checkWord, wordPoints } from './words/match';
+import { FIRST, shareAt, widerAt } from './close/zoom';
+import { checkWord, namePoints, wordPoints } from './words/match';
 import { agePoints, numberPoints, placePoints, ratioPoints, yearPoints } from './points';
 import { hash } from './shared';
 import type {
-  AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, DrawQuestion, NumberQuestion, OrderQuestion, PlaceQuestion, Question, Recording, SecondsQuestion, SoundQuestion,
-  WordQuestion, YearQuestion,
+  AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, Crop, DrawQuestion, FlagColor, NumberQuestion, OrderQuestion, PlaceQuestion, Question, Recording, SecondsQuestion,
+  SoundQuestion, WhoQuestion, WordQuestion, YearQuestion, ZoomQuestion,
 } from './types';
 
 export interface LatLon { lat: number; lon: number }
 /** A number, a spot on the map, words, the code of a country or an order, or a drawing */
 export type Guess = number | LatLon | string | Drawing;
+
+/** When a view is made */
+export interface Moment {
+  /** What is only there for some seconds is there */
+  visible: boolean;
+  /** Milliseconds since the question appeared, or how long it was open */
+  ms: number;
+  /** Whoever sees this may see all of the picture: the TV once the guesses are shown, a phone with its points */
+  over: boolean;
+}
 
 export interface Kind<Q extends Question = Question> {
   /** The guess as it may be kept, null for nonsense. It comes straight from a browser. */
@@ -30,15 +41,16 @@ export interface Kind<Q extends Question = Question> {
   seconds?(q: Q): number;
   /** Cannot be changed any more once it is sent */
   final?: true;
-  /** What is left of the points after every hint that somebody has asked for. So many hints there are. */
-  hints?: readonly number[];
-  /**
-   * More for the view during the question than its text. tv is only sent to the TV, phone only to the phones, both to everybody. Never the answer.
-   * hints: so many this phone has asked for. The TV gets none before the answer, and then all of them.
-   */
-  tv?(q: Q, visible: boolean, hints: number): QuestionExtra;
-  phone?(q: Q, visible: boolean, hints: number): QuestionExtra;
-  both?(q: Q): QuestionExtra;
+  /** What an answer is still worth after so many milliseconds, from 1 down to 0. Only for the kinds where being early counts. */
+  share?(ms: number): number;
+  /** More points for the first one who is right */
+  first?: number;
+  /** Before the answer all of the picture is shown, and that takes some time */
+  unveils?: true;
+  /** More for the view during the question than its text. tv is only sent to the TV, phone only to the phones, both to everybody. Never the answer. */
+  tv?(q: Q, moment: Moment): QuestionExtra;
+  phone?(q: Q, moment: Moment): QuestionExtra;
+  both?(q: Q, moment: Moment): QuestionExtra;
   /** All that belongs to the answer. Goes out only once it is revealed. */
   answer(q: Q): Answer;
 }
@@ -47,6 +59,11 @@ export interface QuestionExtra {
   map?: 'world' | 'germany';
   /** Opaque name of the photo or the flag */
   picture?: string;
+  /** For something from very near: the names of the pictures that show more, as far as they may be seen, and where the nearer ones are in the last one */
+  wider?: string[];
+  crops?: Crop[];
+  /** So many seconds it has been getting wider */
+  at?: number;
   /** What is to see of a country */
   show?: 'flag' | 'outline';
   /** What amounts/ draws, while it is visible: the things without their number */
@@ -55,6 +72,8 @@ export interface QuestionExtra {
   shape?: string;
   /** Opaque name of the file */
   sound?: string;
+  /** Of the flag */
+  colors?: FlagColor[];
   /** Answers to choose from, or what has to be put in order */
   options?: string[];
   /** What stands above the first and below the last one of them */
@@ -86,7 +105,7 @@ const number: Kind<NumberQuestion> = {
   off: (q, g) => Math.abs((g as number) - q.answer),
   answer: (q) => ({ value: q.answer, fact: q.fact }),
 };
-const drawnAmount = (q: AmountQuestion, visible: boolean): QuestionExtra => (visible && isScene(q.what) ? { drawn: drawnFor(q.what, q.answer, q.seed) } : {});
+const drawnAmount = (q: AmountQuestion, { visible }: Moment): QuestionExtra => (visible && isScene(q.what) ? { drawn: drawnFor(q.what, q.answer, q.seed) } : {});
 const amount: Kind<AmountQuestion> = {
   check: (v) => whole(v, 1, 999_999),
   points: (q, g) => ratioPoints(q.answer, g as number),
@@ -128,8 +147,8 @@ const draw: Kind<DrawQuestion> = {
   check: (v) => drawing.check(v),
   points: (q, g) => drawing.points(q, g as Drawing),
   seconds: () => drawing.SHOW_SECONDS,
-  tv: (q, visible) => (visible ? { shape: q.shape } : {}),
-  phone: (q, visible) => (visible ? { shape: q.shape } : {}),
+  tv: (q, { visible }) => (visible ? { shape: q.shape } : {}),
+  phone: (q, { visible }) => (visible ? { shape: q.shape } : {}),
   answer: (q) => ({ value: '', name: q.shape }),
 };
 const age: Kind<AgeQuestion> = {
@@ -141,13 +160,13 @@ const age: Kind<AgeQuestion> = {
 };
 /** An outline could simply be compared with the map, so it is gone before the map is there */
 export const OUTLINE_SECONDS = 8;
-const outlined = (q: CountryQuestion, visible: boolean): QuestionExtra => (q.show === 'outline' && visible ? { picture: hash(q.country), show: q.show } : {});
+const outlined = (q: CountryQuestion, { visible }: Moment): QuestionExtra => (q.show === 'outline' && visible ? { picture: hash(q.country), show: q.show } : {});
 const country: Kind<CountryQuestion> = {
   check: (v) => (isCountry(v) ? v : null),
   points: (q, g) => Math.max(...[q.country, ...(q.also ?? [])].map((code) => countryPoints(code, g as string))),
   seconds: (q) => (q.show === 'outline' ? OUTLINE_SECONDS : 0),
-  both: (q) => (q.show === 'flag' ? { picture: hash(q.country), show: q.show } : {}),
-  tv: (q, visible) => ({ ...outlined(q, visible), ...heard(q) }),
+  both: (q) => ({ ...(q.show === 'flag' ? { picture: hash(q.country), show: q.show } : {}), ...(q.colors ? { colors: q.colors } : {}) }),
+  tv: (q, moment) => ({ ...outlined(q, moment), ...heard(q) }),
   phone: outlined,
   answer: (q) => ({ value: q.country, name: q.name, fact: q.fact }),
 };
@@ -159,9 +178,22 @@ const chosen = {
 };
 const tiles = (q: { id: string; options: string[] }): string[] => q.options.slice().sort((a, b) => (hash(q.id + a) < hash(q.id + b) ? -1 : 1));
 const sound: Kind<SoundQuestion> = { ...chosen, both: (q) => ({ options: tiles(q) }), tv: heard };
-/** The nearest of the three pictures, and one that shows more for every hint */
-const nearer = (q: CloseQuestion, _visible: boolean, hints: number): QuestionExtra => ({ picture: hash(`${q.picture.file}-${1 + hints}.webp`) });
-const close: Kind<CloseQuestion> = { ...chosen, hints: [0.7, 0.4], both: (q) => ({ options: tiles(q) }), tv: nearer, phone: nearer };
+const cut = (q: CloseQuestion | ZoomQuestion, n: number): string => hash(`${q.picture.file}-${n}.webp`);
+/** The nearest of the three pictures, and as many of the wider ones as may be seen */
+const near = (q: CloseQuestion | ZoomQuestion, wider: number): QuestionExtra => ({ options: tiles(q), picture: cut(q, 1), crops: q.crops, wider: [cut(q, 2), cut(q, 3)].slice(0, wider) });
+const close: Kind<CloseQuestion> = { ...chosen, unveils: true, both: (q, { over }) => near(q, over ? 2 : 0) };
+const zoom: Kind<ZoomQuestion> = {
+  ...chosen, unveils: true, share: shareAt, first: FIRST,
+  // Whole seconds, so that not every look at it is a new message. The pages reckon on from there.
+  both: (q, { ms, over }) => ({ ...near(q, over ? 2 : widerAt(ms, q.crops)), at: over ? ms / 1000 : Math.floor(ms / 1000) }),
+};
+/** Typed if nearly everybody knows who it is, otherwise chosen */
+const who: Kind<WhoQuestion> = {
+  check: (v, today, q) => (q.options ? chosen.check(v, today, { options: q.options }) : checkWord(v)),
+  points: (q, g) => (q.options ? chosen.points(q, g) : namePoints(q, g as string)),
+  both: (q) => ({ picture: hash(q.picture.file), ...(q.options ? { options: tiles({ id: q.id, options: q.options }) } : {}) }),
+  answer: chosen.answer,
+};
 const order: Kind<OrderQuestion> = {
   check: checkOrder,
   points: (q, g) => orderPoints(q, g as string),
@@ -175,5 +207,5 @@ const word: Kind<WordQuestion> = {
 };
 
 /** Kinds that are not there yet must not be switched on in PLAN */
-const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind, draw, age, country, sound, word, order, close };
+const kinds: Partial<Record<Question['kind'], unknown>> = { number, amount, year, place, seconds: secondsKind, draw, age, who, country, sound, word, order, close, zoom };
 export const kindOf = (q: Question): Kind => kinds[q.kind] as Kind;
