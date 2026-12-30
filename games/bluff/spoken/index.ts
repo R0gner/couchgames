@@ -10,11 +10,13 @@
 import type { Spoken } from '../types.ts';
 import { chosen } from './chosen.ts';
 import { old1 } from './old-1.ts';
+import { old2 } from './old-2.ts';
 import { third } from './third.ts';
 
 export const files: readonly Readonly<Record<string, Spoken>>[] = [
   chosen,
   old1,
+  old2,
   third,
 ];
 export const spoken: Readonly<Record<string, Spoken>> = Object.assign({}, ...files);

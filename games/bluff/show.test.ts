@@ -16,6 +16,12 @@ test('a name belongs to one text, and changes with it', () => {
   expect(nameOf('Guten Tag!')).not.toBe(nameOf('Guten Tag.'));
 });
 
+/** Questions that nobody has recorded yet, by id. They are played with music only. */
+const SILENT: readonly string[] = [];
+test('every other question has its words for the presenter', () => {
+  expect(questions.filter((q) => !q.spoken).map((q) => q.id)).toEqual(SILENT);
+});
+
 test('every question is spoken in one file only', () => {
   expect(files.flatMap((f) => Object.keys(f)).length).toBe(Object.keys(spoken).length);
 });
