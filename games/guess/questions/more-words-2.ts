@@ -209,8 +209,11 @@ const longAgo: Row[] = [
   ['bananen', 1923, 'Schlager: Ausgerechnet ...', 'Bananen', 'Im Original gibt es im Laden keine Bananen mehr. Auf Deutsch gibt es alles, aber die Dame will nur Bananen.', page('Ausgerechnet Bananen!')],
 ];
 
+/** Others ask about the same person */
+const abouts: Readonly<Record<string, string>> = { fridays: 'person-thunberg', 'heut-schon': 'person-beckenbauer', topmodel: 'person-klum' };
+
 const make = (rows: Row[]): WordQuestion[] => rows.map(([id, era, text, answer, fact, source, also]) => ({
-  kind: 'word', id: `word-${id}`, era, text, answer, fact, source, ...(also ? { also } : {}),
+  kind: 'word', id: `word-${id}`, about: abouts[id], era, text, answer, fact, source, ...(also ? { also } : {}),
 }));
 
 export const moreWords2: WordQuestion[] = [songs, slogans, shows, children, films, games, people, longAgo].flatMap(make);

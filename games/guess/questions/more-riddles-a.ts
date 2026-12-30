@@ -76,7 +76,7 @@ const world: Row[] = [
   // Austria and Switzerland
   // The museum in the house where he was born
   ['thal', 'Ein Bub vom Land wurde Mister Universum, Terminator und dann Gouverneur in Amerika. Aus welchem Ort kam er?', 'Thal, bei Graz, Österreich', 47.0783, 15.3542,
-    'Im Elternhaus von Arnold Schwarzenegger ist heute ein Museum. Sein altes Bett aus Stahlrohr steht noch da.', 'Thal_(Steiermark)'],
+    'Im Elternhaus von Arnold Schwarzenegger ist heute ein Museum. Sein altes Bett aus Stahlrohr steht noch da.', 'Thal_(Steiermark)', 'person-schwarzenegger'],
   ['montreux', 'Ein Kasino am See brannte, und der Rauch zog übers Wasser. Daraus wurde „Smoke on the Water“. In welcher Stadt war das?', 'Montreux, am Genfer See, Schweiz', 46.4333, 6.9167,
     'Im Konzert hatte jemand mit einer Leuchtpistole an die Decke geschossen. Deep Purple sah das Feuer vom Hotel aus.', en('Smoke_on_the_Water')],
   ['altdorf', 'Ein Vater schießt seinem Sohn mit der Armbrust einen Apfel vom Kopf. In welchem Ort soll das gewesen sein?', 'Altdorf, Schweiz', 46.8818, 8.6439,
