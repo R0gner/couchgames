@@ -20,9 +20,7 @@ const daily = setInterval(tidies, 6 * 3600_000);
 
 function stop(): void {
   clearInterval(daily);
-  // Every answer is written down before it is sent, so there is nothing else to do
-  http.close();
-  http.closeIdleConnections();
+  // Every answer is written down before it is sent, so there is nothing else to do. Not close(): that deletes the socket, which may already be that of the next process.
   setTimeout(() => process.exit(0), 200);
 }
 process.on('SIGTERM', stop);

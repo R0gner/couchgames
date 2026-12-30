@@ -1,9 +1,9 @@
 import { chmodSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { listFrom, markOf, today, type Days } from '../list';
 import { accounts, type Options } from './accounts';
 import { PretendedBrowser, PretendedGoogle } from './pretend';
@@ -151,6 +151,24 @@ test('huge and broken messages', async () => {
   expect((await bring(phone, all)).body.count).toBe(20_000);
 });
 
+test('messages that never end: one address does not keep the others out, and nothing of it is in the log', async () => {
+  const port = Number(address.split(':')[2]), slow = () => new Promise<{ socket: Socket; said: string }>((done) => {
+    const one = { socket: connect(port, '127.0.0.1'), said: '' };
+    one.socket.on('error', () => undefined).on('data', (d) => { one.said += String(d); });
+    one.socket.write(`POST /account/list HTTP/1.1\r\nHost: x\r\nOrigin: ${address}\r\nX-Forwarded-For: 84.1.2.3\r\nContent-Type: application/json\r\nContent-Length: 500000\r\n\r\n{`, () => done(one));
+  });
+  await serve({ origins: [address] });
+  const all = await Promise.all(Array.from({ length: 30 }, slow));
+  // Those that are too many are told so and are gone, whatever they still wanted to say
+  await vi.waitFor(() => expect(all.filter((s) => / 429 /.test(s.said) && s.socket.closed)).toHaveLength(10));
+  const from = (one: string) => new PretendedBrowser(address, { 'x-forwarded-for': one, origin: address }).ask('/account/list', { mark: '' });
+  expect((await from('84.1.2.3')).status).toBe(429);
+  expect((await from('84.1.2.4')).status).toBe(200);
+  all.forEach((s) => s.socket.destroy());
+  await vi.waitFor(async () => expect((await from('84.1.2.3')).status).toBe(200));
+  expect(logged).toEqual([]);
+});
+
 test('two devices at the same time lose nothing', async () => {
   const devices = await Promise.all([signedIn(), signedIn(), signedIn()]);
   await Promise.all(devices.flatMap((d, i) => Array.from({ length: 20 }, (_, n) => bring(d, { [`d${i}n${n}`]: 100 + n }))));
@@ -198,6 +216,18 @@ test('cookies that nobody was given', async () => {
     other.cookies.set(SESSION, wrong);
     expect([wrong, (await other.ask('/account/me')).body.in, (await bring(other, { aa: 5 })).body.in]).toEqual([wrong, false, false]);
   }
+});
+
+test('a cookie of another subdomain that only looks like ours', async () => {
+  const evil = await signedIn('2'), phone = await signedIn(), theirs = evil.cookies.get(SESSION)!, mine = phone.cookies.get(SESSION)!;
+  await bring(phone, { aa: 5 });
+  // Chrome and Firefox take a no-break space in front of the name for another name, and send the one with the longer path first
+  for (const space of ['\u00a0', '\u00a0 ', ' \u00a0']) {
+    const ask = (cookie: string) => new PretendedBrowser(address).ask('/account/me', undefined, { cookie });
+    expect((await ask(`x=1; ${space}${SESSION}=${theirs}`)).body.in).toBe(false);
+    expect((await ask(`${space}${SESSION}=${theirs}; ${SESSION}=${mine}`)).body).toMatchObject({ in: true, count: 1 });
+  }
+  expect((await new PretendedBrowser(address).ask('/account/me', undefined, { cookie: `a=b;\t${SESSION}=${mine} ; c` })).body.in).toBe(true);
 });
 
 test('somebody else signs in at the same browser: the one before is signed out there', async () => {

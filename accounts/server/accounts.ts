@@ -21,6 +21,8 @@ export const BACK = '/signin.html';
  */
 const SESSION = '__Host-couch', STARTED = '__Host-couch-start';
 const START_SECONDS = 1800, DAY_SECONDS = 86_400;
+/** So many messages from one address may be on their way at once. Otherwise one that sends them slowly takes every connection there is (main.ts). */
+const MOST_COMING = 20;
 
 export interface Options {
   folder: string;
@@ -43,10 +45,15 @@ export interface Options {
 class No extends Error { constructor(readonly status: number, readonly why: string) { super(why); } }
 
 const cookie = (name: string, value: string, seconds: number): string => `${name}=${value}; Path=/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=Lax`;
+/**
+ * Only spaces and tabs around a name are nothing. trim() would also take away a no-break space, and a browser lets every other subdomain set
+ * a cookie with one in front of __Host-couch: to it that is another name, without the rules of __Host-.
+ */
+const bare = (text: string): string => text.replace(/^[ \t]+|[ \t]+$/g, '');
 function cookieOf(req: IncomingMessage, name: string): string {
   for (const part of (req.headers.cookie ?? '').split(';')) {
     const at = part.indexOf('=');
-    if (part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+    if (bare(part.slice(0, at)) === name) return bare(part.slice(at + 1));
   }
   return '';
 }
@@ -63,7 +70,8 @@ function said(req: IncomingMessage, most: number): Promise<Record<string, unknow
       if (size > most) { req.pause(); failed(new No(413, 'large')); return; }
       parts.push(part);
     });
-    req.on('error', failed);
+    // Whoever has gone away in the middle of it is nothing for the log
+    req.on('error', () => failed(new No(400, 'gone')));
     req.on('end', () => {
       try {
         const all: unknown = JSON.parse(Buffer.concat(parts).toString('utf8'));
@@ -83,6 +91,7 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
   const used = new Map<string, number>();
   /** Everybody behind one router together: a party with eight phones says about 20 things in a minute */
   const all = new Allowance(300, 2), signing = new Allowance(30, 0.05);
+  const coming = new Map<string, number>();
   const offers = (): boolean => !!client && !!contact && keys.usable;
 
   const clear = (res: ServerResponse, name: string): void => { res.appendHeader('set-cookie', cookie(name, '', 0)); };
@@ -145,6 +154,15 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
     'POST /account/delete': { does: remove },
   }));
 
+  async function heard(req: IncomingMessage, address: string, most: number): Promise<Record<string, unknown>> {
+    if (address && (coming.get(address) ?? 0) >= MOST_COMING) throw new No(429, 'often');
+    coming.set(address, (coming.get(address) ?? 0) + 1);
+    try { return await said(req, most); } finally {
+      const left = coming.get(address)! - 1;
+      if (left) coming.set(address, left); else coming.delete(address);
+    }
+  }
+
   async function answer(req: IncomingMessage, res: ServerResponse): Promise<object> {
     const name = `${req.method} ${req.url}`;
     if (name === 'GET /healthz') return { ok: true, build, playing: 0, accounts: store.size, keys: keys.usable, offer: offers(), uptime: Math.round((now() - began) / 1000) };
@@ -155,7 +173,7 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
     const origin = req.headers.origin ?? '';
     // Pages of other subdomains count as the same site, so the cookie comes along with what they ask. Only this says who asks.
     if (req.method === 'POST' && !(origins.length ? origins.includes(origin) : /^https?:\/\/[^/]+$/.test(origin) && origin.replace(/^https?:\/\//, '') === req.headers.host)) throw new No(403, 'origin');
-    const body = req.method === 'POST' ? await said(req, way.most ?? SAYS_SMALL) : {};
+    const body = req.method === 'POST' ? await heard(req, address, way.most ?? SAYS_SMALL) : {};
     return way.does({ req, res, body, origin, day: today(at), session: cookieOf(req, SESSION) });
   }
 
@@ -163,7 +181,7 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
     const send = (status: number, what: object): void => {
       if (res.headersSent || res.destroyed) return;
       // Whatever is still coming is not read
-      if (status === 413) { res.setHeader('connection', 'close'); res.on('finish', () => req.destroy()); }
+      if (status !== 200 && !req.complete) { res.setHeader('connection', 'close'); res.on('finish', () => req.destroy()); }
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }).end(JSON.stringify(what));
     };
     answer(req, res).then((what) => send(200, what), (e: unknown) => {

@@ -31,7 +31,7 @@ export class Store {
     chmodSync(folder, 0o700);
     const names = readdirSync(folder);
     // Left behind by a stop in the middle of writing, the file next to it is whole
-    for (const name of names) if (name.endsWith('.json.new')) rmSync(join(folder, name), { force: true });
+    for (const name of names) if (name.endsWith('.new')) rmSync(join(folder, name), { force: true });
     this.count = names.filter((n) => FILE.test(n)).length;
   }
   get size(): number { return this.count; }
@@ -45,24 +45,30 @@ export class Store {
       if (statSync(file).size > MOST_BYTES) throw new Error();
       const saved = JSON.parse(readFileSync(file, 'utf8')) as { used?: unknown; days?: unknown; sessions?: unknown };
       // A clock that was wrong for a while takes nothing away: the days were checked when they came
-      const list = listFrom(saved.days, Number.MAX_SAFE_INTEGER - 1), { used, sessions } = saved;
+      const list = listFrom(saved.days), { used, sessions } = saved;
       if (!list || typeof used !== 'number' || !Number.isInteger(used) || !sessions || typeof sessions !== 'object') throw new Error();
       return { used: Math.min(used, day), list, sessions: new Map(Object.entries(sessions).filter((s): s is [string, number] => Number.isInteger(s[1]))) };
     } catch { throw new StoreError('broken'); }
   }
 
   private write(id: string, { used, list, sessions }: Account): void {
-    const file = this.fileOf(id), next = `${file}.new`, fresh = !existsSync(file);
+    // A name of its own: for a moment during a restart two processes may write the same account
+    const file = this.fileOf(id), next = `${file}.${randomBytes(4).toString('hex')}.new`, fresh = !existsSync(file);
     if (fresh && this.count >= this.most) throw new StoreError('full');
-    rmSync(next, { force: true });
-    const to = openSync(next, 'wx', 0o600);
     try {
-      const data = Buffer.from(JSON.stringify({ used, days: daysOf(list), sessions: Object.fromEntries(sessions) }));
-      for (let at = 0; at < data.length;) at += writeSync(to, data, at);
-      // Otherwise the new name may be there before what is in it, if the power fails
-      fsyncSync(to);
-    } finally { closeSync(to); }
-    renameSync(next, file);
+      const to = openSync(next, 'wx', 0o600);
+      try {
+        const data = Buffer.from(JSON.stringify({ used, days: daysOf(list), sessions: Object.fromEntries(sessions) }));
+        for (let at = 0; at < data.length;) at += writeSync(to, data, at);
+        // Otherwise the new name may be there before what is in it, if the power fails
+        fsyncSync(to);
+      } finally { closeSync(to); }
+      renameSync(next, file);
+    } catch (e) {
+      // A full disk is not made fuller
+      rmSync(next, { force: true });
+      throw e;
+    }
     if (fresh) this.count++;
   }
 
