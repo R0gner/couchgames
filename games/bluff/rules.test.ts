@@ -79,15 +79,15 @@ test('whoever types the truth is told so, and nobody else notices', () => {
   const before = [t.screen(), t.phone('B')];
   for (const truth of ['Zebra', 'zebras', 'ein großes Zebra', 'das Streifenpferd']) {
     t.lie('A', truth);
-    expect(t.phone('A')).toMatchObject({ close: true, mine: null });
+    expect(t.phone('A')).toMatchObject({ close: truth, mine: null });
   }
   expect([t.screen(), t.phone('B')]).toEqual(before);
   t.lie('A', 'ein Pony');
-  expect(t.phone('A')).toMatchObject({ close: false, mine: 'Ein Pony' });
+  expect(t.phone('A')).toMatchObject({ close: null, mine: 'Ein Pony' });
   // The old one stays while it is changed into the truth
   t.move('A', { t: 'edit' });
   t.lie('A', 'Zebra');
-  expect(t.phone('A')).toMatchObject({ close: true, editing: true, mine: 'Ein Pony' });
+  expect(t.phone('A')).toMatchObject({ close: 'Zebra', editing: true, mine: 'Ein Pony' });
 });
 
 test('at least four answers, no idea gets a prepared one, the same one is there once and belongs to both', () => {

@@ -44,5 +44,6 @@ Every list that a file in `games/bluff/questions/` exports takes part by itself.
 - The truth is so strange that a wrong answer can stand next to it, and it can be explained in one sentence.
 - Nothing about its form gives it away: the article is in the sentence, or all four answers have one.
 - Other ways to say it are single telling words: "Bus" also catches "den Reifen vom Bus". Whatever else would be true belongs in there too, so that nobody invents a second truth.
+- A word that also begins good inventions gets "=" in front of it: "=Wäsche" is only taken for the truth when nothing else is said, "Wäsche aufhängen" is a fine invention.
 - The prepared answers must be wrong for sure.
 - Read on a page, never from memory. `questions.test.ts` checks the lengths, the gap, and that no prepared answer means the truth.

@@ -38,8 +38,8 @@ export interface State {
   questions: BluffQuestion[];
   at: number;
   lies: Record<PlayerId, Lie>;
-  /** Has just typed the truth. Nobody but their own phone is told. */
-  close: PlayerId[];
+  /** What somebody has just typed that is the truth. Nobody but their own phone is told. */
+  close: Record<PlayerId, string>;
   options: Option[];
   choices: Record<PlayerId, number>;
   /** Changing their answer at the moment */
@@ -110,8 +110,8 @@ export interface PhoneView {
   /** The phone tells what is typed while it is typed */
   limit: boolean;
   left: number | null;
-  /** What they have typed was too close to the truth */
-  close: boolean;
+  /** This is what they have typed, and it was too close to the truth */
+  close: string | null;
   /** Without their own */
   options: { id: number; text: string }[];
   waiting: PlayerId[];
@@ -154,7 +154,7 @@ function enter(s: State, phase: Phase, ctx: Context): void {
   s.phase = phase;
   s.since = ctx.now;
   s.editing = [];
-  s.close = [];
+  s.close = {};
   s.drafts = {};
   s.readyAt = 0;
   s.left = s.limit * 1000;
@@ -304,7 +304,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
     return {
       phase: 'intro', since: ctx.now, questions: pick(ctx, LENGTHS.find((l) => l === wanted.length) ?? USUAL), at: 0,
       limit: LIMITS.find((l) => l === wanted.limit) ?? 0, left: 0, ticked: ctx.now, drafts: {},
-      lies: {}, close: [], options: [], choices: {}, editing: [], absent: [], readyAt: 0, stages: [], stage: 0, points: {}, total: {},
+      lies: {}, close: {}, options: [], choices: {}, editing: [], absent: [], readyAt: 0, stages: [], stage: 0, points: {}, total: {},
     };
   },
 
@@ -315,8 +315,8 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
       case 'lie': {
         const text = checkLie(m.text);
         if (s.phase !== 'write' || !text) return;
-        s.close = without(s.close, player);
-        if (tooClose(current(s), text)) { s.close.push(player); return; }
+        delete s.close[player];
+        if (tooClose(current(s), text)) { s.close[player] = String(m.text); return; }
         s.lies[player] = { text, given: false };
         delete s.drafts[player];
         s.editing = without(s.editing, player);
@@ -330,7 +330,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
         if (s.phase !== 'write' || (player in s.lies && !s.editing.includes(player))) return;
         s.lies[player] = { text: prepared(s, player, ctx), given: true };
         delete s.drafts[player];
-        s.close = without(s.close, player);
+        delete s.close[player];
         s.editing = without(s.editing, player);
         return;
       case 'choose':
@@ -408,7 +408,7 @@ export const bluff: Game<State, ScreenView, PhoneView> = {
     return {
       phase: s.phase, scored: scored(s), n: s.at + 1, of: s.questions.length,
       text: asking(s) ? current(s).text : '',
-      mine: mine(), given: s.phase === 'write' && !!lie?.given, editing: s.editing.includes(player), close: s.close.includes(player),
+      mine: mine(), given: s.phase === 'write' && !!lie?.given, editing: s.editing.includes(player), close: s.close[player] ?? null,
       draft: s.drafts[player] ?? null, limit: s.limit > 0, left: leftOf(s),
       options: s.phase === 'choose' ? s.options.map((o, id) => ({ id, text: o.text })).filter((o) => offered(s, player, o.id)) : [],
       waiting: asking(s) ? awaited(s, ctx).map((p) => p.id) : [],
