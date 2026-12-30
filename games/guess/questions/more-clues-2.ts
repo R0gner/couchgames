@@ -52,7 +52,7 @@ export const clues: YearQuestion[] = [
   // en: https://en.wikipedia.org/wiki/Nadia_Comăneci (and the fact) https://en.wikipedia.org/wiki/Apple_Inc.
   {
     kind: 'year', id: 'clues-buckle-up', year: 1976,
-    text: 'Vorn im Auto muss man sich jetzt anschnallen, Rosi Mittermaier holt zweimal Gold, und die Concorde fliegt ihre ersten Gäste. Wann war das?',
+    text: 'Wann muss man sich vorn im Auto auf einmal anschnallen, holt Rosi Mittermaier zweimal Gold und fliegt die Concorde ihre ersten Gäste?',
     fact: 'Wer den Gurt nicht anlegte, musste noch mehr als acht Jahre lang nichts bezahlen. Erst mit dem Bußgeld machten fast alle mit.',
     source: wiki('Gurtpflicht'),
   },
@@ -78,7 +78,7 @@ export const clues: YearQuestion[] = [
   {
     kind: 'year', id: 'clues-sewing-machine', year: 1979,
     text: 'Zwei Familien fliegen im selbst genähten Ballon aus der DDR, Dschinghis Khan tanzt beim Grand Prix, und es gibt den Walkman. Wann war das?',
-    fact: 'So viel Stoff fiel auf. Darum sagten sie beim Einkaufen, sie wären in einem Segelclub.',
+    fact: 'So viel Stoff fiel auf. Darum sagten die Familien beim Einkaufen, sie wären in einem Segelclub.',
     source: wiki('Ballonflucht'),
   },
   // also: https://de.wikipedia.org/wiki/Bündnis_90/Die_Grünen https://de.wikipedia.org/wiki/Fußball-Europameisterschaft_1980
@@ -119,7 +119,7 @@ export const clues: YearQuestion[] = [
   // en: https://en.wikipedia.org/wiki/Ghostbusters https://en.wikipedia.org/wiki/1984_United_States_presidential_election https://en.wikipedia.org/wiki/Alexey_Pajitnov (the fact)
   {
     kind: 'year', id: 'clues-hand-in-hand', year: 1984,
-    text: 'Kohl und Mitterrand stehen Hand in Hand, ein Russe erfindet „Tetris“, und in Deutschland beginnt das Privatfernsehen. Wann war das?',
+    text: 'Welches Jahr ist das: Kohl und Mitterrand stehen Hand in Hand, ein Russe erfindet „Tetris“, und bei uns beginnt das Privatfernsehen?',
     fact: 'Das neue Fernsehen kam am Neujahrsmorgen aus einem Keller in Ludwigshafen. Später wurde daraus Sat.1.',
     source: wiki('Helmut_Kohl'),
   },
@@ -241,7 +241,7 @@ export const clues: YearQuestion[] = [
   // en: https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher's_Stone_(film) https://en.wikipedia.org/wiki/IPod https://en.wikipedia.org/wiki/Dennis_Tito (and the fact)
   {
     kind: 'year', id: 'clues-four-minutes', year: 2001,
-    text: 'Schalke ist vier Minuten lang Meister, alle lachen über den „Schuh des Manitu“, und die Bank verkauft Beutel mit Euromünzen. Wann war das?',
+    text: 'Wann ist Schalke vier Minuten lang Meister, lachen alle über den „Schuh des Manitu“ und verkauft die Bank Beutel mit Euromünzen?',
     fact: 'In jedem Beutel waren 20 Münzen für 20 Mark. Sie waren genau einen Pfennig mehr wert, und den zahlte der Staat.',
     source: wiki('FC_Schalke_04'),
   },
@@ -258,7 +258,7 @@ export const clues: YearQuestion[] = [
   // en: https://en.wikipedia.org/wiki/Concorde (24 October, and the fact) https://en.wikipedia.org/wiki/Finding_Nemo
   {
     kind: 'year', id: 'clues-coffee-set', year: 2003,
-    text: 'Dosen kosten auf einmal Pfand, Arnold Schwarzenegger wird Gouverneur, und unsere Fußballerinnen werden Weltmeister. Welches Jahr war das?',
+    text: 'In welchem Jahr kosten Dosen auf einmal Pfand, wird Arnold Schwarzenegger Gouverneur und werden unsere Fußballerinnen Weltmeister?',
     fact: 'Es war ihr erster WM-Titel. Für ihren ersten Sieg bei einer EM hatten sie noch ein Kaffeeservice bekommen.',
     source: wiki('Einwegpfand'),
   },
@@ -290,7 +290,7 @@ export const clues: YearQuestion[] = [
   // en: https://en.wikipedia.org/wiki/Mamma_Mia!_(film) https://en.wikipedia.org/wiki/2008_United_States_presidential_election
   {
     kind: 'year', id: 'clues-shoelace', year: 2008,
-    text: 'In vielen Kneipen darf keiner mehr rauchen, Usain Bolt läuft allen davon, und Barack Obama spricht an der Siegessäule. Wann war das?',
+    text: 'Welches Jahr ist das: In vielen Kneipen darf keiner mehr rauchen, Usain Bolt läuft allen davon, und Obama spricht an der Siegessäule?',
     fact: 'Beim Weltrekord in Peking war Bolts Schnürsenkel offen. Und gejubelt hat er schon vor dem Ziel.',
     source: wiki('Nichtraucherschutzgesetze_in_Deutschland'),
   },
@@ -301,5 +301,125 @@ export const clues: YearQuestion[] = [
     text: 'Für alte Autos gibt der Staat Geld, ein Flugzeug landet auf dem Fluss in New York, und Wolfsburg wird Deutscher Meister. Wann war das?',
     fact: 'Im Flugzeug blieb ein Buch aus der Bücherei zurück. Der Pilot bat um Aufschub, und die Bücherei verzieh ihm alles.',
     source: wiki('Umweltprämie'),
+  },
+  // also: https://de.wikipedia.org/wiki/Satellite_(Lied) https://de.wikipedia.org/wiki/IPad
+  // en: https://en.wikipedia.org/wiki/2010_Copiapó_mining_accident
+  {
+    kind: 'year', id: 'clues-eight-arms', year: 2010,
+    text: 'Ein Krake weiß die Fußballergebnisse schon vorher, Lena gewinnt mit „Satellite“, und Apple bringt das erste iPad heraus. Wann war das?',
+    fact: 'Krake Paul wählte immer zwischen zwei Kisten mit Futter. Bei der WM lag er achtmal hintereinander richtig.',
+    source: wiki('Paul_(Krake)'),
+  },
+  // also: https://de.wikipedia.org/wiki/Wehrpflicht_in_Deutschland https://de.wikipedia.org/wiki/Harry_Potter_und_die_Heiligtümer_des_Todes_–_Teil_2
+  // en: https://en.wikipedia.org/wiki/Siri https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_–_Part_2
+  {
+    kind: 'year', id: 'clues-second-cake', year: 2011,
+    text: 'Wann heiratet William seine Kate, muss in Deutschland keiner mehr zum Bund und zaubert Harry Potter zum letzten Mal im Kino?',
+    fact: 'William wünschte sich noch einen zweiten Kuchen, aus Schokolade und Keksen. Das Rezept kam aus der Königsfamilie.',
+    source: english('Wedding_of_Prince_William_and_Catherine_Middleton'),
+  },
+  // also: https://de.wikipedia.org/wiki/UEFA_Champions_League_2012/13 https://en.wikipedia.org/wiki/Resignation_of_Pope_Benedict_XVI (and the fact)
+  // en: https://en.wikipedia.org/wiki/Selfie https://en.wikipedia.org/wiki/Frozen_(2013_film)
+  {
+    kind: 'year', id: 'clues-latin', year: 2013,
+    text: 'In der Lasagne steckt Pferdefleisch, der Papst tritt zurück, und in Wembley spielt Bayern gegen Dortmund. In welchem Jahr war das?',
+    fact: 'Der Papst sagte es auf Latein. Eine Reporterin konnte Latein und hatte die Nachricht als Erste.',
+    source: wiki('Pferdefleischskandal_in_Europa_2013'),
+  },
+  // also: https://de.wikipedia.org/wiki/Conchita_Wurst https://de.wikipedia.org/wiki/Referendum_über_die_Unabhängigkeit_Schottlands_2014
+  // https://en.wikipedia.org/wiki/Ice_Bucket_Challenge (the fact)
+  // en: https://en.wikipedia.org/wiki/Brazil_v_Germany_(2014_FIFA_World_Cup)
+  {
+    kind: 'year', id: 'clues-cold-shower', year: 2014,
+    text: 'Alle kippen sich Eiswasser über den Kopf, Conchita Wurst gewinnt den Grand Prix, und die Schotten bleiben bei den Briten. Wann war das?',
+    fact: 'Das Eiswasser brachte Geld gegen die Krankheit ALS. Damit fand man sogar ein Gen, das sie auslösen kann.',
+    source: wiki('Ice_Bucket_Challenge'),
+  },
+  // also: https://de.wikipedia.org/wiki/EU-Mitgliedschaftsreferendum_im_Vereinigten_Königreich_2016 https://en.wikipedia.org/wiki/Viking_clap
+  // https://www.echo24.de/sport/fussball-em-ere25906/em-2016-island-em-wahn-zr-6506324.html (the fact)
+  // en: https://en.wikipedia.org/wiki/2016_Nobel_Prize_in_Literature https://www.pbs.org/newshour/arts/bob-dylan-think-twice-decides-skip-nobel-ceremony-stockholm (the fact)
+  {
+    kind: 'year', id: 'clues-one-in-ten', year: 2016,
+    text: 'Auf der Straße jagen die Leute Pokémon, die Briten stimmen für den Brexit, und ganz Island ruft beim Fußball „Hu“. Welches Jahr war das?',
+    fact: 'Rund 30.000 Isländer fuhren zur EM nach Frankreich. Das war fast jeder Zehnte im ganzen Land.',
+    source: english('Pokémon_Go'),
+  },
+  // also: https://de.wikipedia.org/wiki/Fidget_Spinner https://de.wikipedia.org/wiki/Despacito
+  // en: https://en.wikipedia.org/wiki/89th_Academy_Awards (and the fact)
+  {
+    kind: 'year', id: 'clues-spinning', year: 2017,
+    text: 'Wann eröffnet Hamburg endlich seine Elbphilharmonie, drehen alle einen Fidget Spinner und läuft im Radio nur noch „Despacito“?',
+    fact: 'Das Konzerthaus sollte sieben Jahre früher fertig sein. Und es kostete mehr als elfmal so viel wie zuerst gedacht.',
+    source: wiki('Elbphilharmonie'),
+  },
+  // also: https://de.wikipedia.org/wiki/Hochzeit_von_Prinz_Harry_und_Meghan_Markle https://de.wikipedia.org/wiki/Fußball-Weltmeisterschaft_2018
+  // en: https://en.wikipedia.org/wiki/Bohemian_Rhapsody_(film)
+  {
+    kind: 'year', id: 'clues-shredder', year: 2018,
+    text: 'Ein Bild von Banksy schreddert sich selbst, Harry heiratet Meghan, und Deutschland scheidet bei der WM in der Vorrunde aus. Wann war das?',
+    fact: 'Der Schredder blieb auf halbem Weg stecken. Drei Jahre später kostete das Bild fast achtzehnmal so viel.',
+    source: english('Love_Is_in_the_Bin'),
+  },
+  // also: https://de.wikipedia.org/wiki/Elektrokleinstfahrzeuge-Verordnung https://de.wikipedia.org/wiki/Game_of_Thrones https://en.wikipedia.org/wiki/The_Last_of_the_Starks (the fact)
+  // en: https://en.wikipedia.org/wiki/Comedian_(artwork) https://en.wikipedia.org/wiki/Messier_87
+  // https://www.cbsnews.com/miami/news/man-eats-art-basel-banana-duct-taped-to-wall/ (the fact)
+  {
+    kind: 'year', id: 'clues-paper-cup', year: 2019,
+    text: 'Freitags streiken die Schüler, auf den Gehwegen stehen E-Scooter herum, und „Game of Thrones“ geht zu Ende. In welchem Jahr war das?',
+    fact: 'In einer Folge stand aus Versehen ein moderner Kaffeebecher auf dem Tisch. Zwei Tage später war er aus dem Bild gelöscht.',
+    source: wiki('Fridays_for_Future'),
+  },
+  // also: https://de.wikipedia.org/wiki/Harry,_Duke_of_Sussex https://de.wikipedia.org/wiki/Jerusalema
+  // https://www.berliner-zeitung.de/article/ber-flughafen-laesst-750-unbenutzte-monitore-austauschen-28585 (the fact)
+  // en: https://en.wikipedia.org/wiki/Sourdough https://en.wikipedia.org/wiki/Parasite_(2019_film) (won in February, and the fact)
+  {
+    kind: 'year', id: 'clues-old-screens', year: 2020,
+    text: 'Berlin bekommt endlich den neuen Flughafen, Harry und Meghan verlassen das Königshaus, und alle tanzen zu „Jerusalema“. Wann war das?',
+    fact: 'Lange vor der Eröffnung mussten 750 Bildschirme weg. Sie waren schon sechs Jahre lang gelaufen, ohne einen Fluggast.',
+    source: wiki('Flughafen_Berlin_Brandenburg'),
+  },
+  // also: https://en.wikipedia.org/wiki/Voyage_(ABBA_album) https://www.bundesregierung.de/breg-de/themen/nachhaltigkeitspolitik/einwegplastik-wird-verboten-1763390
+  // https://www.bundeswehr.de/de/meldungen/grosser-zapfenstreich-musikkorps-schreibt-popmusik-um-5295926 (the fact)
+  // en: https://en.wikipedia.org/wiki/Bernie_Sanders https://en.wikipedia.org/wiki/Squid_Game https://abc7.com/post/bernie-mittens-inauguration-day-sanders-biden/9868026/ (the fact)
+  {
+    kind: 'year', id: 'clues-tuba', year: 2021,
+    text: 'Angela Merkel geht zu einem Lied von Nina Hagen, ABBA macht wieder eine Platte, und Strohhalme aus Plastik sind verboten. Wann war das?',
+    fact: 'Für das Lied zum Abschied gab es keine Noten. Ein Musiker schrieb sie schnell auf, und die Tuba ersetzte den E-Bass.',
+    source: wiki('Du_hast_den_Farbfilm_vergessen'),
+  },
+  // also: https://de.wikipedia.org/wiki/Layla_(DJ-Robin-und-Schürze-Lied) https://de.wikipedia.org/wiki/Fußball-Weltmeisterschaft_2022
+  // https://www.berliner-zeitung.de/article/punks-planen-neues-protestcamp-auf-sylt-2207996 (the fact)
+  // en: https://en.wikipedia.org/wiki/Top_Gun:_Maverick https://en.wikipedia.org/wiki/Wordle https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom
+  // https://en.wikipedia.org/wiki/Liz_Truss_lettuce (the fact)
+  {
+    kind: 'year', id: 'clues-cheap-ride', year: 2022,
+    text: 'Für neun Euro fährt man einen Monat durchs ganze Land, alle streiten über „Layla“, und die WM endet kurz vor Weihnachten. Wann war das?',
+    fact: 'Mit dem Ticket kamen auch Punks auf die feine Insel Sylt. Vor dem Rathaus zelteten sie wochenlang.',
+    source: wiki('9-Euro-Ticket'),
+  },
+  // also: https://en.wikipedia.org/wiki/Coronation_of_Charles_III_and_Camilla https://de.wikipedia.org/wiki/Barbie_(Film)
+  // https://www.berliner-zeitung.de/article/loewin-in-kleinmachnow-nur-wildschwein-spurenanalyse-372314 (the fact)
+  // en: https://en.wikipedia.org/wiki/2023_Chinese_balloon_incident (and the fact)
+  {
+    kind: 'year', id: 'clues-big-cat', year: 2023,
+    text: 'Welches Jahr ist das: Die Polizei sucht bei Berlin eine Löwin, Charles wird gekrönt, und „Barbie“ färbt die Kinos rosa?',
+    fact: 'Über hundert Polizisten suchten rund 30 Stunden lang. Das Tier auf dem Video war aber wohl nur ein Wildschwein.',
+    source: wiki('Kleinmachnow'),
+  },
+  // also: https://de.wikipedia.org/wiki/Deutsche_Fußballnationalmannschaft https://de.wikipedia.org/wiki/Notre-Dame_de_Paris https://en.wikipedia.org/wiki/Dubai_chocolate (the fact)
+  // en: https://en.wikipedia.org/wiki/Rachael_Gunn https://en.wikipedia.org/wiki/Moo_Deng (and the fact)
+  {
+    kind: 'year', id: 'clues-pistachio', year: 2024,
+    text: 'Alle wollen Schokolade aus Dubai, unsere Elf spielt bei der EM in Pink, und in Paris öffnet Notre-Dame wieder. Welches Jahr war das?',
+    fact: 'Die Dubai-Schokolade hat sich eine Schwangere ausgedacht. Sie hatte Heißhunger auf Süßes, mit Pistazien und Teigfäden.',
+    source: wiki('Dubai-Schokolade'),
+  },
+  // also: https://en.wikipedia.org/wiki/2025_Louvre_heist https://de.wikipedia.org/wiki/Labubu
+  // https://artdependence.com/articles/german-company-launches-ad-campaign-for-lift-used-in-louvre-heist-quiet-as-a-whisper/ (the fact)
+  {
+    kind: 'year', id: 'clues-furniture-lift', year: 2025,
+    text: 'Ein Amerikaner wird Papst, im Louvre verschwinden die Kronjuwelen, und alle wollen kleine Monster namens Labubu. Wann war das?',
+    fact: 'Die Diebe kamen mit einem Möbelaufzug aus Deutschland. Der Hersteller machte danach Werbung damit: „leise wie ein Flüstern“.',
+    source: wiki('Leo_XIV.'),
   },
 ];
