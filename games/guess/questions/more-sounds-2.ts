@@ -351,7 +351,7 @@ export const moreSounds2: SoundQuestion[] = [
     options: ['Diskettenlaufwerk', 'Diaprojektor', 'Zeitschaltuhr', 'Parkuhr'],
     fact: 'Japans Behörden schafften die Diskette erst 2024 ab. Als Zeichen fürs Speichern gibt es sie noch heute.',
     source: 'https://en.wikipedia.org/wiki/Floppy_disk',
-    file: 'diskette.mp3', seconds: 7.8,
+    file: 'diskette.mp3', seconds: 7.7,
     author: 'Eib', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Floppy.ogg',
   },
   {
