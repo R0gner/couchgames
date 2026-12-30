@@ -150,6 +150,54 @@ export const heard: CountryQuestion[] = [
     fact: 'Ein Lehrer las von einem Wettbewerb und schrieb die Melodie an einem einzigen Abend.',
     colors: ['blue', 'red', 'white'], source: wiki('John_Joseph_Woods'), sound: navy('anthem-nz.mp3', 13.7, 'God Defend New Zealand instrumental.ogg'),
   },
+  // Alberich Zwyssig, died 1854
+  {
+    kind: 'country', id: 'anthem-ch', show: 'anthem', country: 'CH', name: 'Schweiz', text: ANTHEM,
+    fact: 'Zuerst war es ein Lied für die Kirche. Die Hymne davor hatte dieselbe Melodie wie die britische.',
+    colors: ['red', 'white'], source: anthems('ch'), sound: navy('anthem-ch.mp3', 11.8, 'Swiss Psalm.ogg'),
+  },
+  // Anton Pann, died 1854
+  {
+    kind: 'country', id: 'anthem-ro', show: 'anthem', country: 'RO', name: 'Rumänien', text: ANTHEM,
+    fact: 'Ein Dichter suchte 1848 eine Melodie und ließ sich mehrere vorsingen. Er nahm die von einem gefühlvollen Lied.',
+    colors: ['blue', 'red', 'yellow'], source: wiki('Deșteaptă-te,_române!'), sound: navy('anthem-ro.mp3', 13.3, 'Desteapta-te, romane!.ogg'),
+  },
+  // Rikard Nordraak, died 1866
+  {
+    kind: 'country', id: 'anthem-no', show: 'anthem', country: 'NO', name: 'Norwegen', text: ANTHEM,
+    fact: 'Der Dichter und der Komponist waren Vettern. Gesungen wird sie seit 1864, offiziell ist sie erst seit 2019.',
+    colors: ['blue', 'red', 'white'], source: wiki('Ja,_vi_elsker_dette_landet'), sound: navy('anthem-no.mp3', 11.5, 'Norway (National Anthem).ogg'),
+  },
+  // Sveinbjörn Sveinbjörnsson, died 1927
+  {
+    kind: 'country', id: 'anthem-is', show: 'anthem', country: 'IS', name: 'Island', text: ANTHEM,
+    fact: 'Sie ist schwer zu singen, weil sie so tief und so hoch geht. Komponiert wurde sie 1874 in Edinburgh.',
+    colors: ['blue', 'red', 'white'], source: wiki('Lofsöngur'), sound: navy('anthem-is.mp3', 14.1, 'Lofsöngur.ogg'),
+  },
+  // François van Campenhout, died 1848
+  {
+    kind: 'country', id: 'anthem-be', show: 'anthem', country: 'BE', name: 'Belgien', text: ANTHEM,
+    fact: 'Der Komponist war lange Tenor an der Oper, auch in Paris und Amsterdam. Die Hymne schrieb er 1830.',
+    colors: ['black', 'red', 'yellow'], source: wiki('François_van_Campenhout'), sound: navy('anthem-be.mp3', 13.4, 'La Brabançonne.oga'),
+  },
+  // Ciprian Porumbescu, died 1883
+  {
+    kind: 'country', id: 'anthem-al', show: 'anthem', country: 'AL', name: 'Albanien', text: ANTHEM,
+    fact: 'Die Melodie kommt aus Rumänien. Auch dort war sie einmal die Hymne, von 1975 bis 1977.',
+    colors: ['black', 'red'], source: wiki('Ciprian_Porumbescu'), sound: navy('anthem-al.mp3', 10.9, 'Hymni i Flamurit instrumental.ogg'),
+  },
+  // Johann Holzer, died 1818, or Paul Wranitzky, died 1808. Long said to be by Mozart
+  {
+    kind: 'country', id: 'anthem-at', show: 'anthem', country: 'AT', name: 'Österreich', text: ANTHEM,
+    fact: 'Lange dachte man, sie sei von Mozart. Heute nennt man meist Johann Holzer oder Paul Wranitzky.',
+    colors: ['red', 'white'], source: wiki('Land_der_Berge,_Land_am_Strome'), sound: navy('anthem-at.mp3', 11.5, 'Land der Berge Land am Strome instrumental.ogg'),
+  },
+  // Hans Ernst Krøyer, died 1879
+  {
+    kind: 'country', id: 'anthem-dk', show: 'anthem', country: 'DK', name: 'Dänemark', text: ANTHEM,
+    fact: 'Es gibt noch eine zweite Hymne, die des Königs. Zwei offizielle hat sonst nur Neuseeland.',
+    colors: ['red', 'white'], source: wiki('Der_er_et_yndigt_land'), sound: navy('anthem-dk.mp3', 12.2, 'United States Navy Band - Der er et yndigt land.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
