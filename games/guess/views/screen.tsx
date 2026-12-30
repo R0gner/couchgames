@@ -2,7 +2,7 @@ import { Figure } from '../../../frame/client/figures';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ScreenProps } from '../../views';
 import { Backdrop } from '../../../frame/client/tv';
-import { COLORS, type Mood } from '../../../frame/client/parts';
+import { COLORS, tightRow, type Mood } from '../../../frame/client/parts';
 import { TimeLeft } from '../../../frame/client/time';
 import { play } from '../../../frame/client/sound';
 import type { Seat } from '../../../frame/protocol';
@@ -62,7 +62,7 @@ function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
     return view.done.includes(p.id) ? 'happy' : 'wait';
   };
   return (
-    <div class={`row ${players.length > 5 ? 'many' : ''}`}>
+    <div class={`row ${tightRow(players.map((p) => p.name)) ? 'many' : ''}`}>
       {players.map((p) => {
         const g = view.guesses.find((x) => x.id === p.id), got = landed.has(p.id);
         const total = (view.total[p.id] ?? 0) - (showing && view.step === 2 && g && !got ? g.points ?? 0 : 0);

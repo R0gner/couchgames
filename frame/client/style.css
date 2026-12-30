@@ -110,7 +110,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 @keyframes drift { to { transform: translate(3rem, 2.4rem); } }
 
 .extras { position: fixed; z-index: 5; top: 1.4rem; right: 1.8rem; display: grid; grid-auto-flow: column; grid-gap: 1rem; }
-.extras .button, .corner-link { width: auto; min-height: 3.6rem; padding: .4rem 1.6rem; border-radius: 1.8rem; font-size: 1.5rem; font-weight: 700; text-decoration: none; background: rgba(255, 255, 255, .6); }
+.extras .button, .corner-link { width: auto; min-height: 5rem; padding: .4rem 1.8rem; border-radius: 2.5rem; font-size: 1.7rem; font-weight: 700; text-decoration: none; background: rgba(255, 255, 255, .6); }
 
 .start { display: grid; grid-template-columns: 49rem minmax(0, 1fr); align-items: center; padding: 5.4rem 4rem 2.4rem 6rem; grid-gap: 2rem; }
 .start-main, .start-games { position: relative; }
@@ -128,7 +128,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .game-card b { display: block; padding: .5rem .5rem 0; font-size: 2.2rem; line-height: 1.1; }
 .many .game-card { padding: .5rem .5rem .7rem; }
 .many .game-card b { padding: .5rem .1rem 0; font-size: 1.7rem; }
-.corner-link { position: absolute; left: 6rem; bottom: 3.6rem; }
+.corner-link { position: absolute; left: 6rem; bottom: 2.9rem; }
 /* Below the button on the left, the games need the right side to the end */
 .start-main .button.quiet { display: block; min-width: 0; min-height: 5rem; margin: 1.4rem 0 0; padding: 0; font-size: 2.2rem; text-align: left; box-shadow: none; }
 .start-main .far { display: grid; grid-template-columns: 22rem 18rem; grid-gap: 1rem; align-items: center; margin-top: 1.4rem; }
@@ -164,7 +164,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .couch-empty { color: #fff; font-size: 3rem; font-weight: 800; padding-bottom: 5.4rem; }
 .lobby-next { position: absolute; left: 0; right: 0; bottom: 1.3rem; text-align: center; font-weight: 800; font-size: 2.4rem; }
 @keyframes sit { from { transform: translateY(-14rem) rotate(-14deg); opacity: 0; } }
-.late { position: fixed; z-index: 4; right: 1.8rem; top: 1.5rem; display: flex; align-items: center; font-size: 1.3rem; opacity: .85; }
+.late { position: fixed; z-index: 4; right: 1.8rem; top: 1.5rem; display: flex; align-items: center; font-size: 1.7rem; }
 .late b { margin-left: .8rem; font-size: 1.8rem; letter-spacing: .1em; background: rgba(255, 255, 255, .65); border-radius: 1.2rem; padding: 0 .9rem; }
 /* No game below it that needs the room */
 .elsewhere .late { font-size: 1.75rem; }

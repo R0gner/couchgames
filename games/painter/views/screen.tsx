@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ScreenProps } from '../../views';
 import { Figure } from '../../../frame/client/figures';
-import { COLORS, type Mood } from '../../../frame/client/parts';
+import { COLORS, tightRow, type Mood } from '../../../frame/client/parts';
 import { play } from '../../../frame/client/sound';
 import { TimeLeft } from '../../../frame/client/time';
 import { Backdrop } from '../../../frame/client/tv';
@@ -20,7 +20,7 @@ const byTotal = (players: Seat[], view: ScreenView) => players.slice().sort((a, 
 function Row({ players, view }: { players: Seat[]; view: ScreenView }) {
   const mood = (p: Seat): Mood => { if (!p.here) return 'sleep'; return view.done.includes(p.id) ? 'happy' : 'wait'; };
   return (
-    <div class={`mw-row ${players.length > 5 ? 'many' : ''}`}>
+    <div class={`mw-row ${tightRow(players.map((p) => p.name)) ? 'many' : ''}`}>
       {players.map((p) => {
         const done = view.done.includes(p.id);
         return (
@@ -78,7 +78,7 @@ function Wall({ session, view }: Props) {
             <div class="mw-frame"><Paper picture={h.picture} />{h.points === best && <strong>{text.best}</strong>}</div>
             <figcaption>
               <Figure look={p!.look} color={p!.color} mood="happy" crown={h.points === best} />
-              <span><b style={{ color: COLORS[p!.color] }}>{p!.name}</b><span>{formatPoints(h.points)}</span><small>{h.average === null ? text.noRating : text.average(h.average)}</small></span>
+              <span><b>{p!.name}</b><span>{formatPoints(h.points)}</span><small>{h.average === null ? text.noRating : text.average(h.average)}</small></span>
             </figcaption>
           </figure>
         ))}

@@ -17,8 +17,7 @@ test('everybody on their own device: seats, sleep, the way out, and what is noti
     expect(await l.tooSmall('Cem')).toEqual([]);
     expect((await l.tooSmall('Cem', [{ width: 360, height: 560 }], 200)).join()).toContain('px high, not 200');
     // The same on whatever is there, and one thing that is not fine
-    const exceptions = [{ rule: 'small-text', at: '#menu *', limit: 12.9, reason: 'the letters of the template go by the height, which is little on a phone lying on its side' }];
-    expect(surfaceText(await l.surface('Cem', { exceptions }))).toBe('');
+    expect(surfaceText(await l.surface('Cem'))).toBe('');
     expect(surfaceText(await l.surface('Cem', { sizes: [{ width: 360, height: 560 }], target: 200 }))).toContain('small-target: button "Go"');
     await l.reload('Cem');
     // A phone taps the way out; the host is asked

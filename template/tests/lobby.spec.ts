@@ -1,6 +1,6 @@
-/** The game in a lobby: who comes in, who leaves, and what the lobby is told. `lobby.check()` says whether the contract was kept. */
+/** The game in a lobby: who comes in, who leaves, and what the lobby is told. `lobby.check()` says whether the contract was kept, `lobby.surface()` what is cut off, covered, too small or too pale. */
 import { expect, test } from '@playwright/test';
-import { openLobby } from 'couchgames-sdk/playwright';
+import { openLobby, surfaceText } from 'couchgames-sdk/playwright';
 import type { Match } from '../src/rules';
 
 const game = 'http://localhost:5187/';
@@ -15,6 +15,7 @@ test('a match, from the menu to the result, with a real controller, a phone and 
   try {
     await expect(lobby.game().getByRole('heading', { name: 'Münzen' })).toBeVisible();
     await expect(lobby.game().getByText('Cem')).toBeVisible();
+    expect(surfaceText(await lobby.surface())).toBe('');
     // Any controller can start it
     await lobby.press('Ben', 'a');
     await expect(lobby.game().getByRole('button')).toHaveCount(0);
@@ -36,6 +37,7 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     expect(await across('Cem')).toBeLessThan(from);
     expect(lobby.results[0]).toMatchObject({ winners: [ben], points: { [ben]: 100 } });
     await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeVisible();
+    expect(surfaceText(await lobby.surface())).toBe('');
     lobby.check();
   } finally { await lobby.close(); }
 });
