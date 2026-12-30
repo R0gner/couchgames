@@ -186,6 +186,21 @@ export const heard: CountryQuestion[] = [
     fact: 'Estland hat dieselbe Melodie. Komponiert hat sie Fredrik Pacius, ein Deutscher, der hierher ausgewandert war.',
     colors: ['blue', 'white'], source: wiki('Maamme'), sound: navy('anthem-fi.mp3', 8.9, 'United States Navy Band - Maamme.ogg'),
   },
+  // Alexander Alexandrov, died 1946. The state itself published this recording of its version for orchestra under this licence
+  {
+    kind: 'country', id: 'anthem-ru', show: 'anthem', country: 'RU', name: 'Russland', text: ANTHEM,
+    fact: 'Dieselbe Melodie war schon die der Sowjetunion. Derselbe Dichter schrieb dreimal einen Text dazu, zuletzt im Jahr 2000.',
+    colors: ['blue', 'red', 'white'], source: wiki('National_anthem_of_Russia'),
+    sound: { file: 'anthem-ru.mp3', seconds: 13.4, author: 'Presidential Orchestra of Russia', license: 'CC BY 4.0', origin: commons('Russian Anthem Instrumental.ogg') },
+  },
+  // Ahn Eak-tai died only in 1965, but his family gave the rights to the state in 2005. The page of the Korea Copyright Commission
+  // says that everybody may use this recording freely and without worrying about copyright, as CC BY with its source
+  {
+    kind: 'country', id: 'anthem-kr', show: 'anthem', country: 'KR', name: 'Südkorea', text: ANTHEM,
+    fact: 'Früher sang man den Text zu einer Melodie aus Schottland: „Auld Lang Syne“, das Lied zum Abschied.',
+    colors: ['black', 'blue', 'red', 'white'], source: wiki('Aegukga'),
+    sound: { file: 'anthem-kr.mp3', seconds: 11.4, author: 'Seoul Philharmonic Orchestra, music by Ahn Eak-tai, arranged by Park In-young', license: 'CC BY 4.0', origin: 'https://gongu.copyright.or.kr/gongu/singl/wrtContent/koreaAnthem.do?menuNo=200320' },
+  },
 
   // The page of the file has the words and an English translation
   {

@@ -32,6 +32,8 @@ export const words: WordsById<WordsOf['country']> = {
   'anthem-fr': ['Written in one night, in Strasbourg. It has its name from soldiers from Marseille who sang it in Paris.'],
   'anthem-gb': ['Liechtenstein has the same tune. To this day nobody knows who made it up.'],
   'anthem-fi': ['Estonia has the same tune. It was composed by Fredrik Pacius, a German who had emigrated to this country.'],
+  'anthem-ru': ['The Soviet Union already had the same tune. The same poet wrote words for it three times, the last time in 2000.'],
+  'anthem-kr': ['The words used to be sung to a tune from Scotland: “Auld Lang Syne”, the song of farewell.'],
   'speech-fi': ['This is about understanding other cultures. The language has only one word for “he” and “she”: “hän”.'],
   'speech-hu': ['Someone raves about Kosovo: a good place with kind people. The word “coach” probably comes from the Hungarian town of Kocs.'],
   'speech-pl': ['A complaint about all the exceptions in one’s own language. Germans took their word for border from it: “granica”.'],
