@@ -388,6 +388,8 @@ const rows: Row[] = [
     'Und zwar ohne eine einzige Niederlage. Das hatte in der Bundesliga noch niemand geschafft.', wiki('Bayer_04_Leverkusen')],
   ['dubai-chocolate', 'In welchem Jahr stand halb Deutschland für Dubai-Schokolade an?', 2024,
     'Darin sind Pistaziencreme und knusprige Teigfäden.', wiki('Dubai-Schokolade')],
+  ['1927-physiker', 'Die berühmtesten Physiker der Welt treffen sich in Brüssel. In welchem Jahr war das?', 1927,
+    'Von den 29 Teilnehmern bekamen 17 einen Nobelpreis. Marie Curie bekam sogar zwei.', 'https://en.wikipedia.org/wiki/Solvay_Conference'],
 ];
 
 export const moreYears2: YearQuestion[] = rows.map(([id, text, year, fact, source]) => (
@@ -442,12 +444,6 @@ export const morePhotoYears: YearQuestion[] = [
     fact: 'Mitgenommen hatten sie 97 Schlittenhunde aus Grönland.',
     source: wiki('Roald_Amundsen'),
     picture: { file: '1911-suedpol.webp', author: 'Olav Bjaaland', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Aan_de_Zuidpool_-_p1913-160.jpg' },
-  },
-  {
-    kind: 'year', id: 'year-1927-physiker', text: 'Die berühmtesten Physiker der Welt treffen sich in Brüssel. In welchem Jahr war das?', year: 1927,
-    fact: 'Von den 29 Leuten auf dem Bild bekamen 17 einen Nobelpreis, Marie Curie sogar zwei.',
-    source: 'https://en.wikipedia.org/wiki/Solvay_Conference',
-    picture: { file: '1927-physiker.webp', author: 'Benjamin Couprie', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Solvay_conference_1927_(group_photograph)_bw.jpg' },
   },
   {
     kind: 'year', id: 'year-1997-komet', text: 'Wochenlang stand abends dieser Komet am Himmel. In welchem Jahr war das?', year: 1997,

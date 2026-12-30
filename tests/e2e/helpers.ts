@@ -7,7 +7,7 @@ import type { LobbyView } from '../../frame/protocol';
 import { KNOWN } from './known';
 
 /** What is switched on in games/guess/pick.ts. Written down here because the questions there need Vite. */
-export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
+export const KINDS = ['age', 'amount', 'country', 'draw', 'number', 'order', 'place', 'seconds', 'sound', 'word', 'year'].filter((k) => !(process.env.WITHOUT ?? '').split(',').includes(k));
 
 /** With SHOTS=<folder> the tests save what every screen looks like, with movements at their end */
 export const shot = async (page: Pick<Page, 'screenshot'>, name: string): Promise<void> => {
