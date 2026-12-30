@@ -1,0 +1,331 @@
+import type { AgeQuestion, WhoQuestion } from '../types';
+
+/**
+ * Well-known people, by name and by age. The page of the photo (origin) proves its date, `source` the date of birth and what is told about them.
+ * Pictures are scaled down and cropped. The names of the files say nothing, because phones can see them.
+ * era is when everybody talked about them, not when the photo was taken.
+ */
+
+// Asked twice, once for the name and once for the age. `about` keeps the two out of the same game.
+const arnoldPicture = { file: 'people-a-01.webp', author: 'Governo do Estado de São Paulo', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_(33730956438)_(cropped).jpg' };
+const ottoPicture = { file: 'people-a-08.webp', author: 'Harald Bischoff', license: 'CC BY 3.0', origin: 'https://commons.wikimedia.org/wiki/File:OttoWaalkes_7343.JPG' };
+const gretaPicture = { file: 'people-a-09.webp', author: 'Anders Hellberg', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Greta_Thunberg_01_(cropped).jpg' };
+const beckenbauerPicture = { file: 'people-a-14.webp', author: 'Bert Verhoeff / Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Muller,_Beckenbauer_en_trainer_Schon_1974.jpg' };
+const bieberPicture = { file: 'people-a-25.webp', author: 'Daniel Ogren', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Justin_Bieber_at_Easter_Egg_roll_-_crop.jpg' };
+const fridaPicture = { file: 'people-a-28.webp', author: 'Guillermo Kahlo', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Guillermo_Kahlo_-_Frida_Kahlo,_June_15,_1919_-_Google_Art_Project_(restored).jpg' };
+
+export const morePeople: WhoQuestion[] = [
+  {
+    kind: 'who', id: 'who-schwarzenegger', about: 'person-schwarzenegger', era: 1991, text: 'Welcher Muskelmann lächelt hier?', answer: 'Arnold Schwarzenegger',
+    also: ['Schwarzenegger', 'Arnold', 'Arnie'],
+    fact: 'April 2019 in São Paulo. Mit 19 Jahren wurde er der jüngste Mister Universum, den es je gab.',
+    source: 'https://de.wikipedia.org/wiki/Arnold_Schwarzenegger',
+    picture: arnoldPicture,
+  },
+  {
+    kind: 'who', id: 'who-swift', about: 'person-swift', era: 2023, text: 'Welche Sängerin glitzert hier so blau?', answer: 'Taylor Swift',
+    also: ['Swift', 'Taylor'],
+    fact: 'März 2019, vor einer Preisverleihung. Ihre Großmutter war Opernsängerin, und ein Vorfahre kam aus Menslage bei Osnabrück.',
+    source: 'https://de.wikipedia.org/wiki/Taylor_Swift',
+    picture: { file: 'people-a-02.webp', author: 'Glenn Francis (Toglenn)', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Taylor_Swift_2_-_2019_by_Glenn_Francis_(cropped)_horizontal.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-messi', about: 'person-messi', era: 2022, text: 'Welcher Fußballer ballt hier die Faust?', answer: 'Lionel Messi',
+    also: ['Messi', 'Leo Messi'],
+    fact: 'WM 2018, gegen Nigeria. Als Kind bekam er in Barcelona sofort einen Vertrag. Der stand auf einer Serviette.',
+    source: 'https://de.wikipedia.org/wiki/Lionel_Messi',
+    picture: { file: 'people-a-03.webp', author: 'Кирилл Венедиктов', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Messi_vs_Nigeria_2018.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-nowitzki', about: 'person-nowitzki', era: 2011, text: 'Welcher deutsche Riese spielt hier?', answer: 'Dirk Nowitzki',
+    also: ['Nowitzki', 'Dirk', 'Nowitzky', 'Novitzki'],
+    fact: 'Dezember 2008. In Dallas ist heute eine Straße nach ihm benannt. Auch seine Mutter und seine Schwester waren Nationalspielerinnen.',
+    source: 'https://de.wikipedia.org/wiki/Dirk_Nowitzki',
+    picture: { file: 'people-a-04.webp', author: 'Keith Allison', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Dirk_Nowitzki_2_(cropped).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-klum', about: 'person-klum', era: 2006, text: 'Wer strahlt hier ganz in Gold?', answer: 'Heidi Klum',
+    also: ['Klum', 'Heidi'],
+    fact: 'Cannes, Mai 2026. Mit 18 gewann sie in einer Show von Thomas Gottschalk einen Modelvertrag, gegen 25.000 andere.',
+    source: 'https://de.wikipedia.org/wiki/Heidi_Klum',
+    picture: { file: 'people-a-05.webp', author: 'Gabriel Hutchinson', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Heidi_Klum_at_the_2026_Cannes_Film_Festival.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-helene-fischer', about: 'person-helene-fischer', era: 2014, text: 'Wer singt hier mit geschlossenen Augen?', answer: 'Helene Fischer',
+    also: ['Fischer', 'Helene'],
+    fact: 'September 2010. Sie ist in Krasnojarsk in Sibirien geboren und hat Musicaldarstellerin gelernt.',
+    source: 'https://de.wikipedia.org/wiki/Helene_Fischer',
+    picture: { file: 'people-a-06.webp', author: 'Fleyx24', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Helene_Fischer_2010.jpg' },
+  },
+  {
+    // The archive gives two dates for this photo, so the text says none
+    kind: 'who', id: 'who-ali', about: 'person-ali', era: 1974, text: 'Welcher Boxer hört hier so genau zu?', answer: 'Muhammad Ali',
+    also: ['Ali', 'Mohammed Ali', 'Cassius Clay', 'Clay'],
+    fact: 'Mit 12 wurde ihm das Fahrrad gestohlen. Er wollte den Dieb verhauen und lernte boxen, bei einem Polizisten.',
+    source: 'https://de.wikipedia.org/wiki/Muhammad_Ali',
+    picture: { file: 'people-a-07.webp', author: 'Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Bokser_Cassius_Clay_(USA_(1966)_(Mohammed_Ali),_Bestanddeelnr_924-3060.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-otto', about: 'person-otto', era: 1985, text: 'Wer steht hier mit der Gitarre?', answer: 'Otto Waalkes',
+    also: ['Otto', 'Waalkes', 'Walkes'],
+    fact: 'Juli 2010 bei München. Mit elf trat er zum ersten Mal auf, im Kaufhaus in Emden. Dafür gab es einen Gutschein über 30 Mark.',
+    source: 'https://de.wikipedia.org/wiki/Otto_Waalkes',
+    picture: ottoPicture,
+  },
+  {
+    kind: 'who', id: 'who-thunberg', about: 'person-thunberg', era: 2019, text: 'Wer schaut hier so ernst?', answer: 'Greta Thunberg',
+    also: ['Greta', 'Thunberg', 'Tunberg'],
+    fact: 'Stockholm, August 2018. Da kannte sie noch kaum jemand. Ein Jahr später segelte sie über den Atlantik nach New York.',
+    source: 'https://de.wikipedia.org/wiki/Greta_Thunberg',
+    picture: gretaPicture,
+  },
+  {
+    kind: 'who', id: 'who-madonna', about: 'person-madonna', era: 1990, text: 'Welcher Weltstar spielt hier Gitarre?', answer: 'Madonna',
+    also: ['Madonna Ciccone'],
+    fact: 'September 2015 in Philadelphia. Sie schreibt auch Kinderbücher, das erste heißt „Die englischen Rosen“.',
+    source: 'https://de.wikipedia.org/wiki/Madonna_(Künstlerin)',
+    picture: { file: 'people-a-10.webp', author: 'JD Urban', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Madonna_-_Rebel_Heart_Tour_(21847382128)_(cropped)_(cropped).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-michelle-obama', about: 'person-michelle-obama', era: 2010, text: 'Wer steht hier im Weißen Haus?', answer: 'Michelle Obama',
+    also: ['Michelle', 'Obama'],
+    fact: 'Ihr offizielles Foto von 2009. Ihren Mann lernte sie in einer Kanzlei kennen. Er war der Praktikant, sie seine Mentorin.',
+    source: 'https://de.wikipedia.org/wiki/Michelle_Obama',
+    picture: { file: 'people-a-11.webp', author: 'Joyce N. Boghosian / Weißes Haus', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Michelle_Obama_official_portrait_(cropped).jpg' },
+  },
+  {
+    // The year is that of the photographer’s series. Bricklayer: https://en.wikipedia.org/wiki/Whoopi_Goldberg
+    kind: 'who', id: 'who-goldberg', about: 'person-goldberg', era: 1992, text: 'Wer lächelt hier über die Brille?', answer: 'Whoopi Goldberg',
+    also: ['Goldberg', 'Whoopi', 'Whoopy'],
+    fact: 'Das war 2008. Ihren Vornamen hat sie vom Furzkissen, das heißt auf Englisch „whoopee cushion“.',
+    source: 'https://de.wikipedia.org/wiki/Whoopi_Goldberg',
+    picture: { file: 'people-a-12.webp', author: 'David Shankbone', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Whoopi_Goldberg_by_David_Shankbone_(3026904000).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-graf', about: 'person-graf', era: 1988, text: 'Wer spielt hier auf dem Rasen?', answer: 'Steffi Graf',
+    also: ['Graf', 'Steffi', 'Stefanie Graf'],
+    fact: 'Wimbledon, Mai 2009. Da wurde das neue Dach ausprobiert. Tennis spielte sie zum ersten Mal mit drei Jahren.',
+    source: 'https://de.wikipedia.org/wiki/Steffi_Graf',
+    picture: { file: 'people-a-13.webp', author: 'Chris Eason', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Steffi_Graf_(Wimbledon_2009)_11.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-beckenbauer', about: 'person-beckenbauer', era: 1974, text: 'Wer lacht hier in der Mitte?', answer: 'Franz Beckenbauer',
+    also: ['Beckenbauer', 'Kaiser Franz', 'Der Kaiser'],
+    fact: 'Juli 1974, gerade sind sie Weltmeister geworden. Einen Beruf hatte er auch gelernt: Versicherungskaufmann.',
+    source: 'https://de.wikipedia.org/wiki/Franz_Beckenbauer',
+    picture: beckenbauerPicture,
+  },
+  {
+    kind: 'who', id: 'who-atkinson', about: 'person-atkinson', era: 1995, text: 'Welcher Komiker guckt hier so streng?', answer: 'Rowan Atkinson',
+    also: ['Atkinson', 'Mr. Bean', 'Mister Bean', 'Bean'],
+    fact: 'Sydney, September 2011. Er hat in Oxford Elektrotechnik studiert, und ein Asteroid ist nach ihm benannt.',
+    source: 'https://de.wikipedia.org/wiki/Rowan_Atkinson',
+    picture: { file: 'people-a-15.webp', author: 'Eva Rinaldi', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Rowan_Atkinson_2011.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-gorbatschow', about: 'person-gorbatschow', era: 1989, text: 'Wer empfängt hier Gäste im Kreml?', answer: 'Michail Gorbatschow',
+    also: ['Gorbatschow', 'Gorbi', 'Gorbatschov', 'Gorbachev'],
+    fact: 'Moskau 1987. Später bekam er einen Grammy, für die Kinderplatte „Peter und der Wolf“, zusammen mit Sophia Loren.',
+    source: 'https://de.wikipedia.org/wiki/Michail_Sergejewitsch_Gorbatschow',
+    picture: { file: 'people-a-16.webp', author: 'Department of Foreign Affairs and Trade', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:(14)_1987_Bob_Hawke,_Moscow,_meeting_with_Gorbachev_(cropped).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-silvia', about: 'person-silvia', era: 1976, text: 'Wer trägt hier das Diadem?', answer: 'Königin Silvia',
+    options: ['Farah Diba', 'Caroline von Monaco', 'Königin Silvia', 'Gracia Patricia'],
+    fact: 'März 1977. Sie ist in Heidelberg geboren und war 1972 Hostess bei Olympia in München. Da lernte sie den König kennen.',
+    source: 'https://de.wikipedia.org/wiki/Silvia_von_Schweden',
+    picture: { file: 'people-a-17.webp', author: 'Koen Suyk / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Sylvia_Sammerlath_(Zweedse_Koningin),_koppen,_Bestanddeelnr_254-9863.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-valente', about: 'person-valente', era: 1956, text: 'Wer bekommt hier so viele Blumen?', answer: 'Caterina Valente',
+    options: ['Romy Schneider', 'Caterina Valente', 'Lys Assia', 'Margot Eskens'],
+    fact: 'Amsterdam, November 1959. Mit fünf stand sie schon in der Zirkusmanege, später sang sie in neun Sprachen.',
+    source: 'https://de.wikipedia.org/wiki/Caterina_Valente',
+    picture: { file: 'people-a-18.webp', author: 'Harry Pot / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Aankomst_van_zangeres_Caterina_Valente_te_Amsterdam,_Bestanddeelnr_910-8376.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-beatrix', about: 'person-beatrix', era: 1980, text: 'Welche Prinzessin klopft hier Matten?', answer: 'Beatrix der Niederlande',
+    options: ['Margrethe von Dänemark', 'Sofia von Spanien', 'Beatrix der Niederlande', 'Paola von Belgien'],
+    fact: '1945 in Kanada, dorthin war die Familie im Krieg geflohen. Später war sie 33 Jahre lang Königin.',
+    source: 'https://de.wikipedia.org/wiki/Beatrix_(Niederlande)',
+    picture: { file: 'people-a-19.webp', author: 'Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Prinses_Beatrix_met_mattenklopper_en_deurmat,_Bestanddeelnr_935-3490.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-nina-hagen', about: 'person-nina-hagen', era: 1979, text: 'Wer steckt unter dieser Mähne?', answer: 'Nina Hagen',
+    options: ['Nina Hagen', 'Cyndi Lauper', 'Kim Wilde', 'Debbie Harry'],
+    fact: 'August 1981. Ihr Lied „Du hast den Farbfilm vergessen“ spielte die Bundeswehr 2021 zum Abschied von Angela Merkel.',
+    source: 'https://de.wikipedia.org/wiki/Nina_Hagen',
+    picture: { file: 'people-a-20.webp', author: 'Dirk Herbert', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:NINA_HAGEN_1981.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-hemingway', about: 'person-hemingway', era: 1954, text: 'Welcher Schriftsteller ist das?', answer: 'Ernest Hemingway',
+    options: ['John Steinbeck', 'Ernest Hemingway', 'F. Scott Fitzgerald', 'William Faulkner'],
+    fact: '1918 meldete er sich freiwillig als Fahrer beim Roten Kreuz. 1954 überlebte er zwei Flugzeugabstürze in zwei Tagen.',
+    source: 'https://de.wikipedia.org/wiki/Ernest_Hemingway',
+    picture: { file: 'people-a-21.webp', author: 'Unbekannt / US-Nationalarchiv', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Ernest_Hemingway_Portrait_1918_-_NARA_-_192668.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-reagan', about: 'person-reagan', era: 1981, text: 'Wer war dieser Rettungsschwimmer?', answer: 'Ronald Reagan',
+    options: ['John Wayne', 'Johnny Weissmüller', 'Ronald Reagan', 'Richard Nixon'],
+    fact: '1927 in Illinois, es war sein erster Job. Danach wurde er Schauspieler und mit 69 Präsident der USA.',
+    source: 'https://en.wikipedia.org/wiki/Ronald_Reagan',
+    picture: { file: 'people-a-22.webp', author: 'Unbekannt / US-Nationalarchiv', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Photograph_of_Ronald_Reagan_as_a_Lifeguard,_Lowell_Park,_Illinois_-_NARA_-_198604.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-kraus', about: 'person-kraus', era: 1958, text: 'Wer übt hier auf dem Bett Gitarre?', answer: 'Peter Kraus',
+    options: ['Rex Gildo', 'Peter Kraus', 'Ted Herold', 'Freddy Quinn'],
+    fact: 'Januar 1960. Man nannte ihn den „deutschen Elvis“. In vier Jahren verkaufte er über 12 Millionen Platten.',
+    source: 'https://de.wikipedia.org/wiki/Peter_Kraus',
+    picture: { file: 'people-a-23.webp', author: 'Jack Metzger / ETH-Bibliothek', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Peter_Kraus_1960_(Com_L09-0018-0018).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-carrell', about: 'person-carrell', era: 1975, text: 'Welcher Showmaster singt hier?', answer: 'Rudi Carrell',
+    options: ['Peter Alexander', 'Joachim Fuchsberger', 'Rudi Carrell', 'Harald Juhnke'],
+    fact: 'Februar 1960. Er durfte zum Grand Prix nach London und wurde Vorletzter. Darüber machte er Witze, und so kam er ins Fernsehen.',
+    source: 'https://de.wikipedia.org/wiki/Rudi_Carrell',
+    picture: { file: 'people-a-24.webp', author: 'Harry Pot / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Finale_van_het_Nationaal_Songfestival_1960_in_Hilversum,_Rudy_Carrell,_Bestanddeelnr_911-0165.jpg' },
+  },
+  {
+    kind: 'who', id: 'who-bieber', about: 'person-bieber', era: 2011, text: 'Wer ist dieser junge Sänger?', answer: 'Justin Bieber',
+    options: ['Harry Styles', 'Zac Efron', 'Justin Bieber', 'Shawn Mendes'],
+    fact: 'Ostern 2010 am Weißen Haus. Schlagzeug, Klavier, Gitarre und Trompete hat er sich selbst beigebracht.',
+    source: 'https://de.wikipedia.org/wiki/Justin_Bieber',
+    picture: bieberPicture,
+  },
+  {
+    kind: 'who', id: 'who-wonder', about: 'person-wonder', era: 1976, text: 'Welcher Star sitzt hier am Klavier?', answer: 'Stevie Wonder',
+    options: ['Ray Charles', 'Sammy Davis Jr.', 'Little Richard', 'Stevie Wonder'],
+    fact: 'Oktober 1967, eine Probe fürs Fernsehen. Er half mit, dass Martin Luther Kings Geburtstag in den USA ein Feiertag wurde.',
+    source: 'https://de.wikipedia.org/wiki/Stevie_Wonder',
+    picture: { file: 'people-a-26.webp', author: 'Jack de Nijs / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Stevie_Wonder_1967_(1).jpg' },
+  },
+  {
+    kind: 'who', id: 'who-kahlo', about: 'person-kahlo', era: 2002, text: 'Wer war dieses Mädchen mit der Schleife?', answer: 'Frida Kahlo',
+    options: ['Greta Garbo', 'Frida Kahlo', 'Josephine Baker', 'Astrid Lindgren'],
+    fact: 'Mexiko, 1919. Der Fotograf war ihr Vater. Er kam aus Pforzheim, und sie wurde später eine weltberühmte Malerin.',
+    source: 'https://de.wikipedia.org/wiki/Frida_Kahlo',
+    picture: fridaPicture,
+  },
+];
+
+export const moreAges: AgeQuestion[] = [
+  {
+    // Born 1938-01-31, photo 1943 (the day is not known, this is her age on all but its first 30 days). Trixie Orange: https://en.wikipedia.org/wiki/Beatrix_of_the_Netherlands
+    kind: 'age', id: 'age-beatrix', about: 'person-beatrix', era: 1980, text: 'Wie alt ist Prinzessin Beatrix der Niederlande, hier in der Mitte?', name: 'Prinzessin Beatrix', answer: 5,
+    fact: '1943 in Kanada. Die Holzschuhe hatte sie in Michigan geschenkt bekommen. Links schaut ihre Schwester Irene zu.',
+    source: 'https://de.wikipedia.org/wiki/Beatrix_(Niederlande)',
+    picture: { file: 'people-a-27.webp', author: 'Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Prinses_Beatrix_(midden)_trekt_de_klompen_aan,_die_zij_bij_een_bezoek_aan_Michig,_Bestanddeelnr_934-8368.jpg' },
+  },
+  {
+    // Born 1907-07-06, photo 1919-06-15
+    kind: 'age', id: 'age-kahlo', about: 'person-kahlo', era: 2002, text: 'Wie alt ist die Malerin Frida Kahlo auf diesem Foto?', name: 'Frida Kahlo', answer: 11,
+    fact: 'Im Juni 1919. Als Erwachsene machte sie sich drei Jahre jünger: 1910 war das Jahr der Mexikanischen Revolution.',
+    source: 'https://de.wikipedia.org/wiki/Frida_Kahlo',
+    picture: fridaPicture,
+  },
+  {
+    // Born 1990-11-30, photo 2004-01-21
+    kind: 'age', id: 'age-carlsen', about: 'person-carlsen', era: 2013, text: 'Wie alt ist der Schachweltmeister Magnus Carlsen auf diesem Foto?', name: 'Magnus Carlsen', answer: 13,
+    fact: 'Januar 2004, bei einem Turnier in Holland. Mit fünf kannte er alle Länder der Welt mit Hauptstadt und Flagge.',
+    source: 'https://en.wikipedia.org/wiki/Magnus_Carlsen',
+    picture: { file: 'people-a-29.webp', author: 'Fotopersbureau De Boer', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:CarlsenWijkaanZee2004.jpg' },
+  },
+  {
+    // Born 2003-01-03, photo 2018-08-31
+    kind: 'age', id: 'age-thunberg', about: 'person-thunberg', era: 2019, text: 'Wie alt ist Greta Thunberg auf diesem Foto?', name: 'Greta Thunberg', answer: 15,
+    fact: 'Am 31. August 2018 vor dem Parlament in Stockholm. Vom Klimawandel hatte sie mit acht in der Schule gehört.',
+    source: 'https://de.wikipedia.org/wiki/Greta_Thunberg',
+    picture: gretaPicture,
+  },
+  {
+    // Born 1994-03-01, photo 2010-04-05
+    kind: 'age', id: 'age-bieber', about: 'person-bieber', era: 2011, text: 'Wie alt ist Justin Bieber auf diesem Foto?', name: 'Justin Bieber', answer: 16,
+    fact: 'Im April 2010. Seine Mutter hatte Videos von ihm ins Internet gestellt, eigentlich nur für die Verwandten.',
+    source: 'https://de.wikipedia.org/wiki/Justin_Bieber',
+    picture: bieberPicture,
+  },
+  {
+    // Born 1997-07-12, photo 2014-07-22
+    kind: 'age', id: 'age-malala', about: 'person-malala', era: 2014, text: 'Wie alt ist Malala Yousafzai auf diesem Foto?', name: 'Malala Yousafzai', answer: 17,
+    fact: 'Juli 2014. Drei Monate später bekam sie den Friedensnobelpreis. So jung war noch niemand gewesen.',
+    source: 'https://de.wikipedia.org/wiki/Malala_Yousafzai',
+    picture: { file: 'people-a-30.webp', author: 'Russell Watkins / DFID', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Malala_Yousafzai_at_Girl_Summit_2014-cropped.jpg' },
+  },
+  {
+    // Born 1945-09-11, photo 1974-07-07
+    kind: 'age', id: 'age-beckenbauer', about: 'person-beckenbauer', era: 1974, text: 'Wie alt ist Franz Beckenbauer, hier in der Mitte?', name: 'Franz Beckenbauer', answer: 28,
+    fact: 'Nach dem WM-Finale 1974. Als Kind bekam er von einem der „Sechziger“ eine Ohrfeige. Darum ging er zu Bayern.',
+    source: 'https://de.wikipedia.org/wiki/Franz_Beckenbauer',
+    picture: beckenbauerPicture,
+  },
+  {
+    // Born 1981-09-26, photo 2013-02-11
+    kind: 'age', id: 'age-serena-williams', about: 'person-serena-williams', era: 2012, text: 'Wie alt ist Serena Williams auf diesem Foto?', name: 'Serena Williams', answer: 31,
+    fact: 'Februar 2013 in Doha. In dieser Woche wurde sie wieder Nummer eins im Tennis. Sie ist auch gelernte Nageldesignerin.',
+    source: 'https://en.wikipedia.org/wiki/Serena_Williams',
+    picture: { file: 'people-a-31.webp', author: 'Vinod Divakaran / Doha Stadium Plus Qatar', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Serena_Williams_Doha_2013_(cropped).jpg' },
+  },
+  {
+    // Born 1930-08-25, photo 1971-07-31
+    kind: 'age', id: 'age-connery', about: 'person-connery', era: 1965, text: 'Wie alt ist Sean Connery auf diesem Foto?', name: 'Sean Connery', answer: 40,
+    fact: 'Juli 1971 in Amsterdam. Bevor er James Bond war, arbeitete er als Milchmann, Bademeister und Möbelpolierer.',
+    source: 'https://de.wikipedia.org/wiki/Sean_Connery',
+    picture: { file: 'people-a-32.webp', author: 'Rob Mieremet / Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Sean_Connery_as_James_Bond_(1971,_cropped2).jpg' },
+  },
+  {
+    // Born 1934-12-19, photo 1980-09-25
+    kind: 'age', id: 'age-carrell', about: 'person-carrell', era: 1975, text: 'Wie alt ist Rudi Carrell auf diesem Foto?', name: 'Rudi Carrell', answer: 45,
+    fact: 'September 1980 in Amsterdam. Zur Bühne kam er, weil er einmal für seinen Vater einspringen musste.',
+    source: 'https://de.wikipedia.org/wiki/Rudi_Carrell',
+    picture: { file: 'people-a-33.webp', author: 'Fernando Pereira / Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Rudi_Carrell_(1980).jpg' },
+  },
+  {
+    // Born 1969-07-24, photo 2019-09-07
+    kind: 'age', id: 'age-lopez', about: 'person-lopez', era: 2001, text: 'Wie alt ist Jennifer Lopez auf diesem Foto?', name: 'Jennifer Lopez', answer: 50,
+    fact: 'September 2019 in Toronto. Weil alle Welt ein grünes Kleid von ihr sehen wollte, erfand Google die Bildersuche.',
+    source: 'https://en.wikipedia.org/wiki/Green_Versace_dress_of_Jennifer_Lopez',
+    picture: { file: 'people-a-34.webp', author: 'John Bauld', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:2019_TIFF_premiere_of_Hustlers,_Jennifer_Lopez_(48696670846)_(cropped).jpg' },
+  },
+  {
+    // Born 1960-03-24, photo 2018-12-14
+    kind: 'age', id: 'age-nena', about: 'person-nena', era: 1983, text: 'Wie alt ist Nena auf diesem Foto?', name: 'Nena', answer: 58,
+    fact: 'Dezember 2018 bei einer Gala. „Nena“ heißt sie seit einem Urlaub in Spanien, da war sie zwei. Es bedeutet „Mädchen“.',
+    source: 'https://de.wikipedia.org/wiki/Nena',
+    picture: { file: 'people-a-35.webp', author: 'Stefan Brending (2eight)', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:2018_Sternstunden-Gala_-_Nena_-_by_2eight_-_DSC5713.jpg' },
+  },
+  {
+    // Born 1948-07-22, photo 2010-07-25
+    kind: 'age', id: 'age-otto', about: 'person-otto', era: 1985, text: 'Wie alt ist Otto Waalkes auf diesem Foto?', name: 'Otto Waalkes', answer: 62,
+    fact: 'Juli 2010, drei Tage nach seinem Geburtstag. In Hamburg wohnte er früher in einer WG, unter anderem mit Udo Lindenberg.',
+    source: 'https://de.wikipedia.org/wiki/Otto_Waalkes',
+    picture: ottoPicture,
+  },
+  {
+    // Born 1947-07-30, photo 2019-04-14
+    kind: 'age', id: 'age-schwarzenegger', about: 'person-schwarzenegger', era: 1991, text: 'Wie alt ist Arnold Schwarzenegger auf diesem Foto?', name: 'Arnold Schwarzenegger', answer: 71,
+    fact: 'Das war 2019. Bevor er ein Filmstar wurde, hatte er in Amerika mit einem Freund eine Firma für Maurerarbeiten.',
+    source: 'https://en.wikipedia.org/wiki/Arnold_Schwarzenegger',
+    picture: arnoldPicture,
+  },
+  {
+    // Born 1950-08-12, photo 2026-02-12
+    kind: 'age', id: 'age-berben', about: 'person-berben', era: 1985, text: 'Wie alt ist Iris Berben auf diesem Foto?', name: 'Iris Berben', answer: 75,
+    fact: 'Berlinale, Februar 2026. Im Fernsehen war sie zum ersten Mal 1967: als Blumenkind, das in Hamburg Blumen verteilt.',
+    source: 'https://de.wikipedia.org/wiki/Iris_Berben',
+    picture: { file: 'people-a-36.webp', author: 'Harald Krichel', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Iris_Berben_bei_den_Internationalen_Filmfestspielen_Berlin_2026-1627_(cropped).jpg' },
+  },
+  {
+    // Born 1937-06-07, photo 2023-04-22
+    kind: 'age', id: 'age-blanco', about: 'person-blanco', era: 1972, text: 'Wie alt ist Roberto Blanco auf diesem Foto?', name: 'Roberto Blanco', answer: 85,
+    fact: 'April 2023. Zur Schule ging er in Beirut, bei Nonnen. Er war der einzige Junge in einem Mädcheninternat.',
+    source: 'https://de.wikipedia.org/wiki/Roberto_Blanco',
+    picture: { file: 'people-a-37.webp', author: 'Superbass', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:2023-04-22-Roberto_Blanco_Goldene_Sonne_2023_-5406.jpg' },
+  },
+  {
+    // Born 1931-03-22, photo 2023-06-04
+    kind: 'age', id: 'age-shatner', about: 'person-shatner', era: 1968, text: 'Wie alt ist William Shatner auf diesem Foto?', name: 'William Shatner', answer: 92,
+    fact: 'Juni 2023. Zwei Jahre vorher flog der Captain Kirk aus „Raumschiff Enterprise“ wirklich ins All.',
+    source: 'https://de.wikipedia.org/wiki/William_Shatner',
+    picture: { file: 'people-a-38.webp', author: 'Gage Skidmore', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:William_Shatner_by_Gage_Skidmore_4.jpg' },
+  },
+];
