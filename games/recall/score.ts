@@ -7,7 +7,8 @@ import type { Grid } from './grid';
 
 /** What the likeness is compared with, for every sign its own, from tools/signs.mjs: what a mere box or circle gets, and what a shaking but good hand gets */
 export interface Marks { zero: number; full: number }
-export interface Original { grid: Grid; paints: number; marks: Marks; /** The same without colours, only if there are several */ plain?: Marks | undefined }
+/** sheet: the paper has the shape of the original, and all of it counts. Then its edge is not a line. */
+export interface Original { grid: Grid; paints: number; marks: Marks; sheet?: boolean | undefined; /** The same without colours, only if there are several */ plain?: Marks | undefined }
 /** How the drawing has to be stretched and moved: around its middle, in parts of the longer side of the original */
 export type Place = readonly [sx: number, sy: number, dx: number, dy: number];
 export interface Score { points: number; place: Place }
@@ -17,6 +18,8 @@ const N = 64, SIZE = 44, M = N * N, H = N / 2, BINS = 6;
 const AREAS = 0.15, TURNED = 0.51, WORST = 0.34;
 /** Less than this part of what a mere box gets is worth nothing, and what is full */
 const ZERO = 0.6, FULL = 0.47, POWER = 1.15;
+/** A whole sheet in one colour is really nothing */
+const SHEET_ZERO = 0.95;
 /** Only the outline of something that is filled, and the right shape in the wrong colours */
 const OUTLINE = 0.65, COLOURS = 0.67;
 /** A mere blob where the original is more than that */
@@ -60,11 +63,13 @@ export function boxOf({ w, h, c }: Grid): Box | null {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (c[y * w + x]) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); }
   return n < 6 ? null : { x0, x1, y0, y1 };
 }
-function put(g: Grid, b: Box, [sx, sy, dx, dy]: Place): Uint8Array {
+function put(g: Grid, b: Box, [sx, sy, dx, dy]: Place, sheet = false): Uint8Array {
   const k = Math.max(b.x1 - b.x0, b.y1 - b.y0) / SIZE, o = new Uint8Array(M);
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
     const u = Math.floor(((j + 0.5 - N / 2 - dx * SIZE) / sx) * k + (b.x0 + b.x1) / 2), v = Math.floor(((i + 0.5 - N / 2 - dy * SIZE) / sy) * k + (b.y0 + b.y1) / 2);
-    if (u >= 0 && v >= 0 && u < g.w && v < g.h) o[i * N + j] = g.c[v * g.w + u]!;
+    // What is at the edge of a sheet goes on outside of it
+    if (sheet) o[i * N + j] = g.c[Math.max(0, Math.min(g.h - 1, v)) * g.w + Math.max(0, Math.min(g.w - 1, u))]!;
+    if (!sheet && u >= 0 && v >= 0 && u < g.w && v < g.h) o[i * N + j] = g.c[v * g.w + u]!;
   }
   return o;
 }
@@ -161,20 +166,20 @@ function blobs(o: Uint8Array, paints: number): number[] {
 
 interface Fit { like: number; place: Place; blob: number }
 const NOTHING: Fit = { like: 0, place: [1, 1, 0, 0], blob: 0 };
-interface Side { look: Look; blobs: number[]; /** Of its lines, as a part of its longer side */ thickness: number }
-function sideOf(g: Grid, paints: number): Side | null {
+interface Side { look: Look; blobs: number[]; /** Of its lines, as a part of its longer side */ thickness: number; sheet: boolean }
+function sideOf(g: Grid, paints: number, sheet = false): Side | null {
   const box = boxOf(g);
   if (!box) return null;
-  const o = put(g, box, NOTHING.place);
-  return { look: lookAt(o, paints), blobs: blobs(o, paints), thickness: thickness(g) / Math.max(box.x1 - box.x0, box.y1 - box.y0) };
+  const o = put(g, box, NOTHING.place, sheet);
+  return { sheet, look: lookAt(o, paints), blobs: blobs(o, paints), thickness: thickness(g) / Math.max(box.x1 - box.x0, box.y1 - box.y0) };
 }
 /** The best of all places and sizes nearby. Stretching costs a bit. */
 function fit(target: Side | null, drawing: Grid, paints: number): Fit {
   const first = boxOf(drawing);
   if (!target || !first) return NOTHING;
-  const value = (g: Grid, b: Box, p: Place) => like(target.look, lookAt(put(g, b, p), paints)) - 0.1 * Math.abs(Math.log(p[0] / p[1]));
+  const value = (g: Grid, b: Box, p: Place) => like(target.look, lookAt(put(g, b, p, target.sheet), paints)) - 0.1 * Math.abs(Math.log(p[0] / p[1]));
   let place = NOTHING.place, best = -1, now = drawing, box = first;
-  for (const g of pens(drawing, first, target.thickness)) { const b = boxOf(g); if (!b) continue; const v = value(g, b, place); if (v > best) { best = v; now = g; box = b; } }
+  for (const g of target.sheet ? [drawing] : pens(drawing, first, target.thickness)) { const b = boxOf(g); if (!b) continue; const v = value(g, b, place); if (v > best) { best = v; now = g; box = b; } }
   for (const step of [0.12, 0.06]) for (let round = 0; round < 3; round++) {
     let better = false;
     for (let i = 0; i < 4; i++) for (const sign of [1, -1]) {
@@ -185,7 +190,7 @@ function fit(target: Side | null, drawing: Grid, paints: number): Fit {
     }
     if (!better) break;
   }
-  const o = put(now, box, place);
+  const o = put(now, box, place, target.sheet);
   const share = range(paints).map((k) => total(only(o, k + 1))), sum = total(share) || 1;
   return { like: best, place, blob: blobs(o, paints).reduce((s, v, k) => s + (share[k]! / sum) * Math.max(0, v - target.blobs[k]!), 0) };
 }
@@ -215,19 +220,19 @@ export function filled({ w, h, c }: Grid): Grid {
 }
 export const plain = ({ w, h, c }: Grid): Grid => ({ w, h, c: c.map((v) => (v ? 1 : 0)) });
 
-const curve = (f: Fit, { zero, full }: Marks): number => {
-  const low = zero * ZERO, high = FULL * full + 1 - FULL;
+const curve = (f: Fit, { zero, full }: Marks, sheet = false): number => {
+  const low = zero * (sheet ? SHEET_ZERO : ZERO), high = FULL * full + 1 - FULL;
   return f.like <= low ? 0 : 100 * Math.min(1, (f.like - low) / (high - low)) ** POWER * (1 - Math.min(1, BLOB * f.blob));
 };
 
 const sides = new WeakMap<Original, [Side | null, Side | null]>();
 /** Points from 0 to 100, and where the drawing has to go so that it lies on the original */
 export function score(original: Original, drawing: Grid): Score {
-  if (!boxOf(drawing)) return { points: 0, place: NOTHING.place };
+  if (!boxOf(drawing) || (original.sheet && drawing.c.every((v) => v === drawing.c[0]))) return { points: 0, place: NOTHING.place };
   let known = sides.get(original);
-  if (!known) { known = [sideOf(original.grid, original.paints), original.plain ? sideOf(plain(original.grid), 1) : null]; sides.set(original, known); }
-  const [side, shape] = known, solid = filled(drawing), empty = solid.c.every((v, i) => v === drawing.c[i]), as = fit(side, drawing, original.paints), ways = [curve(as, original.marks)];
-  if (!empty) ways.push(OUTLINE * curve(fit(side, solid, original.paints), original.marks));
+  if (!known) { known = [sideOf(original.grid, original.paints, original.sheet), original.plain ? sideOf(plain(original.grid), 1) : null]; sides.set(original, known); }
+  const [side, shape] = known, solid = filled(drawing), empty = solid.c.every((v, i) => v === drawing.c[i]), as = fit(side, drawing, original.paints), ways = [curve(as, original.marks, original.sheet)];
+  if (!empty && !original.sheet) ways.push(OUTLINE * curve(fit(side, solid, original.paints), original.marks));
   if (original.plain) {
     ways.push(COLOURS * curve(fit(shape, plain(drawing), 1), original.plain));
     if (!empty) ways.push(OUTLINE * COLOURS * curve(fit(shape, plain(solid), 1), original.plain));
@@ -236,7 +241,7 @@ export function score(original: Original, drawing: Grid): Score {
 }
 
 /** For tools/signs.mjs: what mere shapes and shaking hands get with this original */
-export function marksOf(grid: Grid, paints: number, blunt: readonly Grid[], good: readonly Grid[]): Marks {
-  const side = sideOf(grid, paints), round = (v: number) => Math.round(v * 1000) / 1000;
+export function marksOf(grid: Grid, paints: number, blunt: readonly Grid[], good: readonly Grid[], sheet = false): Marks {
+  const side = sideOf(grid, paints, sheet), round = (v: number) => Math.round(v * 1000) / 1000;
   return { zero: round(Math.max(...blunt.map((g) => fit(side, g, paints).like))), full: round(total(good.map((g) => fit(side, g, paints).like)) / good.length) };
 }

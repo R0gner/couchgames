@@ -135,4 +135,17 @@ export const FLAGS: readonly Sign[] = [
     id: 'flag-cuba', kind: 'flag', text: 'Die Flagge von Kuba', paper: [2, 1], paints: ['#002a8f', '#cb1515'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Flag_of_Cuba.svg', licence: 'public domain' },
   },
+  {
+    id: 'flag-europe', kind: 'flag', text: 'Die Flagge der Europäischen Union', paper: [3, 2], paints: ['#003399', '#ffcc00'],
+    fact: { text: 'Die Zahl der Sterne hat nichts damit zu tun, wie viele Länder in der EU sind.', source: 'https://european-union.europa.eu/principles-countries-history/symbols/european-flag_en' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Flag_of_Europe.svg', licence: 'own' },
+  },
+  {
+    id: 'flag-china', kind: 'flag', text: 'Die Flagge von China', paper: [3, 2], paints: ['#ee1c25', '#ffff00'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Flag_of_the_People%27s_Republic_of_China.svg', licence: 'own' },
+  },
+  {
+    id: 'flag-turkey', kind: 'flag', text: 'Die Flagge der Türkei', paper: [3, 2], paints: ['#e30a17'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Flag_of_Turkey.svg', licence: 'public domain' },
+  },
 ];

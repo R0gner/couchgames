@@ -61,3 +61,12 @@ test('poured paint stays inside of a line with a small gap, and outside it goes 
   expect(full[0]).toBe(0);
   expect(out[0]).toBe(2);
 });
+
+test('on the paper of a flag the edge is no line, and one colour all over is nothing', () => {
+  const whole = (c: number): Op => ({ c, x: 500, y: 300 }), stripe = (y: number, c: number): Op => ({ c, b: 1, p: [0, y, 1000, y] });
+  expect(points('flag-turkey', [])).toBe(0);
+  expect(points('flag-turkey', [whole(1)])).toBe(0);
+  expect(points('flag-turkey', [whole(1), { c: 0, b: 1, p: circle(420, 333, 90) }])).toBeGreaterThan(25);
+  expect(points('flag-austria', [stripe(222, 1), stripe(444, 1), { c: 1, x: 500, y: 50 }, { c: 1, x: 500, y: 600 }])).toBeGreaterThan(80);
+  expect(points('flag-austria', [stripe(333, 1), whole(1)])).toBeLessThan(30);
+});

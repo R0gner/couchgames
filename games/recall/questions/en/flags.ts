@@ -32,4 +32,7 @@ export const words: WordsById<SignWords> = {
   'flag-jamaica': { text: 'The flag of Jamaica', fact: 'It is the only national flag in the world without any red, white or blue.' },
   'flag-south-africa': { text: 'The flag of South Africa', fact: 'It was only ever meant to be a stopgap.' },
   'flag-cuba': { text: 'The flag of Cuba' },
+  'flag-europe': { text: 'The flag of the European Union', fact: 'The number of stars has nothing to do with how many countries are in the EU.' },
+  'flag-china': { text: 'The flag of China' },
+  'flag-turkey': { text: 'The flag of Turkey' },
 };
