@@ -16,7 +16,7 @@ const versionFile = (): Plugin => ({
 });
 
 /** Every game has a page of its own, and next to it what it says about itself (docs/platform.md) */
-const GAMES = ['guess', 'bluff', 'painter'];
+const GAMES = ['guess', 'bluff', 'painter', 'recall'];
 const descriptions = (): Plugin => ({
   name: 'descriptions',
   apply: (_, env) => env.command === 'build' && !env.isSsrBuild,

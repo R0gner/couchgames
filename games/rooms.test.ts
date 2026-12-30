@@ -1,4 +1,4 @@
-/** The three games in the engine: what they say about themselves is true, and a visit goes on over a restart. */
+/** Our games in the engine: what they say about themselves is true, and a visit goes on over a restart. */
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { COLORS } from '../frame/colors';
@@ -71,7 +71,8 @@ function play(id: string, restarts: readonly number[]) {
 test.each(IDS)('%s: two matches in one visit, and a restart in between changes nothing', (id) => {
   const without = play(id, []), again = play(id, Array.from({ length: 200 }, (_, i) => 5 + i * 23));
   expect(without.results).toHaveLength(2);
-  for (const r of without.results) { expect(problemsOfResult(r)).toEqual([]); expect(r!.rounds).toBe({ guess: 10, bluff: 5, painter: 3 }[id as string]); expect(r!.winners.length).toBeGreaterThan(0); }
+  // Whoever only draws one line may get nothing for it, and nobody wins with nothing
+  for (const r of without.results) { expect(problemsOfResult(r)).toEqual([]); expect(r!.rounds).toBe({ guess: 10, bluff: 5, painter: 3, recall: 3 }[id as string]); expect(r!.winners.length > 0).toBe(Object.values(r!.points).some((p) => p > 0)); }
   const sum = (p: string) => without.results.reduce((n, r) => n + (r!.points[p] ?? 0), 0);
   expect(without.last.session.players.map((p) => p.points)).toEqual(['p1', 'p2', 'p3'].map(sum));
   expect(again.shown.findIndex((s, i) => s !== without.shown[i])).toBe(-1);

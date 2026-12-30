@@ -6,7 +6,7 @@ import { games } from './index';
 /** Whatever a phone could send. What a game does not understand it ignores. */
 const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', '0123', { lat: 50, lon: 8 }, [[20, 20, 200, 30, 190, 210, 30, 200, 20, 20]]];
 /** What all games with questions have in common. The sentence with the answer is different for every question, and long. */
-interface Asking { phase: string; at: number; questions?: { fact?: string; options?: readonly string[] }[] }
+interface Asking { phase: string; at: number; step?: number; questions?: { fact?: string; options?: readonly string[] }[]; /** Drawn from memory: how they look is the answer */ signs?: { svg: string }[] }
 const REVEALED = ['show', 'reveal'];
 
 test.each(Object.keys(games))('%s says no answer too early', (id) => {
@@ -18,9 +18,11 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
     send: (m) => {
       sent++;
       const s = asking();
-      s?.questions?.forEach(({ fact }, n) => {
-        if (!fact || !m.includes(JSON.stringify(fact))) return;
-        if (n < s.at || (n === s.at && REVEALED.includes(s.phase))) revealed++; else early.push(fact);
+      // "show" begins with something else in some games: then the step says whether the answer is there
+      const open = (n: number): boolean => !!s && (n < s.at || (n === s.at && REVEALED.includes(s.phase) && s.step !== 0));
+      [...(s?.questions ?? []).map((q) => q.fact), ...(s?.signs ?? []).map((q) => q.svg)].forEach((answer, n) => {
+        if (!answer || !m.includes(JSON.stringify(answer))) return;
+        if (open(n)) revealed++; else early.push(answer);
       });
     },
   });
@@ -39,5 +41,5 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
   expect(sent).toBeGreaterThan(20);
   expect(early).toEqual([]);
   // Only worth something if the answers came at all
-  if (asking()!.questions) expect(revealed).toBeGreaterThan(10);
+  if (asking()!.questions || asking()!.signs) expect(revealed).toBeGreaterThan(10);
 });
