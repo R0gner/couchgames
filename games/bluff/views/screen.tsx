@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
 import { COLORS, tightRow, type Mood } from '../../../frame/client/parts';
 import { play, type SoundName } from '../../../frame/client/sound';
@@ -9,6 +9,7 @@ import { formatNumber, formatPoints, names, text as frame } from '../../../frame
 import type { ScreenProps } from '../../views';
 import type { OptionView, ScreenView } from '../rules';
 import { text } from '../texts/index';
+import { SPEAKS_AT, cuesOf, useShow } from './show';
 
 type Props = ScreenProps<ScreenView>;
 
@@ -65,12 +66,14 @@ function Card({ option: o, now, players }: { option: OptionView; now: boolean; p
   );
 }
 
-function Intro() {
+function Intro({ view }: { view: ScreenView }) {
+  // Each line appears when the presenter gets to it
+  const [cues] = useState(() => cuesOf(view.show?.say)), delay = (i: number): number => (cues ? SPEAKS_AT + cues[i]! * 1000 - 200 : 700 + i * 2300);
   return (
     <div class="screen bluff bluff-intro">
       <Backdrop />
       <h1>{text.name}</h1>
-      <ol>{text.intro.map((line, i) => <li key={line} style={{ '--delay': `${700 + i * 2300}ms` }}><b>{i + 1}</b><span>{line}</span></li>)}</ol>
+      <ol>{text.intro.map((line, i) => <li key={line} style={{ '--delay': `${delay(i)}ms` }}><b>{i + 1}</b><span>{line}</span></li>)}</ol>
     </div>
   );
 }
@@ -131,8 +134,9 @@ export function useSounds({ phase, stage, now, n, done }: ScreenView): void {
 export function Screen({ session, view }: Props) {
   const { phase, stage, now, n, done, options } = view, players = session.players;
   useSounds(view);
+  useShow(view.show, view.phase, view.n);
 
-  if (phase === 'intro') return <Intro />;
+  if (phase === 'intro') return <Intro view={view} />;
   if (phase === 'end') return <End session={session} view={view} />;
   const line = lineOf(view, players);
   return (

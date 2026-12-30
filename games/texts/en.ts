@@ -23,6 +23,14 @@ export const bluffLength = {
   ],
 };
 
+export const bluffShow = {
+  title: 'To try out: with music?',
+  options: [
+    { value: 'off', name: 'Without, as always', short: 'No music', usual: true },
+    { value: 'music', name: 'Music', short: 'With music' },
+  ],
+};
+
 export const guessLength = {
   title: 'How long do you want to play?',
   options: [

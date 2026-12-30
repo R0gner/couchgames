@@ -15,6 +15,7 @@ import type { OptionView, PhoneView, ScreenView } from '../rules';
 import { text } from '../texts/index';
 import { Skip, withGap } from './phone';
 import { Sentence, Tick, namesOf, seats, useSounds } from './screen';
+import { useShow } from './show';
 import { Write } from './write';
 
 type Props = OwnProps<PhoneView, ScreenView>;
@@ -206,7 +207,10 @@ function End({ session, view, picture, you, after }: Props & { after?: Component
 }
 
 export function Own(props: Props) {
+  const { show, phase, n } = props.picture;
   useSounds(props.picture);
+  // Several of these in one room would all speak at the same time, each a little later than the other
+  useShow(props.session.players.length === 1 ? show : null, phase, n);
   switch (props.picture.phase) {
     case 'intro': return <Intro {...props} />;
     case 'write': return <Invent {...props} />;

@@ -5,6 +5,7 @@ import { clean } from './compare';
 import { questions } from './questions/index';
 import { LENGTHS, USUAL, bluff, only, type State } from './rules';
 import { TIME } from './shared';
+import { CHOOSING, OPENINGS, OPENING_IDS, nameOf } from './show';
 import type { BluffQuestion } from './types';
 
 const Q: BluffQuestion = {
@@ -318,4 +319,116 @@ test('with a time limit whatever is typed by then counts, and nobody waits any l
   t.wait(60_000 + TIME.late + 250);
   expect(t.state.phase).toBe('reveal');
   expect(t.screen().left).toBeNull();
+});
+
+const ALOUD: BluffQuestion = { ...Q, aloud: 'Im Keller steht etwas. Nur was?' };
+/** Whatever could be read in a message about the show */
+const heard = (t: ReturnType<typeof table>) => t.screen().show;
+
+test('music and presenter: only what there is, and the presenter only in German', () => {
+  const { ctx } = table(['A']), start = (option: unknown, language: 'de' | 'en' = 'de') => bluff.start({ ...ctx, language }, option) as State;
+  for (const nonsense of [undefined, 'loud', 1, null, ['music'], { a: 1 }, '__proto__']) expect(start({ length: 5, show: nonsense }).show).toBe('off');
+  expect(start(5).show).toBe('off');
+  expect(bluff.screen(start({ length: 5 }), ctx).show).toBeNull();
+  expect(start({ show: 'music' }).show).toBe('music');
+  expect(start({ show: 'presenter' }).show).toBe('presenter');
+  expect(start({ show: 'presenter' }, 'en').show).toBe('music');
+});
+
+test('whoever has not chosen it gets the same game as before', () => {
+  const draws = (option: unknown): number => { const { ctx } = table(['A']); let n = 0; bluff.start({ ...ctx, random: () => { n++; return 0.3; }, use: () => { throw new Error('nothing was heard'); } }, option); return n; };
+  expect(draws({ length: 5, show: 'off' })).toBe(draws(5));
+});
+
+test('with the presenter what can be read aloud comes first, but only among what nobody has seen', () => {
+  const { ctx, seen } = table(['A']), loud = questions.filter((q) => q.aloud).map((q) => q.id);
+  const start = (show: string) => (bluff.start(ctx, { length: 12, show }) as State).questions;
+  expect(loud.length).toBeGreaterThanOrEqual(12);
+  seen.clear();
+  expect(start('presenter').every((q) => q.aloud)).toBe(true);
+  expect(start('music').every((q) => q.aloud)).toBe(false);
+  seen.clear();
+  for (const id of loud.slice(3)) seen.add(id);
+  const next = start('presenter').map((q) => q.id);
+  for (const id of loud.slice(0, 3)) expect(next).toContain(id);
+  for (const id of loud.slice(3)) expect(next).not.toContain(id);
+});
+
+test('the next game of an evening has another opening', () => {
+  const { ctx, seen } = table(['A']), use = (id: string) => { seen.delete(id); seen.add(id); };
+  const opening = () => (bluff.start({ ...ctx, use }, { show: 'presenter' }) as State).opening!;
+  const all = Array.from({ length: 9 }, opening);
+  for (let i = 0; i < 9; i += 3) expect(new Set(all.slice(i, i + 3)).size).toBe(3);
+  all.slice(1).forEach((o, i) => expect(o).not.toBe(all[i]));
+  expect([...ctx.seen]).toEqual(expect.arrayContaining([...OPENING_IDS]));
+});
+
+test('what is heard when: nothing at the reveal, and everything is said once', () => {
+  const t = table(['A', 'B'], [ALOUD, { ...Q, id: 'bluff-y' }]);
+  Object.assign(t.state, { phase: 'intro', show: 'presenter', opening: 1, since: t.ctx.now });
+  expect(heard(t)).toEqual({ music: 'theme-sly', say: nameOf(OPENINGS[1]!), soon: [nameOf(ALOUD.aloud!), 'think-lounge'] });
+  t.wait(TIME.intro + 500);
+  expect(t.state.phase, 'the opening is longer').toBe('intro');
+  t.wait(TIME.spoken - TIME.intro);
+  expect(heard(t)).toEqual({ music: 'think-lounge', say: nameOf(ALOUD.aloud!), soon: [nameOf(CHOOSING)] });
+  t.wait(TIME.said);
+  expect(heard(t)!.say).toBeNull();
+  for (const p of ['A', 'B']) t.lie(p, `Ding${p}`);
+  t.settle();
+  expect(heard(t)).toEqual({ music: 'think-lounge', say: nameOf(CHOOSING), soon: [] });
+  for (const p of ['A', 'B']) t.choose(p, 'ein Zebra');
+  t.settle();
+  // The next question cannot be read aloud
+  expect(heard(t)).toEqual({ music: null, say: null, soon: ['think-pluck'] });
+  t.until('points');
+  t.move('A', { t: 'next' });
+  expect(heard(t)).toEqual({ music: 'think-pluck', say: null, soon: [] });
+  for (const p of ['A', 'B']) t.lie(p, `Ding${p}`);
+  t.settle();
+  expect(heard(t)!.say, 'only in the first round').toBeNull();
+  for (const p of ['A', 'B']) t.choose(p, 'ein Zebra');
+  t.settle();
+  t.until('points');
+  t.move('A', { t: 'next' });
+  expect(heard(t)).toEqual({ music: 'theme-sly', say: null, soon: [] });
+});
+
+test('with music alone nobody speaks, and the opening is as short as ever', () => {
+  const t = table(['A'], [ALOUD]);
+  Object.assign(t.state, { phase: 'intro', show: 'music', opening: 0, since: t.ctx.now });
+  expect(heard(t)).toEqual({ music: 'theme-swing', say: null, soon: ['think-lounge'] });
+  t.wait(TIME.intro + 500);
+  expect(t.state.phase).toBe('write');
+  expect(heard(t)).toEqual({ music: 'think-lounge', say: null, soon: [] });
+});
+
+test('what is read aloud is in no message, only its name on the TV and nothing at all on the phones', () => {
+  const t = table(['A', 'B'], [ALOUD]);
+  Object.assign(t.state, { show: 'presenter', opening: 0 });
+  for (let i = 0; i < 400 && t.state.phase !== 'end'; i++) {
+    const messages = [t.screen(), t.phone('A'), t.phone('B')].map((m) => JSON.stringify(m));
+    for (const m of messages) expect(m).not.toContain(ALOUD.aloud);
+    for (const m of messages.slice(1)) expect(m).not.toMatch(/show|think|theme|aloud/);
+    if (t.state.phase === 'write') for (const m of messages) expect(m).not.toContain('Zebra');
+    t.lie('A', 'ein Pony'); t.lie('B', 'ein Esel');
+    t.wait(500);
+    if (t.state.phase === 'choose') { t.choose('A', 'ein Zebra'); t.choose('B', 'ein Pony'); }
+  }
+  expect(t.state.phase).toBe('end');
+});
+
+test('a game from before there was any music goes on', () => {
+  const t = table(['A', 'B']);
+  delete t.state.show;
+  delete t.state.opening;
+  Object.assign(t.state, { phase: 'intro', since: t.ctx.now });
+  expect(heard(t)).toBeNull();
+  t.wait(TIME.intro + 500);
+  expect(t.state.phase).toBe('write');
+  t.lie('A', 'ein Pony'); t.lie('B', 'ein Esel');
+  t.settle();
+  t.choose('A', 'ein Zebra'); t.choose('B', 'ein Pony');
+  t.settle();
+  t.until('points');
+  expect(heard(t)).toBeNull();
 });
