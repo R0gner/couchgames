@@ -123,7 +123,7 @@ export const SYMBOLS: readonly Sign[] = [
   },
   {
     id: 'symbol-washing', kind: 'symbol', text: 'Das Pflegezeichen fürs Waschen', paints: BLACK,
-    from: { page: commons('Waschen.svg'), licence: 'own' },
+    from: { page: commons('Waschen.svg'), licence: 'public domain' },
   },
   {
     id: 'symbol-ironing', kind: 'symbol', text: 'Das Pflegezeichen fürs Bügeln', paints: BLACK,
@@ -132,5 +132,17 @@ export const SYMBOLS: readonly Sign[] = [
   {
     id: 'symbol-no-tumble-dry', kind: 'symbol', text: 'Das Zeichen „nicht in den Trockner“', paints: BLACK,
     from: { page: 'https://de.wikipedia.org/wiki/Textilpflegesymbol', licence: 'own' },
+  },
+  {
+    id: 'symbol-high-beam', kind: 'symbol', text: 'Die Kontrollleuchte fürs Fernlicht', paints: ['#0a4fc4'],
+    from: { page: commons('ISO_7000_-_Ref-No_0082.svg'), licence: 'public domain' },
+  },
+  {
+    id: 'symbol-car-battery', kind: 'symbol', text: 'Die Batterie-Warnleuchte im Auto', paints: ['#d40000'],
+    from: { page: commons('ISO_7000_-_Ref-No_0247.svg'), licence: 'public domain' },
+  },
+  {
+    id: 'symbol-oil-light', kind: 'symbol', text: 'Die Öl-Warnleuchte im Auto', paints: ['#d40000'],
+    from: { page: commons('ISO_7000_-_Ref-No_0248.svg'), licence: 'public domain' },
   },
 ];

@@ -31,4 +31,7 @@ export const words: WordsById<SignWords> = {
   'symbol-washing': { text: 'The care symbol for washing' },
   'symbol-ironing': { text: 'The care symbol for ironing' },
   'symbol-no-tumble-dry': { text: 'The symbol for “do not tumble dry”' },
+  'symbol-high-beam': { text: 'The warning light for full beam' },
+  'symbol-car-battery': { text: 'The battery warning light in a car' },
+  'symbol-oil-light': { text: 'The oil warning light in a car' },
 };
