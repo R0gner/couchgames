@@ -166,10 +166,10 @@ for (const slow of [false, true]) test(`whoever holds a direction for a second d
     await hold(up);
     await expect(goOn).toBeFocused();
   }
-  // A new press at the end goes around: past the code, to the last answer
-  await press('up');
+  // A new press at the end goes around: past the code, to the last answer. By key: with slow pictures a short press of a controller is a held one.
+  await tv.keyboard.press('ArrowUp');
   await expect(last).toBeFocused();
-  await press('up');
+  await tv.keyboard.press('ArrowUp');
   await expect(stop).toBeFocused();
   await press('choose');
   await expect(tv.locator('iframe')).toHaveCount(0);
