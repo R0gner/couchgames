@@ -72,6 +72,42 @@ export const heard: CountryQuestion[] = [
     fact: 'Dieselbe Melodie war auch ein Schlager über den Mond. In den 1930er-Jahren spielte ihn ein britisches Tanzorchester.',
     colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Negaraku'), sound: navy('anthem-my.mp3', 15.1, 'Negaraku instrumental.ogg'),
   },
+  // Blas Parera, died 1840, arranged by Juan Pedro Esnaola, died 1878
+  {
+    kind: 'country', id: 'anthem-ar', show: 'anthem', country: 'AR', name: 'Argentinien', text: ANTHEM,
+    fact: 'Der Komponist kam aus Spanien. Eigentlich wollte er nicht: Der Text war gegen sein eigenes Land.',
+    colors: ['lightblue', 'white', 'yellow'], source: anthems('ar'), sound: navy('anthem-ar.mp3', 12.6, 'Himno Nacional Argentino instrumental.ogg'),
+  },
+  // Ramón Carnicer, died 1855
+  {
+    kind: 'country', id: 'anthem-cl', show: 'anthem', country: 'CL', name: 'Chile', text: ANTHEM,
+    fact: 'Der Komponist war Spanier. Er dirigierte in Barcelona italienische Opern, und so klingt auch diese Hymne.',
+    colors: ['blue', 'red', 'white'], source: wiki('Ramón_Carnicer'), sound: navy('anthem-cl.mp3', 12.7, 'United States Navy Band - National Anthem of Chile.ogg'),
+  },
+  // Francisco José Debali, died 1859
+  {
+    kind: 'country', id: 'anthem-uy', show: 'anthem', country: 'UY', name: 'Uruguay', text: ANTHEM,
+    fact: 'Keine Hymne der Welt ist länger: Ganz gespielt dauert sie fast fünf Minuten. Sie klingt wie eine italienische Oper.',
+    colors: ['blue', 'white', 'yellow'], source: anthems('uy'), sound: navy('anthem-uy.mp3', 14.8, 'United States Navy Band - National Anthem of Uruguay (complete).ogg'),
+  },
+  // Leopoldo Benedetto Vincenti, died 1914
+  {
+    kind: 'country', id: 'anthem-bo', show: 'anthem', country: 'BO', name: 'Bolivien', text: ANTHEM,
+    fact: 'Ein Italiener schrieb sie. Er leitete die Militärkapellen und schlief oft in Kleidern, um früh in der Kaserne zu sein.',
+    colors: ['green', 'red', 'yellow'], source: wiki('National_Anthem_of_Bolivia'), sound: navy('anthem-bo.mp3', 13.4, 'Himno Nacional de Bolivia instrumental.ogg'),
+  },
+  // José Bernardo Alzedo, died 1878, arranged by Claudio Rebagliati, died 1909
+  {
+    kind: 'country', id: 'anthem-pe', show: 'anthem', country: 'PE', name: 'Peru', text: ANTHEM,
+    fact: 'Bei einem Wettbewerb wurden 1821 sieben Stücke gespielt. Nach dem letzten stand der General auf: Das ist sie!',
+    colors: ['red', 'white'], source: wiki('National_Anthem_of_Peru'), sound: navy('anthem-pe.mp3', 12.4, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
+  },
+  // Johannes Corstianus de Puy, died 1924
+  {
+    kind: 'country', id: 'anthem-sr', show: 'anthem', country: 'SR', name: 'Suriname', text: ANTHEM,
+    fact: 'Sie begann als Lied für die Sonntagsschule. Man singt sie in zwei Sprachen: Niederländisch und Sranantongo.',
+    colors: ['green', 'red', 'white', 'yellow'], source: anthems('sr'), sound: navy('anthem-sr.mp3', 11.7, 'Surinamese national anthem, performed by the U.S. Navy Band.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {
