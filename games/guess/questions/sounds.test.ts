@@ -1,18 +1,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import type { SoundQuestion } from '../types';
+import { sortOf } from '../pick';
 import { questions } from './index';
 
-const sounds = questions.filter((q): q is SoundQuestion => q.kind === 'sound');
+const sounds = questions.filter((q): q is SoundQuestion => sortOf(q) === 'sound');
 /** Music, anthems and speech: their limits are in limits.test.ts */
-const others = questions.flatMap((q) => ('sound' in q && q.sound ? [q.sound.file] : []));
+const others = questions.flatMap((q) => { if (sortOf(q) === 'music' && q.kind === 'sound') return [q.file]; return 'sound' in q && q.sound ? [q.sound.file] : []; });
 
 const folder = new URL('../sounds/', import.meta.url);
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 
 test('every sound has a question and every question a sound of its own', () => {
   const files = readdirSync(folder).filter((f) => !f.startsWith('.')).sort();
-  expect(sounds.map((q) => q.file).concat(others).sort()).toEqual(files);
+  // The year of a piece, its name and its composer may be asked with the same recording
+  expect(sounds.map((q) => q.file).concat(Array.from(new Set(others))).sort()).toEqual(files);
   expect(new Set(sounds.map((q) => q.id)).size).toBe(sounds.length);
 });
 

@@ -1,5 +1,5 @@
 import type { Sort } from '../pick';
-import type { Question } from '../types';
+import type { FlagColor, Question } from '../types';
 import { formatNumber } from '../../../frame/texts/de';
 
 export const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
@@ -93,8 +93,9 @@ export const text = {
   sorts: {
     number: 'Zahl', photo: 'Ort mit Foto', town: 'Ort auf der Karte', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
     sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
-    then: 'Jahr mit Foto', clues: 'Jahr als Rätsel', music: 'Jahr der Musik', heard: 'Land zum Hören', order: 'Reihenfolge', close: 'Ganz nah dran',
+    then: 'Jahr mit Foto', clues: 'Jahr als Rätsel', music: 'Musik', anthem: 'Hymne', speech: 'Sprache', order: 'Reihenfolge', close: 'Ganz nah dran', zoom: 'Langsam weiter weg', who: 'Wer ist das?',
   } as Record<Sort, string>,
+  colors: { black: 'Schwarz', blue: 'Blau', gold: 'Gold', green: 'Grün', lightblue: 'Hellblau', orange: 'Orange', red: 'Rot', white: 'Weiß', yellow: 'Gelb' } as Record<FlagColor, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
   /** For whoever has everything on one page */
   own: {

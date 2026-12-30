@@ -4,12 +4,13 @@ import { ages } from './ages';
 import { morePlaces } from './more-places';
 import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
+import { people } from './who';
 import { years as firstYears } from './years';
 
 const places = [...firstPlaces, ...morePlaces];
 const years = [...firstYears, ...morePhotoYears];
 const folder = new URL('../pictures/', import.meta.url);
-const all = [...places, ...years, ...ages].map((q) => ({ ...q, picture: q.picture! }));
+const all = [...places, ...years, ...ages, ...people].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 
 /** Width and height of a WebP file, and which chunks it has */
@@ -27,9 +28,11 @@ function webp(file: string) {
   return { width, chunks };
 }
 
-test('every picture has a question and every question a picture of its own', () => {
+test('every picture has a question, and only an age and a name are asked with the same one', () => {
   const files = readdirSync(folder).filter((f) => !f.startsWith('.')).sort();
-  expect(all.map((q) => q.picture.file).sort()).toEqual(files);
+  expect(Array.from(new Set(all.map((q) => q.picture.file))).sort()).toEqual(files);
+  const others = [...places, ...years, ...ages].map((q) => q.picture!.file);
+  expect(new Set(others).size).toBe(others.length);
 });
 
 test('pictures are small enough and carry no metadata', () => {
@@ -43,7 +46,7 @@ test('pictures are small enough and carry no metadata', () => {
     expect(width, file).toBeLessThanOrEqual(1600);
     expect(chunks.filter((c) => c === 'EXIF' || c === 'XMP '), file).toEqual([]);
   }
-  expect(sum).toBeLessThanOrEqual(22 * 1024 * 1024);
+  expect(sum).toBeLessThanOrEqual(45 * 1024 * 1024);
 });
 
 test('ids are there once and say what kind they are', () => {

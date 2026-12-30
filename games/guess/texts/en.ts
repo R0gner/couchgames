@@ -1,5 +1,5 @@
 import type { Sort } from '../pick';
-import type { Question } from '../types';
+import type { FlagColor, Question } from '../types';
 import type { text as german } from './de';
 import { formatNumber } from '../../../frame/texts/en';
 
@@ -94,8 +94,9 @@ export const text: typeof german = {
   sorts: {
     number: 'Number', photo: 'Place with a photo', town: 'Place on the map', riddle: 'Place as a riddle', year: 'Year', country: 'Country', age: 'Age',
     sound: 'Sound', word: 'Saying', draw: 'Drawing', seconds: 'Seconds', amount: 'Counting',
-    then: 'Year with a photo', clues: 'Year as a riddle', music: 'Year of the music', heard: 'Country to listen to', order: 'In order', close: 'Very close',
+    then: 'Year with a photo', clues: 'Year as a riddle', music: 'Music', anthem: 'Anthem', speech: 'Language', order: 'Order', close: 'Close up', zoom: 'Slowly farther away', who: 'Who is this?',
   } as Record<Sort, string>,
+  colors: { black: 'Black', blue: 'Blue', gold: 'Gold', green: 'Green', lightblue: 'Light blue', orange: 'Orange', red: 'Red', white: 'White', yellow: 'Yellow' } as Record<FlagColor, string>,
   hostDecides: (name: string) => `${name} decides what comes next.`,
   /** For whoever has everything on one page */
   own: {

@@ -21,7 +21,8 @@ function put(q: WrittenQuestion, words: WordsOf[WrittenQuestion['kind']], langua
     case 'year': { const [text, fact] = same(q.kind); return { ...q, language, text, fact }; }
     case 'country': { const [fact] = same(q.kind); return { ...q, language, text: COUNTRY[language][q.show], name: countryName(q.country, language), fact }; }
     case 'sound': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
-    case 'close': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
+    case 'who': { const [text, answer, also, options, fact] = same(q.kind); return { ...q, language, text, answer, also, ...(options ? { options } : {}), fact }; }
+    case 'close': case 'zoom': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
     case 'order': { const [text, ends, things, fact] = same(q.kind); return { ...q, language, text, ends, things: q.things.map((t, i) => ({ ...t, name: things[i]![0], shown: things[i]![1] })), fact }; }
     // Written down in one language only, see WordsOf
     case 'word': return q;

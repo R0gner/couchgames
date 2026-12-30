@@ -15,37 +15,37 @@ export const heard: CountryQuestion[] = [
   {
     kind: 'country', id: 'anthem-mx', show: 'anthem', country: 'MX', name: 'Mexiko', text: ANTHEM,
     fact: 'Die Verlobte sperrte den Dichter ein. Nach vier Stunden schob er zehn Strophen unter der Tür durch.',
-    source: anthems('mx'), sound: navy('anthem-mx.mp3', 14.0, 'Himno Nacional Mexicano instrumental.ogg'),
+    colors: ['green', 'red', 'white'], source: anthems('mx'), sound: navy('anthem-mx.mp3', 14.0, 'Himno Nacional Mexicano instrumental.ogg'),
   },
   {
     kind: 'country', id: 'anthem-br', show: 'anthem', country: 'BR', name: 'Brasilien', text: ANTHEM,
     fact: 'Gespielt wurde sie zuerst 1831. Einen offiziellen Text hat sie erst seit 1922.',
-    source: anthems('br'), sound: navy('anthem-br.mp3', 14.8, 'Hino Nacional Brasileiro instrumental.ogg'),
+    colors: ['blue', 'green', 'white', 'yellow'], source: anthems('br'), sound: navy('anthem-br.mp3', 14.8, 'Hino Nacional Brasileiro instrumental.ogg'),
   },
   {
     kind: 'country', id: 'anthem-jp', show: 'anthem', country: 'JP', name: 'Japan', text: ANTHEM,
     fact: 'Ein britischer Kapellmeister schrieb die erste Hymne. Später nahm man diese Melodie, im Stil der alten Hofmusik.',
-    source: anthems('jp'), sound: navy('anthem-jp.mp3', 14.9, 'Kimi ga Yo instrumental.ogg'),
+    colors: ['red', 'white'], source: anthems('jp'), sound: navy('anthem-jp.mp3', 14.9, 'Kimi ga Yo instrumental.ogg'),
   },
   {
     kind: 'country', id: 'anthem-in', show: 'anthem', country: 'IN', name: 'Indien', text: ANTHEM,
     fact: 'Der Dichter Rabindranath Tagore hat auch die Hymne von Bangladesch geschrieben.',
-    source: anthems('in'), sound: navy('anthem-in.mp3', 14.0, 'Jana Gana Mana instrumental.ogg'),
+    colors: ['blue', 'green', 'orange', 'white'], source: anthems('in'), sound: navy('anthem-in.mp3', 14.0, 'Jana Gana Mana instrumental.ogg'),
   },
   {
     kind: 'country', id: 'anthem-tz', show: 'anthem', country: 'TZ', also: ['ZA', 'ZM'], name: 'Tansania', text: ANTHEM,
     fact: 'Dieselbe Melodie steckt in den Hymnen von Südafrika und Sambia. Darum sind alle drei richtig.',
-    source: anthems('tz'), sound: navy('anthem-tz.mp3', 10.9, 'Tanzanian national anthem, performed by the United States Navy Band.oga'),
+    colors: ['black', 'blue', 'green', 'yellow'], source: anthems('tz'), sound: navy('anthem-tz.mp3', 10.9, 'Tanzanian national anthem, performed by the United States Navy Band.oga'),
   },
   {
     kind: 'country', id: 'anthem-it', show: 'anthem', country: 'IT', name: 'Italien', text: ANTHEM,
     fact: '1946 wurde sie nur vorläufig zur Hymne. Das Gesetz dazu kam erst 2017.',
-    source: anthems('it'), sound: navy('anthem-it.mp3', 14.7, 'National anthem of Italy - U.S. Navy Band (long version).ogg'),
+    colors: ['green', 'red', 'white'], source: anthems('it'), sound: navy('anthem-it.mp3', 14.7, 'National anthem of Italy - U.S. Navy Band (long version).ogg'),
   },
   {
     kind: 'country', id: 'anthem-au', show: 'anthem', country: 'AU', name: 'Australien', text: ANTHEM,
     fact: '1977 stimmte das Volk über ein Lied ab. „Waltzing Matilda“ verlor gegen dieses hier.',
-    source: anthems('au'), sound: navy('anthem-au.mp3', 14.9, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
+    colors: ['blue', 'red', 'white'], source: anthems('au'), sound: navy('anthem-au.mp3', 14.9, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
   },
 
   {

@@ -8,6 +8,8 @@ export const TIME = {
   settle: 2500,
   /** The guesses appear one after the other */
   beforeGuesses: 1200, perGuess: 1300, suspense: 2200,
+  /** Instead of the suspense: from very near back to the whole picture, and a moment to look at it */
+  unveil: 3200, unveiled: 900,
   /** The answer alone, before the points */
   answer: 4000,
   /** Points and the sentence about it, then it goes on by itself */
@@ -20,6 +22,8 @@ export const TIME = {
   late: 1500,
   /** The chime before a sound, and loading it */
   beforeSound: 2000,
+  /** Starting it once more */
+  again: 500,
 };
 
 /** Seconds for one question, if the host wants that. 0: as long as everybody needs. */

@@ -13,8 +13,14 @@ export const PERIODS: readonly number[] = [0, 1900, 1950, 1970, 1990, 2010];
 export const periodOf = (era: number): number => PERIODS.filter((from) => era >= from).length - 1;
 export const decadeOf = (era: number): number => Math.floor(era / 10);
 
+/** Is all of it new to this group? Not if they have had another question about the same thing. */
+export function newFor(seen: ReadonlySet<string>, pool: readonly Question[]): (q: Question) => boolean {
+  const had = new Set(pool.flatMap((q) => ('about' in q && q.about && seen.has(q.id) ? [q.about] : [])));
+  return (q) => !seen.has(q.id) && !('about' in q && q.about && had.has(q.about));
+}
+
 /** Keeps count for one game, and chooses the next question from a pile, best first. What was seen only comes when nothing is new. */
-export function spreading({ random, seen }: Context): (pile: readonly Question[]) => Question | undefined {
+export function spreading({ random, seen }: Context, isNew = (q: Question): boolean => !seen.has(q.id)): (pile: readonly Question[]) => Question | undefined {
   const periods = PERIODS.map(() => 0), decades = new Set<number>();
   const count = (q: Question | undefined): Question | undefined => {
     const era = q && eraOf(q);
@@ -24,7 +30,7 @@ export function spreading({ random, seen }: Context): (pile: readonly Question[]
     return q;
   };
   return (pile) => {
-    const fresh = pile.filter((q) => !seen.has(q.id));
+    const fresh = pile.filter(isNew);
     // Everything was there already: what was the longest ago
     if (!fresh.length) return count(pile[0]);
     const timed = fresh.filter((q) => eraOf(q) !== undefined), timeless = fresh.find((q) => eraOf(q) === undefined);

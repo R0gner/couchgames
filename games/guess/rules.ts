@@ -4,7 +4,7 @@ import { amountMaker } from './amounts/make';
 import { LIMITS, TIME } from './shared';
 import { drawMaker } from './draw/make';
 import { secondsMaker } from './seconds/make';
-import { kindOf, recordingOf, type Answer, type Guess, type QuestionExtra } from './kinds';
+import { kindOf, recordingOf, type Answer, type Guess, type Moment, type QuestionExtra } from './kinds';
 import { LENGTHS, PLAN, USUAL, asksIn, pick, type Makers, type Sort } from './pick';
 import { award } from './points';
 import type { Question } from './types';
@@ -24,10 +24,13 @@ export interface State {
   editing: PlayerId[];
   /** Went missing during an earlier question: nobody waits for them until they are back */
   absent: PlayerId[];
-  /** How often the host wants to hear the sound once more */
+  /** How often somebody wanted to hear the sound once more, and when it began the last time */
   again: number;
-  /** How many hints they have asked for. Not there in a game that began before there were any. */
-  hints?: Record<PlayerId, number>;
+  heardAt: number;
+  /** Where being early counts: after so many milliseconds they have sent what they have guessed now */
+  sentAt: Record<PlayerId, number>;
+  /** How long the question was open, in milliseconds */
+  took: number;
   /** Seconds for every question, 0 is as long as everybody needs */
   limit: number;
   /** Milliseconds of them that are left. Stands still while the game does, because all phones are gone. */
@@ -92,10 +95,10 @@ export interface PhoneView {
   waiting: PlayerId[];
   /** What was sent may still be changed */
   change: boolean;
-  /** Host only: the sound can be played again */
-  hear: boolean;
-  /** There is a hint, and with it nobody can get more points than this. null: none, or none any more. */
-  hint: number | null;
+  /** The sound can be played again, for everybody. false: not yet, because it is still to be heard. null: there is none. */
+  hear: boolean | null;
+  /** Where being early counts: what the answer that was sent brings if it is right */
+  worth: number | null;
   /** Host only: may go on without those who are missing */
   skip: boolean;
   /** Host only: may go on earlier */
@@ -106,7 +109,7 @@ export interface PhoneView {
   rank: number;
 }
 
-export type Move = { t: 'guess'; value: Guess } | { t: 'draft'; value: Guess | null } | { t: 'edit' } | { t: 'hint' } | { t: 'hear' } | { t: 'skip' } | { t: 'next' };
+export type Move = { t: 'guess'; value: Guess } | { t: 'draft'; value: Guess | null } | { t: 'edit' } | { t: 'hear' } | { t: 'skip' } | { t: 'next' };
 
 const today = (ctx: Context) => new Date(ctx.now).getUTCFullYear();
 const current = (s: State): Question => s.questions[s.at]!;
@@ -128,7 +131,9 @@ function ask(s: State, at: number, ctx: Context): void {
   s.points = {};
   s.readyAt = 0;
   s.again = 0;
-  s.hints = {};
+  s.heardAt = ctx.now;
+  s.sentAt = {};
+  s.took = 0;
   ctx.use(current(s).id);
 }
 
@@ -138,9 +143,15 @@ function show(s: State, ctx: Context): void {
   s.editing = [];
   s.phase = 'show';
   s.step = 0;
+  s.took = ctx.now - s.since;
   s.since = ctx.now;
   const q = current(s), kind = kindOf(q);
-  s.points = award(Object.fromEntries(Object.keys(s.guesses).map((id) => [id, kind.points(q, s.guesses[id]!, today(ctx)) * (kind.hints?.[hintsOf(s, id) - 1] ?? 1)])));
+  const raw = Object.fromEntries(Object.keys(s.guesses).map((id) => [id, kind.points(q, s.guesses[id]!, today(ctx)) * (kind.share?.(s.sentAt[id] ?? s.took) ?? 1)]));
+  if (kind.first) {
+    const right = Object.keys(raw).filter((id) => raw[id]! > 0), earliest = Math.min(...right.map((id) => s.sentAt[id] ?? s.took));
+    for (const id of right) if ((s.sentAt[id] ?? s.took) === earliest) raw[id]! += kind.first;
+  }
+  s.points = award(raw);
 }
 
 /** After the points: the next question or the end */
@@ -164,14 +175,11 @@ const maySkip = (s: State, player: PlayerId, ctx: Context): boolean => {
 };
 const mayNext = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && (s.phase === 'intro' || (s.phase === 'show' && s.step === 2));
 
-const mayHear = (s: State, player: PlayerId, ctx: Context): boolean => player === ctx.host && s.phase === 'ask' && !!recordingOf(current(s));
-const hintsOf = (s: State, player: PlayerId): number => s.hints?.[player] ?? 0;
-/** The most points that somebody can still get with one more hint, null if there is none for them */
-const nextHint = (s: State, player: PlayerId): number | null => {
-  if (s.phase !== 'ask' || (player in s.guesses && !s.editing.includes(player))) return null;
-  const share = kindOf(current(s)).hints?.[hintsOf(s, player)];
-  return share === undefined ? null : Math.round(100 * share);
-};
+/** Everybody may start the sound again, for all, but not while it is still to be heard. null: there is none. */
+function mayHear(s: State, ctx: Context): boolean | null {
+  const sound = s.phase === 'ask' ? recordingOf(current(s)) : undefined;
+  return sound ? ctx.now - s.heardAt >= sound.seconds * 1000 + (s.again ? TIME.again : TIME.beforeSound) : null;
+}
 
 const visible = (s: State, ctx: Context): boolean => {
   const q = current(s);
@@ -202,23 +210,22 @@ const creditOf = (q: Question) => {
   return from ? { author: from.author, license: from.license } : null;
 };
 
-/** player: whose phone it is for, null for the TV */
-function questionView(s: State, ctx: Context, player: PlayerId | null): QuestionView | null {
+function questionView(s: State, ctx: Context, forTv: boolean): QuestionView | null {
   if (s.phase === 'intro' || s.phase === 'end') return null;
-  const q = current(s);
-  const kind = kindOf(q), view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '', ...kind.both?.(q) };
-  if (kind.seconds) view.visible = s.phase === 'ask' && visible(s, ctx);
-  if (player !== null) return Object.assign(view, kind.phone?.(q, !!view.visible, hintsOf(s, player)));
+  const q = current(s), kind = kindOf(q), showing = s.phase === 'show';
+  const moment: Moment = { visible: !showing && visible(s, ctx), ms: showing ? s.took : ctx.now - s.since, over: showing && (forTv || s.step === 2) };
+  const view: QuestionView = { kind: q.kind, text: q.text, unit: 'unit' in q ? q.unit : '', ...kind.both?.(q, moment) };
+  if (kind.seconds) view.visible = moment.visible;
+  if (!forTv) return Object.assign(view, kind.phone?.(q, moment));
   // What was visible for some seconds comes back with the answer, a drawing not before
-  const answered = s.phase === 'show' && s.step > 0;
-  return Object.assign(view, kind.tv?.(q, !!view.visible || answered || (s.phase === 'show' && q.kind !== 'draw'), answered ? kind.hints?.length ?? 0 : 0));
+  return Object.assign(view, kind.tv?.(q, { ...moment, visible: moment.visible || (showing && (s.step > 0 || q.kind !== 'draw')) }));
 }
 
 /** Kinds that are made up by chance */
 export const makersFor = (ctx: Context): Makers => ({ amount: amountMaker(ctx.random, ctx.language), seconds: secondsMaker(ctx.random, ctx.language), draw: drawMaker(ctx.random, ctx.language) });
 
 /** What is one kind for the host */
-const CHOSEN_AS: Partial<Record<Sort, string>> = { photo: 'place', town: 'place', riddle: 'place', then: 'year', clues: 'year', music: 'sound', heard: 'sound' };
+const CHOSEN_AS: Partial<Record<Sort, string>> = { photo: 'place', town: 'place', riddle: 'place', then: 'year', clues: 'year', music: 'sound', anthem: 'sound', speech: 'sound', who: 'age', zoom: 'close' };
 /** What the host has switched on. Empty, which means all, if it makes no sense. */
 const sortsOf = (kinds: unknown): ReadonlySet<Sort> => {
   const on = Array.isArray(kinds) ? kinds : [];
@@ -245,7 +252,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
     const count = LENGTHS.find((l) => l === wanted.length) ?? USUAL, limit = LIMITS.find((l) => l === wanted.limit) ?? 0;
     return {
       phase: 'intro', step: 0, since: ctx.now, questions: pick(ctx, count, makersFor(ctx), undefined, sortsOf(wanted.kinds)), at: 0,
-      limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, hints: {}, points: {}, total: {},
+      limit, left: 0, ticked: ctx.now, guesses: {}, drafts: {}, editing: [], absent: [], readyAt: 0, again: 0, heardAt: 0, sentAt: {}, took: 0, points: {}, total: {},
     };
   },
 
@@ -257,6 +264,8 @@ export const guess: Game<State, ScreenView, PhoneView> = {
         if (s.phase !== 'ask' || (kindOf(current(s)).final && player in s.guesses)) return;
         const value = kindOf(current(s)).check(m.value, today(ctx), current(s));
         if (value === null) return;
+        // Whoever looks at it again and stays with what it was does not lose anything
+        if (kindOf(current(s)).share && s.guesses[player] !== value) s.sentAt[player] = ctx.now - s.since;
         s.guesses[player] = value;
         delete s.drafts[player];
         s.editing = s.editing.filter((id) => id !== player);
@@ -271,11 +280,10 @@ export const guess: Game<State, ScreenView, PhoneView> = {
       case 'edit':
         if (s.phase === 'ask' && !kindOf(current(s)).final && player in s.guesses && !s.editing.includes(player)) s.editing.push(player);
         return;
-      case 'hint':
-        if (nextHint(s, player) !== null) s.hints = { ...s.hints, [player]: hintsOf(s, player) + 1 };
-        return;
       case 'hear':
-        if (mayHear(s, player, ctx)) s.again++;
+        if (!mayHear(s, ctx)) return;
+        s.again++;
+        s.heardAt = ctx.now;
         return;
       case 'skip':
         if (maySkip(s, player, ctx)) show(s, ctx);
@@ -304,7 +312,8 @@ export const guess: Game<State, ScreenView, PhoneView> = {
       }
       case 'show': {
         const guesses = Object.keys(s.guesses).length;
-        const long = [TIME.beforeGuesses + guesses * TIME.perGuess + TIME.suspense, TIME.answer, TIME.points][s.step]!;
+        const suspense = kindOf(current(s)).unveils ? TIME.unveil + TIME.unveiled : TIME.suspense;
+        const long = [TIME.beforeGuesses + guesses * TIME.perGuess + suspense, TIME.answer, TIME.points][s.step]!;
         if (passed < long) return;
         if (s.step < 2) step(s, s.step + 1, ctx); else next(s, ctx);
         return;
@@ -318,7 +327,7 @@ export const guess: Game<State, ScreenView, PhoneView> = {
     const waiting = awaited(s, ctx).map((p) => p.id);
     const known = ctx.players.filter((p) => p.id in s.guesses).map((p) => p.id);
     return {
-      phase: s.phase, step: s.step, n: s.at + 1, of: s.questions.length, question: questionView(s, ctx, null),
+      phase: s.phase, step: s.step, n: s.at + 1, of: s.questions.length, question: questionView(s, ctx, true),
       done: s.phase === 'ask' ? known.filter((id) => !s.editing.includes(id)) : [],
       waiting: s.phase === 'ask' ? waiting : [],
       ready: s.phase === 'ask' && !waiting.length && known.length > 0,
@@ -335,10 +344,11 @@ export const guess: Game<State, ScreenView, PhoneView> = {
   phone(s, player, ctx) {
     const q = current(s), kind = kindOf(q), mine = s.guesses[player] ?? null, answered = s.phase === 'show' && s.step === 2;
     return {
-      phase: s.phase, step: s.step, n: s.at + 1, of: s.questions.length, question: questionView(s, ctx, player),
+      phase: s.phase, step: s.step, n: s.at + 1, of: s.questions.length, question: questionView(s, ctx, false),
       mine, draft: s.drafts[player] ?? null, limit: s.limit > 0, left: leftOf(s, ctx), editing: s.editing.includes(player),
       waiting: s.phase === 'ask' ? awaited(s, ctx).map((p) => p.id) : [],
-      change: s.phase === 'ask' && mine !== null && !kind.final, hear: mayHear(s, player, ctx), hint: nextHint(s, player),
+      change: s.phase === 'ask' && mine !== null && !kind.final, hear: mayHear(s, ctx),
+      worth: s.phase === 'ask' && player in s.sentAt ? Math.round(100 * kind.share!(s.sentAt[player]!)) : null,
       skip: maySkip(s, player, ctx), next: mayNext(s, player, ctx),
       result: answered && mine !== null ? { points: s.points[player] ?? 0, off: kind.off?.(q, mine), answer: kind.answer(q) } : null,
       total: s.total[player] ?? 0, rank: ranks(s, player, ctx),

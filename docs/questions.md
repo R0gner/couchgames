@@ -28,15 +28,44 @@ Read it aloud and ask all five. One "no" and it goes.
 - Museums, authorities, encyclopedias, the makers themselves. No lists of "fun facts", no forums, no texts written by a machine.
 - Photos and sounds only with a free licence: public domain, CC0, CC BY, CC BY-SA. Author, licence and origin next to the question. Read the licence on the page of the file, and for music that of the work and that of the recording: both have to be free in Germany and in the USA. Work of the US government, like the recordings of its military bands, counts as public domain, as on Wikimedia Commons.
 
+## Variety: from every field, and never the same comparison again
+
+A list that one person writes in one go is about animals, planets and towers. So plan first: draw the table, fields down, comparisons or sorts of facts across, and fill it evenly before anything is written.
+
+| Field | Orders, numbers, clues that could come from it |
+|---|---|
+| Sport | goals of famous footballers, titles, speeds of balls, what a stadium holds, how far somebody runs in a match, weight of a medal |
+| Music, film, television | weeks at number one, tickets sold, length of songs, number of episodes, what a film cost, age of a singer at the first hit |
+| Politics and history | years in office, how long a war or a wall lasted, height of statesmen, how many were at a coronation |
+| Science and technology | speed, memory of old computers, what a phone cost, how long until 50 million people had it, weight of machines |
+| Nature and animals | heartbeats a minute, sleep a day, jump, eggs, speed, teeth, how long they carry their young |
+| The body | bones, liters, meters, how fast something travels in it |
+| Geography | population, area, islands, coast, height of a capital, distance from Hamburg or another town that everybody knows |
+| Food and drink | sugar, caffeine, how much of it a person eats in a year, how old a recipe is, how hot a chili is |
+| Everyday life, house and money | price then and now, watts, how often one does it, how long it lasts, weight |
+| Traffic and travel | speed, length of a journey, passengers, stations, steps |
+| Language, books, games | letters, pages, copies sold, how many languages it was translated into, pieces in a box |
+| Weather and the earth | temperature, rain, depth, how fast it moves |
+
+- No field has more than a fifth of a batch, no comparison comes more than twice in it.
+- Something old and something of the last thirty years, something from here and something from far away, something to laugh at and something to marvel at.
+
+## The same thing asked in several ways
+
+Whoever has found a good photo, recording or fact asks: what else can one ask with it? The year of a piece of music, but also what it is called, who wrote it, which film everybody knows it from. How old somebody is on a photo, but also who that is. Each is a question of its own, with its own text and its own fact, and all of them have the same `about` (`music-aida`). The game then never asks two of them in one evening as long as there is something else, and what is entirely new comes first. Only what is good by itself: a variant that everybody knows, or nobody, stays away.
+
 ## The kinds
 
 | Kind | What it needs |
 |---|---|
-| `order`: four things in order | All of them known to everybody, neighbours at least a quarter apart, and one that is not where one would expect it. Every question another comparison: weight, speed, height, length, price, age an animal reaches, temperature, loudness, how many there are, how often something is looked up. At most every fifth one is about time. |
-| `close`: seen from very near | Something from everyday life. The nearest picture is a puzzle but not hopeless, the second helps, the third shows all of it. The other three answers could look the same from so near. |
+| `order`: four things in order | The text begins with "Sortiere", in English with "Sort", and says by what: "Sortiere nach dem Gewicht". What it asks for is on top: the heaviest, the fastest, the most. All four known to everybody, neighbours at least a quarter apart, and one that is not where one would expect it. The names stay plain things ("Skifliegen", not "Mensch auf Skiern"): nobody shall have to puzzle over what is meant. At most every tenth one is about time. |
+| `close`, `zoom`: seen from very near | Something from everyday life. The nearest picture is a puzzle but not hopeless, the next one helps, the third shows all of it. The other three answers could look the same from so near. How hard it is has to be measured, not felt: somebody who has not seen the name, the file or the other pictures gets the nearest one and the four answers. Right at once and without a doubt: too easy, cut it nearer. |
 | `clues`: a year from three things | One from politics or history, one from everyday life, one from music, film or sport. Each alone is hard, together they are enough. All three in the same calendar year, for sure. |
-| `music`: the year of a piece | Known to nearly everybody in the first five seconds. The year it was first played, and only if that is certain. |
-| `anthem`, `speech`: where is that? | An anthem that says something about its country by its sound, a language that one has heard on holiday. Never the name of the country in the recording. |
+| `music` | Known to nearly everybody in the first five seconds. The year it was first played, and only if that is certain. Or four answers: what is it called, who wrote it, where does everybody know it from. Pop songs, title tunes of series and music of computer games are protected, and playing the melody anew does not change that: both the work and the recording have to be free. But a lot that everybody knows from films, series, sport and games is older than they are, like Korobeiniki from Tetris. |
+| `anthem`: which country? | Alone too hard for nearly everybody, so the colours of the flag are shown with it. An anthem that says something about its country by its sound. |
+| `speech`: where do people speak like this? | A language that one has heard on holiday or on television, 15 to 30 seconds of somebody who speaks it from childhood, clear and calm. Never the name of the country, the language or a big city in the recording. |
+| `age`: how old on this photo? | Every age as often as any other: a child, a teenager, twenty, forty, ninety. Best where nobody would have thought so. The date of the photo and the date of birth are both certain. |
+| `who`: who is this? | Typed if nearly everybody of every age knows the person. Otherwise four answers that could all be on this photo: of the same time, the same sex, the same field. An old photo from before they were famous is the best there is. |
 | `sound`: what is that? | Four answers that really sound alike. Not a dog between three machines. Better one where the table is split than one where all are right. |
 
 ## Before it is done

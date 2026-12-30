@@ -5,7 +5,7 @@ import type { Language } from '../../../frame/content';
 import { countryBox, countryName, isCountry } from '../map/countries';
 import { REGIONS, distance, onMap, project } from '../map/geo';
 import { sortOf, type Sort } from '../pick';
-import type { PlaceQuestion, Recording, WrittenQuestion } from '../types';
+import type { Crop, PlaceQuestion, Recording, WrittenQuestion } from '../types';
 import { RIGHT, SHOWN, wordPoints } from '../words/match';
 import { content } from './index';
 
@@ -20,7 +20,11 @@ const numbersIn = (text: string): number[] => (text.replace(/(\d)[.,](?=\d{3})/g
 const thisYear = new Date().getFullYear();
 
 /** The longest text for each, 90 if it is not here */
-const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40 };
+const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40, zoom: 40, who: 60 };
+/** How an order begins, so that everybody knows at once what to do */
+const SORT: Readonly<Record<Language, RegExp>> = { de: /^Sortiere [^.!]+$/, en: /^Sort [^.!]+$/ };
+/** What a question may end with */
+const endOf = (q: WrittenQuestion): RegExp => ({ word: / \.\.\.$/, order: SORT[languageOf(q)] }[q.kind as string] ?? /\?$/);
 
 const licensed = (from: { author: string; license: string; origin: string }): void => {
   expect(from.author.trim()).not.toBe('');
@@ -28,16 +32,21 @@ const licensed = (from: { author: string; license: string; origin: string }): vo
   expect(from.origin).toMatch(/^https:\/\//);
 };
 /** A sound that belongs to a question of another kind. Those that are answered with four tiles have sounds.test.ts. */
-function checkRecording({ file, seconds, ...from }: Recording): void {
+function checkRecording({ file, seconds, ...from }: Recording, longest = 15.2): void {
   expect(there('sounds', file), 'the file is missing').toBe(true);
   const bytes = readFileSync(new URL(`../sounds/${file}`, import.meta.url));
   expect(bytes.length).toBeLessThanOrEqual(240 * 1024);
   expect(bytes[0], 'an MP3 without anything in front of it').toBe(0xff);
   expect(bytes.toString('latin1', bytes.length - 128, bytes.length - 125)).not.toBe('TAG');
   expect(seconds).toBeGreaterThanOrEqual(3.9);
-  expect(seconds).toBeLessThanOrEqual(15.2);
+  expect(seconds).toBeLessThanOrEqual(longest);
   licensed(from);
 }
+const filesOf = (q: WrittenQuestion): string[] => {
+  if ('picture' in q && q.picture) return [q.picture.file];
+  if (q.kind === 'sound') return [q.file];
+  return 'sound' in q && q.sound ? [q.sound.file] : [];
+};
 const fourOptions = (q: { options: string[]; answer: string }): void => {
   expect(new Set(q.options).size).toBe(4);
   expect(q.options).toHaveLength(4);
@@ -79,7 +88,9 @@ function checkKind(q: WrittenQuestion): void {
       expect(q.name).toBe(countryName(q.country, languageOf(q)));
       expect(q.id).toBe(`${q.show}-${q.country.toLowerCase()}`);
       expect(q.show === 'anthem' || q.show === 'speech').toBe(!!q.sound);
-      if (q.sound) checkRecording(q.sound);
+      if (q.sound) checkRecording(q.sound, q.show === 'speech' ? 30.2 : 15.2);
+      expect(q.show === 'anthem', 'the colours of the flag').toBe(!!q.colors);
+      if (q.colors) { expect(q.colors.length).toBeGreaterThan(1); expect(new Set(q.colors).size).toBe(q.colors.length); }
       for (const code of q.also ?? []) expect(isCountry(code), code).toBe(true);
       if (q.show === 'flag') expect(there('flags', `${q.country.toLowerCase()}.svg`), 'the flag is missing').toBe(true);
       { const box = countryBox(q.country); expect(Math.max(box.right - box.left, box.bottom - box.top) * 360, 'too small to be hit').toBeGreaterThan(2); }
@@ -98,12 +109,28 @@ function checkKind(q: WrittenQuestion): void {
       return;
     case 'sound':
       expect(there('sounds', q.file), 'the file is missing').toBe(true);
+      expect(q.id).toMatch(/^(sound|music)-/);
       fourOptions(q);
       licensed(q);
+      if (sortOf(q) === 'music') checkRecording({ file: q.file, seconds: q.seconds, author: q.author, license: q.license, origin: q.origin });
       return;
-    case 'close':
-      expect(q.id).toMatch(/^close-/);
+    case 'who':
+      expect(q.id).toMatch(/^who-/);
+      for (const part of q.answer.split(' ').filter((w) => w.length > 3)) expect(q.text).not.toContain(part);
+      if (q.options) { fourOptions({ options: q.options, answer: q.answer }); return; }
+      // Nobody has to know the first name
+      for (const right of [q.answer, q.answer.split(' ').pop()!].concat(q.also ?? [])) {
+        expect(right.length).toBeLessThanOrEqual(SHOWN);
+        expect(wordPoints({ ...q, text: '' }, right), right).toBe(RIGHT);
+      }
+      return;
+    case 'close': case 'zoom':
+      expect(q.id.startsWith(`${q.kind}-`)).toBe(true);
       fourOptions(q);
+      { const [near, wider] = q.crops, ends = (c: Crop) => [c[0] + c[2], c[1] + c[2]];
+        expect(near[2]).toBeLessThan(wider[2] / 1.5);
+        expect(wider[2]).toBeLessThan(0.8);
+        for (const i of [0, 1] as const) { expect(near[i]).toBeGreaterThanOrEqual(wider[i]); expect(wider[i]).toBeGreaterThanOrEqual(0); expect(ends(near)[i]).toBeLessThanOrEqual(ends(wider)[i]!); expect(ends(wider)[i]).toBeLessThanOrEqual(1); } }
       for (const n of [1, 2, 3]) {
         const file = `${q.picture.file}-${n}.webp`;
         expect(there('closeups', file), file).toBe(true);
@@ -117,7 +144,8 @@ function checkKind(q: WrittenQuestion): void {
       expect(new Set(q.things.map((t) => t.name)).size).toBe(4);
       for (const end of q.ends) expect(end.length, end).toBeLessThanOrEqual(20);
       for (const t of q.things) { expect(t.name.length, t.name).toBeLessThanOrEqual(24); expect(t.shown.length, t.shown).toBeLessThanOrEqual(16); expect(q.text).not.toContain(t.shown); }
-      q.things.slice(1).forEach((t, i) => expect(t.value, `${t.name} after ${q.things[i]!.name}`).toBeGreaterThan(q.things[i]!.value));
+      // The most of something is on top, or the least of it
+      { const up = Math.sign(q.things[1]!.value - q.things[0]!.value); q.things.slice(1).forEach((t, i) => expect(Math.sign(t.value - q.things[i]!.value) * up, `${t.name} after ${q.things[i]!.name}`).toBe(1)); }
   }
 }
 
@@ -129,17 +157,18 @@ describe.each(LANGUAGES)('%s', (language) => {
     expect(q.id).toMatch(/^[a-z0-9-]{3,60}$/);
     expect(q.text.trim()).toBe(q.text);
     expect(q.text.length, `the text has ${q.text.length} characters`).toBeLessThanOrEqual(LONGEST[sortOf(q)] ?? 90);
-    expect(q.text).toMatch(q.kind === 'word' ? / \.\.\.$/ : /\?$/);
+    expect(q.text).toMatch(endOf(q));
+    if (q.about !== undefined) expect(q.about).toMatch(/^[a-z0-9]+(-[a-z0-9]+)+$/);
     expect(q.fact.length, `the fact has ${q.fact.length} characters`).toBeLessThanOrEqual(140);
     expect(q.fact).toMatch(/[.!?“”]$/);
     expect(new URL(q.source).protocol).toBe('https:');
-    if ('picture' in q && q.picture && q.kind !== 'close') {
+    if ('picture' in q && q.picture && q.kind !== 'close' && q.kind !== 'zoom') {
       expect(there('pictures', q.picture.file), 'the picture is missing').toBe(true);
       expect(q.picture.author.trim()).not.toBe('');
       expect(q.picture.license).toMatch(LICENSES);
       expect(q.picture.origin).toMatch(/^https:\/\//);
     }
-    if (q.kind === 'close') licensed(q.picture);
+    if (q.kind === 'close' || q.kind === 'zoom') licensed(q.picture);
     checkKind(q);
   });
 
@@ -152,7 +181,13 @@ describe.each(LANGUAGES)('%s', (language) => {
       const same = all.flatMap((a, i) => all.slice(i + 1).filter((b) => distance(a, b) < 1).map((b) => `${a.id} ${b.id}`));
       expect(same).toEqual([]);
     }
-    const files = questions.flatMap((q) => { if ('picture' in q && q.picture) return [q.picture.file]; if (q.kind === 'sound') return [q.file]; return 'sound' in q && q.sound ? [q.sound.file] : []; });
-    expect(files.filter((f, i) => files.indexOf(f) !== i)).toEqual([]);
+    // The same picture or recording again only for those who say so, and with another question
+    const files = new Map<string, WrittenQuestion[]>();
+    for (const q of questions) for (const file of filesOf(q)) files.set(file, (files.get(file) ?? []).concat(q));
+    for (const [file, all] of files) if (all.length > 1) {
+      expect(all[0]!.about, `${file}: ${all.map((q) => q.id).join(', ')}`).toBeTruthy();
+      expect(new Set(all.map((q) => q.about)).size, file).toBe(1);
+      expect(new Set(all.map((q) => `${q.kind} ${q.text}`)).size, file).toBe(all.length);
+    }
   });
 });
