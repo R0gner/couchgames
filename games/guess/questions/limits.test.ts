@@ -9,7 +9,8 @@ import type { Crop, PlaceQuestion, Recording, WrittenQuestion } from '../types';
 import { RIGHT, SHOWN, namePoints, wordPoints } from '../words/match';
 import { content } from './index';
 
-const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
+/** CC BY alone: whoever owns the anthem of South Korea names no version */
+const LICENSES = /^(Public domain|CC0|CC BY|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 /** What a file of questions/ exports, tested for real although the types say so already: nothing may be undefined */
 const there = (folder: string, file: string): boolean => existsSync(new URL(`../${folder}/${file}`, import.meta.url));
 const LANGUAGES: readonly Language[] = ['de', 'en'];

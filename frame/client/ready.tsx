@@ -4,37 +4,15 @@ import type { Choice, GameEntry } from '../../games/views';
 import { text } from '../texts/index';
 import { allOf, chosen, keep, type Kept, type Picked, type Value } from './chosen';
 import { Button } from './parts';
+import { Several } from './several';
 import { load, save } from './store';
 import './ready.css';
 
 const words = (c: Choice, value: Value | Value[]): string => {
-  if (Array.isArray(value)) return c.several!(value.length, c.options.length);
+  if (Array.isArray(value)) return c.several!(value.length, allOf(c).length);
   const o = c.options.find((x) => x.value === value)!;
   return o.short ?? o.name;
 };
-
-const Tick = ({ on }: { on: boolean }) => (
-  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill={on ? '#16834a' : 'none'} stroke={on ? '#16834a' : 'currentColor'} stroke-width="3" />{on && <path d="M11 21l6 6 12-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />}</svg>
-);
-
-function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; onDone(value: Value[]): void }) {
-  const [on, setOn] = useState(value), [last, setLast] = useState(false);
-  const tap = (v: Value) => {
-    const next = allOf(choice).filter((x) => (x === v) !== on.includes(x));
-    // One has to stay
-    setLast(!next.length);
-    if (next.length) setOn(next);
-  };
-  return (
-    <div class="phone several">
-      <h1>{last ? text.oneStays : choice.title}</h1>
-      <div class="several-all">
-        {choice.options.map((o) => <button type="button" key={o.value} class={on.includes(o.value) ? 'on' : ''} aria-pressed={on.includes(o.value)} onClick={() => tap(o.value)}><Tick on={on.includes(o.value)} />{o.picture && <img src={o.picture} alt="" />}<span>{o.name}</span></button>)}
-      </div>
-      <Button onClick={() => onDone(on)}>{text.done}</Button>
-    </div>
-  );
-}
 
 export function Ready({ game, note, back = text.back, few = false, onStart, onBack }: { game: GameEntry; /** One sentence below the name */ note?: string | false; back?: string; /** Too few people to begin */ few?: boolean; onStart(picked: Picked): void; onBack(): void }) {
   const choices = game.choices ?? [], key = `play.${game.id}`;

@@ -9,7 +9,8 @@ const sounds = questions.filter((q): q is SoundQuestion => sortOf(q) === 'sound'
 const others = questions.flatMap((q) => { if (sortOf(q) === 'music' && q.kind === 'sound') return [q.file]; return 'sound' in q && q.sound ? [q.sound.file] : []; });
 
 const folder = new URL('../sounds/', import.meta.url);
-const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
+/** CC BY alone: whoever owns the anthem of South Korea names no version */
+const LICENSES = /^(Public domain|CC0|CC BY|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
 
 test('every sound has a question and every question a sound of its own', () => {
   const files = readdirSync(folder).filter((f) => !f.startsWith('.')).sort();
