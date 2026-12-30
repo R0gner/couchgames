@@ -153,7 +153,7 @@ const shuffled = <T>(list: readonly T[], random: () => number): T[] => {
 /** What this group has not seen, and then what it has seen the longest ago. With the presenter first of all what can be read aloud. */
 function pick(ctx: Context, count: number, show: Show): BluffQuestion[] {
   const age = new Map(Array.from(ctx.seen).map((id, i) => [id, i]));
-  const silent = (q: BluffQuestion): number => (show === 'presenter' && !q.aloud ? 1 : 0);
+  const silent = (q: BluffQuestion): number => (show === 'presenter' && !q.spoken ? 1 : 0);
   const best = shuffled(content.in(ctx.language), ctx.random).sort((a, b) => (age.get(a.id) ?? -1) - (age.get(b.id) ?? -1) || silent(a) - silent(b)).slice(0, count);
   return shuffled(best, ctx.random);
 }
@@ -170,19 +170,21 @@ function showOf(ctx: Context, wanted: unknown): Show {
   return show === 'presenter' && ctx.language !== 'de' ? 'music' : show;
 }
 
-/** What is heard now, and what comes next. Nothing at the reveal: it has its own sounds. */
+/** What is heard now, and what comes next. No music at the reveal: it has its own sounds, and only the truth is told. */
 function showView(s: State, ctx: Context): ShowView | null {
   const { show = 'off', opening = 0 } = s;
   if (show === 'off') return null;
-  const speaks = show === 'presenter', theme = THEMES[opening % THEMES.length]!, thinking = (at: number): string => THINKING[at % THINKING.length]!;
-  const asked = (at: number): string[] => { const text = speaks && s.questions[at]?.aloud; return text ? [nameOf(text)] : []; };
+  const speaks = show === 'presenter', theme = THEMES[opening % THEMES.length]!, thinking = (at: number): string => THINKING[(opening + at) % THINKING.length]!;
+  const asked = (at: number): string[] => { const text = speaks && s.questions[at]?.spoken?.ask; return text ? [nameOf(text)] : []; };
+  // With the truth and never before: its name is only known once it is there
+  const told = speaks && s.phase === 'reveal' && s.stages[s.stage]!.t === 'truth' ? current(s).spoken?.tell : undefined;
   const choosing = speaks && s.at === 0 ? [nameOf(CHOOSING)] : [], after = s.at + 1;
   const now = (music: string | null, say: string[], soon: string[]): ShowView => ({ music, say: ctx.now - s.since < TIME.said ? say[0] ?? null : null, soon });
   switch (s.phase) {
     case 'intro': return now(theme, speaks ? [nameOf(OPENINGS[opening]!)] : [], [...asked(0), thinking(0)]);
     case 'write': return now(thinking(s.at), asked(s.at), choosing);
     case 'choose': return now(thinking(s.at), choosing, []);
-    case 'reveal': return now(null, [], after < s.questions.length ? [...asked(after), thinking(after)] : [theme]);
+    case 'reveal': return now(null, told ? [nameOf(told)] : [], after < s.questions.length ? [...asked(after), thinking(after)] : [theme]);
     case 'end': return now(theme, [], []);
   }
 }
@@ -266,6 +268,12 @@ function reveal(s: State, ctx: Context): void {
   enter(s, 'reveal', ctx);
 }
 
+/** So long the presenter needs from the truth on, 0 if he says nothing */
+function telling(s: State): number {
+  const tell = s.show === 'presenter' ? current(s).spoken?.tell : undefined;
+  return tell ? TIME.chord + TIME.breath + TIME.letter * tell.length + TIME.pause : 0;
+}
+
 function long(s: State): number {
   const pairs = s.stages.filter((x) => x.t === 'who').length, squeeze = Math.min(1, TIME.lies / Math.max(1, pairs * (TIME.who + TIME.liar)));
   switch (s.stages[s.stage]!.t) {
@@ -274,7 +282,7 @@ function long(s: State): number {
     case 'rest': return TIME.rest;
     case 'drum': return TIME.drum;
     case 'truth': return TIME.truth;
-    case 'points': return TIME.points;
+    case 'points': return TIME.points + Math.max(0, Math.min(TIME.more, telling(s) - TIME.truth - TIME.points));
   }
 }
 

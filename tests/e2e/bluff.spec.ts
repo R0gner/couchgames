@@ -173,25 +173,36 @@ test('with a time limit everybody sees it, and what is typed by then counts', as
   expect(problems).toEqual([]);
 });
 
-/** The recordings are not in this repository, so here it is mostly silent. It has to be the same game then. */
-test('the trial with music and presenter: the menu fits, the opening is there, and phones fetch nothing of it', async ({ browser }) => {
+/** The recordings are not in this repository, so here it is silent. It has to be the same game then. */
+test('music and presenter: on usually, the menu fits, what was chosen stays, and phones fetch nothing of it', async ({ browser }) => {
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Ute', 640, 320)] as const;
   const fetched: string[] = [];
   for (const p of phones) p.on('request', (r) => { if (r.url().endsWith('.mp3')) fetched.push(r.url()); });
   const [tv, max, ute] = await enter('Wer flunkert', phones[0], screen, ...phones);
-  await expect(max.locator('.ready-choices button')).toHaveCount(3);
-  await expect(max.locator('.ready-choices button').last()).toContainText('Ohne Musik');
+  const rows = max.locator('.ready-choices button');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(1)).toContainText('60 Sekunden');
+  await expect(rows.last()).toContainText('Mit Moderator');
   for (const [width, height, name] of [[640, 320, 'flat'], [360, 560, 'high']] as const) {
     await max.setViewportSize({ width, height });
     await max.waitForTimeout(150);
-    await looksRight(max, `menu with the trial, ${name}`);
+    await looksRight(max, `menu, ${name}`);
     await shot(max, `bluff-show-menu-${name}`);
-    await max.locator('.ready-choices button').last().tap();
+    await rows.last().tap();
+    await expect(max.locator('.ready-options button')).toHaveText(['Mit Moderator', 'Nur Musik', 'Ohne']);
     await looksRight(max, `music and presenter, ${name}`);
     await shot(max, `bluff-show-choice-${name}`);
-    await max.getByRole('button', { name: 'Musik und Moderator' }).tap();
+    await max.getByRole('button', { name: 'Ohne' }).tap();
+    await expect(rows.last()).toContainText('Ohne Musik');
+    await looksRight(max, `menu without, ${name}`);
+    await change(max, 'Ohne Musik', 'Mit Moderator');
   }
-  await expect(max.locator('.ready-choices button').last()).toContainText('Mit Moderator');
+  // What somebody has chosen is there again after loading, the rest is as usual
+  await change(max, 'Mit Moderator', 'Nur Musik');
+  await phones[0].reload();
+  await expect(rows.last()).toContainText('Nur Musik');
+  await expect(rows.nth(1)).toContainText('60 Sekunden');
+  await change(max, 'Nur Musik', 'Mit Moderator');
   await begin(max, /5 Runden/);
   await tv.waitForTimeout(1000);
   await shot(tv, 'bluff-show-intro');
