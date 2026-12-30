@@ -58,6 +58,10 @@ for (const [width, height, name, english] of SIZES) {
       if (worst) { await sure.tap(); await look(`${n}-4-sure`); }
       for (const amount of worst ? [8, 7, 5, 3] : [4, 2, 1]) {
         const hung = { phase: 'show', left: null, wall: crowd.slice(0, amount).map((id, i) => ({ id, picture: snowman, points: 100 - i * 9, average: 9.7 - i })) };
+        // A phone that was asleep or loads again gets the wall with its points at once
+        show({ ...hung, step: 1, done: [], waiting: [], n: 12 + amount }, { ...hung, step: 1, next: true, n: 12 + amount });
+        await expect(me.locator('.mw-hanging figure')).toHaveCount(amount);
+        await look(`${n}-5-back-${amount}`);
         show({ ...hung, done: [], waiting: [], n: worst ? 2 + amount : 1 }, { ...hung, wall: [], n: worst ? 2 + amount : 1 });
         await look(`${n}-5-wall-${amount}`);
         show({ ...hung, step: 1, done: [], waiting: [], n: worst ? 2 + amount : 1 }, { ...hung, step: 1, next: true, n: worst ? 2 + amount : 1 });

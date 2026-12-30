@@ -44,7 +44,8 @@
 .mw-hanging figcaption svg { flex: none; width: 24px; margin-right: 6px; padding: 1px; border-radius: 50%; background: rgba(255, 255, 255, .92); }
 .mw-hanging figcaption b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mw-hanging footer { animation: own-appear .6s var(--delay) both; }
-.mw-hanging.late figure, .mw-hanging.late footer { animation: none; }
+/* A phone that comes back finds everything there already */
+.mw-hanging.mw-back figure, .mw-hanging.mw-back footer { animation: none; }
 .mw-mine { width: 100%; max-width: 620px; display: grid; grid-template-columns: 50px minmax(0, 1fr); grid-gap: 6px 11px; align-items: center; text-align: left; }
 .mw-mine > svg { width: 50px; }
 .mw-mine h2 { font-size: 24px; }

@@ -127,7 +127,7 @@ function Wall(props: Props) {
   const best = items[0]?.points, { size: side, columns } = hang(items.length, width, height), after = `${TIME.before + items.length * TIME.each}ms`;
   const totals = session.players.slice().sort((a, b) => (picture.total[b.id] ?? 0) - (picture.total[a.id] ?? 0)).map((p) => `${p.id === you ? text.own.you : p.name} ${formatNumber(picture.total[p.id] ?? 0)}`).join(', ');
   return (
-    <div ref={page} class={`phone own-page mw-own mw-hanging room-${room} ${late ? 'late' : ''}`}>
+    <div ref={page} class={`phone own-page mw-own mw-hanging room-${room} ${late ? 'mw-back' : ''}`}>
       <header><h1>{view.thing}</h1></header>
       <main ref={box} style={{ minHeight: `${width ? heightFor(items.length, width, room < 1 ? GOOD : LEAST) : 0}px` }}>
         <div style={{ width: `${columns * (side + GAP)}px`, '--size': `${Math.max(0, side)}px` }}>
