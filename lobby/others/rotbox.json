@@ -14,7 +14,7 @@
     "icon": "favicon.svg",
     "players": {
       "min": 1,
-      "max": 4
+      "max": 6
     },
     "modes": {
       "couch": {
@@ -29,7 +29,7 @@
           "keyboard",
           "touch"
         ],
-        "perDevice": 4
+        "perDevice": 6
       }
     },
     "minutes": 15,
@@ -62,15 +62,15 @@
           {
             "button": 7,
             "name": {
-              "en": "Weapon 1",
-              "de": "Waffe 1"
+              "en": "Weapon 1 / New",
+              "de": "Waffe 1 / Neu"
             }
           },
           {
             "button": 11,
             "name": {
-              "en": "Reload",
-              "de": "Nachladen"
+              "en": "Reload / Info",
+              "de": "Laden / Info"
             }
           },
           {
