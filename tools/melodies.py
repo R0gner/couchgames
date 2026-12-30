@@ -14,6 +14,7 @@ How notes are written, each bar between two |:
     r:4          a rest
     c4+e4+g4:4   together
     <g4>a4:8     a short note before it
+    c4~e4~g4:4   one after the other, and all of them stay
 """
 import json
 import subprocess
@@ -40,11 +41,12 @@ class Tune:
     slower: float = 0.0                # how much slower the last two bars get
     loud: dict[str, float] = field(default_factory=dict)
     room: float = 0.2                  # how much of the room is heard
+    echo: float = 0.28                 # seconds until a third of the echo is left: 0.28 is a room, 0.6 a church
     transpose: int = 0                 # half tones, for all voices
 
 
 TUNES = {
-    # Russian folk song with words by Nekrasov, 1861. As the song goes, not as the computer game arranged it.
+    # Russian folk song with words by Nekrasov, 1861. As the song goes, with a plain bass of our own, not as the computer game arranged it.
     'korobeiniki': Tune(
         beats=152, bar=4, source='https://en.wikipedia.org/wiki/Korobeiniki', room=0.04, loud={'square': 1.0, 'square2': 0.22, 'triangle': 0.9},
         voices={
@@ -53,10 +55,8 @@ TUNES = {
             'square2': '''r:8 b3:8 r:8 b3:8 r:8 b3:8 r:8 b3:8 | r:8 e4:8 r:8 e4:8 r:8 a4:8 r:8 a4:8 | r:8 g#4:8 r:8 g#4:8 r:8 g#4:8 r:8 g#4:8 |
                 r:8 e4:8 r:8 e4:8 r:8 c4:8 r:8 c4:8 | r:8 a4:8 r:8 a4:8 r:8 d5:8 r:8 a4:8 | r:8 g4:8 r:8 g4:8 r:8 e4:8 r:8 e4:8 |
                 r:8 g#4:8 r:8 g#4:8 r:8 g#4:8 r:8 g#4:8 | r:8 e4:8 r:8 c4:8 e4:2''',
-            'triangle': '''e2:8 e3:8 e2:8 e3:8 e2:8 e3:8 e2:8 e3:8 | a2:8 a3:8 a2:8 a3:8 a2:8 a3:8 a2:8 a3:8 |
-                g#2:8 g#3:8 g#2:8 g#3:8 e2:8 e3:8 e2:8 e3:8 | a2:8 a3:8 a2:8 a3:8 a2:8 a3:8 a2:8 a3:8 |
-                d2:8 d3:8 d2:8 d3:8 d2:8 d3:8 d2:8 d3:8 | c3:8 c4:8 c3:8 c4:8 a2:8 a3:8 a2:8 a3:8 |
-                g#2:8 g#3:8 g#2:8 g#3:8 e2:8 e3:8 e2:8 e3:8 | a2:8 a3:8 e2:8 e3:8 a2:2''',
+            'triangle': '''e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:4 e3:4 | e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:4 e3:4 |
+                d3:4 a2:4 d3:4 a2:4 | c3:4 g2:4 c3:4 g2:4 | e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:2''',
         }),
     # Mexican folk song. The chorus, in sixths.
     'cucaracha': Tune(
@@ -112,15 +112,26 @@ TUNES = {
                 g2+g3:4 b3+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 g2:4 b3+d4:4 | d3:4 c4+d4:4 d3:4 c4+d4:4 | g2:4 c4+d4:4 g2+g3:2 |
                 g2+g3:4 b3+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 g2:4 b3+d4:4 | d3:4 c4+d4:4 d3:4 c4+d4:4 | g2:4 c4+d4:4 g2+g3:2''',
         }),
-    # Johann Strauss the son, op. 314, 1867. The first waltz.
+    # Johann Strauss the son, op. 314, 1867. The first waltz, with an accompaniment of our own: bass note, chord, chord.
     'danube': Tune(
         beats=172, bar=3, pickup=1, slower=0.15, source='https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/StraussJJ/O314/blue_danube/blue_danube.ly',
         loud={'piano': 1.0, 'piano2': 0.45}, room=0.25, transpose=2,
         voices={
             'piano': '''c4:4 | c4:4 e4:4 g4:4 | g4:2 e5+g5:4 | e5+g5:2 c5+e5:4 | c5+e5:2 c4:4 | c4:4 e4:4 g4:4 | g4:2 f5+g5:4 | f5+g5:2 b4+f5:4 |
                 b4+f5:2 b3:4 | b3:4 d4:4 a4:4 | a4:2 f5+a5:4 | f5+a5:2 b4+f5:4 | b4+f5:2''',
-            'piano2': '''r:4 | r:2. | c3:4 e3+g3:4 e3+g3:4 | c3:4 e3+g3:4 e3+g3:4 | c3:4 e3+g3:4 e3+g3:4 | c3:4 e3+g3:4 e3+g3:4 | d3:4 f3+g3:4 f3+g3:4 |
-                d3:4 f3+g3:4 f3+g3:4 | d3:4 f3+g3:4 f3+g3:4 | d3:4 f3+g3:4 f3+g3:4 | d3:4 f3+g3:4 f3+g3:4 | d3:4 f3+g3:4 f3+g3:4 | d3:4 f3+g3:4''',
+            'piano2': '''r:4 | c3:2. | c3:4 g3+c4:4 g3+c4:4 | g2:4 g3+c4:4 g3+c4:4 | c3:4 g3+c4:4 g3+c4:4 | g2:4 g3+c4:4 g3+c4:4 | g2:4 f3+b3:4 f3+b3:4 |
+                d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4 f3+b3:4 | d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4 f3+b3:4 | d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4''',
+        }),
+    # Johann Sebastian Bach, BWV 565. The first three bars after the edition of the Bach-Gesellschaft, 1867, the fermatas as long as they are played.
+    'toccata': Tune(
+        beats=65, bar=3.125, source='https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780', loud={'pipes': 1.0, 'pedal': 0.9, 'pipes2': 0.5}, room=0.2, echo=0.6,
+        voices={
+            'pipes': '''a4+a5:32 g4+g5:32 a4+a5:4 r:32 g4+g5:32 f4+f5:32 e4+e5:32 d4+d5:32 c#4+c#5:16 d4+d5:16 r:8. |
+                a3+a4:32 g3+g4:32 a3+a4:4 r:32 e3+e4:16 f3+f4:16 c#3+c#4:16 d3+d4:16 r:8. |
+                a2+a3:32 g2+g3:32 a2+a3:4 r:32 g2+g3:32 f2+f3:32 e2+e3:32 d2+d3:32 c#2+c#3:16 d2+d3:16 r:8. |
+                r:32 c#3~e3~g3~bb3~c#4~e4:2. | d3+a3+d4:2''',
+            'pedal': 'r:2. r:32 | r:2. r:32 | r:2. r:32 | d2:2. r:32 | d2:2',
+            'pipes2': 'r:2. r:32 | r:2. r:32 | r:2. r:32 | r:2. r:32 | g3:16 e3:16 f#3:4.',
         }),
     # The chimes of Westminster, written in 1793 for a church in Cambridge. The full hour, and one stroke of the big bell.
     'westminster': Tune(
@@ -131,12 +142,16 @@ TUNES = {
 }
 
 
+SPREAD = 0.21
+
+
 @dataclass
 class Note:
     at: float                          # in quarters from the beginning
     length: float
     pitches: list[int]                 # as in MIDI, 69 is the A with 440 Hz
     before: int | None = None          # the short note before it
+    spread: float = 0.0                # seconds from one of them to the next, for a chord that is built up
 
 
 def pitch(name: str) -> int:
@@ -165,11 +180,11 @@ def read(tune: Tune, voice: str) -> list[Note]:
                 short, what = what[1:].split('>')
                 before = pitch(short) + tune.transpose
             if what != 'r':
-                notes.append(Note(at, length(value), [pitch(p) + tune.transpose for p in what.split('+')], before))
+                notes.append(Note(at, length(value), [pitch(p) + tune.transpose for p in what.replace('~', '+').split('+')], before, SPREAD if '~' in what else 0.0))
             at += length(value)
         wanted = tune.pickup if number == 0 and tune.pickup else tune.bar
-        if number == len(bars) - 1 and tune.pickup:
-            continue                   # the last one gives back what the first one had too much
+        if number == len(bars) - 1 and at - begin < wanted:
+            continue                   # the last one may be shorter, often it gives back what the first one had too much
         if abs(at - begin - wanted) > 1e-6:
             raise SystemExit(f'{voice}, bar {number}: {at - begin} quarters instead of {wanted}: {" ".join(bar)}')
     return notes
@@ -234,6 +249,27 @@ def organ(f, seconds, random):
     return out * 0.7 * ramp(len(t), 0.035, 0.12)
 
 
+def pipes(f, seconds, random):
+    """A big organ in a church: principals of eight, four and two feet, and the high ones that make it bright. Each pipe speaks with a little breath."""
+    t = np.arange(int((seconds + 0.12) * RATE)) / RATE
+    out = np.zeros_like(t)
+    for pipe, loud in ((1, 1), (2, 0.6), (3, 0.28), (4, 0.36), (6, 0.16), (8, 0.14)):
+        for k, part in ((1, 1), (2, 0.45), (3, 0.24), (4, 0.13), (5, 0.08), (6, 0.04)):
+            if f * pipe * k < 10000:
+                out += loud * part * np.sin(2 * np.pi * f * pipe * k * (1 + random.uniform(-6e-4, 6e-4)) * t + random.uniform(0, 6.28))
+    breath = np.convolve(random.normal(0, 1, len(t)) * np.exp(-t / 0.02), np.ones(10) / 10, 'same') * 0.25
+    return (out * 0.55 + breath) * ramp(len(t), 0.018, 0.1)
+
+
+def pedal(f, seconds, random):
+    """The same organ, played with the feet: sixteen feet, an octave below what is written, and enough above it for a small loudspeaker"""
+    t = np.arange(int((seconds + 0.15) * RATE)) / RATE
+    out = np.zeros_like(t)
+    for times, loud in ((0.5, 0.8), (1, 1), (1.5, 0.3), (2, 0.6), (3, 0.35), (4, 0.3), (5, 0.12), (6, 0.12), (8, 0.06)):
+        out += loud * np.sin(2 * np.pi * f * times * (1 + random.uniform(-4e-4, 4e-4)) * t + random.uniform(0, 6.28))
+    return out * 0.7 * ramp(len(t), 0.05, 0.14)
+
+
 def bell(f, seconds, random):
     """A bell in a tower: the partials of real bells, the deepest one an octave below the note"""
     t = np.arange(int((seconds + 3.5) * RATE)) / RATE
@@ -266,8 +302,9 @@ def triangle(f, seconds, random):
     return odd(f, np.arange(n) / RATE, 2) * 1.3 * ramp(n, 0.002, 0.012)
 
 
-INSTRUMENTS = {'box': box, 'piano': piano, 'organ': organ, 'bell': bell, 'square': square, 'triangle': triangle}
+INSTRUMENTS = {'box': box, 'piano': piano, 'organ': organ, 'pipes': pipes, 'pedal': pedal, 'bell': bell, 'square': square, 'triangle': triangle}
 MACHINES = ('square', 'triangle')      # those keep time to the millisecond, as they did
+EVEN = ('pipes', 'pedal')              # an organ is as loud as its stops, however hard somebody hits the keys
 
 
 def instrument(voice: str):
@@ -304,17 +341,19 @@ def play(name: str) -> np.ndarray:
             if human:
                 begin += random.normal(0, 0.006)
                 loud *= random.uniform(0.9, 1.08)
+            if voice.rstrip('0123456789') in EVEN:
+                loud = tune.loud.get(voice, 1.0)
             if note.before is not None:
                 add(make(hertz(note.before), 0.07, random) * loud * 0.7, 0.05 + begin - 0.07)
             for i, p in enumerate(note.pitches):
                 # The highest one is the melody
                 part = loud * (1 if p == max(note.pitches) else 0.6)
-                add(make(hertz(p), stop - begin, random) * part, 0.05 + begin + (i * 0.008 if human else 0))
+                add(make(hertz(p), stop - begin - i * note.spread, random) * part, 0.05 + begin + (i * (note.spread or 0.008) if human else 0))
     if tune.room:
         # A room is noise that fades, and in it the high tones fade first
-        n = int(1.1 * RATE)
+        n = int(1.1 * tune.echo / 0.28 * RATE)
         t = np.arange(n) / RATE
-        noise = np.convolve(random.normal(0, 1, n), np.ones(8) / 8, 'same') * np.exp(-t / 0.28)
+        noise = np.convolve(random.normal(0, 1, n), np.ones(8) / 8, 'same') * np.exp(-t / tune.echo)
         noise[:int(0.012 * RATE)] = 0
         size = 1 << (len(out) + n).bit_length()
         wet = np.fft.irfft(np.fft.rfft(out, size) * np.fft.rfft(noise / np.sqrt((noise ** 2).sum()), size), size)[:len(out)]
@@ -356,9 +395,9 @@ def check(name: str) -> None:
     wrong, notes = 0, voices[next(iter(voices))]
     for note in notes:
         # An MP3 begins about 50 ms late, and so does play()
-        begin, p = when(note.at) + 0.08, max(note.pitches)
+        begin, p = when(note.at) + 0.08 + note.spread * (len(note.pitches) - 1), max(note.pitches)
         seconds = min(0.4, max(0.1, when(note.at + note.length) - when(note.at)))
-        ring = tune.beats / 60          # whatever began or ended less than a second ago is still in the air
+        ring = tune.beats / 60 * max(1, 3 * tune.echo)   # whatever began or ended less than a second ago is still in the air, in a church two
         others = {q for n in every if n.at < note.at + note.length and note.at < n.at + n.length + ring for q in n.pitches} - {p}
         # A note that is played again does not get much louder: then it only has to be the loudest
         again = any(n is not note and n.at < note.at < n.at + n.length + ring and p in n.pitches for n in every)
