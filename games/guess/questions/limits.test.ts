@@ -20,7 +20,7 @@ const numbersIn = (text: string): number[] => (text.replace(/(\d)[.,](?=\d{3})/g
 const thisYear = new Date().getFullYear();
 
 /** The longest text for each, 90 if it is not here */
-const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40, zoom: 40, who: 40 };
+const LONGEST: Partial<Record<Sort, number>> = { riddle: 140, clues: 140, word: 50, order: 70, close: 40, who: 40 };
 /** How an order begins, so that everybody knows at once what to do */
 const SORT: Readonly<Record<Language, RegExp>> = { de: /^Sortiere [^.!]+$/, en: /^Sort [^.!]+$/ };
 /** What a question may end with */
@@ -125,7 +125,7 @@ function checkKind(q: WrittenQuestion): void {
         expect(namePoints(q, right), right).toBe(RIGHT);
       }
       return;
-    case 'close': case 'zoom':
+    case 'close':
       expect(q.id.startsWith(`${q.kind}-`)).toBe(true);
       fourOptions(q);
       { const [near, wider] = q.crops, ends = (c: Crop) => [c[0] + c[2], c[1] + c[2]];
@@ -163,13 +163,13 @@ describe.each(LANGUAGES)('%s', (language) => {
     expect(q.fact.length, `the fact has ${q.fact.length} characters`).toBeLessThanOrEqual(140);
     expect(q.fact).toMatch(/[.!?“”]$/);
     expect(new URL(q.source).protocol).toBe('https:');
-    if ('picture' in q && q.picture && q.kind !== 'close' && q.kind !== 'zoom') {
+    if ('picture' in q && q.picture && q.kind !== 'close') {
       expect(there('pictures', q.picture.file), 'the picture is missing').toBe(true);
       expect(q.picture.author.trim()).not.toBe('');
       expect(q.picture.license).toMatch(LICENSES);
       expect(q.picture.origin).toMatch(/^https:\/\//);
     }
-    if (q.kind === 'close' || q.kind === 'zoom') licensed(q.picture);
+    if (q.kind === 'close') licensed(q.picture);
     checkKind(q);
   });
 

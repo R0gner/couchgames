@@ -37,14 +37,14 @@ for (const [width, height, name, english] of SIZES) {
       for (const c of cases(english)) {
         const q = { unit: '', ...c.q }, guesses = people.map((id, i) => ({ id, value: c.values[i] })), rest = people.slice(1), open = c.first ? { visible: false } : {}, hidden = c.first ? { ...gone(c.q), unit: '' } : { ...q, ...open };
         const picture = { phase: 'ask', step: 0, n, of: 20, question: hidden, done: [] as string[], waiting: people, ready: false, guesses: [] as object[], answer: null as object | null, credit: null as object | null, again: 0, total: Object.fromEntries(people.map((id, i) => [id, 1000 - i])), left: 45 as number | null };
-        const view = { phase: 'ask', step: 0, n, of: 20, question: hidden, mine: null as unknown, draft: null, limit: true, left: 45 as number | null, editing: false, waiting: people, change: false, hear: c.q.sound ? true : null, worth: null as number | null, skip: false, next: false, result: null as object | null, total: 1000, rank: 1 };
+        const view = { phase: 'ask', step: 0, n, of: 20, question: hidden, mine: null as unknown, draft: null, limit: true, left: 45 as number | null, editing: false, waiting: people, change: false, hear: c.q.sound ? true : null, skip: false, next: false, result: null as object | null, total: 1000, rank: 1 };
         if (c.first) { film.show({ ...picture, left: null, question: { ...q, visible: true } }, { ...view, left: null, question: { ...q, visible: true } }); await look(`${c.name}-0-look`); }
         const some = { done: rest.slice(0, 3), waiting: people.filter((id) => !rest.slice(0, 3).includes(id)) };
         film.show({ ...picture, ...some }, { ...view, waiting: some.waiting });
         await look(`${c.name}-1-ask`);
         if (c.q.sound) { film.show({ ...picture, ...some }, { ...view, hear: false }); await look(`${c.name}-1-playing`); }
         if (c.name === 'age') { film.show({ ...picture, ...some, left: 0 }, { ...view, left: 0 }); await look(`${c.name}-1-over`); }
-        film.show({ ...picture, done: people.slice(0, 1), waiting: rest }, { ...view, mine: c.values[0], change: true, worth: c.name === 'zoom' ? 100 : null, waiting: rest, skip: rest.length > 0 });
+        film.show({ ...picture, done: people.slice(0, 1), waiting: rest }, { ...view, mine: c.values[0], change: true, waiting: rest, skip: rest.length > 0 });
         await look(`${c.name}-2-sent`);
         if (rest.length) {
           await me.getByRole('button', { name: english ? /^Go on without/ : /^Ohne/ }).tap();
@@ -63,7 +63,7 @@ for (const [width, height, name, english] of SIZES) {
         await expect(me.locator('.own-result')).toBeVisible();
         n++;
       }
-      film.show({ phase: 'end', step: 0, n: 20, of: 20, question: null, done: [], waiting: [], ready: false, guesses: [], answer: null, credit: null, again: 0, total: Object.fromEntries(people.map((id, i) => [id, 1987 - i * 150])), left: null }, { phase: 'end', step: 0, n: 20, of: 20, question: null, mine: null, draft: null, limit: false, left: null, editing: false, waiting: [], change: false, hear: null, worth: null, skip: false, next: false, result: null, total: 1987, rank: 1 });
+      film.show({ phase: 'end', step: 0, n: 20, of: 20, question: null, done: [], waiting: [], ready: false, guesses: [], answer: null, credit: null, again: 0, total: Object.fromEntries(people.map((id, i) => [id, 1987 - i * 150])), left: null }, { phase: 'end', step: 0, n: 20, of: 20, question: null, mine: null, draft: null, limit: false, left: null, editing: false, waiting: [], change: false, hear: null, skip: false, next: false, result: null, total: 1987, rank: 1 });
       await look('6-end');
       others.forEach((b) => b.close());
       expect(problems).toEqual([]);

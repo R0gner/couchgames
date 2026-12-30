@@ -33,17 +33,15 @@ export const PLAN: Readonly<Record<Sort, Plan>> = {
   then: { on: true },
   clues: { on: true },
   order: { on: true },
-  country: { on: true },
+  country: { on: true, most: 3 },
   age: { on: true, most: 1 },
   sound: { on: true },
-  word: { on: true },
+  word: { on: true, most: 3 },
   music: { on: true, most: 1 },
   speech: { on: true, most: 1 },
-  // To be tried out first at /#test
-  who: { on: false, most: 1 },
-  anthem: { on: false, most: 1 },
-  close: { on: false, most: 1 },
-  zoom: { on: false, most: 1 },
+  who: { on: true, most: 1 },
+  anthem: { on: true, most: 1 },
+  close: { on: true, most: 1 },
   draw: { on: true, most: 1, inside: true },
   seconds: { on: true, most: 1, inside: true },
   amount: { on: true, most: 1, inside: true },
@@ -53,10 +51,17 @@ const MAIN: readonly (readonly Sort[])[] = [['number'], ['photo', 'town', 'riddl
 const MAIN_SHARE = 0.6;
 /** One of these begins: whoever plays for the first time knows at once what to do */
 const BEGINS: readonly Sort[] = ['number', 'photo', 'town', 'riddle', 'year', 'then'];
-/** Everything else, as different as possible. share: in so many of the games it may come, as long as the others have something new. */
+/** Everything else, as different as possible. Each comes as often as there is of it (LASTS), but never more often than its share. */
 const EXTRA: readonly { sorts: readonly Sort[]; share?: number }[] = [
-  { sorts: ['country'] }, { sorts: ['sound'] }, { sorts: ['word'] }, { sorts: ['speech', 'anthem'] }, { sorts: ['close', 'zoom'] }, { sorts: ['age', 'who'], share: 0.5 }, { sorts: ['music'], share: 0.5 },
+  { sorts: ['country'] }, { sorts: ['sound'] }, { sorts: ['word'] }, { sorts: ['speech', 'anthem'] }, { sorts: ['close'] }, { sorts: ['age', 'who'], share: 0.5 }, { sorts: ['music'], share: 0.5 },
 ];
+/**
+ * What there is of a kind should last for so many games of the usual length. So a kind with little comes seldom, one with a lot takes its place,
+ * and more questions make a kind come more often by themselves.
+ */
+const LASTS = 60;
+/** From here on there is enough of a kind to come as often as the others it takes turns with */
+const PLENTY = 45;
 /** Good now and then only: in this share of the games there is one of them, never two of one line */
 const SELDOM: readonly { sorts: readonly Sort[]; share: number }[] = [{ sorts: ['draw'], share: 0.5 }, { sorts: ['amount', 'seconds'], share: 0.25 }];
 /** Kinds with questions that belong to a time. Chosen in this order: of the first ones there are the fewest, and the years can make up for what was not in them. */
@@ -163,13 +168,25 @@ export function pilesOf(
   return piles;
 }
 
-/** With fewer kinds than this the host has chosen something special, and the usual shares give way */
+/** How many different things there are to ask about in each kind, however many questions there are about one of them */
+function stockOf(pool: readonly Question[]): (sort: Sort) => number {
+  const things = new Map<Sort, Set<string>>();
+  for (const q of pool) {
+    const sort = sortOf(q), there = things.get(sort) ?? new Set();
+    things.set(sort, there.add(('about' in q && q.about) || q.id));
+  }
+  // What chance makes up never runs out
+  return (sort) => things.get(sort)?.size ?? PLENTY;
+}
+
+/** With fewer kinds than this, or less than half of what the game is mostly about, the host has chosen something special, and the usual shares give way */
 const ENOUGH = 4;
 /** How many there may be of each. What usually comes seldom comes more often then, but only half as much as each of the others. */
 function mostOf(count: number, on: (sort: Sort) => boolean): { few: boolean; most: (sort: Sort) => number } {
   const rare = SELDOM.flatMap((line) => line.sorts.filter(on));
   // Photo, town and riddle are one kind
-  const others = MAIN.concat(EXTRA.map((e) => e.sorts)).filter((group) => group.some(on)).length, few = others < ENOUGH && others + rare.length > 0;
+  const main = MAIN.filter((group) => group.some(on)).length, others = main + EXTRA.filter((e) => e.sorts.some(on)).length;
+  const few = (others < ENOUGH || main * 2 < MAIN.length) && others + rare.length > 0;
   const more = others ? Math.max(1, Math.round(count / (2 * others + rare.length))) : count;
   return {
     few,
@@ -205,16 +222,26 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
   /** How many questions there are so far */
   const size = (): number => Array.from(had.values()).reduce((a, b) => a + b, 0);
   type Groups = readonly (readonly Sort[])[];
+  const stock = stockOf(pool), stocked = (group: readonly Sort[]): number => group.filter(on).reduce((sum, sort) => sum + stock(sort), 0);
+  /** The one there has been the least of, chance decides between equals: those with little come less often */
+  const nextOf = (sorts: readonly Sort[]): Sort => {
+    const fewest = Math.min(...sorts.map(times)), equals = sorts.filter((sort) => times(sort) === fewest), weights = equals.map((sort) => Math.min(PLENTY, stock(sort)));
+    let at = ctx.random() * weights.reduce((a, b) => a + b, 0);
+    return equals.find((_, i) => (at -= weights[i]!) < 0) ?? equals[0]!;
+  };
   /** One more of whatever there has been the least of, chance decides between equals. false: there is nothing left. */
   const least = (groups: Groups, may: (sort: Sort) => boolean): boolean => {
     const total = (group: readonly Sort[]) => group.reduce((sum, s) => sum + times(s), 0);
     const group = shuffled(groups, ctx.random).filter((g) => g.some(may)).sort((a, b) => total(a) - total(b))[0];
     if (!group) return false;
-    take(shuffled(group.filter(may), ctx.random).sort((a, b) => times(a) - times(b))[0]!);
+    take(nextOf(group.filter(may)));
     return true;
   };
   const fill = (upTo: number, groups: Groups, may: (sort: Sort) => boolean): void => { while (size() < upTo && least(groups, may)) { /* taken */ } };
-  const extra = EXTRA.map((e) => e.sorts), now = EXTRA.filter((e) => ctx.random() < (e.share ?? 1)).map((e) => e.sorts);
+  const extra = EXTRA.map((e) => e.sorts), lasting = LASTS * (count / USUAL);
+  const now = EXTRA.filter((e) => ctx.random() < (EVERYTHING ? 1 : Math.min(e.share ?? 1, stocked(e.sorts) / lasting))).map((e) => e.sorts);
+  /** There is enough of these for two in one game */
+  const rich = extra.filter((group) => stocked(group) >= 2 * lasting);
   for (const { sorts: line, share: often } of SELDOM) {
     const some = line.filter(free);
     if (few) some.forEach((sort) => { while (free(sort) && size() < count) take(sort); });
@@ -222,15 +249,17 @@ export function pick(ctx: Context, count: number, makers: Makers = {}, pool: rea
     else if (some.length && ctx.random() < often) take(some[Math.floor(ctx.random() * some.length)]!);
   }
   // The longest game of the browser tests has one of each kind for certain
-  if (EVERYTHING && !few && count === Math.max(...LENGTHS)) fill(size() + extra.filter((group) => group.some(on)).length, extra, fresh);
+  if (EVERYTHING && !few && count === Math.max(...LENGTHS)) for (const sort of extra.flat()) if (fresh(sort)) take(sort);
   // With few kinds all of them come evenly
   if (few) fill(count, MAIN.concat(extra), free);
   // As long as anything is new, nothing comes that they have had
   const main = Math.min(count, Math.round(count * MAIN_SHARE) + size());
   fill(main, MAIN, fresh);
-  for (const groups of [now, extra, MAIN]) fill(count, groups, fresh);
+  // Whoever has switched something off wants more of what is left, and not only of MAIN
+  const all = (Object.keys(PLAN) as Sort[]).every((sort) => !PLAN[sort].on || on(sort)), rest = all ? [now, rich, MAIN, extra] : [now, extra, MAIN];
+  for (const groups of rest) fill(count, groups, fresh);
   fill(main, MAIN, free);
-  for (const groups of [now, extra, MAIN]) fill(count, groups, free);
+  for (const groups of rest) fill(count, groups, free);
 
   const next = spreading(ctx, isNew);
   for (const sort of TIMED) for (let pile = piles.get(sort) ?? [], n = times(sort); n > 0; n--) {

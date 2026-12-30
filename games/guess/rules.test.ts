@@ -5,8 +5,7 @@ import { guessKinds } from '../texts/de';
 import { distance } from './map/geo';
 import { APART, LENGTHS, PLAN, USUAL, pick, pilesOf, sortOf, type Sort } from './pick';
 import { START, mixed, orderPoints, rightOrder } from './order/rules';
-import { age, amount, anthem, close, country, draw, music, number, order, place, seconds, share, sound, who, word, year, zoom } from './questions/examples';
-import { HOLD, LEAST, WIDEN, shareAt } from './close/zoom';
+import { age, amount, anthem, close, country, draw, music, number, order, place, seconds, share, sound, who, word, year } from './questions/examples';
 import { guess, makersFor, type State } from './rules';
 import { TIME, hash } from './shared';
 import type { Question } from './types';
@@ -66,7 +65,7 @@ test('a game of every length is mixed as PLAN says', () => {
   }
   // The flag and the outline of the same country are too easy together
   const twice = Array.from({ length: 12 }, (_, i) => [{ ...country, id: `flag-${i}`, country: `C${i >> 1}` }, { ...number, id: `n${i}` }]).flat();
-  const names = pick(ctx, 10, {}, twice).filter((q) => q.kind === 'country').map((q) => (q as { country: string }).country);
+  const names = pick(ctx, 10, {}, twice, new Set(['country', 'number'])).filter((q) => q.kind === 'country').map((q) => (q as { country: string }).country);
   expect(names.length).toBeGreaterThan(2);
   expect(new Set(names).size).toBe(names.length);
   // Only one kind left: better the same again than no game
@@ -222,8 +221,8 @@ const DRAWING = [[10, 10, 90, 10, 90, 90, 10, 90, 10, 10]];
 
 test('no kind tells its answer too early', () => {
   const { ctx, state, wait, send } = table(['A', 'B'], [{ ...age, answer: 97, fact: 'FACT' }, { ...sound, fact: 'FACT' }, { ...word, answer: 'SECRET', fact: 'FACT' }, { ...country, fact: 'FACT' }, { ...draw, fact: 'FACT' }, { ...seconds, fact: 'FACT' },
-    { ...anthem, fact: 'FACT' }, { ...music, year: 1797, fact: 'FACT' }, { ...order, things: order.things.map((t) => ({ ...t, shown: 'SECRET' })), fact: 'FACT' }, { ...close, fact: 'FACT' }, { ...who, fact: 'FACT' }, { ...zoom, fact: 'FACT' }]);
-  const guesses: Record<string, unknown> = { age: 55, sound: 'Eule', word: 'Mond', country: 'BR', draw: DRAWING, seconds: 6.5, year: 1888, order: START, close: 'Waffel', zoom: 'Waffel', who: 'Max' };
+    { ...anthem, fact: 'FACT' }, { ...music, year: 1797, fact: 'FACT' }, { ...order, things: order.things.map((t) => ({ ...t, shown: 'SECRET' })), fact: 'FACT' }, { ...close, fact: 'FACT' }, { ...who, fact: 'FACT' }]);
+  const guesses: Record<string, unknown> = { age: 55, sound: 'Eule', word: 'Mond', country: 'BR', draw: DRAWING, seconds: 6.5, year: 1888, order: START, close: 'Waffel', who: 'Max' };
   const revealed = new Set<string>(), right = rightOrder(order);
   for (let i = 0; i < 4000 && state.phase !== 'end'; i++) {
     wait(250);
@@ -238,7 +237,7 @@ test('no kind tells its answer too early', () => {
     if (state.phase === 'ask') { send('A', guesses[q.kind]); if (i % 40 === 0) send('B', guesses[q.kind]); }
   }
   expect(state.phase).toBe('end');
-  expect([...revealed].sort()).toEqual(['age', 'close', 'country', 'draw', 'order', 'seconds', 'sound', 'who', 'word', 'year', 'zoom']);
+  expect([...revealed].sort()).toEqual(['age', 'close', 'country', 'draw', 'order', 'seconds', 'sound', 'who', 'word', 'year']);
 });
 
 test('the order of the answers to choose from says nothing', () => {
@@ -253,7 +252,7 @@ test('the order of the answers to choose from says nothing', () => {
 });
 
 test('nonsense is ignored in every kind', () => {
-  for (const q of [age, country, anthem, music, sound, word, draw, seconds, order, close, zoom, who, { ...who, options: ['A', 'B', 'C', 'Erika Mustermann'] }]) {
+  for (const q of [age, country, anthem, music, sound, word, draw, seconds, order, close, who, { ...who, options: ['A', 'B', 'C', 'Erika Mustermann'] }]) {
     const { state, wait, send } = table(['A'], [q]);
     wait(TIME.intro + 7000);
     for (const v of [0, -1, 1e9, '', '   ', 'x'.repeat(5000), null, undefined, NaN, {}, [], ['0', '1', '2', '3'], [[]], [['a', 'b']], [[1, 2, NaN, 4]], [Array(5000).fill(1)], { lat: 1, lon: 2 }]) send('A', v);
@@ -340,7 +339,7 @@ test('an order is worth more the more of it is right, and as it is at first says
 });
 
 const stage = (n: number) => hash(`example-${n}.webp`);
-type Near = { question: { picture: string; wider: string[]; at?: number }; worth?: number | null };
+type Near = { question: { picture: string; wider: string[] } };
 
 test('from very near, and all of the picture only once everybody has guessed', () => {
   const { state, ctx, wait, send } = table(['A', 'B'], [close, number]), views = () => [guess.screen(state, ctx), guess.phone(state, 'A', ctx)] as Near[];
@@ -354,39 +353,6 @@ test('from very near, and all of the picture only once everybody has guessed', (
   // It has time to get back to the whole picture
   expect(ctx.now - began).toBeGreaterThanOrEqual(TIME.beforeGuesses + 2 * TIME.perGuess + TIME.unveil);
   expect(state.points).toEqual({ A: 100, B: 0 });
-});
-
-test('the longer a picture gets wider, the less an answer is worth, and the first right one gets a bit more', () => {
-  expect([0, HOLD, HOLD + WIDEN / 2, HOLD + WIDEN, 1e9].map((ms) => Math.round(100 * shareAt(ms)))).toEqual([100, 100, 60, 20, 20]);
-  const { state, ctx, wait, send, move } = table(['A', 'B', 'C', 'D', 'E'], [zoom, number]), view = (who = 'A') => guess.phone(state, who, ctx) as Near;
-  while (state.phase === 'intro') wait(250);
-  expect(view()).toMatchObject({ worth: null, question: { picture: stage(1), wider: [], at: 0 } });
-  send('E', 'Waffel');
-  // What comes next is there a bit earlier than it is needed
-  wait(HOLD / 2);
-  expect(view().question.wider).toEqual([stage(2)]);
-  wait(HOLD / 2 + WIDEN / 2);
-  send('A', 'Erdbeere'); send('B', 'Waffel');
-  expect(view()).toMatchObject({ worth: 60, question: { wider: [stage(2), stage(3)] } });
-  wait(WIDEN / 4);
-  // Changed: it counts from now on. Looked at it again and stayed with it: nothing is lost.
-  send('B', 'Erdbeere'); move('A', { t: 'edit' }); send('A', 'Erdbeere'); send('C', 'Erdbeere');
-  expect(['A', 'B', 'C'].map((p) => view(p).worth)).toEqual([60, 40, 40]);
-  wait(1e5);
-  send('D', 'Erdbeere');
-  while (state.phase === 'ask') wait(250);
-  expect(state.points).toEqual({ A: 70, B: 40, C: 40, D: 100 * LEAST, E: 0 });
-  const at = view('A').question.at;
-  wait(1000);
-  expect(view('A').question.at).toBe(at);
-});
-
-test('nobody gets more than 100, however early', () => {
-  const { state, wait, send } = table(['A', 'B'], [zoom, number]);
-  wait(TIME.intro + 500);
-  send('A', 'Erdbeere'); wait(1000); send('B', 'Erdbeere');
-  while (state.phase === 'ask') wait(250);
-  expect(state.points).toEqual({ A: 100, B: 100 });
 });
 
 test('who it is may be typed with mistakes, and without the first name', () => {
@@ -471,17 +437,25 @@ test('the host may choose a time limit, and nothing else counts as one', () => {
 
 test('only the kinds that are switched on come, each alone gives a game, and nonsense means all of them', () => {
   const { ctx } = table(['A']), kinds = (option: unknown) => new Set((guess.start(ctx, option) as State).questions.map((q) => q.kind));
-  const choices = guessKinds.options.map((o) => o.value);
+  const choices = guessKinds.options.map((o) => o.value), sortsIn = new Map<Sort, Set<string>>();
   for (const kind of choices) for (const length of LENGTHS) {
     const { questions } = guess.start(ctx, { length, kinds: [kind] }) as State;
     expect(questions.length, kind).toBeGreaterThanOrEqual(10);
-    // Music may ask for a year, and counting seconds is counting for the host
-    for (const q of questions) expect(({ music: 'sound', seconds: 'amount' } as Partial<Record<Sort, string>>)[sortOf(q)] ?? q.kind).toBe(kind);
+    for (const q of questions) sortsIn.set(sortOf(q), (sortsIn.get(sortOf(q)) ?? new Set()).add(kind));
   }
+  // None of them belongs to two
+  for (const [sort, groups] of sortsIn) expect(groups.size, sort).toBe(1);
   // Everything that is switched on belongs to one of them: whoever has all of them on gets all of it
   const came = new Set(Array.from({ length: 60 }, () => (guess.start(ctx, { length: 20, kinds: choices }) as State).questions.map(sortOf)).flat());
   expect(Array.from(came).sort()).toEqual((Object.keys(PLAN) as Sort[]).filter((s) => PLAN[s].on).sort());
-  expect(Array.from(kinds({ kinds: ['age', 'word', 'nonsense'] })).sort()).toEqual(['age', 'word']);
+  // A single kind is possible as well
+  expect(Array.from(kinds({ kinds: ['age', 'words', 'nonsense'] })).sort()).toEqual(['age', 'word']);
+  // With nothing of what the game is mostly about everything else comes evenly
+  for (let i = 0; i < 20; i++) {
+    const { questions } = guess.start(ctx, { kinds: ['sounds', 'people', 'words'] }) as State, had = questions.map(sortOf);
+    expect(questions).toHaveLength(USUAL);
+    for (const sort of new Set(had)) expect(had.filter((s) => s === sort).length, sort).toBeLessThanOrEqual(5);
+  }
   for (const kinds of [[], ['nonsense'], 'age', null, {}]) expect(new Set((guess.start(ctx, { length: 20, kinds }) as State).questions.map((q) => q.kind)).size).toBeGreaterThan(4);
 });
 

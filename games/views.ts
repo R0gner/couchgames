@@ -1,5 +1,6 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
+import { pictureOf } from './guess/choices/pictures';
 import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
@@ -18,17 +19,25 @@ export interface OwnProps<P = unknown, S = unknown> extends PhoneProps<P> { /** 
 /** Own: only of games that say `mixed` in their couchgame.json */
 export interface GameViews { Screen: ComponentType<ScreenProps>; Phone: ComponentType<PhoneProps>; Own?: ComponentType<OwnProps> }
 
+export interface Option {
+  value: string | number;
+  name: string;
+  /** On the screen that says what will be played, the name if it is left out */
+  short?: string;
+  usual?: boolean;
+  /** Address of its picture, only where several can be on */
+  picture?: string;
+  /** What it was called earlier, or in how many parts it was: it is off if all of them were switched off on this phone */
+  before?: readonly string[];
+}
 /** One thing the host decides before the start */
 export interface Choice {
   /** Under which the game finds it in the object that start() gets as option */
   key: string;
   title: string;
-  /** short: on the screen that says what will be played, the name if it is left out */
-  options: readonly { value: string | number; name: string; short?: string; usual?: boolean }[];
+  options: readonly Option[];
   /** Several can be on, at least one, all of them usually. The game gets a list. This says how many of how many are on. */
   several?(on: number, of: number): string;
-  /** Those that phones do not know which have only kept what was on (frame/client/chosen.ts) */
-  fresh?: readonly (string | number)[];
 }
 
 export interface GameEntry {
@@ -50,12 +59,15 @@ const named = (id: keyof typeof gameTexts, rest: Omit<GameEntry, 'id' | 'name' |
   ...rest, id, get name() { return gameTexts[id].name; }, get about() { return gameTexts[id].about; }, get choices() { return choices?.(); },
 });
 
+/** There were ten kinds to choose from once, and phones remember which of them were off */
+const KINDS_BEFORE: Readonly<Record<string, readonly string[]>> = { numbers: ['number', 'year', 'order'], places: ['place', 'country'], sounds: ['sound'], people: ['age'], words: ['word'], extras: ['draw', 'amount'] };
+
 /** Our own games. What the lobby shows is in lobby/list.ts. */
 export const entries: readonly GameEntry[] = [
   named('guess', {
     trial: () => import('./guess/views/trial').then((m) => m.Trial),
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
-  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, fresh: ['order'] }]),
+  }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, options: guessKinds.options.map((o) => ({ ...o, picture: pictureOf(o.value), before: KINDS_BEFORE[o.value] ?? [] })) }]),
   named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },

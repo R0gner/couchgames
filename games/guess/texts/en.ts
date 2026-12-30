@@ -12,7 +12,7 @@ export const text: typeof german = {
   introPhone: 'The first question is coming up. You will see it on the TV and here.',
   introNext: 'Got it, go on',
   question: (n: number, of: number) => `Question ${n} of ${of}`,
-  hint: { number: 'Type your guess into your phone', year: 'Type the year into your phone', place: 'Tap the spot on the map on your phone', seconds: 'Everybody counts alone, on their own phone', amount: 'Look closely, the picture will be gone soon', draw: 'Remember the shape, it will be gone soon', age: 'Type the age into your phone', country: 'Tap the country on the map on your phone', sound: 'Tap the answer on your phone', word: 'Type the ending into your phone', order: 'Put the cards on your phone in the right order', close: 'Tap the answer on your phone', zoom: 'The sooner you answer, the more points you get', who: 'Answer on your phone' } as Partial<Record<Question['kind'], string>>,
+  hint: { number: 'Type your guess into your phone', year: 'Type the year into your phone', place: 'Tap the spot on the map on your phone', seconds: 'Everybody counts alone, on their own phone', amount: 'Look closely, the picture will be gone soon', draw: 'Remember the shape, it will be gone soon', age: 'Type the age into your phone', country: 'Tap the country on the map on your phone', sound: 'Tap the answer on your phone', word: 'Type the ending into your phone', order: 'Put the cards on your phone in the right order', close: 'Tap the answer on your phone', who: 'Answer on your phone' } as Partial<Record<Question['kind'], string>>,
   gone: { amount: 'Type your guess into your phone', draw: 'Now draw it on your phone' } as Partial<Record<Question['kind'], string>>,
   /** An outline, as long as it is there */
   outline: 'Remember the outline, it will be gone soon',
@@ -48,11 +48,6 @@ export const text: typeof german = {
     how: 'Push the cards, or tap two of them: then they change places.',
     from: (first: string, last: string) => `At the top: ${first}. At the bottom: ${last}.`,
     sent: 'Your order has been sent',
-  },
-  close: {
-    now: 'An answer is now worth',
-    points: (n: number) => `${n} points`,
-    sent: (n: number) => `If it is right: ${n} points`,
   },
   flagColors: 'The colors of the flag',
   skip: (who: string) => `Go on without ${who}`,
@@ -94,7 +89,7 @@ export const text: typeof german = {
   sorts: {
     number: 'Number', photo: 'Place with a photo', town: 'Place on the map', riddle: 'Place as a riddle', year: 'Year', country: 'Country', age: 'Age',
     sound: 'Sound', word: 'Saying', draw: 'Drawing', seconds: 'Seconds', amount: 'Counting',
-    then: 'Year with a photo', clues: 'Year as a riddle', music: 'Music', anthem: 'Anthem', speech: 'Language', order: 'Sorting', close: 'Close up', zoom: 'Slowly farther away', who: 'Who is this?',
+    then: 'Year with a photo', clues: 'Year as a riddle', music: 'Music', anthem: 'Anthem', speech: 'Language', order: 'Sorting', close: 'Close up', who: 'Who is this?',
   } as Record<Sort, string>,
   colors: { black: 'Black', blue: 'Blue', gold: 'Gold', green: 'Green', lightblue: 'Light blue', orange: 'Orange', red: 'Red', white: 'White', yellow: 'Yellow' } as Record<FlagColor, string>,
   hostDecides: (name: string) => `${name} decides what comes next.`,

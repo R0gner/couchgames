@@ -32,7 +32,6 @@
 .pictured .own-choices .button { min-height: 66px; padding: 4px 8px; font-size: 20px; line-height: 1.1; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
 .pictured .own-choices.solved > div { grid-template-columns: minmax(0, 1fr); padding: 4px 8px; font-size: 20px; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
 .pictured .own-choices.solved span { flex-wrap: wrap; height: auto; min-height: 30px; }
-.own-choices .worth { grid-column: 1 / 3; }
 .own-send.button { background: var(--green); min-height: 64px; }
 .own-send.button:disabled { background: var(--ink); opacity: .6; }
 .own-send.button.why { font-size: 20px; padding: 4px 12px; opacity: 1; background: #8d1410; }

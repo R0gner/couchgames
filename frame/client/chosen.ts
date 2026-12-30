@@ -4,7 +4,7 @@ import type { Choice } from '../../games/views';
 export type Value = string | number;
 /** What was chosen under every key: one value, or a list where several can be on */
 export type Picked = Record<string, Value | Value[]>;
-/** As the phone keeps it. offered: what there was to choose from at that time, where several can be on. Phones have only kept that since there were eleven kinds. */
+/** As the phone keeps it. offered: what there was to choose from at that time, where several can be on. Phones that have not kept that had nothing new to find. */
 export type Kept = Picked & { offered?: Record<string, Value[]> };
 
 export const allOf = (c: Choice): Value[] => c.options.map((o) => o.value);
@@ -17,8 +17,11 @@ export function chosen(c: Choice, kept: Kept): Value | Value[] {
   const was = kept[c.key];
   if (c.several) {
     if (!Array.isArray(was)) return allOf(c);
-    const offered = kept.offered?.[c.key] ?? allOf(c).filter((v) => !c.fresh?.includes(v)), most = was.length * 2 > offered.length;
-    const list = allOf(c).filter((v) => was.includes(v) || (most && !offered.includes(v)));
+    const offered = kept.offered?.[c.key], most = !!offered && was.length * 2 > offered.length;
+    const list = c.options.filter(({ value, before = [] }) => {
+      const names = [value, ...before], known = !offered || names.some((v) => offered.includes(v));
+      return known ? names.some((v) => was.includes(v)) : most;
+    }).map((o) => o.value);
     return list.length ? list : allOf(c);
   }
   return (c.options.find((o) => o.value === was) ?? c.options.find((o) => o.usual) ?? c.options[0]!).value;
