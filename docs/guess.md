@@ -83,7 +83,7 @@ For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of wha
 | age | `100 * 0.5 ^ (years off / 10)` | 5 years 71, 10 years 50 |
 | sound, close, and whatever else has four answers | right or not | 100 or 0 |
 | zoom | right or not, times what it was still worth (`shareAt` in `close/zoom.ts`), and 10 more for the first | 100, down to 20, or 0 |
-| who, typed | right, nearly or not, like a word | 100, 70 or 0 |
+| who, typed | right or not. Typing mistakes and titles do not matter, a surname is enough, but half of a name is somebody else's (`namePoints` in `words/match.ts`). | 100 or 0 |
 | order | by how many of the six pairs are the right way round (`order/rules.ts`) | all 100, two neighbours swapped 75, then 50, 25, 10, 5, the wrong way round 0. Left as it is at first 25, by chance 33. |
 | word | right, nearly or not, typing mistakes do not matter (`words/match.ts`) | 100, 70 or 0 |
 | draw | how much the drawing covers the shape, wherever and however large it is (`draw/score.ts`) | |

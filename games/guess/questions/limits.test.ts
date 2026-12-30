@@ -6,7 +6,7 @@ import { countryBox, countryName, isCountry } from '../map/countries';
 import { REGIONS, distance, onMap, project } from '../map/geo';
 import { sortOf, type Sort } from '../pick';
 import type { Crop, PlaceQuestion, Recording, WrittenQuestion } from '../types';
-import { RIGHT, SHOWN, wordPoints } from '../words/match';
+import { RIGHT, SHOWN, namePoints, wordPoints } from '../words/match';
 import { content } from './index';
 
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
@@ -122,7 +122,7 @@ function checkKind(q: WrittenQuestion): void {
       // Nobody has to know the first name
       for (const right of [q.answer, q.answer.split(' ').pop()!].concat(q.also ?? [])) {
         expect(right.length).toBeLessThanOrEqual(SHOWN);
-        expect(wordPoints({ ...q, text: '' }, right), right).toBe(RIGHT);
+        expect(namePoints(q, right), right).toBe(RIGHT);
       }
       return;
     case 'close': case 'zoom':

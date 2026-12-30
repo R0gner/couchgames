@@ -1,6 +1,6 @@
 /** Is that how the proverb goes on? Kind to everybody who is no good at typing. Pure, the server uses it as well. */
 import type { Language } from '../../../frame/content';
-import type { WordQuestion } from '../types';
+import type { WhoQuestion, WordQuestion } from '../types';
 
 /** Room for the whole proverb, from its first word on */
 export const LONGEST = 80;
@@ -78,6 +78,17 @@ function compare(wanted: string[], typed: string[], { small }: Small): number {
 export function wordPoints(q: Pick<WordQuestion, 'text' | 'answer' | 'also' | 'language'>, guess: string): number {
   const small = SMALL[q.language ?? 'de'], typed = wordsOf(guess), tries = [typed, ending(typed, wordsOf(q.text))].map((t) => withoutArticle(t, small));
   return Math.max(...[q.answer].concat(q.also ?? []).map((a) => Math.max(...tries.map((t) => compare(withoutArticle(wordsOf(a), small), t, small)))));
+}
+
+/** Say who somebody was, not who it is */
+const TITLES: readonly string[] = ['herr', 'frau', 'dr', 'prof', 'kanzler', 'kanzlerin', 'bundeskanzler', 'bundeskanzlerin', 'praesident', 'us', 'koenig', 'koenigin', 'prinz', 'prinzessin', 'papst',
+  'mr', 'mrs', 'ms', 'chancellor', 'president', 'king', 'queen', 'prince', 'princess', 'pope', 'lady', 'sir'];
+const withoutTitles = (words: string[]): string[] => { const rest = words.filter((w) => !TITLES.some((t) => same(t, w))); return rest.length ? rest : words; };
+
+/** 100 for the name of this person, in full or as one of `also`, otherwise 0: half of a name is somebody else's. Helmut Schmidt is not Helmut Kohl. */
+export function namePoints(q: Pick<WhoQuestion, 'answer' | 'also' | 'language'>, guess: string): number {
+  const small = SMALL[q.language ?? 'de'], name = (s: string): string[] => withoutTitles(withoutArticle(wordsOf(s), small)), typed = name(guess);
+  return [q.answer].concat(q.also ?? []).some((a) => compare(name(a), typed, small) === RIGHT) ? RIGHT : 0;
 }
 
 /** What is shown of an answer: without the beginning, which is there anyway, if it is too long with it */

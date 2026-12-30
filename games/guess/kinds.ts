@@ -9,7 +9,7 @@ import * as seconds from './seconds/make';
 import { secondsOff } from './seconds/rules';
 import { checkOrder, mixed, orderPoints, rightOrder } from './order/rules';
 import { FIRST, shareAt, widerAt } from './close/zoom';
-import { checkWord, wordPoints } from './words/match';
+import { checkWord, namePoints, wordPoints } from './words/match';
 import { agePoints, numberPoints, placePoints, ratioPoints, yearPoints } from './points';
 import { hash } from './shared';
 import type {
@@ -190,7 +190,7 @@ const zoom: Kind<ZoomQuestion> = {
 /** Typed if nearly everybody knows who it is, otherwise chosen */
 const who: Kind<WhoQuestion> = {
   check: (v, today, q) => (q.options ? chosen.check(v, today, { options: q.options }) : checkWord(v)),
-  points: (q, g) => (q.options ? chosen.points(q, g) : wordPoints({ ...q, text: '' }, g as string)),
+  points: (q, g) => (q.options ? chosen.points(q, g) : namePoints(q, g as string)),
   both: (q) => ({ picture: hash(q.picture.file), ...(q.options ? { options: tiles({ id: q.id, options: q.options }) } : {}) }),
   answer: chosen.answer,
 };

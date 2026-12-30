@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { ALMOST, LONGEST, RIGHT, SHOWN, checkWord, mistakes, shorten, wordPoints } from './match';
+import { ALMOST, LONGEST, RIGHT, SHOWN, checkWord, mistakes, namePoints, shorten, wordPoints } from './match';
 
 const gold = { text: 'Morgenstund hat ...', answer: 'Gold im Mund' };
 const door = { text: 'Jeder kehre vor ...', answer: 'seiner eigenen Tür' };
@@ -46,4 +46,14 @@ test('shows only the ending of a long answer, and never more than fits', () => {
     expect(shorten(long, start).length).toBeLessThanOrEqual(SHOWN);
     expect(shorten(long, start)).toMatch(/ \.\.\.$/);
   }
+});
+
+test.each([
+  ['Helmut Kohl', ['Kohl'], ['helmut kohl', 'Kohl', 'Bundeskanzler Kohl', 'Herr Kohl', 'Hellmut Kohl'], ['Helmut Schmidt', 'Helmut', 'Kanzler', 'Kohle']],
+  ['Prinzessin Diana', ['Diana', 'Lady Di'], ['Diana', 'Lady Diana', 'prinzesin diana', 'Lady Di'], ['Prinzessin Kate', 'Prinzessin', 'Lady Gaga']],
+  ['John F. Kennedy', ['Kennedy', 'JFK'], ['Kennedy', 'Präsident Kennedy', 'jfk', 'John F Kennedi'], ['John Lennon', 'John', 'F']],
+  ['Queen Elizabeth', ['Queen', 'Elisabeth'], ['die Queen', 'Queen', 'Königin Elisabeth', 'Queen Elizabeth'], ['Königin Beatrix', 'Königin']],
+])('who it is: %s, and not somebody with half of the name', (answer, also, right, wrong) => {
+  for (const typed of right) expect(namePoints({ answer, also }, typed), typed).toBe(RIGHT);
+  for (const typed of wrong) expect(namePoints({ answer, also }, typed), typed).toBe(0);
 });
