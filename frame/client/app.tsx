@@ -15,10 +15,11 @@ import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { Connection, type Hello } from './connection';
 import { guardBack, isOurs, setAddress } from './back';
+import { isHeld } from './buttons';
 import { Button, Cushion, Message } from './parts';
 import { change, deviceLanguage, LanguageButton, show } from './language';
 import { useFullScreen } from './full';
-import { FarWith, isHeld, JoinName, Near, StartPhone } from './join';
+import { FarWith, JoinName, Near, StartPhone } from './join';
 import { useMouse } from './mouse';
 import { Phone } from './phone';
 import { reloadFor } from './reload';
@@ -114,6 +115,9 @@ export function App() {
     connection.current = new Connection(hello, {
       joined: (code, token) => {
         setBusy(false);
+        // Who sat there before is asked again the next time
+        setUnclaimed(null);
+        setMine(null);
         setEntered((n) => n + 1);
         if (token) { save('seat', { code, token, at: Date.now() } satisfies SavedSeat); setAddress(`#${code}`); setPlace({ at: 'phone', code }); }
         else { const far = hello.t === 'watch' && !!hello.far; setAddress(`#${far ? 'far' : 'tv'}-${code}`); setPlace({ at: 'tv', code, far }); }
@@ -140,7 +144,8 @@ export function App() {
       error: (code, build) => {
         setBusy(false);
         if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
-        if (code === 'removed') { forget('seat'); setSession(null); }
+        // Only the button brings them back, and not a page that is loaded again
+        if (code === 'removed') { forget('seat'); setSession(null); setAddress(''); }
         if (code === 'lost') {
           forget('seat');
           setSession(null);
@@ -171,6 +176,8 @@ export function App() {
   useEffect(() => {
     const go = (): void => {
       const to = placeOf(location.hash);
+      // From one round into another: nothing of the one before can be tapped any more
+      setSession(null);
       setPlace(to);
       const seat = load<SavedSeat>('seat');
       wanted.current = to.at === 'start' ? to.play : undefined;
@@ -209,7 +216,7 @@ export function App() {
     connect({ t: 'join', code, name, seat, at: place.at === 'phone' ? place.screen : undefined, look: myself().look, language: device });
   };
   /** Only their name is missing: first whether they see the screen, and whether they are one of those who sit there already */
-  const nameless = !!code && !!unclaimed && !session && !error && !(place.at === 'phone' && place.typed && looked) && !apart && (!unclaimed.length || !!mine);
+  const nameless = !!code && !!unclaimed && !session && !error && !busy && !(place.at === 'phone' && place.typed && looked) && !apart && (!unclaimed.length || !!mine);
   useEffect(() => { if (nameless && named) enter(code, named, mine?.id); }, [nameless, named]);
 
   if (place.at === 'test') return <TrialPage />;
@@ -219,7 +226,7 @@ export function App() {
       const seat = load<SavedSeat>('seat');
       if (error === 'version') { location.reload(); return; }
       if (error === 'removed') {
-        const to = placeOf(location.hash), me = was.current, code = me?.code ?? (to.at === 'phone' ? to.code : ''), name = me?.name || myself().name;
+        const me = was.current, code = me?.code ?? (place.at === 'phone' ? place.code : ''), name = me?.name || myself().name;
         if (code && name) connect({ t: 'join', code, name, look: me?.look ?? myself().look, at: me?.at, language: device }); else if (code) ask(code); else reset();
         return;
       }

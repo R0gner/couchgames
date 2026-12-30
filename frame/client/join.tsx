@@ -4,6 +4,7 @@ import { useRef, useState } from 'preact/hooks';
 import { CODE_LENGTH, NAME_LENGTH, cleanName, normalizeCode } from '../protocol';
 import { text } from '../texts/index';
 import { useBack } from './back';
+import { isHeld, useDirections } from './buttons';
 import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
 import { iAm, useMyself } from './myself';
@@ -11,10 +12,14 @@ import { iAm, useMyself } from './myself';
 /** Of this site, as it is typed in */
 export const address = (): string => `${location.host}${location.pathname}`.replace(/\/$/, '');
 
-/** By fingers, so there is no keyboard to play or to type with */
-export const isHeld = (): boolean => !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 /** With a keyboard they go on at once. On a phone its keys would cover the page before anybody has read it. */
 const first = (e: HTMLElement | null): void => { if (e && !isHeld()) e.focus(); };
+
+/** The way back: the button, the gesture, and on a TV or a laptop a controller and the arrow keys, which find everything else on the page as well */
+function useWays(back?: () => void): void {
+  useBack(!!back, () => back?.());
+  useDirections('.phone', '.phone input, .phone button', back);
+}
 
 interface StartProps {
   onLanguage(): void;
@@ -39,7 +44,7 @@ interface StartProps {
 export function StartPhone({ onLanguage, account, wrong, busy, named, held, onCode, onNew, onPicture, onBack }: StartProps) {
   const [typed, setTyped] = useState(''), [at, go] = useState<'start' | 'where' | 'tv' | 'name'>('start');
   const back = (): void => { if (at === 'start') onBack?.(); else go(at === 'where' ? 'start' : 'where'); };
-  useBack(at !== 'start' || !!onBack, back);
+  useWays(at !== 'start' || onBack ? back : undefined);
   const toBack = <Button kind="quiet" onClick={back}>{text.back}</Button>;
   if (at === 'name') return <NameForm go={text.start} busy={busy} onName={onNew}>{toBack}</NameForm>;
   if (at === 'tv') return (
@@ -73,13 +78,13 @@ export function StartPhone({ onLanguage, account, wrong, busy, named, held, onCo
 
 /** Into a round: only the name is missing */
 export function JoinName({ busy, onLanguage, onName, onBack }: { busy: boolean; onLanguage(): void; onName(name: string): void; onBack(): void }) {
-  useBack(true, onBack);
+  useWays(onBack);
   return <NameForm go={text.join} busy={busy} onName={onName}><Button kind="quiet" onClick={onBack}>{text.back}</Button><div class="aside"><LanguageButton onChange={onLanguage} /></div></NameForm>;
 }
 
 /** The code was typed: that can be done on the couch, and anywhere else */
 export function Near({ onNear, onBack }: { onNear(near: boolean): void; onBack(): void }) {
-  useBack(true, onBack);
+  useWays(onBack);
   return (
     <div class="phone centered"><Message picture={<TvIcon />} title={text.nearScreen}>
       <Button ref={first} onClick={() => onNear(true)}>{text.yesNear}</Button><Button kind="second" onClick={() => onNear(false)}>{text.noAway}</Button><Button kind="quiet" onClick={onBack}>{text.back}</Button>
@@ -90,7 +95,7 @@ export function Near({ onNear, onBack }: { onNear(near: boolean): void; onBack()
 /** Far away with a laptop: it is everything they need, or the picture beside their phone */
 export function FarWith({ busy, named, onOnly, onPhoneToo, onBack }: { busy: boolean; named: string; onOnly(name: string): void; onPhoneToo(): void; onBack(): void }) {
   const [asks, setAsks] = useState(false), back = (): void => { if (asks) setAsks(false); else onBack(); };
-  useBack(true, back);
+  useWays(back);
   const toBack = <Button kind="quiet" onClick={back}>{text.back}</Button>;
   if (asks) return <NameForm go={text.join} busy={busy} onName={onOnly}>{toBack}</NameForm>;
   return (

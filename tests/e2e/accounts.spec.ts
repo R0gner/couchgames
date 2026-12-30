@@ -206,8 +206,22 @@ test.describe('with Google', () => {
     await button(page, 'Frosch').tap();
     await expect(next.tv.locator('.lb-seat .figure-frog')).toBeVisible();
     expect(await whoIs(page)).toEqual(['Cleo', 'bear']);
+    // Their phone for a seat that has a name already: the seat keeps it, and they sit there once
+    const third = await newTv(browser);
+    await third.tv.keyboard.press('Enter');
+    await third.tv.keyboard.press('Enter');
+    await third.tv.locator('.lb-seat').first().click();
+    await button(third.tv, 'Name ändern').click();
+    await third.tv.keyboard.type('Rita');
+    await third.tv.keyboard.press('Enter');
+    await button(page, 'Runde verlassen').tap();
+    await button(page, 'Ja, verlassen').tap();
+    await page.goto(`/#${third.code}`);
+    await page.getByRole('button', { name: 'Rita' }).tap();
+    await heading(page, 'Was spielen wir, Rita?');
+    await expect(third.tv.locator('.lb-seat')).toHaveCount(1);
+    await expect(third.tv.locator('.lb-seat')).toContainText('Rita');
     // And a round of their own
-    await button(page, 'Frosch').waitFor({ state: 'detached' });
     await button(page, 'Runde verlassen').tap();
     await button(page, 'Ja, verlassen').tap();
     await button(page, 'Neue Runde starten').tap();

@@ -20,7 +20,8 @@ export const isOurs = (): boolean => entry() !== undefined;
 // Tests read files without a page around them
 if (typeof window !== 'undefined') window.addEventListener('popstate', () => {
   below = entry() === false;
-  if (entry() && wanted && location.href !== wanted) history.replaceState(history.state, '', wanted);
+  // The lower one as well: loaded again there, the page would go into a round that somebody has left
+  if (isOurs() && wanted && location.href !== wanted) history.replaceState(history.state, '', wanted);
 });
 
 /** After somebody has tapped: a browser skips entries that a page has made on its own */

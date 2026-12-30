@@ -1,6 +1,6 @@
 /** Start page, round, game: the ways into each of them, and the way back to the one before (docs/platform.md, "The lobby") */
 import { expect, type Page } from '@playwright/test';
-import { choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, without } from './helpers';
+import { choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, withPads, without } from './helpers';
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -81,6 +81,10 @@ test('out of a round: alone without a question, with others with one, and the ot
   await expect(max.locator('#name')).toHaveValue('Max');
   await press(max, 'Zurück');
   await atStart(max);
+  // The gesture does nothing on the start page, and the round they have left is not opened again by it
+  await max.goBack();
+  await max.reload();
+  await atStart(max);
   await expect(eva.locator('.lb-choose')).toBeVisible();
   expect(problems).toEqual([]);
 });
@@ -113,4 +117,78 @@ test('from the menu of a game straight to all games, and from a big screen to th
   await tv.evaluate((c) => { location.hash = `tv-${c}`; }, code);
   await expect(tv.locator('.lb-seat')).toHaveCount(2);
   expect(problems).toEqual([]);
+});
+
+test('taken out of the round: only the button leads back, and the code of another round leads there', async ({ browser }) => {
+  const { page: max, code } = await without(browser, 'Max'), ute = await join(browser, code, 'Ute'), { page: eva, code: next } = await without(browser, 'Eva');
+  const takeOut = async () => {
+    await max.locator('.lb-there').tap();
+    await max.locator('.lb-card', { hasText: 'Ute' }).tap();
+    await press(max, 'Entfernen');
+    await press(max, 'Ja, entfernen');
+    await expect(ute.getByRole('button', { name: 'Wieder mitspielen' })).toBeVisible();
+    await press(max, 'Zurück');
+  };
+  await takeOut();
+  await press(ute, 'Wieder mitspielen');
+  await expect(ute.locator('.lb-choose')).toBeVisible();
+  await takeOut();
+  // A phone does that by itself after it has slept
+  await ute.reload();
+  await atStart(ute);
+  // From one round into another, in the same tab
+  await max.evaluate((c) => { location.hash = c; }, next);
+  await expect(max.locator('#name')).toHaveValue('Max');
+  await press(max, 'Mitspielen');
+  await max.locator('.figures .mine').tap();
+  await expect(max.locator('.lb-bar')).toContainText(next);
+  await expect(eva.locator('.lb-there .figure')).toHaveCount(2);
+  expect(problems).toEqual([]);
+});
+
+test('with a controller alone: from the start page to the page for the code, and back', async ({ browser }) => {
+  const { page: tv, press: pad } = await withPads(browser, 1), code = tv.locator('#code');
+  await tv.goto('/');
+  await expect(tv.getByRole('button', { name: 'Neue Runde' })).toBeFocused();
+  await pad('other');
+  await pad('down');
+  await expect(tv.getByRole('button', { name: 'Mitspielen' })).toBeFocused();
+  await pad('choose');
+  await expect(code).toBeFocused();
+  await pad('down');
+  await expect(tv.getByRole('button', { name: 'Neue Runde starten' })).toBeFocused();
+  await pad('choose');
+  await heading(tv, 'Worauf schaut ihr?');
+  await pad('back');
+  await expect(code).toBeVisible();
+  await pad('back');
+  await expect(tv.getByRole('button', { name: 'Neue Runde' })).toBeVisible();
+  // With the keyboard, also while something is typed
+  await press(tv, 'Mitspielen');
+  await tv.keyboard.type('ab');
+  await expect(code).toHaveValue('AB');
+  await tv.keyboard.press('Escape');
+  await expect(code).toHaveCount(0);
+  await expect(tv.getByRole('button', { name: 'Neue Runde' })).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('a phone without a line to the game does not know whether the others play, so it asks', async ({ browser }) => {
+  const { page: max, code } = await without(browser, 'Max'), lines: { close(): Promise<void> }[] = [];
+  let cut = false;
+  await max.context().routeWebSocket(/\?rounds$/, (ws) => { if (cut) { void ws.close(); return; } ws.connectToServer(); lines.push(ws); });
+  const ute = await join(browser, code, 'Ute');
+  await choose(max, 'Schlaumeier');
+  await inGame(max, ute);
+  await expect(inside(max).getByRole('button', { name: 'Los geht' })).toBeVisible();
+  cut = true;
+  await Promise.all(lines.map((l) => l.close()));
+  await expect(inside(max).getByText('die Verbindung kommt gleich wieder')).toBeVisible();
+  await max.goBack();
+  await heading(max, 'Wer hört auf?');
+  await press(max, 'Weiterspielen');
+  cut = false;
+  await expect(inside(max).getByText('die Verbindung kommt gleich wieder')).toHaveCount(0, { timeout: 15_000 });
+  await max.goBack();
+  for (const page of [max, ute]) await expect(page.locator('iframe')).toHaveCount(0);
 });

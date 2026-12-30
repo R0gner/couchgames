@@ -3,6 +3,9 @@ import { useEffect, useRef } from 'preact/hooks';
 import { pressOfKey, watchPads } from '../../lobby/client/library/pads';
 import { step, type Direction, type Press } from '../../lobby/client/library/steer';
 
+/** By fingers, so there is no keyboard to play or to type with */
+export const isHeld = (): boolean => !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
 /** within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does. */
 export function useButtons(within: string | null, onBack: () => void): void {
   const latest = useRef(onBack);
@@ -43,12 +46,14 @@ export function nextOf(boxes: readonly Box[], from: Box, to: Direction): number 
   return best;
 }
 
-/** The same for a page whose buttons are not one after the other: up is what is above. first: a selector, where it begins. */
-export function useDirections(within: string, first: string): void {
+/** The same for a page whose buttons are not one after the other: up is what is above. first: a selector, where it begins. onBack: what the back button does. */
+export function useDirections(within: string, first: string, onBack?: () => void): void {
+  const latest = useRef(onBack);
+  latest.current = onBack;
   useEffect(() => {
     const all = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>(`${within} button:not(:disabled), ${within} input`)), start = () => document.querySelector<HTMLElement>(first);
     const on = (): HTMLElement | undefined => all().find((e) => e === document.activeElement);
-    if (!on()) start()?.focus({ preventScroll: true });
+    if (!on() && !isHeld()) start()?.focus({ preventScroll: true });
     const does = (press: Press | 'other' | null): boolean => {
       const now = on();
       switch (press) {
@@ -58,12 +63,13 @@ export function useDirections(within: string, first: string): void {
           return true;
         }
         case 'choose': (now ?? start())?.click(); return true;
+        case 'back': latest.current?.(); return !!latest.current;
         default: return false;
       }
     };
     const key = (e: KeyboardEvent): void => {
       const press = pressOfKey(e.code), typing = document.activeElement instanceof HTMLInputElement;
-      if (e.ctrlKey || e.altKey || e.metaKey || (typing && press !== 'up' && press !== 'down') || (e.repeat && press === 'choose')) return;
+      if (e.ctrlKey || e.altKey || e.metaKey || (typing && press !== 'up' && press !== 'down' && e.code !== 'Escape') || (e.repeat && press === 'choose')) return;
       if (does(press)) e.preventDefault();
     };
     window.addEventListener('keydown', key);

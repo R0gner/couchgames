@@ -126,8 +126,8 @@ function Rounds({ lobby, entry }: { lobby: Lobby; entry: GameEntry }) {
 
   const there = !!state || !!error;
   useEffect(() => { if (there) lobby.ready(); }, [there]);
-  // In the menu and after a match nobody is asked whether they really want to stop
-  const playing = state ? !!state.session.game && !state.session.over : null;
+  // In the menu and after a match nobody is asked whether they really want to stop. Without a line nobody here knows what the others do.
+  const playing = state ? !online || (!!state.session.game && !state.session.over) : null;
   useEffect(() => { if (playing !== null) lobby.playing(playing); }, [playing]);
   // Every device says it, after a reload once more. The lobby counts the first one.
   useEffect(() => {

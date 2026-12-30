@@ -35,9 +35,11 @@ const WAITS_MS = 2000;
 /** Whoever is signed in, and has a name, is not asked what they are called. null: not known yet. */
 export function useNamed(me: Me): string | null {
   const { name } = useMyself(), [late, setLate] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setLate(true), WAITS_MS); return () => window.clearTimeout(timer); }, []);
+  // Once they are asked it stays like that: an answer that comes later must not send off what somebody is just typing
+  useEffect(() => { const timer = window.setTimeout(() => setLate(account.asks), WAITS_MS); return () => window.clearTimeout(timer); }, []);
+  if (late) return '';
   if (me.in) return name;
-  return account.asks && !late ? null : '';
+  return account.asks ? null : '';
 }
 
 /** For as long as the page of the lobby is open */
