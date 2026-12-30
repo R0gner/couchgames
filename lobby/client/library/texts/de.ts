@@ -93,10 +93,6 @@ export const text = {
   openThere: 'Dort öffnen:',
   openWithCode: (address: string, code: string) => `Dort öffnen: ${address}, Code\u00a0${code}`,
 
-  previousPage: 'Vorige Spiele',
-  nextPage: 'Weitere Spiele',
-  page: (n: number, of: number) => `${n} von ${of}`,
-
   no: 'Nein',
 
   first: {
