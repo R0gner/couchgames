@@ -49,13 +49,13 @@ A library: the games are boxes on shelves, what fits the group stands in front, 
 
 A person is not a device. Somebody can have a phone, a controller, or both, and several people can sit at one screen.
 
-- **Whoever presses something takes a seat**: any button of a controller that belongs to nobody, or any key as long as nobody is there. They choose their figure right in the seat with left and right, several people at the same time, and are called like their figure until they say another name.
+- **Whoever presses something takes a seat**: any button of a controller that belongs to nobody, or any key as long as nobody is there. They choose their figure right in the seat with left and right, several people at the same time, and are called like their figure until they say another name. Pressing twice by mistake only chooses the figure.
 - **The same name again takes the same seat**: whoever opens the link in another browser sits down where they were, without a question, once the browser before has been gone for 10 seconds. The seat belongs to the new one then.
 - **The keyboard and the mouse of a screen belong to nobody at first**, and then they do what the host does. The space bar gives a seat at it, that stands next to the code as long as the keyboard is free, and "Settings" has the same. From then on it is theirs alone.
 - **The first game they can play is open** until somebody has chosen, on a screen or on the start page. After that the selection stays where it is, whoever comes.
 - **The start page works like the shelf**: arrow keys or a controller move from button to button, and "New round" is where it begins.
-- **Whoever is signed in** is not asked for their name, and not for their figure if it is free.
-- **About me** is on the back button for everybody but the host, and on their own seat for the host: figure, name, add a phone, sit out, go away. Names can be written with a controller.
+- **Whoever is signed in** is not asked for their name, and not for their figure if it is free. Whoever wants that later signs in from their seat and keeps it. On a screen that is whoever has the keyboard (`docs/accounts.md`).
+- **About me** is on the back button for everybody but the host, and on their own seat for the host: figure, name, sign in, add a phone, sit out, go away. Names can be written with a controller.
 - **Adding a phone**: scan the code as always. If somebody sits there without a phone, the phone asks first whether it is one of them. Whoever joined with the phone first and took a controller later says so on the phone, "About me".
 - **A seat stays** when a controller is unplugged, a screen is loaded anew or its browser was closed. The next button that is pressed there on a controller without an owner gets the seat back that was lost last, whatever number the browser gives the controller now. Seats of people far away are not given to anybody else.
 - **Who plays?** is one view for the host with everybody in it: figure, name, what they play with, and whether they play or sit out. Choosing one of them offers what can be done: let them choose, sit out or play again, take them out. On the TV it is behind the sign with the people next to the settings, and the first thing in the settings; the way over the seat offers the same. On the phone it is behind the row with the people, and "Invite" is next to it.

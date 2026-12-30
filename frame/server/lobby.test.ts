@@ -61,6 +61,9 @@ test('one address has a limited number of sessions, but beginning anew always wo
 test('a session in which nobody ever sat goes soon', () => {
   const { part, tv, pass } = engine();
   tv('a').line.closed();
+  // They may be signing in, somewhere else
+  pass(4 * 60_000);
+  expect(part.size).toBe(1);
   pass(62_000);
   expect(part.size).toBe(0);
 });

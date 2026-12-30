@@ -70,7 +70,8 @@ export type ClientMessage =
   | { t: 'pads'; pads: number[] }
   /** From a screen: somebody has pressed something that belongs to nobody */
   | { t: 'sit'; with: 'controller'; pad: number }
-  | { t: 'sit'; with: 'keyboard' }
+  /** name, look: of whoever is signed in with this browser. They count for a new seat, and the look only if nobody has it. */
+  | { t: 'sit'; with: 'keyboard'; name?: string; look?: string }
   /** From a phone: whoever sits there without a phone is the same person. Their controller or keyboard comes to this seat, the other one is gone. */
   | { t: 'same'; person: PlayerId }
   /** From a screen, for somebody who sits at it */

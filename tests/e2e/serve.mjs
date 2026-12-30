@@ -118,7 +118,7 @@ const askPage = createServer((req, res) => {
   if (asked.get('client_id') !== PretendedGoogle.client || asked.get('response_type') !== 'id_token' || asked.get('scope') !== 'openid' || to !== `http://127.0.0.1:${web}/signin.html`) { res.writeHead(400).end('wrong request'); return; }
   const way = (name, answer) => `<p><a href="${to}#${new URLSearchParams({ ...answer, state })}">${name}</a></p>`, token = (more) => ({ id_token: google.token(google.claims(asked.get('nonce'), Date.now(), more)) });
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }).end(`<!doctype html><title>Pretended Google</title><h1>Pretended Google</h1>${[
-    way('Ada', token({ sub: '1001' })), way('Ben', token({ sub: '1002' })), way('Cleo', token({ sub: '1003' })), way('Wrong', token({ aud: 'another site' })), way('Cancel', { error: 'access_denied' }),
+    way('Ada', token({ sub: '1001' })), way('Ben', token({ sub: '1002' })), way('Cleo', token({ sub: '1003' })), way('Dora', token({ sub: '1004' })), way('Emil', token({ sub: '1005' })), way('Wrong', token({ aud: 'another site' })), way('Cancel', { error: 'access_denied' }),
   ].join('')}`);
 });
 await new Promise((done) => { askPage.listen(0, '127.0.0.1', done); });

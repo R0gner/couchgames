@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { useBack } from '../../frame/client/back';
+import { useButtons } from '../../frame/client/buttons';
 import { Choose } from '../../frame/client/choose';
 import { Figure, type FigureId } from '../../frame/client/figures';
 import { NameForm } from '../../frame/client/join';
@@ -29,13 +30,19 @@ export function AccountEntry({ me, onOpen }: EntryProps) {
 /** On the start page also the way to what is said about the data, as Google wants it there */
 export const AccountStart = (props: EntryProps) => <><AccountEntry {...props} /><a class="account-entry" href="/privacy.html">{text.privacy}</a></>;
 /** One of the buttons about oneself on the phone */
-export const AccountButton = ({ me, onOpen }: EntryProps) => <Button kind="second" onClick={onOpen}>{me.in ? text.mine : text.signIn}</Button>;
+export const AccountButton = ({ me, onOpen }: EntryProps) => <Button kind="second" onClick={onOpen}>{accountWords(me)}</Button>;
+
+/** The same for the lists on a big screen, which only take words */
+export const accountWords = (me: Me): string => (me.in ? text.mine : text.signIn);
+/** With a controller or the arrow keys, where there is a big screen */
+const onTv = (): boolean => document.documentElement.classList.contains('tv');
 
 /** One thing after the other, nothing to scroll */
 export function DataPages({ contact, onBack, back }: { contact: string; onBack(): void; /** What the way out is called */ back: string }) {
   const pages = text.data(contact), [at, turn] = useState(0), { title, lines } = pages[at]!, last = at === pages.length - 1;
   const before = (): void => { if (at) turn(at - 1); else onBack(); };
   useBack(true, before);
+  useButtons(onTv() ? '.account' : null, before);
   return (
     <div class="phone account account-data">
       <div><small>{text.page(at + 1, pages.length)}</small><h1>{title}</h1>{lines.filter(Boolean).map((line) => <p key={line}>{line}</p>)}</div>
@@ -63,7 +70,10 @@ export function AccountPage({ me, said, color = 0, taken = [], onChange, onBack 
   const who = useMyself(), nameless = !who.name;
   // An account without anybody in it: first who they are
   const [at, go] = useState<At>(said === 'in' && me.in && nameless ? 'name' : 'account'), [busy, setBusy] = useState(false), [note, setNote] = useState(said && said !== 'in' ? text[said] : '');
-  useBack(at !== 'data', () => { if (at === 'account' || at === 'removed') onBack(); else go('account'); });
+  const back = (): void => { if (at === 'account' || at === 'removed') onBack(); else go('account'); };
+  useBack(at !== 'data', back);
+  // A name is typed, and the letters are directions there
+  useButtons(onTv() && at !== 'data' && at !== 'name' ? '.account' : null, back);
   useEffect(() => {
     // Back from Google with the back gesture: the page may be the same one as before
     const again = (): void => setBusy(false);

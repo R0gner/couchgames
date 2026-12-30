@@ -48,6 +48,27 @@ test('whoever presses something takes a seat, once for every controller and for 
   expect(tv.state().players).toHaveLength(3);
 });
 
+test('whoever is signed in at the keyboard brings name and figure, only for a new seat', () => {
+  const { watch, gone, pass } = evening(), tv = watch(SECRET), key = (name: string, look: string) => tv.say({ t: 'sit', with: 'keyboard', name, look });
+  tv.sit(0);
+  const free = FIGURES.filter((f) => f !== tv.state().players[0]!.look);
+  key('Ada', free[3]!);
+  expect(tv.state().players[1]).toMatchObject({ name: 'Ada', look: free[3] });
+  // Called something else for this round, and back at their seat after the page was loaded again
+  tv.say({ t: 'for', person: 'p2', say: { t: 'name', name: 'Ute' } });
+  key('Ada', free[4]!);
+  gone(tv.link);
+  pass(1000);
+  const again = watch(SECRET);
+  again.say({ t: 'sit', with: 'keyboard', name: 'Ada', look: free[4]! });
+  expect(again.state().players[1]).toMatchObject({ name: 'Ute', look: free[3] });
+  // Somebody has the figure already, or it is nonsense: then any other one
+  const other = watch(OTHER, true);
+  other.say({ t: 'sit', with: 'keyboard', name: ' Ben ', look: free[3]! });
+  expect(other.state().players[2]!.name).toBe('Ben');
+  expect(other.state().players[2]!.look).not.toBe(free[3]);
+});
+
 test('the name is that of the figure until somebody says their own', () => {
   const { watch } = evening(), tv = watch();
   tv.sit(0); tv.sit(1);

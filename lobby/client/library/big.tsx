@@ -22,7 +22,7 @@ import { text } from './texts/index';
 import { whoPressed, type Source } from './who';
 import './library.css';
 
-export interface Extra { name: string; /** Not only at this screen, so it is for whoever chooses */ forAll?: boolean; does(): void }
+export interface Extra { name: string; /** Not only at this screen, so it is for whoever chooses */ forAll?: boolean; /** About whoever is at the keyboard, so it stands there as well */ ofKeyboard?: boolean; does(): void }
 type Dialog = { what: 'settings' | 'who' | 'leave' } | { what: 'other' | 'remove'; person: string; /** From the view with everybody, and back to it */ all?: boolean } | { what: 'me' | 'back' | 'name' | 'phone'; person: string };
 /** Not about oneself */
 const hostOnly = (d: Dialog): boolean => ['settings', 'who', 'other', 'remove'].includes(d.what);
@@ -121,7 +121,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     sat.current.add(source.from === 'pad' ? `pad ${source.pad}` : 'keyboard');
     send(source.from === 'pad' ? { t: 'join', with: 'controller', pad: source.pad } : { t: 'join', with: 'keyboard' });
   };
-  useEffect(() => {
+  // Before the next key: pressing twice quickly must choose the figure and not start a game
+  useLayoutEffect(() => {
     const before = known.current;
     known.current = company.people.map((p) => p.id);
     const fresh = company.people.filter((p) => !before.includes(p.id) && p.inputs.some((h) => h.with !== 'phone' && h.device === device && sat.current.has(h.with === 'controller' ? `pad ${h.pad}` : 'keyboard')));
@@ -166,6 +167,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
         answers: [
           { name: text.changeLook, stays: true, does: () => send({ t: 'look', person: p.id, figure: nextFigure(company.people, p, 1) }) },
           { name: text.changeName, stays: true, does: () => show({ what: 'name', person: p.id }) },
+          ...(has(p, 'keyboard') ? extras.filter((e) => e.ofKeyboard) : []),
           ...(has(p, 'phone') ? [] : [{ name: text.addPhone, stays: true, does: () => show({ what: 'phone', person: p.id }) }]),
           ...(p === host ? [] : [sendLink(p)]),
           { name: text.rest, does: () => send({ t: 'rest', person: p.id, on: true }) },

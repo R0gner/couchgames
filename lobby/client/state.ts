@@ -24,6 +24,9 @@ export const address = (): string => `${location.host}${location.pathname}`.repl
 /** at: a screen that somebody far away has for themselves. Whoever scans its code is there as well. */
 export const joinLink = (code: string, at?: string): string => `${location.origin}${location.pathname}#${code}${at ? `.${at}` : ''}`;
 
+/** Whose browser this is: of the owner of the phone, and on a screen of whoever has the keyboard */
+export const ownerOf = ({ you, held, screen }: LobbyView): string | undefined => you ?? Object.keys(held).find((id) => held[id]!.some((h) => h.with === 'keyboard' && h.screen === screen));
+
 export const isFar = ({ screens, screen }: LobbyView): boolean => screens.some((s) => s.id === screen && s.far);
 
 export function useLibrary(session: LobbyView): State {

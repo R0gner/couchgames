@@ -174,6 +174,86 @@ test.describe('with Google', () => {
     expect(problems).toEqual([]);
   });
 
+  test('at the keyboard of a laptop: signed in later from the round, and the next time at once', async ({ browser }) => {
+    const { tv: laptop, code } = await newTv(browser), seats = laptop.locator('.lb-seat'), TVS = [[1280, 720], [1920, 1080]] as const;
+    // Played for a while without an account
+    await laptop.evaluate(() => localStorage.setItem('couch.known', JSON.stringify({ ccc: 20_100 })));
+    await laptop.keyboard.press('Enter');
+    await laptop.keyboard.press('Enter');
+    await expect(seats).toHaveCount(1);
+    // About whoever has the keyboard, and in the settings
+    await laptop.getByRole('button', { name: 'Einstellungen' }).click();
+    await seesAll(laptop, 'laptop settings', TVS);
+    await expect(button(laptop, 'Anmelden')).toBeVisible();
+    await button(laptop, 'Zurück').click();
+    await seats.first().click();
+    await seesAll(laptop, 'laptop about me', TVS);
+    await button(laptop, 'Anmelden').click();
+    // With the keys as well: back, and in again
+    await expect(button(laptop, 'Über Google anmelden')).toBeFocused();
+    await laptop.keyboard.press('Escape');
+    await expect(seats).toHaveCount(1);
+    await seats.first().click();
+    await button(laptop, 'Anmelden').click();
+    await seesAll(laptop, 'laptop before in a round', TVS);
+    await throughGoogle(laptop, 'Dora');
+    // Nobody is in this account yet. The figure is known from the seat.
+    const figure = await laptop.evaluate(() => JSON.parse(localStorage.getItem('couch.look')!) as string);
+    await laptop.locator('#name').fill('Dora');
+    await laptop.keyboard.press('Enter');
+    await heading(laptop, 'Dora');
+    expect(new URL(laptop.url()).hash).toBe(`#tv-${code}`);
+    await button(laptop, 'Weiter').click();
+    // The same seat, and the round knows what they are called
+    await expect(seats).toHaveCount(1);
+    await expect(seats).toContainText('Dora');
+    await expect(seats.locator(`.figure-${figure}`)).toBeVisible();
+    // Somebody else gets the keyboard for a moment: that does not change the account
+    await seats.first().click();
+    await expect(button(laptop, 'Mein Konto')).toBeVisible();
+    await button(laptop, 'Name ändern').click();
+    await laptop.keyboard.type('Ute');
+    await laptop.keyboard.press('Enter');
+    await expect(seats).toContainText('Ute');
+    expect(await whoIs(laptop)).toEqual(['Dora', figure]);
+
+    // What was played before is in the account, and another laptop knows who sits down
+    const { tv: next } = await newTv(browser);
+    await next.goto('/');
+    await button(next, 'Anmelden').click();
+    await throughGoogle(next, 'Dora');
+    await heading(next, 'Dora');
+    await expect.poll(() => listOf(next)).toEqual({ ccc: 20_100 });
+    await button(next, 'Weiter').click();
+    await next.getByRole('button', { name: 'Neue Runde' }).click();
+    await next.locator('.lb-code').waitFor();
+    await next.keyboard.press('Enter');
+    await expect(next.locator('.lb-seat')).toContainText('Dora');
+    await expect(next.locator(`.lb-seat .figure-${figure}`)).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('a phone that signs in from its seat is called what its account does', async ({ browser }) => {
+    const { page: first } = await phone(browser);
+    await button(first, 'Anmelden').tap();
+    await throughGoogle(first, 'Emil');
+    await first.locator('#name').fill('Emil');
+    await button(first, 'Weiter').tap();
+    await button(first, 'Frosch').tap();
+    await heading(first, 'Emil');
+    const { tv, code } = await newTv(browser), { page } = await phone(browser);
+    await page.goto(`/#${code}`);
+    await page.locator('#name').fill('Irgendwer');
+    await button(page, 'Mitspielen').tap();
+    await button(page, 'Bär').tap();
+    await page.locator('.lb-ask').tap();
+    await button(page, 'Über mich').tap();
+    await signIn(page, 'Emil');
+    await expect(tv.locator('.lb-seat')).toContainText('Emil');
+    await expect(tv.locator('.lb-seat .figure-frog')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
   test('signed in: with name and figure into the next round, and somebody else who has the figure changes it only for that one', async ({ browser }) => {
     const { page } = await phone(browser);
     await button(page, 'Anmelden').tap();
