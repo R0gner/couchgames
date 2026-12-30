@@ -73,3 +73,16 @@ test('as long as the browser is silent nothing is said, and later only the music
   p.leave();
   expect(said).toEqual(['+think', '-think 0.4']);
 });
+
+test('the solution is told after the chord, in silence, and stops if the host goes on', async () => {
+  const p = player();
+  p.enter(view(null), 'reveal');
+  p.enter(view(null, 'told'), 'reveal');
+  await pass(1500);
+  expect(said).toEqual([]);
+  await pass(300);
+  expect(said).toEqual(['+told']);
+  p.enter(view('think'), 'write');
+  await pass(10);
+  expect(said).toEqual(['+told', '-told 0.4', '+think']);
+});

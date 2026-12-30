@@ -1,6 +1,6 @@
 # Wer flunkert?
 
-Everybody invents a wrong answer, and then everybody looks for the right one among them. 5, 8 or 12 rounds, with the same time limits as "Schätz mal" if the host wants one, for writing and for choosing each. Best from three people on; alone it is a quiz with prepared answers.
+Everybody invents a wrong answer, and then everybody looks for the right one among them. 5, 8 or 12 rounds, with the same time limits to choose from as "Schlaumeier", for writing and for choosing each. Usually it is 60 seconds, the host can also give everybody as long as they need. Best from three people on; alone it is a quiz with prepared answers.
 
 ## One round
 
@@ -23,29 +23,31 @@ For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of wha
 - **Nothing scrolls.** The page measures itself and is drawn closer together until everything fits (`useRoom`): first without the figures, then with smaller distances, but never with letters below 20 px. With eight people on a small phone the solution shows one card after the other, and at the end only those that are about whoever holds the phone. While the others still choose, the button of the host needs room there: only the chosen card stays, with a button to change it.
 - On a computer the field has the cursor at once, Enter sends, and the arrows go through the cards.
 
-## Music and the presenter (a trial)
+## Music and the presenter
 
-The host may choose music, or music and a presenter who speaks German (#93). Usually it is off, and then nothing of it is fetched, drawn or drawn by lot. It is to be found out whether a whole round gets better by it or just more tiring.
+There is music, and a presenter who speaks German (#93). Usually both are on, in English only the music. The host can have the music alone or none of it, and then nothing of it is fetched, drawn or drawn by lot.
 
 | | Music | Presenter |
 |---|---|---|
 | Opening | theme | welcome and the rules, each line appears where it is spoken. 19 seconds instead of 14, music alone keeps the 14. |
 | Writing | thinking, after the question was read | the question once, if it has words for it |
 | Choosing | goes on | one sentence, only in the first round |
-| Reveal | none | nothing |
+| Reveal | none, only the tones | the right answer and its story, once the truth is there and its chord is over. Nothing before, and nothing about who was right. |
 | End | theme once | nothing |
 
 - **The rules say what is heard, by name** (`ShowView` in `rules.ts`), only to the picture for all. `say` is only there for the first five seconds of a page, so whoever comes later hears nothing twice. `views/show.ts` plays it, `frame/client/sound.ts` does volume, loop, fades and the ducking of the music.
-- **Nothing waits for it.** When the page changes the voice is gone within half a second. What is missing or late is silent.
+- **Nothing waits for it**, apart from the points: the host goes on whenever they like, and then the voice is gone within half a second. Whoever leaves it alone hears the story to its end: a long one keeps the points there for up to three seconds longer. How long it takes the rules guess from its letters (`telling` in `rules.ts`), they know no recordings. What is missing or late is silent.
+- **The name of a recording gives something away as well.** What is told with the truth is in no message before it, also not in what is loaded early (`soon`). `rules.test.ts` looks for it in every message.
 - On a page that is TV and phone in one it is only heard by somebody who plays alone: several of them in one room would speak at the same time. All other phones fetch nothing.
-- **Aloud a sentence with a gap does not work.** `questions/aloud.ts` has other words for it, by the id of the question, and never says more than the sentence. With the presenter these questions come first among those that nobody has seen. A question without such words is played as always, only with music.
+- **Aloud a sentence with a gap does not work.** `games/bluff/spoken/` has other words for it, by the id of the question: `ask` never says more than the sentence, `tell` says the right answer in a whole sentence and then the story, in at most 150 characters and without anything that is not in the question or its fact. A new list is a file there and a line in its `index.ts`. `views/`, `show.ts` and the questions may use it, the rules get it with the question. With the presenter these questions come first among those that nobody has seen. A question without such words is played as always, only with music.
+- **Music for thinking** is a list, `THINKING` in `show.ts`. A piece more is its name there and its file with the recordings, they take turns from round to round and never come twice in a row. Each begins thin and once, and then only its dense second part goes round.
 - There are three openings. Devices remember them like questions, so the next game begins with other words.
 
 ### The recordings
 
 They come from ElevenLabs and may be part of the game, but not be public, so **they are never committed here**. They are in the private repository `R0gner/couchgames-sounds`, and `publish.yml` puts it into `sounds/`. Git ignores this folder. Without it everything builds and plays, only silent. To hear them on your own machine: `git clone git@github.com:R0gner/couchgames-sounds.git sounds`, then build or start as always.
 
-A recording is called after a hash of the voice and the spoken text (`nameOf` in `show.ts`). So after a change of a text it is silent until it was recorded again: `make.py speak --texts <this repository>` over there takes the texts from `node tools/spoken.ts`, records only what is missing and removes what nobody says any more. Then commit and push there. The next build here has it.
+A recording is called after a hash of the voice and the spoken text (`nameOf` in `show.ts`). So after a change of a text it is silent until it was recorded again: `make.py speak --texts <this repository>` over there takes the texts from `node tools/spoken.ts`, and records only what is missing. With `--tidy` it removes what nobody says or plays any more: only from `main`, as a branch does not know the words of the others. Then commit and push there. The next build here has it.
 
 ## Points
 

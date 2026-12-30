@@ -1,4 +1,6 @@
-# Schätz mal
+# Schlaumeier
+
+In English "Know-It-Alls". Until December 2026 it was called "Schätz mal" and "Take a Guess". Its id is still `guess`: under that the devices remember what they have seen.
 
 10, 15 or 20 questions, the host chooses. About 60 % are numbers, places (photo, town and riddle take turns), years (in words, with a photo and as a riddle take turns) and things to put in order, evenly (`MAIN` in `games/guess/pick.ts`). The rest is spread over all other kinds. The first one is a number, a place or a year, and no kind comes twice in a row. `PLAN` says which kinds come at all (`on`), how often at most, and which are never the first or the last. A new kind needs a line there, one in `kinds.ts` and one in `views/kinds.tsx`.
 

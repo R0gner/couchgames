@@ -163,8 +163,8 @@ export const morePlacesA: PlaceQuestion[] = [
     picture: { file: 'waescheleine.webp', author: 'Jean-Pol GRANDMONT', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:0_Burano,_Corte_Bortoloni_%C3%A0_Burano_(1).JPG' },
   },
   {
-    kind: 'place', id: 'place-mont-saint-michel', text: 'Gerade ist Ebbe. An welcher Küste steht dieser Klosterberg?', lat: 48.6358, lon: -1.5106, name: 'Mont-Saint-Michel, Frankreich',
-    fact: '2023 wohnten hier nur 23 Menschen. Das Kloster war früher auch einmal ein gefürchtetes Gefängnis.',
+    kind: 'place', id: 'place-mont-saint-michel-photo', text: 'Gerade ist Ebbe. An welcher Küste steht dieser Klosterberg?', lat: 48.6358, lon: -1.5106, name: 'Mont-Saint-Michel, Frankreich',
+    fact: '2023 wohnten hier nur 23 Menschen. Zu Besuch kommen jedes Jahr mehr als zwei Millionen.',
     source: 'https://de.wikipedia.org/wiki/Le_Mont-Saint-Michel',
     picture: { file: 'berg-bei-ebbe.webp', author: 'Arnold Prentl', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:180803_-_DSC_0904_-_1.jpg' },
   },

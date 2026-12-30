@@ -207,10 +207,9 @@ function End({ session, view, picture, you, after }: Props & { after?: Component
 }
 
 export function Own(props: Props) {
-  const { show, phase, n } = props.picture;
   useSounds(props.picture);
   // Several of these in one room would all speak at the same time, each a little later than the other
-  useShow(props.session.players.length === 1 ? show : null, phase, n);
+  useShow(props.picture, props.session.players.length > 1);
   switch (props.picture.phase) {
     case 'intro': return <Intro {...props} />;
     case 'write': return <Invent {...props} />;

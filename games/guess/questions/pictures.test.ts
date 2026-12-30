@@ -1,15 +1,19 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { ages } from './ages';
+import { ages as firstAges } from './ages';
+import { moreAges, morePeople } from './more-people-a';
 import { morePlaces } from './more-places';
 import { morePlacesA } from './more-places-a';
+import { moreThen } from './more-then-1';
 import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
-import { people } from './who';
+import { people as firstPeople } from './who';
 import { years as firstYears } from './years';
 
 const places = [...firstPlaces, ...morePlaces, ...morePlacesA];
-const years = [...firstYears, ...morePhotoYears];
+const years = [...firstYears, ...morePhotoYears, ...moreThen];
+const ages = [...firstAges, ...moreAges];
+const people = [...firstPeople, ...morePeople];
 const folder = new URL('../pictures/', import.meta.url);
 const all = [...places, ...years, ...ages, ...people].map((q) => ({ ...q, picture: q.picture! }));
 const LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [a-z]{2})?)$/;
@@ -38,7 +42,8 @@ test('every picture has a question, and only an age and a name are asked with th
 
 test('pictures are small enough and carry no metadata', () => {
   let sum = 0;
-  for (const { picture: { file } } of all) {
+  // Each file once: an age and a name may share one
+  for (const file of Array.from(new Set(all.map((q) => q.picture.file)))) {
     const { size } = statSync(new URL(file, folder));
     const { width, chunks } = webp(file);
     sum += size;

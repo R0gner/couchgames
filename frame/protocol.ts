@@ -19,7 +19,8 @@ export type ErrorCode =
   | 'busy' /** The server takes no more */
   | 'version' /** The page is older than the server */
   | 'lost' /** The seat does not exist any more */
-  | 'elsewhere'; /** The same seat was opened somewhere else */
+  | 'elsewhere' /** The same seat was opened somewhere else */
+  | 'removed'; /** Whoever chooses has taken them out of the round. They may come again. */
 
 /** What somebody can do about themselves, on their phone or with whatever they have in their hands at a screen */
 export type Personal =
@@ -29,6 +30,8 @@ export type Personal =
   | { t: 'name'; name: string }
   /** What somebody would like to play. null: nothing any more. */
   | { t: 'wish'; game: string | null }
+  /** They sit out: they keep everything they have, but do not count and are in no game until they are back */
+  | { t: 'rest'; on: boolean }
   /** Whether their phone may be a controller. If not they only wish and watch. */
   | { t: 'controller'; on: boolean }
   /** Whether their phone is far from the screen for all */
@@ -59,7 +62,9 @@ export type ClientMessage =
   | { t: 'lobby' }
   /** From the host or from a TV: how a game is played, where both are possible */
   | { t: 'mode'; game: string; mode: Choice }
-  /** From the host or from a TV: the seat of somebody who is gone, or who has no phone, is free again */
+  /** From the host or from a TV: somebody sits out, or is back */
+  | { t: 'resting'; person: PlayerId; on: boolean }
+  /** From the host or from a TV: somebody is not in the round any more, and whatever they had in their hands belongs to nobody. Their phone is told so. */
   | { t: 'free'; person: PlayerId }
   /** From a screen: the controllers that are connected to it, by their index */
   | { t: 'pads'; pads: number[] }
@@ -161,6 +166,8 @@ export interface LobbyView extends SessionView {
   watching: PlayerId[];
   /** Who has been away for so long that nobody waits for them */
   gone: PlayerId[];
+  /** Who sits out */
+  resting: PlayerId[];
   /** Whose phone shows the figures to choose from */
   choosing: PlayerId[];
   /** By game: what the host has chosen, where both are possible */

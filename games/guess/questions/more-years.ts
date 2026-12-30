@@ -2,7 +2,7 @@ import type { YearQuestion } from '../types';
 
 const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 
-type Row = [id: string, text: string, year: number, fact: string, source: string];
+type Row = [id: string, text: string, year: number, fact: string, source: string, about?: string];
 
 /** Years without a photo. Every year and every fact was read on the page named with it, in December 2026. Ids stay as they are for ever. */
 const rows: Row[] = [
@@ -180,7 +180,7 @@ const rows: Row[] = [
   ['asterix', 'In welchem Jahr erschien in Frankreich die erste Geschichte von Asterix?', 1959,
     'Sie kam in einer Jugendzeitschrift heraus, immer nur ein bis zwei Seiten auf einmal.', wiki('Asterix')],
   ['elvis-soldier', 'In welchem Jahr kam Elvis Presley als Soldat nach Deutschland?', 1958,
-    'Hier lernte er auf einer seiner Partys seine spätere Frau Priscilla kennen.', wiki('Elvis_Presley')],
+    'Hier lernte er auf einer seiner Partys seine spätere Frau Priscilla kennen.', wiki('Elvis_Presley'), 'person-elvis'],
   ['merci-cherie', 'In welchem Jahr gewann Udo Jürgens mit „Merci, Chérie“ den Grand Prix?', 1966,
     'Es war sein dritter Versuch in drei Jahren.', wiki('Merci,_Chérie')],
   ['beatles-split', 'In welchem Jahr gab Paul McCartney die Trennung der Beatles bekannt?', 1970,
@@ -192,7 +192,7 @@ const rows: Row[] = [
   ['nicole', 'In welchem Jahr gewann Nicole mit „Ein bißchen Frieden“ den Grand Prix?', 1982,
     'Neun Länder gaben ihr die höchste Punktzahl. Nur aus Luxemburg kam gar nichts.', wiki('Ein_bißchen_Frieden')],
   ['balloons', 'In welchem Jahr stand Nena mit „99 Luftballons“ in Deutschland auf Platz 1?', 1983,
-    'Die Idee kam dem Gitarristen bei den Rolling Stones in Berlin, als bunte Ballons in den Himmel stiegen.', wiki('99_Luftballons')],
+    'Die Idee kam dem Gitarristen bei den Rolling Stones in Berlin, als bunte Ballons in den Himmel stiegen.', wiki('99_Luftballons'), 'person-nena'],
   ['live-aid', 'In welchem Jahr fanden die großen „Live Aid“-Konzerte für Afrika statt?', 1985,
     'Phil Collins trat in London auf, flog mit der Concorde nach Amerika und spielte dort gleich noch einmal.', wiki('Live_Aid')],
   ['love-parade', 'In welchem Jahr zog die erste Loveparade durch Berlin?', 1989,
@@ -200,7 +200,7 @@ const rows: Row[] = [
   ['lena', 'In welchem Jahr gewann Lena mit „Satellite“ den Eurovision Song Contest?', 2010,
     'Kurz danach hatte sie auch ihr Abitur in der Tasche.', wiki('Lena_Meyer-Landrut')],
   ['atemlos', 'In welchem Jahr erschien „Atemlos durch die Nacht“ von Helene Fischer?', 2013,
-    'Kristina Bach fiel der Refrain auf Mallorca ein. Sie nahm ihn in zwei Minuten in ihrer Küche auf.', wiki('Atemlos_durch_die_Nacht')],
+    'Kristina Bach fiel der Refrain auf Mallorca ein. Sie nahm ihn in zwei Minuten in ihrer Küche auf.', wiki('Atemlos_durch_die_Nacht'), 'person-helene-fischer'],
 
   // Sport
   ['bern', 'In welchem Jahr gab es das „Wunder von Bern“ mit dem Siegtor von Helmut Rahn?', 1954,
@@ -216,7 +216,7 @@ const rows: Row[] = [
   ['hand-of-god', 'In welchem Jahr half Maradona bei der WM gegen England die „Hand Gottes“?', 1986,
     'Drei Minuten später lief er mit dem Ball über das halbe Spielfeld und traf noch einmal.', wiki('Diego_Maradona')],
   ['italy-title', 'In welchem Jahr wurde Deutschland in Italien Fußball-Weltmeister?', 1990,
-    'Franz Beckenbauer war damit Weltmeister als Spieler und als Trainer. Das hatte vor ihm nur einer geschafft.', wiki('Fußball-Weltmeisterschaft_1990')],
+    'Franz Beckenbauer war damit Weltmeister als Spieler und als Trainer. Das hatte vor ihm nur einer geschafft.', wiki('Fußball-Weltmeisterschaft_1990'), 'person-beckenbauer'],
   ['golden-goal', 'In welchem Jahr schoss Oliver Bierhoff Deutschland mit dem Golden Goal zum EM-Titel?', 1996,
     'Es war das erste Golden Goal überhaupt bei den Männern. Der Gegner war Tschechien.', wiki('Golden_Goal')],
   ['women-title', 'In welchem Jahr wurden die deutschen Fußballerinnen zum ersten Mal Weltmeister?', 2003,
@@ -232,7 +232,7 @@ const rows: Row[] = [
   ['fosbury', 'In welchem Jahr gewann Dick Fosbury bei Olympia, weil er rückwärts über die Latte sprang?', 1968,
     'Er kam über 2,24 Meter. Der Sprung heißt seitdem „Fosbury-Flop“.', wiki('Dick_Fosbury')],
   ['golden-slam', 'In welchem Jahr gewann Steffi Graf alle vier großen Turniere und Olympia dazu?', 1988,
-    'Das hatte vor ihr noch keine Spielerin geschafft. Man nennt es „Golden Slam“.', wiki('Steffi_Graf')],
+    'Das hatte vor ihr noch keine Spielerin geschafft. Man nennt es „Golden Slam“.', wiki('Steffi_Graf'), 'person-graf'],
   ['schumacher', 'In welchem Jahr wurde Michael Schumacher zum ersten Mal Formel-1-Weltmeister?', 1994,
     'Damals fuhr er noch für Benetton. Zu Ferrari wechselte er erst später.', wiki('Michael_Schumacher')],
   ['ullrich', 'In welchem Jahr gewann Jan Ullrich die Tour de France?', 1997,
@@ -308,7 +308,7 @@ const rows: Row[] = [
   ['gagarin', 'In welchem Jahr flog Juri Gagarin als erster Mensch ins All?', 1961,
     'Einmal um die Erde, in 108 Minuten war alles vorbei.', wiki('Juri_Alexejewitsch_Gagarin')],
   ['tereshkova', 'In welchem Jahr flog mit Walentina Tereschkowa die erste Frau ins All?', 1963,
-    'Sie umkreiste die Erde 48-mal. Ihr Funkname war „Möwe“.', wiki('Walentina_Wladimirowna_Tereschkowa')],
+    'Sie umkreiste die Erde 48-mal. Ihr Funkname war „Möwe“.', wiki('Walentina_Wladimirowna_Tereschkowa'), 'person-tereschkowa'],
   ['jaehn', 'In welchem Jahr flog Sigmund Jähn als erster Deutscher ins All?', 1978,
     'Er hatte das Sandmännchen dabei. Es wurde dort oben mit einer Strohpuppe namens Mascha verheiratet.', wiki('Sigmund_Jähn')],
   ['pluto', 'In welchem Jahr wurde Pluto der Titel „Planet“ aberkannt?', 2006,
@@ -339,5 +339,5 @@ const rows: Row[] = [
     'Der Bildschirm zum Antippen war eigentlich für einen Tablet-Computer gedacht.', wiki('iPhone')],
 ];
 
-export const moreYears: YearQuestion[] = rows.map(([id, text, year, fact, source]) => (
-  { kind: 'year', id: `year-${id}`, text, year, fact, source }));
+export const moreYears: YearQuestion[] = rows.map(([id, text, year, fact, source, about]) => (
+  { kind: 'year', id: `year-${id}`, text, year, fact, source, ...(about ? { about } : {}) }));

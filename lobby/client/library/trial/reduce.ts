@@ -34,6 +34,10 @@ export function reduce(state: State, want: Want, device: string, guest: (n: numb
       return next.company.people.some((p) => p.id === want.person && !p.inputs.length) ? without(next, want.person) : next;
     }
     case 'free': return without(state, want.person);
+    case 'rest': case 'resting': {
+      const next = change(state, want.person, (p) => ({ ...p, rests: want.on })), { people, host } = next.company;
+      return want.on && host === want.person ? { ...next, company: { ...next.company, host: people.find((p) => !p.rests)?.id ?? host } } : next;
+    }
     case 'start': case 'myself': return state;
   }
 }

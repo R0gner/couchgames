@@ -2,23 +2,23 @@
 /** The group at the bottom of the big screen: one sofa for everybody, or a room for every place */
 import type { ComponentChildren } from 'preact';
 import { COLORS } from '../../../frame/colors';
-import { placesOf, type Company, type Held, type Member, type State } from './data';
-import { Person, hostOf } from './parts';
+import { placesOf, type Company, type Member, type State } from './data';
+import { Person, hostOf, withWhat } from './parts';
 import { Sign, type SignId } from './signs';
 import { text } from './texts/index';
-
-const withWhat = (p: Member): Held['with'][] => Array.from(new Set(p.inputs.map((h) => h.with)));
 
 interface SeatProps { of: Member; host: boolean; focus: boolean; nudge: number; /** They choose their figure with left and right, and this button ends it */ choosing?: ComponentChildren; onPick(): void }
 function Seat({ of, host, focus, nudge, choosing, onPick }: SeatProps) {
   const inputs = withWhat(of).map((w) => <Sign key={w} id={w} />);
   return (
-    <button type="button" tabIndex={-1} class={`lb-seat ${focus ? 'on' : ''} ${choosing ? 'choosing' : ''}`} data-person={of.id} onClick={onPick}>
+    <button type="button" tabIndex={-1} class={`lb-seat ${focus ? 'on' : ''} ${choosing ? 'choosing' : ''} ${of.rests ? 'resting' : ''}`} data-person={of.id} onClick={onPick}>
       {choosing && <span class="lb-says sure">{choosing}<b>{text.done}</b></span>}
-      {host && !choosing && <span key={nudge} class={`lb-says ${nudge ? 'nudge' : ''}`}>{text.chooses}</span>}
+      {host && !choosing && !of.rests && <span key={nudge} class={`lb-says ${nudge ? 'nudge' : ''}`}>{text.chooses}</span>}
       <Person of={of} />
+      {/* The word is over the head, or below the name where they sit close together */}
+      {of.rests && <span class="lb-pause"><Sign id="cup" /><b>{text.pause}</b></span>}
       <span class="lb-name" style={{ background: COLORS[of.color % COLORS.length] }}>{choosing && <Sign id="left" />}<span>{of.name}</span>{choosing ? <Sign id="right" /> : <i>{inputs}</i>}</span>
-      <span class="lb-has">{inputs}</span>
+      <span class="lb-has">{of.rests ? text.pause : inputs}</span>
     </button>
   );
 }

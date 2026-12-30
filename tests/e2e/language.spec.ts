@@ -1,6 +1,6 @@
 /** The device decides about the language, one tap changes it, and what everybody reads together is in that of the group. */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { asked, enter, listen, looksRight, problems, shot, test } from './helpers';
+import { asked, enter, listen, looksRight, problems, shot, test, unhurried } from './helpers';
 
 const page = async (browser: Browser, locale: string, phone?: { width: number; height: number }): Promise<Page> =>
   listen(await (await browser.newContext(phone ? { locale, viewport: phone, screen: phone, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { locale, viewport: { width: 1280, height: 720 } })).newPage());
@@ -49,7 +49,7 @@ for (const [what, size] of [['portrait', PORTRAIT], ['landscape', LANDSCAPE]] as
     await expect(phones[0].getByRole('heading', { name: 'Ready for you' })).toBeVisible();
     await expect(phones[1].getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
     for (const p of [screen, ...phones]) await looksRight(p, 'library');
-    const [tv, host, guest] = await enter('Take a Guess', phones[0], screen, ...phones);
+    const [tv, host, guest] = await enter('Know-It-Alls', phones[0], screen, ...phones);
     await expect(tv.getByText('Maximiliane1 is choosing what you play.')).toBeVisible();
     await expect(guest.getByText('Maximiliane1 sucht aus')).toBeVisible();
     await looksRight(guest, 'waiting in the menu');
@@ -89,7 +89,7 @@ test('an English laptop shows German to a German group, one tap changes it, and 
   await other(guest, 'Über mich');
   await expect(guest.getByRole('heading', { name: 'What would you like?' })).toBeVisible();
   await expect(tv.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
-  await host.locator('.lb-crew').tap();
+  await host.locator('.lb-ask').tap();
   await other(host, 'Über mich');
   await expect(tv.getByRole('heading', { name: 'Ready for you' })).toBeVisible();
   await host.reload();
@@ -119,6 +119,7 @@ test('the other two games fit in English as well', async ({ browser }) => {
     await looksRight(tv, `${what}, TV`);
   };
 
+  await unhurried(all[0]!);
   await all[0]!.getByRole('button', { name: 'Let’s go' }).tap();
   await expect(tv.getByText('Then everybody looks for the truth.')).toBeVisible();
   await look('bluff-intro');

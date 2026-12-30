@@ -4,7 +4,7 @@ import { KINDS, answer, asked, enter, join, newTv, problems, shot, start } from 
 test('a TV and three phones play a whole game', async ({ browser }) => {
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute')] as const;
   await expect(screen.locator('.lb-seat')).toHaveCount(3);
-  const [tv, max, papa, ute] = await enter('Schätz mal', phones[0], screen, ...phones);
+  const [tv, max, papa, ute] = await enter('Schlaumeier', phones[0], screen, ...phones);
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
   await tv.waitForTimeout(800);
   await shot(tv, 'tv-2-menu');
@@ -13,7 +13,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
   await expect(papa.getByText('Max sucht aus')).toBeVisible();
   await expect(papa.getByRole('button', { name: 'Los geht' })).toHaveCount(0);
   await start(max, 'Lang');
-  await expect(tv.getByRole('heading', { name: 'Schätz mal' })).toBeVisible();
+  await expect(tv.getByRole('heading', { name: 'Schlaumeier' })).toBeVisible();
   await shot(papa, 'phone-2-intro');
   await max.getByRole('button', { name: 'Verstanden' }).tap();
 

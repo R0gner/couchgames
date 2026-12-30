@@ -205,7 +205,7 @@ const world: Row[] = [
   ['ibiza', 'Wo liegt Ibiza?', 'Ibiza, Spanien', 38.949, 1.393,
     'In den 1960er Jahren kamen auch Aussteiger und Hippies auf die Insel.', 'Ibiza'],
   ['kreta', 'Wo liegt Kreta?', 'Kreta, Griechenland', 35.202, 24.9,
-    'In einem Labyrinth auf dieser Insel lebte der Sage nach der Minotaurus, halb Mensch und halb Stier.', 'Minotauros'],
+    'Hier spielt „Alexis Sorbas“. Der Sirtaki ist gar kein alter Tanz, er wurde 1964 für diesen Film erfunden.', 'Sirtaki'],
   ['rhodos', 'Wo liegt Rhodos?', 'Rhodos, Griechenland', 36.184, 27.964,
     'Der Koloss von Rhodos war ein Weltwunder. Dann kam ein Erdbeben, und er fiel um.', 'Rhodos'],
   ['korfu', 'Wo liegt Korfu?', 'Korfu, Griechenland', 39.624, 19.82,
