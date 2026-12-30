@@ -24,6 +24,14 @@ export const address = (): string => `${location.host}${location.pathname}`.repl
 /** at: a screen that somebody far away has for themselves. Whoever scans its code is there as well. */
 export const joinLink = (code: string, at?: string): string => `${location.origin}${location.pathname}#${code}${at ? `.${at}` : ''}`;
 
+/** Whether they have a controller or the keyboard of this screen in their hands. pad: this controller. */
+export const hasHere = ({ held, screen }: LobbyView, person: string, what: 'controller' | 'keyboard', pad?: number): boolean => !!held[person]?.some((h) => h.screen === screen && h.with === what && (pad === undefined || (h.with === 'controller' && h.pad === pad)));
+/** Whose browser this is: of the owner of the phone, and on a screen of whoever has the keyboard. As long as it belongs to nobody it does what the host does, so it is theirs if they sit here without a phone. */
+export function ownerOf(session: LobbyView): string | undefined {
+  const { you, host, held, phones } = session;
+  return you ?? Object.keys(held).find((id) => hasHere(session, id, 'keyboard')) ?? (host && !(host in phones) && hasHere(session, host, 'controller') ? host : undefined);
+}
+
 export const isFar = ({ screens, screen }: LobbyView): boolean => screens.some((s) => s.id === screen && s.far);
 
 export function useLibrary(session: LobbyView): State {

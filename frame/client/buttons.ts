@@ -6,28 +6,35 @@ import { step, type Direction, type Press } from '../../lobby/client/library/ste
 /** By fingers, so there is no keyboard to play or to type with */
 export const isHeld = (): boolean => !!window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-/** within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does. */
-export function useButtons(within: string | null, onBack: () => void): void {
-  const latest = useRef(onBack);
-  latest.current = onBack;
-  const all = (): HTMLButtonElement[] => (within ? Array.from(document.querySelectorAll<HTMLButtonElement>(`${within} button:not(:disabled)`)) : []);
-  // On the TV it can be seen from the start what the button will do, also after what stands there has changed
-  useEffect(() => { if (document.documentElement.classList.contains('tv') && !all().some((b) => b === document.activeElement)) all()[0]?.focus({ preventScroll: true }); });
+/** Somebody writes there: letters and the space bar are theirs, and so is everything the browser does with the keys */
+const isTyping = (code: string): boolean => document.activeElement instanceof HTMLInputElement && !['ArrowUp', 'ArrowDown', 'Escape'].includes(code);
+
+/**
+ * within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does.
+ * may: whether this controller counts, everybody's if it is left out.
+ */
+export function useButtons(within: string | null, onBack: () => void, may: (pad: number) => boolean = () => true): void {
+  const latest = useRef({ onBack, may });
+  latest.current = { onBack, may };
+  const all = (): HTMLElement[] => (within ? Array.from(document.querySelectorAll<HTMLElement>(`${within} button:not(:disabled), ${within} input`)) : []);
+  // Where there are no fingers it can be seen from the start what the button will do, also after what stands there has changed
+  useEffect(() => { if ((document.documentElement.classList.contains('tv') || !isHeld()) && !all().some((b) => b === document.activeElement)) all()[0]?.focus({ preventScroll: true }); });
   useEffect(() => {
     if (!within) return;
-    const go = (by: 1 | -1, held: boolean): void => { const list = all(), at = list.indexOf(document.activeElement as HTMLButtonElement); list[at < 0 ? 0 : step(at, by, list.length, held)]?.focus(); };
+    const go = (by: 1 | -1, held: boolean): void => { const list = all(), at = list.indexOf(document.activeElement as HTMLElement); list[at < 0 ? 0 : step(at, by, list.length, held)]?.focus(); };
     const does = (press: string | null, held = false): boolean => {
       switch (press) {
         case 'up': case 'left': go(-1, held); return true;
         case 'down': case 'right': go(1, held); return true;
-        case 'choose': (all().find((b) => b === document.activeElement) ?? all()[0])?.click(); return true;
-        case 'back': latest.current(); return true;
+        // Whoever keeps it pressed does not mean the next page
+        case 'choose': if (!held) (all().find((b) => b === document.activeElement) ?? all()[0])?.click(); return true;
+        case 'back': if (!held) latest.current.onBack(); return true;
         default: return false;
       }
     };
-    const key = (e: KeyboardEvent): void => { if (does(pressOfKey(e.code), e.repeat)) e.preventDefault(); };
+    const key = (e: KeyboardEvent): void => { if (!e.ctrlKey && !e.altKey && !e.metaKey && !isTyping(e.code) && does(pressOfKey(e.code), e.repeat)) e.preventDefault(); };
     window.addEventListener('keydown', key);
-    const stop = watchPads(({ press, held }) => { does(press, held); }, true);
+    const stop = watchPads(({ pad, press, held }) => { if (latest.current.may(pad)) does(press, held); }, true);
     return () => { window.removeEventListener('keydown', key); stop(); };
   }, [within]);
 }
@@ -68,8 +75,8 @@ export function useDirections(within: string, first: string, onBack?: () => void
       }
     };
     const key = (e: KeyboardEvent): void => {
-      const press = pressOfKey(e.code), typing = document.activeElement instanceof HTMLInputElement;
-      if (e.ctrlKey || e.altKey || e.metaKey || (typing && press !== 'up' && press !== 'down' && e.code !== 'Escape') || (e.repeat && press === 'choose')) return;
+      const press = pressOfKey(e.code);
+      if (e.ctrlKey || e.altKey || e.metaKey || isTyping(e.code) || (e.repeat && press === 'choose')) return;
       if (does(press)) e.preventDefault();
     };
     window.addEventListener('keydown', key);

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
 import { account, useAccount, useNamed } from '../../accounts/client/browser';
-import { AccountButton, AccountEntry, AccountPage, AccountStart, isShown } from '../../accounts/client/view';
+import { AccountButton, AccountEntry, AccountPage, AccountStart, accountWords, isShown } from '../../accounts/client/view';
 import { whatWasSaid } from '../../accounts/client/way';
 import { entries } from '../../games/views';
 import { ScreenOutside } from '../../lobby/client/elsewhere';
 import { LobbyPhone } from '../../lobby/client/phone';
-import { isFar, gameOf } from '../../lobby/client/state';
+import { gameOf, hasHere, isFar, ownerOf } from '../../lobby/client/state';
 import { AWAY } from '../../lobby/company';
 import { LobbyTv } from '../../lobby/client/tv';
 import { WhichOne } from '../../lobby/client/unclaimed';
-import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView, type Unclaimed, type VisitView } from '../protocol';
+import { normalizeCode, type ClientMessage, type ErrorCode, type LobbyView, type Personal, type Unclaimed, type VisitView } from '../protocol';
 import { text } from '../texts/index';
 import { useAwake } from './awake';
 import { Connection, type Hello } from './connection';
@@ -25,7 +25,7 @@ import { Phone } from './phone';
 import { reloadFor } from './reload';
 import { usePads } from './pads';
 import { allowSound } from './sound';
-import { myself } from './myself';
+import { iAmOnly, myself } from './myself';
 import { forget, load, save, screenSecret, type SavedSeat } from './store';
 import { Backdrop, StartTv, Tv } from './tv';
 import { Visit } from './visit';
@@ -80,7 +80,7 @@ export function App() {
   const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
   /** Only this page knows whether somebody is signed in. The lobby and the games are not told. */
-  const me = useAccount(), named = useNamed(me), [said, setSaid] = useState(whatWasSaid), [atAccount, openAccount] = useState(!!said);
+  const me = useAccount(), named = useNamed(me), [said, setSaid] = useState(whatWasSaid), [atAccount, openAccount] = useState(!!said), cameIn = useRef(said === 'in' && place.at !== 'start');
   /** From the page of a game: it is looked at as soon as this device is in a round */
   const wanted = useRef<string | undefined>(undefined);
   /** The same, until the phone of the host shows it */
@@ -191,7 +191,8 @@ export function App() {
       }
     };
     go();
-    const changed = (): void => { if (!isOurs()) go(); };
+    // Another address in the same tab: nothing of what was there before stays on top
+    const changed = (): void => { if (!isOurs()) { setSaid(null); openAccount(false); go(); } };
     window.addEventListener('hashchange', changed);
     return () => window.removeEventListener('hashchange', changed);
   }, [connect]);
@@ -219,6 +220,20 @@ export function App() {
   const nameless = !!code && !!unclaimed && !session && !error && !busy && !(place.at === 'phone' && place.typed && looked) && !apart && (!unclaimed.length || !!mine);
   useEffect(() => { if (nameless && named) enter(code, named, mine?.id); }, [nameless, named]);
 
+  /** Who sits in the round with this browser */
+  const owner = session?.players.find((p) => p.id === ownerOf(session)), others = session?.players.filter((p) => p !== owner) ?? [];
+  const tell = (say: Personal): void => { if (session?.you) connection.current?.send(say); else if (owner) connection.current?.send({ t: 'for', person: owner.id, say }); };
+  // Just signed in from their seat: the round calls them what their account does
+  useEffect(() => {
+    if (!cameIn.current || !me.in || !session) return;
+    // Also if nobody has the keyboard: whoever takes it later has not signed in
+    cameIn.current = false;
+    if (!owner) return;
+    const { name, look } = myself();
+    if (name && name !== owner.name) tell({ t: 'name', name });
+    if (look && look !== owner.look && !others.some((p) => p.look === look)) tell({ t: 'look', look });
+  }, [me.in, !!session, owner?.id]);
+
   if (place.at === 'test') return <TrialPage />;
   if (error && !(error === 'notFound' && !onTv) && !(error === 'gone' && place.at === 'start')) {
     const code = error === 'lost' || error === 'notFound' ? 'gone' : error;
@@ -243,9 +258,12 @@ export function App() {
   }
 
   if (atAccount && isShown(me) && !plays) {
-    const seat = session?.players.find((p) => p.id === session.you), others = session?.players.filter((p) => p !== seat) ?? [];
-    return <AccountPage me={me} said={said} color={seat?.color} taken={seat && others.map((p) => p.look)} onBack={() => { setSaid(null); openAccount(false); }}
-      onChange={({ name, look }) => { if (!seat) return; if (name) connection.current?.send({ t: 'name', name }); if (look) connection.current?.send({ t: 'look', look }); }} />;
+    return <AccountPage me={me} said={said} color={owner?.color} taken={owner && others.map((p) => p.look)} onBack={() => { setSaid(null); openAccount(false); }}
+      onChange={({ name, look }) => { if (name) tell({ t: 'name', name }); if (look) tell({ t: 'look', look }); }}
+      // A new account takes what this browser knows. A phone knows it already, at a screen it is what they are called in their seat.
+      onSignIn={() => { if (onTv && session && owner) iAmOnly({ name: session.unnamed.includes(owner.id) ? '' : owner.name, look: owner.look }); }}
+      // The controllers of the others are not theirs. Far away nobody else could help.
+      may={(pad) => !session || !onTv || (owner ? hasHere(session, owner.id, 'controller', pad) : isFar(session))} />;
   }
   const entry = (Kind: typeof AccountEntry) => isShown(me) && <Kind me={me} onOpen={() => openAccount(true)} />;
 
@@ -255,7 +273,8 @@ export function App() {
     if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
     if (place.at === 'start') return <StartTv account={entry(AccountStart)} busy={busy} onLanguage={changeLanguage} onNew={begin} onJoin={() => setPhone(true)} />;
     if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
-    if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} onLeave={leaveRound} send={(m) => c.send(m)} />{lost}</>;
+    if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} onLeave={leaveRound}
+      account={isShown(me) ? { name: accountWords(me), does: () => openAccount(true) } : undefined} usual={me.in ? myself() : undefined} send={(m) => c.send(m)} />{lost}</>;
     return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   if (session?.you && c) {
@@ -276,7 +295,7 @@ export function App() {
     ask(code, screen);
   }} />{lost}</>;
   if (code && unclaimed!.length && !mine) return (
-    <><WhichOne title={text.whichOne} hint={text.whichHint} people={unclaimed!} onPick={(p) => { setMine(p); if (p.named) enter(code, p.name, p.id); }} other={text.iAmNew} onOther={() => setUnclaimed([])} />{lost}</>
+    <><WhichOne title={text.whichOne} hint={text.whichHint} people={unclaimed!} onPick={(p) => { setMine(p); if (p.named) enter(code, named || p.name, p.id); }} other={text.iAmNew} onOther={() => setUnclaimed([])} />{lost}</>
   );
   // Signed in, or not known yet: they are about to sit down without a question
   if (code) return named !== '' ? <div class="phone">{lost}</div> : <><JoinName busy={busy} onLanguage={changeLanguage} onName={(name) => enter(code, name, mine?.id)} onBack={reset} />{lost}</>;

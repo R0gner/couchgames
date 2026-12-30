@@ -167,6 +167,21 @@ test('pulled out, a reload, and back with another number: it is the same seat', 
   await expect(choosing(tv)).toHaveCount(0);
 });
 
+test('pressing twice quickly is a seat and a figure, and never starts a game', async ({ browser }) => {
+  const { tv } = await newTv(browser);
+  // The second press comes right after the seat is on the screen, sooner than anybody could wait for it here
+  await tv.evaluate(() => new MutationObserver((_, all) => {
+    if (!document.querySelector('.lb-seat')) return;
+    all.disconnect();
+    setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' })));
+  }).observe(document.body, { childList: true, subtree: true }));
+  await tv.keyboard.press('Enter');
+  await expect(seats(tv)).toHaveCount(1);
+  await expect(choosing(tv)).toHaveCount(0);
+  await tv.waitForTimeout(500);
+  await expect(seats(tv)).toHaveCount(1);
+});
+
 test('the keyboard helps the host, until somebody plays with it', async ({ browser }) => {
   const { tv, code } = await newTv(browser);
   await tv.keyboard.press('KeyM');

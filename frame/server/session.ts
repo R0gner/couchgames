@@ -97,7 +97,7 @@ const HIDDEN_MS = 1500;
 /** After that the next one is the host, until they are back, and nobody waits for them with a game */
 const HOST_MS = 20_000;
 /** A session that nobody is connected to stays this long, one that nobody ever joined only shortly */
-const EMPTY_MS = 45 * 60_000, UNUSED_MS = 60_000;
+const EMPTY_MS = 45 * 60_000, /** Long enough to sign in before anybody has come */ UNUSED_MS = 5 * 60_000;
 /** So long after the last tap a session counts as being played */
 const PLAYING_MS = 20 * 60_000;
 /** A forgotten TV does not keep its session for ever */
@@ -217,9 +217,7 @@ export class Session {
     this.notice();
     const screen = this.screens.of(link)!;
     if (cleanName(name) && this.sit(screen, { t: 'sit', with: 'keyboard' })) {
-      const m = this.members.find((x) => this.sitsAt(x, screen))!;
-      this.personal(m, { t: 'name', name: cleanName(name) }, true);
-      if (isFigure(look)) this.personal(m, { t: 'look', look }, true);
+      this.isCalled(this.members.find((x) => this.sitsAt(x, screen))!, name, look);
       this.acted = this.now;
     }
     this.send(link, { t: 'joined', code: this.code, token: null });
@@ -250,7 +248,15 @@ export class Session {
         this.notice();
         this.update();
         return;
-      case 'sit': if (this.sit(screen, msg)) this.touch(); return;
+      case 'sit': {
+        const next = `p${this.nextId}`;
+        if (!this.sit(screen, msg)) return;
+        // Whoever gets their seat back is called what they were called there
+        const fresh = this.members.find((m) => m.id === next);
+        if (fresh && msg.with === 'keyboard') this.isCalled(fresh, msg.name, msg.look);
+        this.touch();
+        return;
+      }
       case 'for': {
         const m = this.members.find((x) => x.id === msg.person);
         if (m && this.sitsAt(m, screen) && msg.say && this.personal(m, msg.say, true)) this.touch();
@@ -269,6 +275,11 @@ export class Session {
       }
       default: if (chooses && this.choose(msg)) this.touch();
     }
+  }
+  /** At a screen: their browser knows who they are */
+  private isCalled(m: Member, name: unknown, look: unknown): void {
+    if (cleanName(name)) this.personal(m, { t: 'name', name: cleanName(name) }, true);
+    if (isFigure(look)) this.personal(m, { t: 'look', look }, true);
   }
   private sitsAt(m: Member | undefined, screen: Screen): boolean { return !!m?.held.some((h) => h.screen === screen.id); }
 
@@ -724,7 +735,7 @@ export class Session {
     if (!visit && this.visit) this.end();
     const { focus, last, wishes, modes = {} } = this.shelf;
     const session: LobbyView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), focus, last, wishes, modes,
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), unnamed: this.members.filter((m) => !m.named).map((m) => m.id), focus, last, wishes, modes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };

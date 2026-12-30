@@ -91,7 +91,10 @@ export class Account {
       if (this.me.in) this.wait(Math.min(MOST_RETRY_MS, RETRY_MS * 2 ** this.failed++));
     }).then(() => {
       this.running = null;
-      if (this.again) { this.again = false; this.changed(); }
+      if (!this.again) return;
+      this.again = false;
+      // Questions may wait for more of them, a name does not: the next device may be asked at once
+      if (this.me.in && this.world.unsaid()) void this.sync(); else this.changed();
     });
     return this.running;
   }

@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { isSame, whoFrom, withMore, type Who } from '../who';
-import { load, save } from './store';
+import { forget, load, save } from './store';
 
 const listeners = new Set<(here: boolean) => void>();
 export const myself = (): Who => whoFrom({ name: load('name'), look: load('look') });
@@ -18,6 +18,11 @@ function write(more: Partial<Who>, here: boolean): void {
   listeners.forEach((changed) => changed(here));
 }
 export const iAm = (more: Partial<Who>): void => write(more, true);
+/** Whoever is about to sign in at a screen: what somebody else has said there before them is not theirs. Empty: they have not said it. */
+export function iAmOnly(who: Who): void {
+  for (const key of ['name', 'look'] as const) { if (who[key]) save(key, who[key]); else forget(key); }
+  listeners.forEach((changed) => changed(true));
+}
 export const accountSays = (who: Who): void => write(who, false);
 
 export const onMyself = (changed: (here: boolean) => void): (() => void) => { listeners.add(changed); return () => { listeners.delete(changed); }; };

@@ -1,6 +1,6 @@
 /** Signing in with a pretended Google (tests/e2e/serve.mjs): docs/accounts.md. The rules for tokens, cookies and files are tested in accounts/. */
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
-import { listen, looksRight, newTv, phoneContext, problems, shot, test } from './helpers';
+import { listen, looksRight, newTv, phoneContext, problems, shot, test, withPads } from './helpers';
 
 const PHONES = [[360, 560], [560, 360], [640, 320], [390, 844], [844, 390]] as const;
 const accounts = async (page: Page, on: boolean): Promise<void> => { expect((await page.request.post(`/accounts${on ? '?google' : ''}`)).ok()).toBe(true); };
@@ -174,6 +174,86 @@ test.describe('with Google', () => {
     expect(problems).toEqual([]);
   });
 
+  test('at the keyboard of a laptop: signed in later from the round, and the next time at once', async ({ browser }) => {
+    const { tv: laptop, code } = await newTv(browser), seats = laptop.locator('.lb-seat'), TVS = [[1280, 720], [1920, 1080]] as const;
+    // Played for a while without an account
+    await laptop.evaluate(() => localStorage.setItem('couch.known', JSON.stringify({ ccc: 20_100 })));
+    await laptop.keyboard.press('Enter');
+    await laptop.keyboard.press('Enter');
+    await expect(seats).toHaveCount(1);
+    // About whoever has the keyboard, and in the settings
+    await laptop.getByRole('button', { name: 'Einstellungen' }).click();
+    await seesAll(laptop, 'laptop settings', TVS);
+    await expect(button(laptop, 'Anmelden')).toBeVisible();
+    await button(laptop, 'Zurück').click();
+    await seats.first().click();
+    await seesAll(laptop, 'laptop about me', TVS);
+    await button(laptop, 'Anmelden').click();
+    // With the keys as well: back, and in again
+    await expect(button(laptop, 'Über Google anmelden')).toBeFocused();
+    await laptop.keyboard.press('Escape');
+    await expect(seats).toHaveCount(1);
+    await seats.first().click();
+    await button(laptop, 'Anmelden').click();
+    await seesAll(laptop, 'laptop before in a round', TVS);
+    await throughGoogle(laptop, 'Dora');
+    // Nobody is in this account yet. The figure is known from the seat.
+    const figure = await laptop.evaluate(() => JSON.parse(localStorage.getItem('couch.look')!) as string);
+    await laptop.locator('#name').fill('Dora');
+    await laptop.keyboard.press('Enter');
+    await heading(laptop, 'Dora');
+    expect(new URL(laptop.url()).hash).toBe(`#tv-${code}`);
+    await button(laptop, 'Weiter').click();
+    // The same seat, and the round knows what they are called
+    await expect(seats).toHaveCount(1);
+    await expect(seats).toContainText('Dora');
+    await expect(seats.locator(`.figure-${figure}`)).toBeVisible();
+    // Somebody else gets the keyboard for a moment: that does not change the account
+    await seats.first().click();
+    await expect(button(laptop, 'Mein Konto')).toBeVisible();
+    await button(laptop, 'Name ändern').click();
+    await laptop.keyboard.type('Ute');
+    await laptop.keyboard.press('Enter');
+    await expect(seats).toContainText('Ute');
+    expect(await whoIs(laptop)).toEqual(['Dora', figure]);
+
+    // What was played before is in the account, and another laptop knows who sits down
+    const { tv: next } = await newTv(browser);
+    await next.goto('/');
+    await button(next, 'Anmelden').click();
+    await throughGoogle(next, 'Dora');
+    await heading(next, 'Dora');
+    await expect.poll(() => listOf(next)).toEqual({ ccc: 20_100 });
+    await button(next, 'Weiter').click();
+    await next.getByRole('button', { name: 'Neue Runde' }).click();
+    await next.locator('.lb-code').waitFor();
+    await next.keyboard.press('Enter');
+    await expect(next.locator('.lb-seat')).toContainText('Dora');
+    await expect(next.locator(`.lb-seat .figure-${figure}`)).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('a phone that signs in from its seat is called what its account does', async ({ browser }) => {
+    const { page: first } = await phone(browser);
+    await button(first, 'Anmelden').tap();
+    await throughGoogle(first, 'Emil');
+    await first.locator('#name').fill('Emil');
+    await button(first, 'Weiter').tap();
+    await button(first, 'Frosch').tap();
+    await heading(first, 'Emil');
+    const { tv, code } = await newTv(browser), { page } = await phone(browser);
+    await page.goto(`/#${code}`);
+    await page.locator('#name').fill('Irgendwer');
+    await button(page, 'Mitspielen').tap();
+    await button(page, 'Bär').tap();
+    await page.locator('.lb-ask').tap();
+    await button(page, 'Über mich').tap();
+    await signIn(page, 'Emil');
+    await expect(tv.locator('.lb-seat')).toContainText('Emil');
+    await expect(tv.locator('.lb-seat .figure-frog')).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
   test('signed in: with name and figure into the next round, and somebody else who has the figure changes it only for that one', async ({ browser }) => {
     const { page } = await phone(browser);
     await button(page, 'Anmelden').tap();
@@ -206,7 +286,7 @@ test.describe('with Google', () => {
     await button(page, 'Frosch').tap();
     await expect(next.tv.locator('.lb-seat .figure-frog')).toBeVisible();
     expect(await whoIs(page)).toEqual(['Cleo', 'bear']);
-    // Their phone for a seat that has a name already: the seat keeps it, and they sit there once
+    // Their phone for a seat that has a name already: from then on it is called what they are, and they sit there once
     const third = await newTv(browser);
     await third.tv.keyboard.press('Enter');
     await third.tv.keyboard.press('Enter');
@@ -218,15 +298,146 @@ test.describe('with Google', () => {
     await button(page, 'Ja, verlassen').tap();
     await page.goto(`/#${third.code}`);
     await page.getByRole('button', { name: 'Rita' }).tap();
-    await heading(page, 'Was spielen wir, Rita?');
+    await heading(page, 'Was spielen wir, Cleo?');
     await expect(third.tv.locator('.lb-seat')).toHaveCount(1);
-    await expect(third.tv.locator('.lb-seat')).toContainText('Rita');
+    await expect(third.tv.locator('.lb-seat')).toContainText('Cleo');
     // And a round of their own
     await button(page, 'Runde verlassen').tap();
     await button(page, 'Ja, verlassen').tap();
     await button(page, 'Neue Runde starten').tap();
     await button(page, 'Jeder auf sein Handy').tap();
     await heading(page, 'Was spielen wir, Cleo?');
+    expect(problems).toEqual([]);
+  });
+
+  test('one laptop, several people: a new account is theirs, and nobody else gets into it', async ({ browser }) => {
+    const { page: tv, press } = await withPads(browser, 2), seats = tv.locator('.lb-seat'), about = (name: string) => seats.filter({ hasText: name }).click(), figureOf = (name: string) => seats.filter({ hasText: name }).locator('[class*=figure-]').first().getAttribute('class');
+    await tv.goto('/');
+    await tv.getByRole('button', { name: 'Neue Runde' }).click();
+    await tv.locator('.lb-code').waitFor();
+    // Somebody is called Oma at the keyboard, and goes
+    await tv.keyboard.press('Enter');
+    await tv.keyboard.press('Enter');
+    await seats.first().click();
+    await button(tv, 'Name ändern').click();
+    await tv.keyboard.type('Oma');
+    await tv.keyboard.press('Enter');
+    await about('Oma');
+    await button(tv, 'Anmelden').click();
+    await button(tv, 'Zurück').click();
+    await about('Oma');
+    await button(tv, 'Platz frei machen').click();
+    await expect(seats).toHaveCount(0);
+    // The host plays with a controller and the keyboard belongs to nobody: then it is theirs
+    await press('choose');
+    await expect(seats).toHaveCount(1);
+    await press('right');
+    await press('choose');
+    const figure = await seats.locator('[class*=figure-]').first().getAttribute('class');
+    await tv.getByRole('button', { name: 'Einstellungen' }).click();
+    await button(tv, 'Anmelden').click();
+    await throughGoogle(tv, 'Finn');
+    // Not Oma, and not the figure she had
+    await expect(tv.locator('#name')).toHaveValue('');
+    await tv.locator('#name').fill('Finn');
+    await tv.keyboard.press('Enter');
+    await heading(tv, 'Finn');
+    await button(tv, 'Weiter').click();
+    await expect(seats).toContainText('Finn');
+    expect(await figureOf('Finn')).toBe(figure);
+
+    // A friend with a controller and one at the keyboard, who is not the host: it is not in the settings any more
+    await press('choose', 1);
+    await expect(seats).toHaveCount(2);
+    await press('choose', 1);
+    await tv.keyboard.press('Space');
+    await expect(seats).toHaveCount(3);
+    await tv.keyboard.press('Enter');
+    await tv.getByRole('button', { name: 'Einstellungen' }).click();
+    await expect(button(tv, 'Ganzer Bildschirm')).toBeVisible();
+    await expect(button(tv, 'Mein Konto')).toHaveCount(0);
+    // The account is that of the host, who is there already
+    await expect(seats.filter({ hasText: 'Finn' })).toHaveCount(1);
+    await tv.keyboard.press('Escape');
+    await tv.getByRole('button', { name: 'Einstellungen' }).click();
+    await button(tv, 'Zurück').click();
+    await seats.last().click();
+    await button(tv, 'Mein Konto').click();
+    // The controllers of the others do nothing there
+    await expect(button(tv, 'Fertig')).toBeFocused();
+    for (const pad of [0, 1]) { await press('down', pad); await press('choose', pad); await press('back', pad); }
+    await expect(button(tv, 'Fertig')).toBeFocused();
+    // Pressing twice, or for too long, deletes nothing
+    await button(tv, 'Konto löschen').focus();
+    await tv.keyboard.press('Enter');
+    await expect(button(tv, 'Nein')).toBeFocused();
+    await tv.keyboard.press('Enter');
+    await heading(tv, 'Finn');
+    await button(tv, 'Konto löschen').focus();
+    await tv.keyboard.down('Enter');
+    for (let i = 0; i < 4; i++) await tv.keyboard.down('Enter');
+    await tv.keyboard.up('Enter');
+    await heading(tv, 'Konto wirklich löschen?');
+    await tv.keyboard.press('Escape');
+    // Typing a name, and out of it with a key
+    await button(tv, 'Name ändern').click();
+    await expect(tv.locator('#name')).toBeFocused();
+    await tv.keyboard.type(' wa ');
+    await expect(tv.locator('#name')).toHaveValue('Finn wa ');
+    await tv.keyboard.press('Escape');
+    await heading(tv, 'Finn');
+    expect((await whoIs(tv))[0]).toBe('Finn');
+
+    // A friend's own phone for the seat at this laptop is called what their account says
+    const { tv: other, code } = await newTv(browser), { page } = await phone(browser);
+    await button(other, 'Runde verlassen').click();
+    await button(other, 'Anmelden').click();
+    await throughGoogle(other, 'Finn');
+    await heading(other, 'Finn');
+    await button(other, 'Weiter').click();
+    await other.getByRole('button', { name: 'Neue Runde' }).click();
+    const now = (await other.locator('.lb-code').textContent())!;
+    expect(now).not.toBe(code);
+    await other.keyboard.press('Enter');
+    await expect(other.locator('.lb-seat')).toContainText('Finn');
+    await button(page, 'Anmelden').tap();
+    await throughGoogle(page, 'Gina');
+    await page.locator('#name').fill('Gina');
+    await button(page, 'Weiter').tap();
+    await button(page, 'Frosch').tap();
+    await heading(page, 'Gina');
+    await page.goto(`/#${now}`);
+    await page.getByRole('button', { name: 'Finn' }).tap();
+    await heading(page, 'Was spielen wir, Gina?');
+    await expect(other.locator('.lb-seat')).toHaveCount(1);
+    await expect(other.locator('.lb-seat')).toContainText('Gina');
+    expect(problems).toEqual([]);
+  });
+
+  test('with keys and with a controller, also on a laptop that is used like a phone', async ({ browser }) => {
+    const { page, press } = await withPads(browser, 1);
+    await page.goto('/');
+    await button(page, 'Anmelden').click();
+    await throughGoogle(page, 'Hanna');
+    await page.locator('#name').fill('Hanna');
+    await page.keyboard.press('Enter');
+    await button(page, 'Eule').click();
+    await heading(page, 'Hanna');
+    // Nobody can type a name with it here, but there is a way back
+    await press('down');
+    await expect(button(page, 'Name ändern')).toBeFocused();
+    await press('choose');
+    await expect(page.locator('#name')).toBeFocused();
+    await press('back');
+    await heading(page, 'Hanna');
+    await press('back');
+    await page.getByRole('button', { name: 'Mitspielen' }).click();
+    await button(page, 'Hanna').click();
+    await expect(button(page, 'Fertig')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(button(page, 'Name ändern')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#code')).toBeVisible();
     expect(problems).toEqual([]);
   });
 
