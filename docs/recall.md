@@ -14,7 +14,7 @@ Everybody has seen the logo of Nike a thousand times. Drawing it is something el
 ### What makes a good one
 
 1. **Everybody knows it.** The measure is somebody of 75 and somebody of 30 who both say "Of course!" when they hear the name. They need not know how it looks, that is the game. Mastercard is about as hard as it may get, a bank that half of the country never notices is too much. If in doubt, leave it out: 40 that everybody knows are better than 100.
-2. **It can be drawn with a finger in a minute.** Few shapes, at most five colours besides white. No faces, animals with fur, coats of arms, shading, small print. Lettering only if it is a sign by itself: one to three letters in a shape of their own (the T, the M, VW), never a word in a typeface.
+2. **It can be drawn with a finger in a minute.** Few shapes, at most five colours besides white. No faces, animals with fur, coats of arms, shading, small print. Lettering only if it is a sign by itself: a few letters in a shape of their own (the T, the M, VW), or a short name that everybody sees together with its shape and colours (Lidl, IKEA), never a mere word in a typeface.
 3. **There is exactly one of it.** The logo that is used today, the traffic sign of the current regulation. If it was changed in the last years, or if two versions are about, leave it out.
 4. **It is more than a box or a circle.** Otherwise somebody without any idea gets points. The tool says so.
 5. **There is something to get wrong.** Which way does the stripe go? How many are there? Which ring is on the left?

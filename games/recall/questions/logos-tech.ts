@@ -102,11 +102,6 @@ export const LOGOS_TECH: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Renault_2021.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-citroen', kind: 'logo', text: 'Das Logo von Citroën', paints: ['#000000'],
-    fact: { text: 'Die beiden Winkel stammen von Zahnrädern mit Pfeilverzahnung, die André Citroëns erste Firma gebaut hat.', source: 'https://carmagazine.co.uk/car-news/industry-news/citroen/new-badge-logo-2023' },
-    from: { page: 'https://commons.wikimedia.org/wiki/File:Citroen_2022.svg', licence: 'own' },
-  },
-  {
     id: 'logo-netflix', kind: 'logo', text: 'Das N von Netflix', paints: ['#e50914'],
     fact: { text: 'Netflix hat 25 Jahre lang auch DVDs in roten Umschlägen mit der Post verschickt.', source: 'https://www.popsci.com/technology/netflix-ends-mail-dvd/' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Netflix_2016_N_logo.svg', licence: 'public domain' },
@@ -122,10 +117,6 @@ export const LOGOS_TECH: readonly Sign[] = [
   {
     id: 'logo-chrome', kind: 'logo', text: 'Das Logo von Google Chrome', paints: ['#ea4335', '#fbbc05', '#34a853', '#1a73e8'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Google_Chrome_icon_(February_2022).svg', licence: 'own' },
-  },
-  {
-    id: 'logo-gmail', kind: 'logo', text: 'Das Logo von Gmail', paints: ['#4285f4', '#34a853', '#fbbc04', '#ea4335'],
-    from: { page: 'https://commons.wikimedia.org/wiki/File:Gmail_icon_(2020).svg', licence: 'public domain' },
   },
   {
     id: 'logo-amazon', kind: 'logo', text: 'Das Zeichen von Amazon, ohne das Wort', paints: ['#ff6201'],

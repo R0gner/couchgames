@@ -2,7 +2,7 @@ import type { WordsById } from '../../../../frame/content';
 import type { SignWords } from '../../types';
 
 export const words: WordsById<SignWords> = {
-  'logo-db': { text: 'The logo of Germany’s railway, DB' },
+  'logo-db': null,
   'logo-langnese': { text: 'The sign of Wall’s, Algida or Langnese ice cream', fact: 'Many countries have the same heart on their ice cream, only the name beside it changes.' },
   'logo-dhl': { text: 'The DHL logo', fact: 'DHL stands for the last names of its three founders in San Francisco: Dalsey, Hillblom and Lynn.' },
   'logo-hsv': null,
@@ -15,8 +15,8 @@ export const words: WordsById<SignWords> = {
   'logo-dm': null,
   'logo-hm': { text: 'The H&M logo', fact: 'Hennes is Swedish for “hers”, as it first sold only women’s clothes. The M came from a shop for hunting clothes.' },
   'logo-sparkasse': null,
-  'logo-post': { text: 'The sign of the German post' },
-  'logo-bvb': { text: 'The Borussia Dortmund badge', fact: 'The founders are said to have taken the name Borussia from a brewery’s advertisement on the wall of the pub.' },
+  'logo-post': null,
+  'logo-bvb': null,
   'logo-edeka': null,
   'logo-lidl': { text: 'The Lidl logo', fact: 'The boss bought the name for 1000 marks from a retired vocational school teacher called Ludwig Lidl.' },
   'logo-bayer': { text: 'The Bayer logo', fact: 'From 1933 it shone between two chimneys in Leverkusen, 72 metres across: then the world’s largest free-hanging illuminated sign.' },

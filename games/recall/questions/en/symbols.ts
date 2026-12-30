@@ -21,7 +21,7 @@ export const words: WordsById<SignWords> = {
   'symbol-clubs': { text: 'The club on a playing card' },
   'symbol-heart': { text: 'The heart on a playing card' },
   'symbol-nikolaus-house': null,
-  'symbol-mill-board': { text: 'The board for nine men’s morris', fact: 'A nine men’s morris board is scratched into Charlemagne’s throne in Aachen.' },
+  'symbol-mill-board': null,
   'symbol-piano': { text: 'The keys of a piano, from C to B' },
   'symbol-traffic-light': { text: 'A traffic light for cars' },
   'symbol-football-pitch': { text: 'A football (soccer) pitch from above, sideways', fact: 'Not all football pitches are the same size: 90 to 120 metres long is allowed.' },
