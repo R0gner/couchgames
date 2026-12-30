@@ -1,31 +1,23 @@
 /** "Meisterwerk" on one page (#33): everything there is to see with the longest task and eight people, and a whole game without any TV */
-import { expect, test, type Page } from '@playwright/test';
-import { words as EN } from '../../games/painter/questions/en/things';
-import { THINGS as DE } from '../../games/painter/questions/things';
-import { atRest, bots, inGame, inside, listen, problems, shot, studio, without, wrong, type View } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { snowman, thing as longest } from './fullest';
+import { atRest, bots, inGame, inside, listen, problems, shot, studio, without, looksRight, test, type View } from './helpers';
 
+/** Letters and buttons are for the check, how large a picture has to be is not */
 const fits = async (page: View, what: string): Promise<void> => {
-  // Below a small picture a long name is shortened, the colour says the rest. Lying, four tools stand beside each other so that the paper stays large. The colours are lower where the paper would become smaller than a hand.
-  expect.soft((await wrong(page)).filter((w) => !/rounds-bar|shortened: B\. "Anneliese|small target: BUTTON\.?\S* ".*" (4[89]|5\d|6[0-3]|7\d)x(50|54|6\d)/.test(w)), what).toEqual([]);
+  await looksRight(page, what);
   expect.soft(await page.evaluate(() => {
-    const out: string[] = [], box = (e: Element) => e.getBoundingClientRect(), name = (e: Element) => `${e.className || e.tagName} "${(e.textContent ?? '').slice(0, 30)}"`;
-    const parts = Array.from(document.querySelectorAll('.own-page > *, .mw-easel > *, .mw-sheet, .mw-below, .mw-beside, .mw-hanging figure')).filter((e) => box(e).height > 0);
-    parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
-      const [p, q] = [box(a), box(b)];
-      if (!a.contains(b) && !b.contains(a) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) out.push(`${name(a)} over ${name(b)}`);
-    }));
-    document.querySelectorAll('.own-page header, .own-page > main, .own-page > footer, .mw-easel').forEach((e) => { if (e.scrollHeight > e.clientHeight + 2) out.push(`cut off below: ${name(e)}`); });
-    document.querySelectorAll('.own-page *').forEach((e) => { const r = box(e); if (r.height && !e.closest('svg') && (r.bottom > innerHeight + 0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.left < -0.5)) out.push(`outside: ${name(e)}`); });
-    // So small a picture may get in the worst case
-    document.querySelectorAll('.mw-sheet').forEach((e) => { if (box(e).height < 235) out.push(`small paper: ${box(e).height}`); });
-    document.querySelectorAll('.mw-seen').forEach((e) => { if (box(e).height < 95) out.push(`small picture: ${box(e).height}`); });
-    document.querySelectorAll('.mw-hanging figure > div').forEach((e) => { if (box(e).height < 71.5) out.push(`small on the wall: ${box(e).height}`); });
+    const out: string[] = [];
+    // So small a picture may get in the worst case, and all of it can be seen
+    for (const [selector, least] of [['.mw-sheet', 235], ['.mw-seen', 95], ['.mw-hanging figure > div', 71.5]] as const) document.querySelectorAll(selector).forEach((e) => {
+      const { left, top, right, bottom, height } = e.getBoundingClientRect();
+      if (height < least) out.push(`small: ${selector} ${height}`);
+      if (left < -0.5 || top < -0.5 || right > innerWidth + 0.5 || bottom > innerHeight + 0.5) out.push(`outside: ${selector}`);
+    });
     return out;
   }), what).toEqual([]);
 };
 
-const longest = (things: readonly string[]): string => things.slice().sort((a, b) => b.length - a.length)[0]!;
-const snowman = [{ c: 6, b: 0, p: [500, 100, 620, 200, 500, 320, 380, 200, 500, 100] }, { c: 6, b: 0, p: [500, 330, 760, 600, 500, 900, 240, 600, 500, 330] }, { c: 2, b: 1, p: [380, 330, 620, 330, 680, 480] }, { c: 0, b: 1, p: [460, 180] }, { c: 0, b: 1, p: [540, 180] }];
 const SIZES = [[360, 560, 'upright', false], [640, 320, 'lying', false], [1280, 720, 'laptop', false], [412, 850, 'tall', false], [844, 390, 'wide', false], [360, 560, 'English', true]] as const;
 for (const [width, height, name, english] of SIZES) {
   test(`every page at its fullest, eight people, ${name}`, async ({ browser, baseURL }) => {
@@ -45,7 +37,7 @@ for (const [width, height, name, english] of SIZES) {
     const people = film.take();
     await atRest(me);
     let n = 1;
-    for (const thing of [longest(english ? Object.values(EN).map(String) : DE.map((t) => t.text)), english ? 'A snowman' : 'Ein Schneemann']) {
+    for (const thing of [longest(english), english ? 'A snowman' : 'Ein Schneemann']) {
       // The worst there may be first, then what it usually is
       const worst = n === 1, crowd = worst ? people : people.slice(0, 4), rest = crowd.slice(1), some = rest.slice(0, 2), total = Object.fromEntries(crowd.map((id, i) => [id, 240 - i * 7]));
       const both = { step: 0, n: worst ? 2 : 1, of: 3, thing, left: worst ? 8 : null, picture: null as unknown, nth: 0, pictures: 0 };

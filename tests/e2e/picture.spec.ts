@@ -1,5 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
-import { asked, change, enter, join, newTv, problems, shot, type View } from './helpers';
+import { expect, type Locator } from '@playwright/test';
+import { asked, change, enter, join, looksRight, newTv, problems, shot, test, type View } from './helpers';
 
 /** Pretends two fingers pinching out (or in) on the full-screen picture stage. */
 async function pinch(stage: Locator, fromSpread: number, toSpread: number, offsetX = 0, offsetY = 0): Promise<void> {
@@ -151,11 +151,7 @@ test('Meisterwerk: corner sign while rating, full-screen zoom, and gallery after
   for (const { page, view, size } of all) {
     await expect(view.locator('.mw-numbers button')).toHaveCount(10);
     await expect(view.locator('.mw-look .pic-sign')).toBeVisible();
-    const scroll = await view.evaluate(() => ({
-      w: document.scrollingElement!.scrollWidth <= innerWidth,
-      h: document.scrollingElement!.scrollHeight <= innerHeight,
-    }));
-    expect(scroll, `rating ${size}`).toEqual({ w: true, h: true });
+    await looksRight(view, `rating ${size}`);
     await shot(page, `${size}-pic-painter-rate`);
   }
 
@@ -192,11 +188,7 @@ test('Meisterwerk: corner sign while rating, full-screen zoom, and gallery after
     await expect(gallery).toBeVisible();
     await expect(gallery.locator('.mw-gallery-card')).toHaveCount(3);
     await expect(gallery.locator('.pic-sign').first()).toBeVisible();
-    const scroll = await view.evaluate(() => ({
-      w: document.scrollingElement!.scrollWidth <= innerWidth,
-      h: document.scrollingElement!.scrollHeight <= innerHeight,
-    }));
-    expect(scroll, `gallery ${size}`).toEqual({ w: true, h: true });
+    await looksRight(view, `gallery ${size}`);
     await shot(page, `${size}-pic-painter-gallery`);
   }
 

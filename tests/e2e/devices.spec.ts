@@ -1,8 +1,8 @@
 /** People and devices (#27): several at one screen with controllers and the keyboard, and their phones next to it. */
-import { expect, test, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, phoneContext, problems, shot, withPads, wrong, type WithPads } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { choose, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads } from './helpers';
 
-const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); expect.soft(await wrong(page), what).toEqual([]); };
+const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); await looksRight(page, what); };
 const seats = (page: Page) => page.locator('.lb-seat'), choosing = (page: Page) => page.locator('.lb-seat.choosing');
 const newTvWithPads = async (...of: Parameters<typeof withPads>): Promise<WithPads & { code: string }> => {
   const all = await withPads(...of);

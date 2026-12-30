@@ -1,6 +1,6 @@
 /** A game from another address, the template of the SDK: in the library, in its frame, back again, and from its own page into the lobby (#27, #29) */
-import { expect, test, type Page } from '@playwright/test';
-import { inGame, inside, join, listen, phoneContext, problems, shot, withPads, wrong } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { inGame, inside, join, listen, phoneContext, problems, shot, withPads, looksRight, test } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await publish(page, 'e2e-others'); await page.close(); });
@@ -22,7 +22,7 @@ test('two with controllers begin it from its link, play, load the page again, an
   await open(tv);
   await expect(tv.locator('.lb-panel')).toContainText('Münzen');
   await tv.waitForTimeout(400);
-  expect(await wrong(tv)).toEqual([]);
+  await looksRight(tv);
   await shot(tv, 'others-library');
   // Loading again is the same round, not another one
   await tv.reload();
@@ -136,14 +136,14 @@ test('on phones: it stands on the shelf with its icon, and its link leads back i
   // Nobody has a controller, so it is the last of all
   await max.locator('.lb-pages button').tap();
   await expect.poll(() => icon.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
-  expect(await wrong(max)).toEqual([]);
+  await looksRight(max);
   await shot(max, 'others-phone');
   // The page of the game was open on the phone of the host
   await max.goto('about:blank');
   await max.goto('/#play=mygame');
   await open(tv);
   await expect(max.getByRole('heading', { name: 'Münzen' })).toBeVisible();
-  expect(await wrong(max)).toEqual([]);
+  await looksRight(max);
   await shot(max, 'others-phone-open');
   // Whoever is in no round sees where one begins
   const other = listen(await (await phoneContext(browser)).newPage());
@@ -184,7 +184,7 @@ for (const direct of [true, false]) test(`two phones are the controllers, ${dire
   await ada.getByRole('button', { name: 'Los geht' }).tap();
   await inGame(tv);
   const game = inside(tv), heard = () => game.evaluate(() => (window as unknown as { heard: Heard[] }).heard);
-  for (const p of [ada, ben]) { await expect(p.locator('.pad-key').first()).toBeVisible(); expect(await wrong(p)).toEqual([]); }
+  for (const p of [ada, ben]) { await expect(p.locator('.pad-key').first()).toBeVisible(); await looksRight(p); }
   await shot(ada, 'pad-lying');
   await shot(ben, 'pad-upright');
   await expect(game.locator('.people .away')).toHaveCount(0);
@@ -241,7 +241,7 @@ for (const direct of [true, false]) test(`two phones are the controllers, ${dire
   // The back gesture asks, and nobody is thrown out by mistake
   await ada.goBack();
   await expect(ada.getByRole('heading', { name: 'Wer hört auf?' })).toBeVisible();
-  expect(await wrong(ada)).toEqual([]);
+  await looksRight(ada);
   await shot(ada, 'pad-asks');
   await ada.getByRole('button', { name: 'Weiterspielen' }).tap();
   await ada.locator('.pad-me').tap();
@@ -313,7 +313,7 @@ test('whoever does not want a controller only wishes, and can come in later', as
   await cem!.getByRole('button', { name: 'Über mich' }).tap();
   await cem!.getByRole('button', { name: 'Handy nicht als Controller' }).tap();
   await expect(cem!.getByRole('button', { name: 'Handy als Controller' })).toBeVisible();
-  expect(await wrong(cem!)).toEqual([]);
+  await looksRight(cem!);
   await shot(cem!, 'pad-choice');
   await ada!.locator('[data-game=mygame]').tap();
   await ada!.getByRole('button', { name: 'Los geht' }).tap();
@@ -430,7 +430,7 @@ test('a game in which one aims all the time: two sticks and the buttons above th
     await expect(phone.locator('.pad-stick')).toHaveCount(2);
     await expect(phone.locator('.pad-field')).toHaveText(['Bewegen', 'Zielen und schießen']);
     await expect(phone.locator('.pad-key:not(.small)')).toHaveText(['Waffe 2', 'Hilfe', 'Spezial', 'Waffe 1', 'Nachladen', 'Merken']);
-    expect(await wrong(phone)).toEqual([]);
+    await looksRight(phone, 'two sticks');
     await shot(phone, `pad-look-${turned ? 'upright' : 'lying'}`);
     const f = await fingersOn(phone), [left, right] = [await middleOf(phone, '.pad-field >> nth=0'), await middleOf(phone, '.pad-field >> nth=1')];
     // Seen from the phone on its side: to the right, and down. Upright its right is below, and its lower edge on the left.
@@ -461,6 +461,7 @@ test('a game in which one aims all the time: two sticks and the buttons above th
       const name = field.firstElementChild as HTMLElement;
       return { inside: name.offsetTop >= 0 && name.offsetLeft + name.scrollWidth <= field.clientWidth, line: name.offsetHeight < 30 };
     })).toEqual({ inside: true, line: true });
-    expect(await wrong(phone)).toEqual([]);
+    await looksRight(phone, `the smallest phone, ${width > height ? 'lying' : 'upright'}`);
+    await shot(phone, `pad-small-${width > height ? 'lying' : 'upright'}`);
   }
 });

@@ -68,7 +68,7 @@ The server writes its sessions down when it stops and every five seconds while s
 - **A device can show the picture for all, the views of people who sit at it, or both.** Several devices can show the picture.
 - **The way out** is in the menu, after a match, and in a strip on the phone while they play. A phone of 360 x 560 has no room for the strip.
 - Rooms are written into `rooms.json` next to the sessions and go on in the same way after a restart. Visits and keys are as secret as the tokens of seats.
-- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it. `lobby.spec.ts` and `frames.spec.ts` play with the real one, `library.spec.ts` looks at the library with pretended groups. All other browser tests are about the views: they come in through the real lobby with `enter()` from `helpers.ts` and look at the game through `inside()`. No browser test uses the old way any more (`Tv` and `Lobby` in `frame/client/tv.tsx`, `Phone` in `frame/client/phone.tsx`), so step 6 only has to delete it.
+- `tests/e2e/lobby.html` is a pretended lobby, `tests/e2e/rounds.spec.ts` plays with it. `lobby.spec.ts` and `frames.spec.ts` play with the real one, `library.spec.ts` looks at the library with pretended groups. All other browser tests are about the views: they come in through the real lobby with `enter()` from `helpers.ts` and look at the game through `inside()`. Whether anything is cut off, covered or too small is asked with `looksRight()` for every screen (docs/surfaces.md), and `tv-full.spec.ts` shows the TV with eight people at its fullest. No browser test uses the old way any more (`Tv` and `Lobby` in `frame/client/tv.tsx`, `Phone` in `frame/client/phone.tsx`), so step 6 only has to delete it.
 
 ## A game in a frame
 

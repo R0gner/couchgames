@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { bots, change, enter, join, measure, newTv, problems, shot, type View } from './helpers';
+import { expect } from '@playwright/test';
+import { bots, change, enter, join, looksRight, newTv, problems, shot, test, type View } from './helpers';
 
 const invent = '.bluff-write input', card = '.bluff-options button';
 
@@ -13,31 +13,6 @@ async function begin(host: View, length: RegExp, limit = /So viel jeder braucht/
 async function write(page: View, lie: string): Promise<void> {
   await page.locator(invent).fill(lie);
   await page.getByRole('button', { name: 'Fertig' }).tap();
-}
-
-/** All answers can be read to the end */
-async function measureCards(page: View, what: string): Promise<void> {
-  expect(await page.locator(card).evaluateAll((all) => all.filter((e) => e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent)), what).toEqual([]);
-}
-
-/** Everything on the TV is in the picture, nothing is cut off, and nothing lies on something else */
-async function measureTv(tv: View, what: string): Promise<void> {
-  const wrong = await tv.evaluate(() => {
-    const out: string[] = [], least = innerHeight * 0.0295, all = (s: string) => Array.from(document.querySelectorAll<HTMLElement>(s));
-    if (document.scrollingElement!.scrollHeight > innerHeight || document.scrollingElement!.scrollWidth > innerWidth) out.push('scrolls');
-    for (const e of all('.bluff header h1, .bluff-card, .bluff-card p, .bluff-below, .bluff-seat, .bluff-tag, .bluff-rank, .bluff-intro li')) {
-      const r = e.getBoundingClientRect(), name = `${e.className || e.tagName} "${(e.textContent ?? '').slice(0, 30)}"`;
-      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) out.push(`outside: ${name}`);
-      if (e.scrollHeight > e.clientHeight + innerHeight * 0.006 && !e.matches('.bluff-tag, h1')) out.push(`cut off: ${name} ${e.scrollHeight} > ${e.clientHeight}`);
-      if (e.textContent && parseFloat(getComputedStyle(e).fontSize) < least) out.push(`small: ${name}`);
-    }
-    const parts = all('.bluff header h1, .bluff-card:not(.now), .bluff-below, .bluff-seat').map((e) => ({ e, r: e.getBoundingClientRect() }));
-    parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => {
-      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 2 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 2) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);
-    }));
-    return out;
-  });
-  expect(wrong, what).toEqual([]);
 }
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
@@ -101,16 +76,16 @@ test('every screen fits with eight people, their longest names and the longest a
   await expect(screen.locator('.lb-seat')).toHaveCount(8);
   const [tv, host, flat] = await enter('Wer flunkert', phones[0], screen, ...phones);
   await expect(tv.locator('.couch-seat')).toHaveCount(8);
-  await measure(host, 'menu');
+  await looksRight(host, 'menu');
   await begin(host, /5 Runden/);
-  await measure(host, 'intro');
+  await looksRight(host, 'intro');
   await tv.waitForTimeout(1500);
-  await measureTv(tv, 'intro');
+  await looksRight(tv, 'intro');
   await host.getByRole('button', { name: 'Verstanden' }).tap();
-  const both = async (check: string) => { await measure(host, `${check} 360x560`); await measure(flat, `${check} 640x360`); };
+  const both = async (check: string) => { await looksRight(host, `${check} 360x560`); await looksRight(flat, `${check} 640x360`); };
   const sizes = [[1920, 1080], [3840, 2160], [1280, 720]] as const;
   const everySize = async (check: string) => {
-    for (const [width, height] of sizes) { await tv.setViewportSize({ width, height }); await tv.waitForTimeout(150); await measureTv(tv, `${check} ${width}x${height}`); }
+    for (const [width, height] of sizes) { await tv.setViewportSize({ width, height }); await tv.waitForTimeout(150); await looksRight(tv, `${check} ${width}x${height}`); }
   };
   await host.locator(invent).waitFor();
   await flat.locator(invent).waitFor();
@@ -122,7 +97,7 @@ test('every screen fits with eight people, their longest names and the longest a
     const before = page.viewportSize()!;
     await page.setViewportSize({ width: before.width, height });
     await page.waitForTimeout(150);
-    await measure(page, `write with the keyboard, ${name}`);
+    await looksRight(page, `write with the keyboard, ${name}`);
     await expect(page.getByRole('button', { name: 'Fertig' })).toBeInViewport({ ratio: 1 });
     await shot(page, `bluff-keyboard-${name}`);
     await page.setViewportSize(before);
@@ -137,7 +112,6 @@ test('every screen fits with eight people, their longest names and the longest a
   await expect(flat.locator(card)).toHaveCount(8);
   await tv.waitForTimeout(900);
   await both('choose');
-  for (const p of [host, flat]) await measureCards(p, 'choose');
   await shot(host, 'bluff-choose-high');
   await shot(flat, 'bluff-choose-flat');
   await everySize('choose');
@@ -146,10 +120,10 @@ test('every screen fits with eight people, their longest names and the longest a
   await host.locator(card).nth(5).tap();
   await flat.locator(card).nth(2).tap();
   await expect(tv.locator('.stage-liar')).toBeVisible();
-  await measureTv(tv, 'whose it was');
+  await looksRight(tv, 'whose it was');
   await expect(tv.locator('.stage-points')).toBeVisible({ timeout: 30_000 });
   await tv.waitForTimeout(700);
-  await measureTv(tv, 'points');
+  await looksRight(tv, 'points');
   await shot(tv, 'bluff-5-points-8');
   await both('points');
   await shot(host, 'bluff-5-points-high');
@@ -184,15 +158,14 @@ test('with a time limit everybody sees it, and what is typed by then counts', as
   for (const p of [host, flat]) { await p.locator(invent).waitFor(); await expect(p.locator('.time')).toBeVisible(); }
   others.forEach((o, i) => o.move({ t: 'lie', text: `${'abcdef'[i]!.repeat(5)} karierte Regenschirme aus Fulda` }));
   await host.locator(invent).fill('ein halber Satz');
-  await measure(host, 'write with a time limit 360x560');
-  await measure(flat, 'write with a time limit 640x360');
+  await looksRight(host, 'write with a time limit 360x560');
+  await looksRight(flat, 'write with a time limit 640x360');
   await expect(tv.locator('.bluff-card', { hasText: 'Ein halber Satz' })).toBeVisible({ timeout: 20_000 });
   for (const p of [host, flat]) await expect(p.locator('.bluff-options')).toBeVisible();
   await expect(tv.locator('.time')).toBeVisible();
-  await measure(host, 'choose with a time limit 360x560');
-  await measure(flat, 'choose with a time limit 640x360');
+  await looksRight(host, 'choose with a time limit 360x560');
+  await looksRight(flat, 'choose with a time limit 640x360');
   await expect(flat.locator(card)).toHaveCount(8);
-  for (const p of [host, flat]) await measureCards(p, 'choose with a time limit');
   await shot(host, 'bluff-time-high');
   await shot(flat, 'bluff-time-flat');
   await expect(tv.locator('.stage-points')).toBeVisible({ timeout: 25_000 });

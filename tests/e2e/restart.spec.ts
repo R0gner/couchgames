@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { answer, asked, enter, join, measure, newTv, problems, shot, start, type View } from './helpers';
+import { expect } from '@playwright/test';
+import { answer, asked, enter, join, looksRight, newTv, problems, shot, start, test, type View } from './helpers';
 
 /** Does not survive loading the page again */
 const mark = (page: View) => page.evaluate(() => { (window as unknown as { old: boolean }).old = true; });
@@ -49,8 +49,8 @@ test('a restart of the server in the middle of a game: everybody goes on in thei
   const line = (await tv.locator('.lobby-next').boundingBox())!, couch = (await tv.locator('.couch-seats').boundingBox())!;
   expect(line.y).toBeGreaterThanOrEqual(couch.y + couch.height - 1);
   expect(line.y + line.height).toBeLessThanOrEqual(720);
-  await measure(max, 'choosing again');
-  await measure(ute, 'waiting for the one who chooses again');
+  await looksRight(max, 'choosing again');
+  await looksRight(ute, 'waiting for the one who chooses again');
   await shot(tv, 'restart-tv');
   await shot(max, 'restart-host');
   await shot(ute, 'restart-guest');

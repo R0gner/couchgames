@@ -1,8 +1,8 @@
 /** The three games as pages of their own, in the frame of a pretended lobby.  */
-import { expect, test, type Browser, type Frame, type Page } from '@playwright/test';
+import { expect, type Browser, type Frame, type Page } from '@playwright/test';
 import type { Group, Person, Seat } from '../../sdk/contract';
 import { COLORS } from '../../frame/colors';
-import { asked, listen, problems, shot } from './helpers';
+import { asked, listen, looksRight, problems, shot, test } from './helpers';
 
 const NAMES = ['Maximiliane1', 'Ute', 'Papa', 'Opa'], LOOKS = ['owl', 'cat', 'frog', 'bear'];
 const person = (i: number): Person => ({ id: `p${i + 1}`, name: NAMES[i]!, color: COLORS[i]!, figure: LOOKS[i]!, picture: 'data:image/svg+xml,%3Csvg/%3E', here: true });
@@ -26,22 +26,6 @@ async function device(browser: Browser, game: string, visit: string, g: Group, w
   };
 }
 
-/** Nothing cut off, nothing to scroll, everything to tap is large enough, and the way out lies on nothing */
-async function fits({ frame }: Device, what: string): Promise<void> {
-  expect(await frame().evaluate(() => {
-    const out: string[] = [], root = document.scrollingElement!, bar = document.querySelector('.rounds-bar')?.getBoundingClientRect();
-    if (root.scrollWidth > innerWidth || root.scrollHeight > innerHeight) out.push('scrolls');
-    document.querySelectorAll<HTMLElement>('.phone h1, .phone p, .phone button, .phone input, .ask-map, .mw-sheet, .rounds-bar').forEach((e) => {
-      const r = e.getBoundingClientRect(), name = `${e.className || e.tagName} "${(e.textContent ?? '').slice(0, 25)}"`;
-      if (!r.width) return;
-      if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`cut off: ${name} ${Math.round(r.top)}-${Math.round(r.bottom)}`);
-      if (e.tagName === 'BUTTON' && r.height < 47.5) out.push(`too low: ${name}`);
-      if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && e.tagName !== 'INPUT') out.push(`too wide: ${name}`);
-      if (bar && !e.classList.contains('rounds-bar') && Math.min(r.right, bar.right) - Math.max(r.left, bar.left) > 1 && Math.min(r.bottom, bar.bottom) - Math.max(r.top, bar.top) > 1) out.push(`below the strip: ${name}`);
-    });
-    return out;
-  }), what).toEqual([]);
-}
 const tap = (d: Device, name: string | RegExp) => d.frame().getByRole('button', { name }).tap();
 
 test.afterEach(async ({ request }, info) => { if (info.title.includes('new version')) await request.post('/restart?version=e2e', { timeout: 120_000 }); });
@@ -54,7 +38,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await expect(tv.frame().locator('.couch-seat')).toHaveCount(3);
   await tv.page.waitForTimeout(800);
   await shot(tv.page, 'rounds-menu-tv');
-  for (const [i, d] of all.entries()) { await fits(d, `menu ${i}`); await shot(d.page, `rounds-menu-${i}`); }
+  for (const [i, d] of all.entries()) { await looksRight(d.page, `menu ${i}`); await shot(d.page, `rounds-menu-${i}`); }
   await tap(max, 'Los geht');
   await tap(max, 'Verstanden');
 
@@ -77,11 +61,11 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
     await tap(d, 'Fertig');
   };
   await max.frame().locator('.mw-easel').waitFor();
-  for (const [i, d] of all.entries()) { await fits(d, `paint ${i}`); await shot(d.page, `rounds-paint-${i}`); }
+  for (const [i, d] of all.entries()) { await looksRight(d.page, `paint ${i}`); await shot(d.page, `rounds-paint-${i}`); }
   // The smallest phone has no room for the way out while painting, the others do. A wrong tap costs nothing.
   await expect(max.frame().locator('.rounds-bar')).toHaveCount(0);
   await ute.frame().locator('.rounds-bar').tap();
-  await fits(ute, 'really');
+  await looksRight(ute.page, 'really');
   await shot(ute.page, 'rounds-stop');
   await expect(ute.frame().getByRole('button', { name: 'Neu anfangen' })).toHaveCount(0);
   await tap(ute, 'Weiterspielen');
@@ -118,7 +102,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
     await max.frame().getByRole('button', { name: round < 3 ? 'Nächste Runde' : 'Zum Ergebnis' }).tap({ timeout: 4000 }).catch(() => undefined);
   }
   await expect(max.frame().getByRole('button', { name: 'Nochmal' })).toBeVisible();
-  for (const [i, d] of here.entries()) { await fits(d, `end ${i}`); await shot(d.page, `rounds-end-${i}`); }
+  for (const [i, d] of here.entries()) { await looksRight(d.page, `end ${i}`); await shot(d.page, `rounds-end-${i}`); }
   // Everybody says the same result, a moment after it is drawn
   const said = () => Promise.all([tv, ...here].map((d) => d.said('result')));
   await expect.poll(async () => (await said()).map((r) => r.length)).toEqual([1, 1, 1, 1]);
@@ -131,7 +115,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await tap(max, 'Verstanden');
   await max.page.setViewportSize({ width: 384, height: 750 });
   await max.frame().locator('.rounds-bar').tap();
-  await fits(max, 'really, host');
+  await looksRight(max.page, 'really, host');
   await shot(max.page, 'rounds-stop-host');
   await tap(max, 'Neu anfangen');
   await expect(tv.frame().getByText('Maximiliane1 sucht aus')).toBeVisible();
@@ -144,7 +128,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await max.group(group(4, 0, 1), [seat(0)]);
   await expect(max.frame().getByRole('button', { name: 'Los geht' })).toBeDisabled();
   await expect(tv.frame().getByText('mindestens 3')).toBeVisible();
-  await fits(max, 'too few');
+  await looksRight(max.page, 'too few');
   await tap(max, 'Andere Spiele');
   await expect.poll(async () => (await max.said('leave')).length).toBe(1);
   // Whether they really all want to go is asked by the lobby
@@ -160,13 +144,13 @@ test('Wer flunkert? and Schätz mal: every device in its language, and the keybo
     const tv = await device(browser, game, visit, two, null, undefined, 'de', 'en'), max = await device(browser, game, visit, two, 0, { width: 384, height: 750 }, 'en', 'en'), ute = await device(browser, game, visit, two, 1, { width: 780, height: 360 }, 'de', 'en');
     await expect(tv.frame().getByText('Maximiliane1 is choosing what you play.')).toBeVisible();
     await expect(ute.frame().getByText('Maximiliane1 sucht aus')).toBeVisible();
-    await fits(max, `${game} menu`);
-    await fits(ute, `${game} menu, waiting`);
+    await looksRight(max.page, `${game} menu`);
+    await looksRight(ute.page, `${game} menu, waiting`);
     await tap(max, 'Let’s go');
     await tap(max, 'Got it');
     if (game === 'guess') await Promise.all([max, ute].map((d) => asked(d.frame() as unknown as Page)));
     else await Promise.all([max, ute].map((d) => d.frame().locator('.bluff-write input').waitFor()));
-    for (const [i, d] of [max, ute].entries()) { await expect(d.frame().locator('.rounds-bar')).toBeVisible(); await fits(d, `${game} asking ${i}`); await shot(d.page, `rounds-${game}-${i}`); }
+    for (const [i, d] of [max, ute].entries()) { await expect(d.frame().locator('.rounds-bar')).toBeVisible(); await looksRight(d.page, `${game} asking ${i}`); await shot(d.page, `rounds-${game}-${i}`); }
     if (game === 'bluff') {
       const form = (await max.frame().locator('.bluff-write').boundingBox())!;
       expect([Math.round(form.y), Math.round(form.y + form.height)]).toEqual([48, 750]);
@@ -193,7 +177,7 @@ test('a new version in the middle: every page of a game loads itself again, and 
   // Other rules: back in the menu, and told so
   expect((await max.page.request.post('/restart?rules', { timeout: 120_000 })).ok()).toBe(true);
   for (const d of [tv, max, ute]) await expect(d.frame().getByText('Das Spiel ist gerade neu geworden.')).toBeVisible();
-  await fits(max, 'renewed');
+  await looksRight(max.page, 'renewed');
   expect(problems).toEqual([]);
 });
 

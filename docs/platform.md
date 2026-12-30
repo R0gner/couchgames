@@ -10,7 +10,7 @@ For whoever writes a game, in this repository or anywhere else. The types and ch
 - A **game** is a page with an address of its own, on any host. It owns everything from its first picture to its last one: menus, choices, rules, the standing, its own server if it needs one.
 - The **SDK** is the small package between them. It has no dependencies, and `connect()` is all that a game needs.
 
-What else is in the package, all of it an offer that no game has to take: `couchgames-sdk/net`, the connection between devices (`docs/netcode.md`), the test lobby with `couchgames-sdk/playwright` (`docs/first-game.md`), and **on trial** `couchgames-sdk/check`, which finds what looks wrong without a browser (`docs/check.md`). Its interface may change with every beta until a second game uses it.
+What else is in the package, all of it an offer that no game has to take: `couchgames-sdk/net`, the connection between devices (`docs/netcode.md`), the test lobby with `couchgames-sdk/playwright` (`docs/first-game.md`) and its check of menus, texts and buttons (`docs/surfaces.md`), and **on trial** `couchgames-sdk/check`, which finds what looks wrong without a browser (`docs/check.md`). Its interface may change with every beta until a second game uses it.
 
 The lobby shows the page of the game in a frame that fills the window. The two talk through `postMessage`, their servers never talk to each other. If no lobby answers, `connect()` gives `null`, and the game runs as it does on its own.
 

@@ -116,7 +116,8 @@ test('Cem comes late', async ({ browser }) => {
 | `press`, `hold` | Controllers |
 | `begin`, `end` | A visit. Into the next one after `end()`. |
 | `problems`, `check()`, `results`, `playing`, `host` | What has happened. Problems are also errors in the page and requests to other servers. |
-| `tooSmall('Ada')` | What is cut off, has to be scrolled or is too small to tap on phones |
+| `surface()`, `surface('Ada')` | What is wrong with menus, texts and buttons: cut off, covered, too small, too pale. [surfaces.md](surfaces.md) |
+| `tooSmall('Ada')` | Less than `surface()`: only what is cut off, has to be scrolled or is too low to tap on phones |
 
 ## 5. Before anybody else can play it
 

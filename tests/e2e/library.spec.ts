@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { listen, phoneContext, problems, shot, withPads, wrong } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { listen, phoneContext, problems, shot, withPads, looksRight, test } from './helpers';
 
 /** The library of games on its trial page (#32): with pretended groups, without a session */
 const address = (view: string, group: string, games: number, last = '') => `/library.html#view=${view}&group=${group}&games=${games}${last ? `&last=${last}` : ''}`;
@@ -11,7 +11,7 @@ const open = async (page: Page, view: string, group: string, games = 4, last = '
   await page.evaluate(() => Promise.all(Array.from(document.images, (i) => i.decode().catch(() => undefined))));
 };
 
-const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `library-${what}`.replace(/\W+/g, '-')); expect.soft(await wrong(page), what).toEqual([]); };
+const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `library-${what}`.replace(/\W+/g, '-')); await looksRight(page, what); };
 
 const GROUPS = ['couch', 'phones', 'mixed', 'eight'], COUNTS = [4, 12, 30];
 /** What the focus is on: a game, a person or a button of the open game */

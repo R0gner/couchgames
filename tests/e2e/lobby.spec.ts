@@ -1,8 +1,8 @@
 /** The real lobby as a library: what somebody does on one device arrives on all others, and it fits everywhere (#27, #32). */
-import { expect, test, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, phoneContext, problems, shot, wrong } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { choose, join, listen, newTv, phoneContext, problems, shot, looksRight, test } from './helpers';
 
-const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `lobby-${what}`); expect.soft(await wrong(page), what).toEqual([]); };
+const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `lobby-${what}`); await looksRight(page, what); };
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
 const wishes = (page: Page, game: string) => page.locator(`[data-game=${game}] .lb-wishes .figure`);
 

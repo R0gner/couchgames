@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { listen, measure, phoneContext, problems, shot } from './helpers';
+import { expect } from '@playwright/test';
+import { listen, looksRight, phoneContext, problems, shot, test } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 360]] as const) {
   test(`the picture of a question on the whole phone, ${width} x ${height}`, async ({ browser }) => {
@@ -15,7 +15,7 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
 
     await play('Alter');
     for (const d of '64') await page.locator('.keypad').getByRole('button', { name: d, exact: true }).tap();
-    await measure(page, 'age: asking');
+    await looksRight(page, 'age: asking');
     await open.tap();
     const photo = look.locator('img');
     await expect(photo).toBeVisible();
@@ -45,7 +45,7 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
     // It closes by itself when it goes on, and can be opened together with the answer
     await expect(look).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('.trial-phone').getByRole('heading')).toHaveText(/Punkte?$/, { timeout: 20_000 });
-    await measure(page, 'age: result');
+    await looksRight(page, 'age: result');
     await page.locator('.trial-phone').getByRole('button', { name: 'Bild', exact: true }).tap();
     await expect(photo).toBeVisible();
 
@@ -61,7 +61,7 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
     await expect(look.locator('.country-picture')).toBeVisible();
     await shot(page, `${size}-look-country`);
     await back.tap();
-    await measure(page, 'country: asking');
+    await looksRight(page, 'country: asking');
     // The same part of the map, and the same country
     expect(await send.textContent()).toBe(words);
     expect(await map.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL()) === part).toBe(true);
@@ -71,7 +71,7 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
       await play(kind);
       const here = page.locator('.trial-phone').getByRole('button', { name: 'Bild hier ansehen' });
       await expect(here).toBeVisible();
-      await measure(page, `${kind}: look at the TV`);
+      await looksRight(page, `${kind}: look at the TV`);
       await here.tap();
       await expect(look.locator(what).first()).toBeVisible();
       await shot(page, `${size}-look-${what.slice(1, 5)}`);

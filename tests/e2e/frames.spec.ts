@@ -1,6 +1,6 @@
 /** The real lobby with the games in frames: into a game together, out of it, and everything that can happen in between (#26). */
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { asked, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot } from './helpers';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test } from './helpers';
 
 const tap = (page: Page, name: string | RegExp) => inside(page).getByRole('button', { name }).tap();
 /** In the middle of a game: only the name is asked, and the game is there */
@@ -12,9 +12,6 @@ async function joinLate(browser: Browser, code: string, name: string): Promise<P
   await inGame(page);
   return page;
 }
-/** Of the lobby, laid over a game: nothing cut off, everything large enough */
-const fits = async (page: Page, what: string) => expect(await page.evaluate(() => Array.from(document.querySelectorAll('.asking *, .curtain *, .phone .message *')).map((e) => ({ e, r: e.getBoundingClientRect() }))
-  .filter(({ e, r }) => r.width && !e.closest('svg, .backdrop') && (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || (e.tagName === 'BUTTON' && r.height < 63.5))).map(({ e }) => e.outerHTML)), what).toEqual([]);
 const restart = async (page: Page, how = '') => expect((await page.request.post(`/restart?${how}`, { timeout: 120_000 })).ok()).toBe(true);
 
 test.afterEach(async ({ request }, info) => { if (info.title.includes('new version')) await request.post('/restart?version=e2e', { timeout: 120_000 }); });
@@ -42,13 +39,13 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   // Going back never leaves the page: it asks, and going back again takes the question away
   await ute.goBack();
   await expect(ute.getByRole('heading', { name: 'Aufhören?' })).toBeVisible();
-  await fits(ute, 'question');
+  await looksRight(ute, 'question');
   await ute.goBack();
   await expect(ute.locator('.asking')).toHaveCount(0);
   await ute.goBack();
   await ute.getByRole('button', { name: 'Andere Spiele' }).tap();
   await expect(ute.getByText('Die anderen spielen gerade Schätz mal.')).toBeVisible();
-  await fits(ute, 'outside');
+  await looksRight(ute, 'outside');
   await shot(ute, 'frames-outside');
   await expect(inside(tv).locator('[data-player]')).toHaveCount(2);
   await ute.getByRole('button', { name: 'Mitspielen' }).tap();
@@ -58,7 +55,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   // The host is asked who else goes
   await max.goBack();
   await expect(max.getByRole('heading', { name: 'Wer hört auf?' })).toBeVisible();
-  await fits(max, 'question of the host');
+  await looksRight(max, 'question of the host');
   await shot(max, 'frames-who-stops');
   await max.getByRole('button', { name: 'Alle', exact: true }).tap();
   for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
@@ -191,7 +188,7 @@ test('a game that does not answer: the lobby offers to try again, and the way ba
   await choose(max, 'Wer flunkert');
   await expect(max.getByText('Gleich geht es los.')).toBeVisible();
   await expect(max.getByText('Das dauert gerade länger als sonst.')).toBeVisible({ timeout: 25_000 });
-  await fits(max, 'slow');
+  await looksRight(max, 'slow');
   await shot(max, 'frames-slow');
   broken = false;
   await max.getByRole('button', { name: 'Nochmal versuchen' }).tap();
