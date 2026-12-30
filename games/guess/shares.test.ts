@@ -98,8 +98,10 @@ test('only the kinds that were chosen come, and with few of them the rules give 
   const ctx = context(), makers = makersFor(ctx), all = ([...new Set(questions.map(sortOf)), 'draw', 'seconds', 'amount'] as Sort[]).filter((sort) => PLAN[sort].on);
   const game = (count: number, ...sorts: Sort[]) => pick(ctx, count, makers, questions, new Set(sorts));
   for (const count of LENGTHS) for (const sort of all) {
-    const got = game(count, sort);
-    expect(got, sort).toHaveLength(count);
+    const got = game(count, sort), there = questions.filter((q) => sortOf(q) === sort);
+    // A small kind gives a shorter game: never the same thing twice, whatever is asked about it
+    const things = there.length ? new Set(there.map((q) => ('about' in q && q.about) || (q.kind === 'country' ? q.country : q.id))).size : count;
+    expect(got, sort).toHaveLength(Math.min(count, things));
     expect(new Set(got.map(sortOf))).toEqual(new Set([sort]));
   }
   for (let i = 0; i < 100; i++) {
