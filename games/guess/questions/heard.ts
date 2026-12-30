@@ -46,7 +46,7 @@ export const heard: CountryQuestion[] = [
   {
     kind: 'country', id: 'anthem-au', show: 'anthem', country: 'AU', name: 'Australien', text: ANTHEM,
     fact: '1977 stimmte das Volk über ein Lied ab. „Waltzing Matilda“ verlor gegen dieses hier.',
-    colors: ['blue', 'red', 'white'], source: anthems('au'), sound: navy('anthem-au.mp3', 14.9, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
+    colors: ['blue', 'red', 'white'], source: anthems('au'), sound: navy('anthem-au.mp3', 10.1, 'U.S. Navy Band, Advance Australia Fair (instrumental).ogg'),
   },
   // Olmstead Luca, died 1869
   {
@@ -58,13 +58,13 @@ export const heard: CountryQuestion[] = [
   {
     kind: 'country', id: 'anthem-ls', show: 'anthem', country: 'LS', name: 'Lesotho', text: ANTHEM,
     fact: 'Die Melodie stammt aus der Schweiz. Dort stand sie 1820 in einem Liederbuch und hieß „Freiheit“.',
-    colors: ['black', 'blue', 'green', 'white'], source: wiki('Lesotho_Fatse_La_Bontata_Rona'), sound: navy('anthem-ls.mp3', 14.8, 'National anthem of Lesotho, performed by the U.S. Navy Band.ogg'),
+    colors: ['black', 'blue', 'green', 'white'], source: wiki('Lesotho_Fatse_La_Bontata_Rona'), sound: navy('anthem-ls.mp3', 9.9, 'National anthem of Lesotho, performed by the U.S. Navy Band.ogg'),
   },
   // Julián Felipe, died 1944
   {
     kind: 'country', id: 'anthem-ph', show: 'anthem', country: 'PH', name: 'Philippinen', text: ANTHEM,
     fact: '1898 war es ein Marsch ohne Worte. Der Text kam erst ein Jahr später dazu, aus einem Gedicht auf Spanisch.',
-    colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Lupang_Hinirang'), sound: navy('anthem-ph.mp3', 15.0, 'Lupang Hinirang instrumental.ogg'),
+    colors: ['blue', 'red', 'white', 'yellow'], source: wiki('Lupang_Hinirang'), sound: navy('anthem-ph.mp3', 10.9, 'Lupang Hinirang instrumental.ogg'),
   },
   // An old popular tune, the anthem of Perak since 1901, often said to be by Pierre-Jean de Béranger, died 1857
   {
@@ -76,7 +76,7 @@ export const heard: CountryQuestion[] = [
   {
     kind: 'country', id: 'anthem-ar', show: 'anthem', country: 'AR', name: 'Argentinien', text: ANTHEM,
     fact: 'Der Komponist kam aus Spanien. Eigentlich wollte er nicht: Der Text war gegen sein eigenes Land.',
-    colors: ['lightblue', 'white', 'yellow'], source: anthems('ar'), sound: navy('anthem-ar.mp3', 12.6, 'Himno Nacional Argentino instrumental.ogg'),
+    colors: ['lightblue', 'white', 'yellow'], source: anthems('ar'), sound: navy('anthem-ar.mp3', 13.0, 'Himno Nacional Argentino instrumental.ogg'),
   },
   // Ramón Carnicer, died 1855
   {
@@ -88,13 +88,13 @@ export const heard: CountryQuestion[] = [
   {
     kind: 'country', id: 'anthem-uy', show: 'anthem', country: 'UY', name: 'Uruguay', text: ANTHEM,
     fact: 'Keine Hymne der Welt ist länger: Ganz gespielt dauert sie fast fünf Minuten. Sie klingt wie eine italienische Oper.',
-    colors: ['blue', 'white', 'yellow'], source: anthems('uy'), sound: navy('anthem-uy.mp3', 14.8, 'United States Navy Band - National Anthem of Uruguay (complete).ogg'),
+    colors: ['blue', 'white', 'yellow'], source: anthems('uy'), sound: navy('anthem-uy.mp3', 13.6, 'United States Navy Band - National Anthem of Uruguay (complete).ogg'),
   },
   // José Bernardo Alzedo, died 1878, arranged by Claudio Rebagliati, died 1909
   {
     kind: 'country', id: 'anthem-pe', show: 'anthem', country: 'PE', name: 'Peru', text: ANTHEM,
     fact: 'Bei einem Wettbewerb wurden 1821 sieben Stücke gespielt. Nach dem letzten stand der General auf: Das ist sie!',
-    colors: ['red', 'white'], source: wiki('National_Anthem_of_Peru'), sound: navy('anthem-pe.mp3', 12.4, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
+    colors: ['red', 'white'], source: wiki('National_Anthem_of_Peru'), sound: navy('anthem-pe.mp3', 9.5, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
   },
   // Calixa Lavallée, died 1891
   {
