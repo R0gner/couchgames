@@ -3,8 +3,8 @@
 3, 5 or 8 rounds, from three players. In every round everybody paints the same thing on the phone, then everybody rates every picture from 1 to 10, and in the end all of them hang on a wall on the TV with names and points. The code is in `games/painter/`.
 
 ## Painting
-- A picture is a list of strokes: a colour, a brush, and points as whole numbers in a square of 1000 (`picture.ts`). The phone draws them on a canvas, the TV as SVG, both along the same path.
-- The phone sends every stroke when the finger is lifted, and what is being painted once a second. It sends everything again from the last stroke on that the server has for certain, until the server says it has arrived (`got`). A phone that begins anew asks with `load` for what it has painted. So sleeping, turning and loading the page lose nothing, and the end of a time limit takes what is there.
+- A picture is a list of strokes: a colour, a brush, and points as whole numbers in a square of 1000 (`picture.ts`, and `frame/strokes.ts` for what every game with a pen needs). The phone draws them on a canvas, the TV as SVG, both along the same path.
+- The phone sends every stroke (`frame/client/sheet.ts`) when the finger is lifted, and what is being painted once a second. It sends everything again from the last stroke on that the server has for certain, until the server says it has arrived (`got`). A phone that begins anew asks with `load` for what it has painted. So sleeping, turning and loading the page lose nothing, and the end of a time limit takes what is there.
 - At most 20,000 points for a picture. Scribbling without a rest for five minutes stays below 80 % of that, a test does it.
 - Only one finger paints. A hand that was there first and only rests gives way to the finger.
 

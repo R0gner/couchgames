@@ -130,7 +130,7 @@ html.tv { font-size: 1vw; font-size: min(1vw, 1.7778vh); }
 .game-picture { position: relative; display: block; flex: none; width: 100%; padding-top: 56.25%; border-radius: 1.3rem; }
 .game-card b { display: block; padding: .5rem .5rem 0; font-size: 2.2rem; line-height: 1.1; }
 .many .game-card { padding: .5rem .5rem .7rem; }
-.many .game-card b { padding: .5rem .1rem 0; font-size: 1.7rem; }
+.many .game-card b { padding: .5rem .1rem 0; font-size: 1.6rem; letter-spacing: -.02em; }
 .corner-link { position: absolute; left: 6rem; bottom: 2.9rem; }
 /* Below the button on the left, the games need the right side to the end */
 .start-main .button.quiet { display: block; min-width: 0; min-height: 5rem; margin: 1.4rem 0 0; padding: 0; font-size: 2.2rem; text-align: left; box-shadow: none; }

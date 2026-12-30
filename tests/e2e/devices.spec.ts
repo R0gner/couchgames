@@ -105,8 +105,7 @@ test('from the start page to a game with a controller alone, and somebody else s
   await on('Neue Runde');
   await press('right');
   await expect(tv.locator('.game-card:focus')).toHaveCount(1);
-  await press('right');
-  await expect(tv.locator('.game-card:focus')).toContainText('Rotbox');
+  await until(async () => (await tv.locator('.game-card:focus').textContent())!.includes('Rotbox'), () => press('down'));
   await shot(tv, 'devices-start');
   await press('choose');
   await expect(tv.locator('.lb-code')).toBeVisible();

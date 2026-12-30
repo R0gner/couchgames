@@ -1,7 +1,8 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
 import { pictureOf } from './guess/choices/pictures';
-import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
+import { pictureOf as recallPicture } from './recall/choices/pictures';
+import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, recallKinds, recallLimit, recallRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -85,4 +86,6 @@ export const entries: readonly GameEntry[] = [
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...usually(timeLimit, 60), formerly: 0 }, { key: 'show', ...bluffShow, formerly: 'off' }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
+  named('recall', { load: () => import('./recall/views/index').then((m) => m.views as unknown as GameViews) },
+    () => [{ key: 'rounds', ...recallRounds }, { key: 'limit', ...recallLimit }, { key: 'kinds', ...recallKinds, options: recallKinds.options.map((o) => ({ ...o, picture: recallPicture(o.value) })) }]),
 ];

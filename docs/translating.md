@@ -20,7 +20,7 @@ export const words: WordsById<WordsOf['number']> = {
 
 - **One file, one translator.** Files are found by themselves, there is no list to change. Take over the order of the German file, so that both can be read next to each other.
 - The key is the whole id. Many German files put it together at their end: `sylt` in `more-towns.ts` is `town-sylt`. The tests name every wrong one.
-- What belongs into an entry is in `WordsOf` in `games/guess/types.ts`, in `BluffWords` in `games/bluff/types.ts`, and for "Meisterwerk" it is one text.
+- What belongs into an entry is in `WordsOf` in `games/guess/types.ts`, in `BluffWords` in `games/bluff/types.ts`, for "Meisterwerk" it is one text, and for "Aus dem Kopf" it is `SignWords` in `games/recall/types.ts`.
 - `null` means: on purpose not in English. No entry means: not done yet. `export const words = null` is a whole file that is not in English.
 - **A game asks in German until nothing is missing**, then it changes to English by itself. So every commit can be published, half a file as well. A file that has been started keeps its game in German.
 
@@ -71,4 +71,4 @@ npx vitest run games/languages.test.ts games/guess/questions/limits.test.ts     
 MISSING=1 npx vitest run games/languages.test.ts --disable-console-intercept    what is still missing
 ```
 
-The tests know the longest texts (question 90 characters, riddle 140, proverb 50, fact 140; "Wer flunkert?" 100, 40 for an answer and 110 for the fact; "Meisterwerk" 42), ids that do not exist or are used twice, numbers in a question that are different from the German ones, and years in a fact that are. They do not know whether it sounds good: read it aloud once.
+The tests know the longest texts (question 90 characters, riddle 140, proverb 50, fact 140; "Wer flunkert?" 100, 40 for an answer and 110 for the fact; "Meisterwerk" 42; "Aus dem Kopf" 48, and 150 for the fact), ids that do not exist or are used twice, numbers in a question that are different from the German ones, and years in a fact that are. They do not know whether it sounds good: read it aloud once.
