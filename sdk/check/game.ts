@@ -74,12 +74,16 @@ export interface Limits {
   jump?: number;
   /** The same in degrees. Default: 45 */
   jumpTurn?: number;
+  /** So far something that goes evenly may be from where it would be at an even speed. Default: the same as `back`. Infinity: it may go as it likes. */
+  uneven?: number;
+  /** So far something may be somewhere else for one step and then back. Nobody looks for it without this number: a quick blow is the same. */
+  hop?: number;
   /** So far its middle may be outside of the picture, as a part of it. Default: 0. Infinity: it may leave. */
   outside?: number;
   /** There may be plays without one. Otherwise a kind that is never seen means that the check looks past the game. */
   rare?: boolean;
 }
-export type Rule = 'back-and-forth' | 'jump' | 'flicker' | 'suddenly-there' | 'suddenly-gone' | 'outside' | 'no-number' | 'count' | 'unused-exception';
+export type Rule = 'back-and-forth' | 'jump' | 'uneven' | 'hop' | 'flicker' | 'suddenly-there' | 'suddenly-gone' | 'outside' | 'no-number' | 'count' | 'unused-exception';
 
 /** Looks wrong and is fine, or is known and not repaired yet. For one kind or one thing, one rule, and one stretch: steps, or an event. */
 export type Exception = {

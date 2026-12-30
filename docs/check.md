@@ -44,6 +44,7 @@ export default subject;
 - `turn` is an angle or a quaternion, `at` has two or three numbers. `screen` (0 to 1) is for what has to stay in the picture, and with the limit `outside: Infinity` for what may leave it: beyond the edge nothing is suddenly there or gone. What may leave gives the point of it nearest to the middle of the picture, so that half of it is not gone unseen. `around` says how large the arena is if things go out at one side and come in at the other.
 - A kind that not every set of plays has to show is `rare: true` in `kinds`.
 - **`Math.random()` is held still:** while a play begins, does its steps and makes its pictures, it is replaced by a row that begins with the same number every time, and afterwards the real one is back, also after an error. So sparks and shaking are the same in every run, and the adapter need not do anything for it. Limits have to hold for other rows as well: try many of them once, see below, before the check goes into a test. Time that a game takes from `performance.now()` is not held still.
+- **Every object that three.js makes takes a number out of `Math.random()`**, for its `uuid`. Whatever is made once and kept for later plays must not take it out of the row that is held still, otherwise the result depends on the order of the plays. Put another function in the place of `Math.random` while it is made, and the row back afterwards.
 - What is drawn by hundreds need not be objects of the engine: any list will do, as long as every thing keeps its id.
 
 ## In a test
@@ -67,12 +68,18 @@ All of them measure time and not pictures, so a fault is the same at every rate.
 |---|---|---|
 | `back-and-forth` | Place, turn or size turn back eight times within a quarter of a second | by 1 % of its size (`back`), 0.5 degrees (`backTurn`) |
 | `jump` | Somewhere else at once, though it was slow before and after | half its size (`jump`), 45 degrees (`jumpTurn`) |
+| `uneven` | Goes at about the same speed for 0.4 s, but too far in one picture and not far enough in another, see below | as `back` (`uneven`), and at least a quarter of a step |
+| `hop` | Somewhere else for one step and then back. Only for kinds with a limit for it, see below. | nobody looks (`hop`) |
 | `flicker` | Away for less than 0.15 s, light on and off, a text that goes back to what it was | |
 | `suddenly-there`, `suddenly-gone` | Without fading, growing or shrinking | more than half of it at once |
 | `outside` | Its middle is out of the picture for half a second. Only for things with `screen`. | 0 (`outside`) |
 | `no-number` | `NaN` or infinite | |
 | `count` | More than its limit in `counts` | |
 | `unused-exception` | An exception that nothing needs any more | |
+
+**`uneven`** finds what is drawn as the last step has left it, or blended from the wrong moment. At 144 pictures per second that goes a whole step, then nothing, then a whole step, at 75 for example 1, 1, 1, 0.8 and 0.2 steps. With one picture for each step the same code looks perfect, so what is measured is whether the error depends on where a picture lies between two steps. A push, a brake, a turn or a wall comes when it comes and does not. If the rules themselves take a smaller step every fourth or fifth time, that looks the same at some rates: so before anything is said, the play goes on once more with exactly one picture for each step, and what is uneven there as well is left alone. The number it says is the way between too far and not far enough, nearly a whole step for what is not blended at all. `uneven: Infinity` for a kind that is meant to go in steps.
+
+**`hop`** has no default, because a quick blow is the same: in Rotbox a fist is out for one step and back in the next. Give it to kinds that never do that, `kinds: { tank: { hop: 0.2 } }`, with about half of what has to be found. Whatever speeds up, stops or turns round at the same time is found less easily.
 
 **An exception** is for one kind or one `id`, one rule, and one stretch: steps `from` and `to`, or an event `on` with `within` and `before` in seconds. It needs a `reason`, and a limit keeps it from hiding something worse: `most` for place and size, `mostTurn` for degrees, as with `back` and `backTurn`. Set them close to what is really there. The report says how much each of them has really covered, `up to 3.2`. With only one of the two the other sort is not covered at all: `mostTurn: 1.5` alone lets no shaking to and fro through. Take events rather than steps: step numbers are others as soon as the rules change. If the game has no event for it, the adapter can make one. Something that goes on, somebody who blinks for a second for example, is an event that the adapter says in every step: it covers everything from the first to the last time. A known fault is declared the same way, and the check asks for its exception to be taken out once it is repaired.
 
@@ -106,4 +113,13 @@ back-and-forth: head 1 goes back and forth in y by 0.00395, 0.0025 is fine. "eig
 
 ## What it cannot see
 
-Faults of a graphics driver, shaders, and whether something is beautiful. A place that is wrong for a single step and right again in the next one is mostly not found: it is no jump, because nothing stays there, and no going back and forth, because it happens once. A few browser tests with a real picture stay.
+Faults of a graphics driver, shaders, and whether something is beautiful. A place that is wrong for a single step and right again in the next one is only found for kinds with a limit for `hop`, and with one row of pictures not always: a hop twice as far as the limit was found in 6 to 9 of 10 cases at a single rate.
+
+`uneven` does not see
+
+- what turns, grows or fades in steps, only what goes from one place to another,
+- what goes for less than about half a second, or gets much quicker or slower meanwhile (1.7 times within 0.4 s),
+- what goes unevenly in the rules, and what comes over the line in a rhythm of its own that is not that of the steps,
+- anything at rates where the pictures lie at nearly the same place between two steps for a long time, 60 with 60 steps for example.
+
+A few browser tests with a real picture stay.

@@ -79,6 +79,101 @@ test.each(Object.entries(FINE))('%s is fine', async (_, [look, more, moment]) =>
   expect(report.checked.things).toBeGreaterThan(400);
 });
 
+/** Where something is that goes at these speeds, one for each step, and is drawn blended between them */
+const steps = (speed: (step: number) => number): ((time: number) => number) => {
+  const at = [0];
+  for (let n = 0; n < 200; n++) at.push(at[n]! + speed(n) * STEP);
+  return (time) => { const n = Math.floor(time / STEP); return at[n]! + (at[n + 1]! - at[n]!) * (time / STEP - n); };
+};
+/** As the tanks of one game were drawn: blended, but from the picture in which a step was handed over and not from when it was due */
+const handedOver = (speed: number): Look & { begin(): void } => {
+  let done = -1, since = 0;
+  return Object.assign(((time, step) => {
+    const n = Math.round(step / STEP);
+    if (n !== done) { done = n; since = time; }
+    return { at: [speed * STEP * (n - 1 + Math.min(1, (time - since) / STEP + 0.06)), 0] };
+  }) as Look, { begin() { done = -1; } });
+};
+const evenly = async (look: Look & { begin?(): void }, rates: readonly number[], more: Partial<Subject> = {}, moment?: (time: number) => Partial<Moment>) => {
+  const subject = subjectOf(look, more, moment);
+  return found(await check({ ...subject, begin: (start) => { look.begin?.(); return subject.begin(start); } }, { rates }));
+};
+
+test('uneven: whole steps, and steps that are blended from the wrong moment, seen wherever pictures and steps are not the same', async () => {
+  const whole: Look = (_, step) => ({ at: [3 * step, 0] }), slanted: Look = (_, step) => ({ at: [2 * step, 1 * step, 2 * step] });
+  const round: Look = (_, step) => ({ at: [2 * Math.cos(step * 1.5), 2 * Math.sin(step * 1.5)] }), faster: Look = (_, step) => ({ at: [0.4 * step * step + 2 * step, 0] });
+  for (const rate of [75, 90, 100, 120, 144, 165, 240]) for (const look of [whole, slanted, round, faster]) expect(await evenly(look, [rate]), `${rate}`).toEqual(['uneven b']);
+  // At 75 this goes 1, 1, 1, 0.8, 0.2 steps
+  for (const rate of [75, 144, 165]) expect(await evenly(handedOver(3), [rate]), `${rate}`).toEqual(['uneven b']);
+  // Four rates, one finding, and it says how far: at 144 nearly the whole way of a step
+  const subject = subjectOf(whole), report = await check(subject, { rates: [75, 144, 165] });
+  expect(report.findings.map((f) => f.rates)).toEqual([[75, 144, 165]]);
+  expect(report.findings[0]!.worst).toBeGreaterThan(3 * STEP * 0.8);
+  expect(report.findings[0]!.worst).toBeLessThan(3 * STEP * 1.3);
+  expect(textOf(report, subject)).toMatch(/uneven: b goes too far and then not far enough by .*Next: It is drawn/s);
+});
+
+const EVEN: Record<string, [Look, Partial<Subject>?, ((time: number) => Partial<Moment>)?]> = {
+  'the same speed, blended': [(t) => ({ at: [3 * t, 0] })],
+  'one step late, blended': [(t) => ({ at: [3 * (t - STEP), 0] })],
+  'speeds up and brakes': [(t) => ({ at: [steps((n) => 4 * Math.max(0, Math.sin(n / 20)))(t), 0] })],
+  'sets off at once, stops at once, sets off again': [(t) => ({ at: [steps((n) => (n % 40 < 25 ? 4 : 0))(t), 0] })],
+  'turns in a circle': [(t) => ({ at: [2 * Math.cos(3 * t), 2 * Math.sin(3 * t)] })],
+  'turns in corners': [(t) => ({ at: [steps((n) => (n % 30 < 15 ? 3 : 0))(t), steps((n) => (n % 30 < 15 ? 0 : 3))(t)] })],
+  'is pushed': [(t) => ({ at: [2 * t + 0.4 * (1 - Math.exp(-Math.max(0, t - 0.8) * 9)) - 0.5 * (1 - Math.exp(-Math.max(0, t - 1.3) * 9)), 0] })],
+  'is hit and slides back': [(t) => ({ at: [steps((n) => (n < 60 ? 3 : -5 * 0.9 ** (n - 60)))(t), 0] })],
+  'bounces off a wall': [(t) => ({ at: [Math.abs(((t * 6) % 4) - 2), 0] })],
+  'is pushed about in a crowd': [(t) => ({ at: [steps((n) => 3 + 2 * Math.sin(n * n * 12.9898))(t), steps((n) => 0.2 * Math.sin(n * n * 78.233))(t)] })],
+  'is snapped to a grid that is coarser than a step': [(t) => ({ at: [Math.floor(t * 8) * 0.4, 0] }), { kinds: { ball: { jump: 1 } } }],
+  'takes a smaller step every fourth time': [(t) => ({ at: [steps((n) => (n % 4 ? 3 : 1))(t), 0] })],
+  'takes a smaller step every fifth time': [(t) => ({ at: [steps((n) => (n % 5 ? 3 : 1))(t), 0] })],
+  'waits in every third step': [(t) => ({ at: [steps((n) => (n % 3 ? 3 : 0))(t), 0] })],
+  'so slow that nobody sees it': [(_, step) => ({ at: [0.4 * step, 0] })],
+  'with a limit of its own': [(_, step) => ({ at: [3 * step, 0] }), { kinds: { ball: { uneven: 0.08 } } }],
+  'around the edge, blended': [(t) => ({ at: [(t * 8) % 10, 0] }), {}, () => ({ around: [10, 0] })],
+};
+test.each(Object.entries(EVEN))('not uneven: %s', async (_, [look, more, moment]) => {
+  for (const rate of [...RATES, 90, 100, 120]) expect(await evenly(look, [rate], more, moment), `${rate}`).toEqual([]);
+});
+
+test('uneven: around the edge, declared as known, and only for whoever does it', async () => {
+  const around: Look = (_, step) => ({ at: [(step * 8) % 10, 0] }), known: Exception = { rule: 'uneven', kind: 'ball', from: 0, to: 120, most: 0.2, reason: 'known' };
+  expect(await evenly(around, [144], {}, () => ({ around: [10, 0] }))).toEqual(['uneven b']);
+  expect(await evenly(around, [...RATES], { exceptions: [known] }, () => ({ around: [10, 0] }))).toEqual([]);
+  expect(await evenly(around, [144], { exceptions: [{ ...known, most: 0.05 }] }, () => ({ around: [10, 0] }))).toEqual(['uneven b']);
+});
+
+/** Goes on evenly and is so far aside for so many steps, blended or not */
+const hopping = (far: number, long: number, speed: number, blended: boolean): Look => (t, step) => {
+  const high = (n: number): number => (n >= 60 && n < 60 + long ? far : 0), n = Math.floor(t / STEP + 1e-6), k = t / STEP - n;
+  return { at: [speed * (blended ? t : step), blended ? high(n) + (high(n + 1) - high(n)) * k : high(n)] };
+};
+const HOP = { kinds: { ball: { hop: 0.2, uneven: Infinity } } };
+test('a hop: for one step somewhere else, at every rate, blended or not, but only of kinds that are looked at for it', async () => {
+  for (const blended of [true, false]) for (const speed of [0, 3]) for (const rate of RATES) {
+    const report = await check(subjectOf(hopping(0.5, 1, speed, blended), HOP), { rates: [rate] });
+    expect(found(report), `${blended} ${speed} ${rate}`).toEqual(['hop b']);
+    expect(Math.abs(report.findings[0]!.step - 60)).toBeLessThan(3);
+  }
+  const report = await check(subjectOf(hopping(0.5, 1, 1, true), HOP));
+  expect(report.findings[0]!.worst).toBeCloseTo(0.5, 1);
+  expect(report.findings.map((f) => f.rates)).toEqual([[...RATES]]);
+  expect(textOf(report, { step: 1000 / 60 })).toMatch(/hop: b is somewhere else for a moment, by 0\.\d+( and up to 0\.\d+)?, 0\.2 is fine/);
+  expect(found(await check(subjectOf(hopping(0.5, 1, 1, true))))).toEqual([]);
+  expect(found(await check(subjectOf(hopping(0.1, 1, 1, true), HOP)))).toEqual([]);
+});
+const NO_HOP: Record<string, Look> = {
+  'stays there: a jump': (t) => ({ at: [t < 1 ? 0 : 0.4, 0] }),
+  'bounces off a wall': (t) => ({ at: [Math.abs(((t * 12) % 4) - 2), 0] }),
+  'is hit and comes back slowly': (t) => ({ at: [t < 1 ? 0 : 0.4 * Math.exp(-(t - 1) * 12), 0] }),
+  'sets off and stops': (t) => ({ at: [Math.min(Math.max(0, t - 0.5), 0.7) * 20, 0] }),
+  'turns at once': (t) => ({ at: [steps((n) => (n < 60 ? 9 : 0))(t), steps((n) => (n < 60 ? 0 : 9))(t)] }),
+  'goes in a quick circle': (t) => ({ at: [Math.cos(10 * t), Math.sin(10 * t)] }),
+};
+test.each(Object.entries(NO_HOP))('no hop: %s', async (_, look) => {
+  for (const rate of RATES) expect(await evenly(look, [rate], HOP), `${rate}`).toEqual([]);
+});
+
 test('beyond the edge of the picture nothing is suddenly there or gone, in it everything is', async () => {
   const walks = (from: number, to: number): Look => (t) => { const x = 1.3 - t * 0.5; return x < from && x > to ? { at: [x * 1000, 0], size: 20, screen: [x, 0.5] } : null; }, may = { kinds: { ball: { outside: Infinity } } };
   expect(found(await check(subjectOf(walks(1.1, 0.5), may)))).toEqual(['suddenly-gone b']);

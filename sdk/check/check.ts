@@ -1,5 +1,6 @@
 /** Plays every game that is worth keeping at several picture rates and says what looks wrong, as data */
 import { CHANCE, Chance } from './chance';
+import { EvenSteps } from './even';
 import { Broken, type Exception, type Happened, type Moment, type Recording, type Rule, type Subject } from './game';
 import { Inputs } from './play';
 import { Watch, type Seen } from './watch';
@@ -48,6 +49,8 @@ export interface Options {
 
 /** Real seconds of the next picture: a browser is never quite even */
 const lasts = (picture: number, rate: number): number => (1 / rate) * (1 + 0.04 * Math.sin(picture * 7.3));
+/** Not a screen, but exactly one step in every picture. The first one is a little longer, so that nothing depends on the last digit of a sum. */
+const EVEN = 0;
 /** So many steps are due after so many seconds */
 const stepsIn = (seconds: number, step: number): number => Math.floor((seconds * 1000) / step + 1e-4);
 
@@ -58,7 +61,7 @@ export async function* pictures<I>(subject: Subject<I>, name: string, rate: numb
     if (!play.picture) throw new Broken(`${subject.name} has no picture(): it can be compared, but there is nothing to look at.`);
     const said = new Inputs(play, recording.inputs);
     for (let picture = 0, time = 0, step = 0; step < recording.steps; picture++) {
-      let seconds = lasts(picture, rate);
+      let seconds = rate === EVEN ? ((picture ? 1 : 1.1) * subject.step) / 1000 : lasts(picture, rate);
       const due = stepsIn(time + seconds, subject.step), until = said.between(step, due);
       // Two steps in one picture, and something new counts only from the second one on: the picture comes a little earlier, so that the
       // game goes on in the same way at every rate
@@ -136,8 +139,8 @@ export async function check<I>(subject: Subject<I>, options: Options = {}): Prom
     findings.push(finding);
     told.set(finding, new Set([run]));
   };
-  for (const play of plays) for (const chance of chances) for (const rate of rates) {
-    const watch = new Watch(subject.kinds), events = new Heard(), over = new Map<string, Seen>();
+  const look = async (play: string, rate: number, chance: number): Promise<{ rate: number; watch: Watch; events: Heard; over: Map<string, Seen> }> => {
+    const watch = new Watch(subject.kinds, length), events = new Heard(), over = new Map<string, Seen>();
     for await (const { time, moment } of pictures(subject, play, rate, chance)) {
       checked.pictures++;
       for (const e of moment.events ?? []) events.add(e, time);
@@ -154,7 +157,18 @@ export async function check<I>(subject: Subject<I>, options: Options = {}): Prom
     watch.end();
     checked.things += watch.looked;
     for (const k of watch.kinds) kinds.add(k);
-    for (const f of [...watch.found, ...over.values()]) {
+    return { rate, watch, events, over };
+  };
+  for (const play of plays) for (const chance of chances) {
+    const looks = [];
+    for (const rate of rates) looks.push(await look(play, rate, chance));
+    const suspected = new Set(looks.flatMap(({ watch }) => watch.suspected));
+    if (suspected.size) {
+      const even = new EvenSteps(suspected);
+      for await (const { time, moment } of pictures(subject, play, EVEN, chance)) even.next(time, moment);
+      for (const { watch } of looks) watch.judge(even);
+    }
+    for (const { rate, watch, events, over } of looks) for (const f of [...watch.found, ...over.values()]) {
       const by = exceptions.findIndex((e) => covers(e, f, play, length, events, steps));
       if (by < 0) { add(f, play, rate, chance); continue; }
       const u = used[by]!, sort = f.unit === 'degrees' ? 'mostTurn' : 'most';
