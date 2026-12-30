@@ -18,21 +18,29 @@ function emptyProject() {
   write('index.html', '<!doctype html><title>Try</title><script type="module" src="/game.ts"></script>');
   write('game.ts', `import { connect, pads, pick, type Lobby, type Result } from 'couchgames-sdk';
 import { open, type Rules } from 'couchgames-sdk/net';
+import type { Thing } from 'couchgames-sdk/check';
 const lobby: Lobby | null = await connect();
 const result: Result = { match: 'm', together: false, rounds: 0, points: {}, winners: [] };
 if (lobby) { const p = pads(lobby); lobby.on('group', ({ seats }) => console.log(seats.map((s) => p.of(s.person)?.axes))); lobby.ready(); lobby.result(result); }
+const thing: Thing = { id: 'a', kind: 'ball', at: [0, 0], size: 1 };
 const rules: Rules = { step: 50, places: 2, make: (out) => ({ join: () => true, here: (p) => out.send(p, 'hi'), away() {}, leave() {}, message() {}, tick() {}, save: () => new Uint8Array(1), load() {}, quiet: true, playing: false }) };
-if (!lobby) open({ url: 'ws://localhost:1', build: 'x', into: { create: true }, rules }, { message: (data) => console.log(data) }).leave();
+if (!lobby) open({ url: 'ws://localhost:1', build: 'x', into: { create: true }, rules }, { message: (data) => console.log(data, thing) }).leave();
 document.title = pick({ en: 'Try', de: 'Versuch' }, lobby?.start.language ?? 'en');
 `);
   write('server.mjs', `import { checkDescription } from 'couchgames-sdk';
 import { InputQueue, newInputs, NONE_KNOWN } from 'couchgames-sdk/net';
 import { serve } from 'couchgames-sdk/net/server';
+import { check } from 'couchgames-sdk/check';
+import adapter from './adapter.mjs';
+if ((await check(adapter)).findings.length) throw new Error('something is wrong with a thing that stands still?');
 if (!InputQueue || newInputs('x', NONE_KNOWN) !== null) throw new Error('the page part cannot be loaded in Node');
 const serving = serve({ step: 50, places: 2, make: () => { throw new Error('nobody is here'); } }, { build: 'x' });
 if (serving.health().rooms !== 0) throw new Error('there is a room without anybody');
 serving.stop();
 if (!checkDescription({}).problems.length) throw new Error('nothing is wrong with an empty description?');
+`);
+  write('adapter.mjs', `const still = { step() {}, state: () => ({}), picture: () => ({ things: [{ id: 'a', kind: 'ball', at: [0, 0], size: 1 }] }) };
+export default { name: 'try', step: 50, kinds: { ball: {} }, plays: { one: { game: 'try', version: '1', seed: 1, steps: 9, inputs: [] } }, begin: () => still };
 `);
   run(empty, 'npm', 'install', '--no-audit', '--no-fund', packed);
   const own = Object.keys(JSON.parse(readFileSync(join(empty, 'package-lock.json'), 'utf8')).packages);
@@ -41,6 +49,7 @@ if (!checkDescription({}).problems.length) throw new Error('nothing is wrong wit
   run(empty, 'npx', 'tsc');
   run(empty, 'npx', 'vite', 'build');
   run(empty, 'node', 'server.mjs');
+  run(empty, 'npx', 'couchgames-check', 'adapter.mjs');
 }
 
 /** One command starts the game and the lobby, and ends both */
