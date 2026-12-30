@@ -5,12 +5,12 @@ import { find, keep, move, step, type Direction, type Plan, type Where } from '.
 import { stateOf } from './trial/groups';
 import { whoPressed } from './who';
 
-const PLAN: Plan = { pages: [[['a', 'b', 'c'], ['d']], [['e', 'f']]], side: ['mode', 'go'], people: ['ada', 'ben', 'cem'] };
+const PLAN: Plan = { rows: [['a', 'b', 'c'], ['d'], ['e', 'f']], side: ['mode', 'go'], people: ['ada', 'ben', 'cem'] };
 const at = (game: string): Where => ({ game, spot: { at: 'game' } });
 const walk = (from: Where, ...to: Direction[]): Where => to.reduce((w, d) => move(PLAN, w, d), from);
 
 describe('four directions', () => {
-  test('through the rows, and on to the next page', () => {
+  test('through the rows of all shelves', () => {
     expect(walk(at('a'), 'right', 'right')).toEqual(at('c'));
     expect(walk(at('c'), 'down')).toEqual(at('d'));
     expect(walk(at('d'), 'down')).toEqual(at('e'));
@@ -62,8 +62,8 @@ test('the focus survives changes', () => {
   expect(keep(PLAN, at('b'), 'e')).toEqual(at('e'));
   expect(keep(PLAN, { game: 'b', spot: { at: 'person', id: 'gone' } }, null)).toEqual(at('b'));
   expect(keep({ ...PLAN, side: ['go'] }, { game: 'b', spot: { at: 'side', what: 'mode' } }, null)).toEqual(at('b'));
-  expect(keep({ pages: [], side: [], people: [] }, at('a'), 'a')).toBeNull();
-  expect(find(PLAN, 'f')).toEqual({ page: 1, row: 0, column: 1 });
+  expect(keep({ rows: [], side: [], people: [] }, at('a'), 'a')).toBeNull();
+  expect(find(PLAN, 'f')).toEqual({ row: 2, column: 1 });
 });
 
 describe('whose hand it was', () => {

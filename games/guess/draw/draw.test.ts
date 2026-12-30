@@ -3,7 +3,7 @@ import { randomFrom } from '../amounts/scenes';
 import { MOST_POINTS, MOST_STROKES, checkDrawing, pack } from './drawing';
 import { drawMaker, points } from './make';
 import { score } from './score';
-import { drawings, lines, shapeList, shapePath, type Point } from './shapes';
+import { drawings, lines, shapeList, shapePath, type Point, type ShapeName } from './shapes';
 
 /** The shape as somebody draws it: bent like by a hand, the parts not quite in their places, anywhere on the paper and of any size */
 function hand(shape: string, bad: number, seed: number, size = 1.6): Point[][] {
@@ -17,13 +17,15 @@ function hand(shape: string, bad: number, seed: number, size = 1.6): Point[][] {
   });
 }
 const SEEDS = [1, 2, 3, 4, 5, 6];
+/** All scribbles for some shapes, a third of them for the others: each one takes its time, and there are many shapes */
+const scribblesFor = (shape: ShapeName) => (shapeList.indexOf(shape) < 16 ? SEEDS : SEEDS.slice(0, 2));
 const average = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length;
 const pointsFor = (shape: string, raw: Point[][]) => score(shape, pack(raw)).points;
 const scribble = (n: number, seed: number): Point[][] => { const r = randomFrom(seed); return [Array.from({ length: n }, () => [r() * 255, r() * 255] as const)]; };
 
 describe('the shapes', () => {
-  it('are at least twelve, each with a question, and fit into their square', () => {
-    expect(shapeList.length).toBeGreaterThanOrEqual(12);
+  it('are at least two hundred, each with a question, and fit into their square', () => {
+    expect(shapeList.length).toBeGreaterThanOrEqual(200);
     expect(new Set(drawings.map((q) => q.id)).size).toBe(shapeList.length);
     for (const q of drawings) {
       expect(q.text.length).toBeLessThanOrEqual(90);
@@ -43,12 +45,13 @@ describe('the points', () => {
   it.each(shapeList)('%s: good, decent, clumsy and nonsense', (shape) => {
     const many = (bad: number) => average(SEEDS.map((s) => pointsFor(shape, hand(shape, bad, s))));
     expect(pointsFor(shape, hand(shape, 0, 1))).toBeGreaterThan(90);
+    const decent = many(4), clumsy = many(7);
     expect(many(2)).toBeGreaterThan(78);
-    expect(many(4)).toBeGreaterThan(58);
-    expect(many(4)).toBeLessThan(86);
-    expect(many(7)).toBeGreaterThan(25);
-    expect(many(7)).toBeLessThan(many(4));
-    for (const s of SEEDS) for (const n of [5, 12, 40, 150]) expect(pointsFor(shape, scribble(n, s)), `${n} ${s}`).toBeLessThan(20);
+    expect(decent).toBeGreaterThan(58);
+    expect(decent).toBeLessThan(86);
+    expect(clumsy).toBeGreaterThan(25);
+    expect(clumsy).toBeLessThan(decent);
+    for (const s of scribblesFor(shape)) for (const n of [5, 12, 40, 150]) expect(pointsFor(shape, scribble(n, s)), `${n} ${s}`).toBeLessThan(20);
     expect(points({ kind: 'draw', id: '', text: '', shape }, [[90, 90]])).toBe(0);
     expect(pointsFor(shape, [[[10, 10], [200, 200]]])).toBeLessThan(5);
   });

@@ -1,8 +1,19 @@
-/** What can be drawn: outlines in a square of 100, as paths with M, L, Q, C and Z. No DOM. */
+/** What can be drawn: outlines in a square of 100, as paths with M, L, Q, C and Z. The first ones are here, all others in shapes/ by group. No DOM. */
 import type { DrawQuestion } from '../types';
 import type { Language } from '../../../frame/content';
 import { textsIn } from './texts/index';
 import type { shapeNames } from './texts/de';
+import { animals } from './shapes/animals';
+import { buildings } from './shapes/buildings';
+import { clothes } from './shapes/clothes';
+import { food } from './shapes/food';
+import { home } from './shapes/home';
+import { lands } from './shapes/lands';
+import { nature } from './shapes/nature';
+import { play } from './shapes/play';
+import { signs } from './shapes/signs';
+import { tech } from './shapes/tech';
+import { vehicles } from './shapes/vehicles';
 
 const SHAPES = {
   circle: 'M50 5C75 5 95 25 95 50C95 75 75 95 50 95C25 95 5 75 5 50C5 25 25 5 50 5Z',
@@ -22,6 +33,7 @@ const SHAPES = {
   // Natural Earth (public domain), only roughly
   germany: 'M42 97L35 93L33 96L26 96L27 88L31 78L25 75L19 75L16 71L17 67L14 63L16 58L12 51L14 49L15 45L13 41L19 39L19 37L22 35L21 33L19 31L22 30L23 25L22 20L23 16L30 16L31 19L33 17L34 20L35 13L40 14L45 18L38 13L37 8L35 8L38 5L35 0L44 1L47 3L45 6L52 8L55 7L55 8L53 12L58 13L68 6L77 10L78 14L82 15L83 22L81 27L85 31L86 37L85 40L88 48L86 54L82 51L83 53L71 59L68 59L65 62L64 60L67 66L66 68L69 72L78 80L77 83L75 83L74 86L69 89L71 97L69 95L65 94L65 96L55 99L50 96L48 100L46 97Z',
   italy: 'M12 11L17 11L21 6L25 12L27 6L33 8L33 5L35 5L35 2L39 3L41 1L47 0L49 4L58 5L56 8L57 9L56 11L59 14L55 13L48 16L48 18L50 20L48 22L48 26L51 30L57 34L60 42L64 47L68 50L75 50L73 54L87 62L91 67L90 70L87 65L80 64L78 71L82 74L82 78L78 80L78 83L74 88L72 88L71 86L75 78L72 68L67 66L65 62L62 62L63 61L60 60L58 56L54 56L44 46L40 45L40 44L36 40L33 29L24 26L18 31L15 32L16 28L11 26L11 22L9 19L12 16L10 13ZM71 85L68 93L69 96L68 100L64 99L61 96L51 92L49 89L51 86L52 87L55 86L59 88ZM30 60L31 63L29 76L26 75L25 78L23 78L21 76L22 70L20 59L22 60L27 56Z',
+  ...animals, ...buildings, ...clothes, ...food, ...home, ...lands, ...nature, ...play, ...signs, ...tech, ...vehicles,
 } satisfies Record<keyof typeof shapeNames, string>;
 
 export type ShapeName = keyof typeof SHAPES;
