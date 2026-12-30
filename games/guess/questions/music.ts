@@ -96,6 +96,19 @@ const more: Readonly<Record<string, Recording>> = {
   'cucaracha': { file: 'music-cucaracha.mp3', seconds: 11.7, author: 'Elisa, Sean Buss, Kenmayer', license: 'CC BY-SA 3.0', origin: commons('La Cucaracha.ogg') },
   'silent-night': { file: 'music-silent-night.mp3', seconds: 18.0, author: 'United States Air Force Band of the Rockies', license: 'Public domain', origin: commons('Silent Nights - Concert Band - United States Air Force Band of the Rockies.mp3') },
   'jingle-bells': { file: 'music-jingle-bells.mp3', seconds: 14.9, author: 'NASA', license: 'Public domain', origin: commons('Gemini VI Jingle Bells.ogg') },
+  'liberty-bell': { file: 'music-liberty-bell.mp3', seconds: 11.9, author: 'United States Air Force Band (Ceremonial Brass)', license: 'Public domain', origin: commons('The Liberty Bell - Ceremonial Brass - United States Air Force Band.mp3') },
+  'bogey': { file: 'music-bogey.mp3', seconds: 13.5, author: 'United States Navy Band', license: 'Public domain', origin: commons('Colonel Bogey.mp3') },
+  'pomp': { file: 'music-pomp.mp3', seconds: 12.3, author: 'United States Army Band', license: 'Public domain', origin: commons('Pomp and Circumstance, Op. 39 - No. 1 - United States Army Band.mp3') },
+  'amazing-grace': { file: 'music-amazing-grace.mp3', seconds: 14.4, author: 'Sandy Jones, United States Air Force Reserve Pipe Band', license: 'Public domain', origin: commons('Amazing Grace (bagpipe) - Pipe Band - United States Air Force Reserve Band.mp3') },
+  'toreador': { file: 'music-toreador.mp3', seconds: 9.7, author: 'United States Air Force Band (Singing Sergeants)', license: 'Public domain', origin: commons('"Votre Toast" from Carmen - Singing Sergeants - United States Air Force Band.mp3') },
+  'habanera': { file: 'music-habanera.mp3', seconds: 14.0, author: 'Kevin MacLeod, Jenny Lee Mitchell', license: 'CC BY 3.0', origin: commons('Habanera (ISRC USUAN1100656).mp3') },
+  'brindisi': { file: 'music-brindisi.mp3', seconds: 11.0, author: 'United States Air Force Band (Singing Sergeants)', license: 'Public domain', origin: commons('"Brindisi" from La Traviata - Singing Sergeants - United States Air Force Band.mp3') },
+  'canon': { file: 'music-canon.mp3', seconds: 12.8, author: 'Lee Galloway', license: 'CC BY-SA 3.0', origin: commons("Pachelbel's Canon.ogg") },
+  'tannenbaum': { file: 'music-tannenbaum.mp3', seconds: 10.5, author: 'United States Air Force Band (Singing Sergeants)', license: 'Public domain', origin: commons('O Tannenbaum - Singing Sergeants - United States Air Force Band.mp3') },
+  '1812': { file: 'music-1812.mp3', seconds: 10.4, author: 'United States Marine Band', license: 'Public domain', origin: commons('1812 Overture - United States Marine Band.opus') },
+  'cavalry': { file: 'music-cavalry.mp3', seconds: 8.4, author: 'United States Marine Band', license: 'Public domain', origin: commons('Overture to Light Cavalry - U.S. Marine Band.ogg') },
+  'greensleeves': { file: 'music-greensleeves.mp3', seconds: 9.8, author: 'Emilio Villalba, Sara Marina', license: 'CC BY 3.0', origin: commons('Greensleeves. La Juglaresa.opus') },
+  'jesus': { file: 'music-jesus.mp3', seconds: 10.5, author: 'Orchestra Gli Armonici', license: 'CC0', origin: commons('Bach, BWV 147, 10. Jesus bleibet meine Freude.ogg') },
 };
 /** Played by ourselves, see tools/melodies.py: how many seconds each of them is long */
 const own: Readonly<Record<string, number>> = {
@@ -339,5 +352,96 @@ export const tunes: SoundQuestion[] = [
     options: ['Aus der Schule', 'Vom Eiswagen', 'Aus dem Schwimmbad', 'Vom Zahnarzt'],
     fact: 'Der Westminsterschlag, bekannt von Big Ben. In Indonesien spielen ihn die Bahnhöfe, bis der Zug abfährt, manchmal 15 Minuten lang.',
     source: wiki('Westminster_Quarters'), ...recording('westminster'),
+  },
+  // also: https://windliterature.org/2021/06/29/colonel-bogey-by-kenneth-alford/ https://de.wikipedia.org/wiki/Colonel_Bogey_March (number one)
+  {
+    kind: 'sound', id: 'music-bogey-where', about: 'music-bogey', text: 'Jemand soll die ersten zwei Töne dieses Marsches gepfiffen haben. Wobei?', answer: 'Beim Golf',
+    options: ['Beim Golf', 'Beim Angeln', 'Beim Rasieren', 'Beim Reiten'],
+    fact: '„Colonel Bogey“. Er pfiff, statt „Achtung!“ zu rufen. Nach dem Film „Die Brücke am Kwai“ war der Marsch 1958 bei uns auf Platz 1.',
+    source: wiki('Colonel_Bogey_March'), ...recording('bogey'),
+  },
+  // also: https://musicwebinternational.com/2023/02/humour-in-classical-music-monty-python/
+  {
+    kind: 'sound', id: 'music-liberty-bell-why', about: 'music-liberty-bell', text: 'Die Komiker von Monty Python nahmen das als Titelmusik. Warum gerade das?', answer: 'Es kostete nichts',
+    options: ['Es kostete nichts', 'Das Los entschied', 'Die Queen mochte es', 'Es war gerade ein Hit'],
+    fact: '„The Liberty Bell“ von John Philip Sousa. Die Rechte daran waren abgelaufen, und die BBC wollte sparen.',
+    source: wiki('The_Liberty_Bell_(march)'), ...recording('liberty-bell'),
+  },
+  // also: https://www.elgar.org/3pomp-b.htm https://www.classical-music.com/articles/why-land-hope-and-glory-bbc-proms (three times)
+  {
+    kind: 'sound', id: 'music-pomp-when', about: 'music-pomp', text: 'In den USA hört man das jedes Jahr in vielen Schulen. Wann?', answer: 'Bei der Abschlussfeier',
+    options: ['Bei der Abschlussfeier', 'Am ersten Schultag', 'Beim Sportfest', 'Am Nationalfeiertag'],
+    fact: '„Pomp and Circumstance“ von Edward Elgar. 1901 jubelten die Leute in London so sehr, dass man es dreimal spielen musste.',
+    source: wiki('Pomp_and_Circumstance_Marches'), ...recording('pomp'),
+  },
+  // also: https://www.cowperandnewtonmuseum.org.uk/john-newton/
+  {
+    kind: 'sound', id: 'music-amazing-grace-job', about: 'music-amazing-grace', text: 'Den Text zu diesem Lied schrieb ein Pfarrer. Womit verdiente er früher sein Geld?', answer: 'Mit Sklavenhandel',
+    options: ['Mit Sklavenhandel', 'Mit Boxkämpfen', 'Mit Whisky', 'Mit Kartenspielen'],
+    fact: '„Amazing Grace“ von John Newton. Später kämpfte er gegen den Sklavenhandel und erlebte noch, wie England ihn 1807 verbot.',
+    source: wiki('John_Newton'), ...recording('amazing-grace'),
+  },
+  // also: https://www.rbo.org.uk/opera-essentials-carmen https://www.cmuse.org/?p=11277
+  {
+    kind: 'sound', id: 'music-toreador-work', about: 'music-carmen', text: 'Das ist aus der Oper „Carmen“. Wo arbeitet Carmen?', answer: 'In einer Zigarettenfabrik',
+    options: ['In einer Zigarettenfabrik', 'In einem Wirtshaus', 'In einer Wäscherei', 'In einem Blumenladen'],
+    fact: 'Hier singt der Torero. Die Oper spielt in Spanien, aber der Komponist Georges Bizet war nie dort.',
+    source: wiki('Carmen'), ...recording('toreador'),
+  },
+  // also: https://www.cmuse.org/?p=11277
+  {
+    kind: 'sound', id: 'music-habanera-city', about: 'music-carmen', text: 'Nach welcher Stadt heißt dieser Tanz?', answer: 'Havanna',
+    options: ['Havanna', 'Sevilla', 'Buenos Aires', 'Neapel'],
+    fact: 'Die „Habanera“ aus „Carmen“. Bizet hielt die Melodie für ein altes Volkslied. Sie war aber von einem anderen Komponisten.',
+    source: wiki('Habanera_(aria)'), ...recording('habanera'),
+  },
+  // also: https://www.rbo.org.uk/opera-essentials-la-traviata
+  {
+    kind: 'sound', id: 'music-brindisi-meaning', about: 'music-brindisi', text: 'Das ist aus der Oper „La Traviata“. Was heißt der Titel auf Deutsch?', answer: 'Die vom Weg Abgekommene',
+    options: ['Die vom Weg Abgekommene', 'Die Durstige', 'Die Reisende', 'Die Eifersüchtige'],
+    fact: 'Das Trinklied von Verdi. Die Heldin hatte ein Vorbild in Paris: Der Dichter Alexandre Dumas der Jüngere war ihr Geliebter.',
+    source: 'https://de.wikipedia.org/wiki/La_traviata', ...recording('brindisi'),
+  },
+  // also: https://www.chambermusicsociety.org/about-the-music/compositions/pachelbel-canon (28 times) https://www.classicfm.com/composers/pachelbel/music/pachelbels-canon-d-facts/
+  {
+    kind: 'sound', id: 'music-canon-times', about: 'music-canon', text: 'Im Original spielt das Cello immer dieselben acht Töne. Wie oft nacheinander?', answer: '28-mal',
+    options: ['28-mal', '8-mal', '14-mal', '99-mal'],
+    fact: 'Der Kanon von Pachelbel. Er war lange vergessen. Erst eine Schallplatte von 1968 machte ihn berühmt.',
+    source: wiki("Pachelbel's_Canon"), ...recording('canon'),
+  },
+  // also: https://sslh.org.uk/2023/05/05/the-red-flag-and-the-white-cockade/
+  {
+    kind: 'sound', id: 'music-tannenbaum-labour', about: 'music-tannenbaum', text: 'Die Labour-Partei in England singt zu „O Tannenbaum“ einen anderen Text. Worüber?', answer: 'Über eine rote Fahne',
+    options: ['Über eine rote Fahne', 'Über eine rote Rose', 'Über eine alte Eiche', 'Über den König'],
+    fact: '„The Red Flag“, von 1889. Der Dichter hatte sich eine andere Melodie gewünscht. Diese klang ihm zu sehr nach Kirche.',
+    source: wiki('The_Red_Flag'), ...recording('tannenbaum'),
+  },
+  // also: https://en.tchaikovsky-research.net/pages/1812
+  {
+    kind: 'sound', id: 'music-1812-own-words', about: 'music-1812', text: 'Wie fand der Komponist Tschaikowski selbst dieses Stück?', answer: 'Sehr laut und lärmend',
+    options: ['Sehr laut und lärmend', 'Zart und verträumt', 'Viel zu kurz', 'Zum Tanzen gut'],
+    fact: 'Die Ouvertüre „1812“ erinnert an den Sieg über Napoleon. Manchmal schießt man dazu mit echten Kanonen.',
+    source: wiki('1812_Overture'), ...recording('1812'),
+  },
+  // also: https://thetvdb.com/movies/symphony-hour
+  {
+    kind: 'sound', id: 'music-cavalry-conductor', about: 'music-cavalry', text: 'In einem Trickfilm von 1942 dirigiert jemand diese Ouvertüre. Wer?', answer: 'Micky Maus',
+    options: ['Micky Maus', 'Bugs Bunny', 'Tom und Jerry', 'Popeye'],
+    fact: '„Leichte Kavallerie“ von Franz von Suppè. Goofy lässt vorher alle Instrumente unter einen Aufzug fallen. So klingt es dann auch.',
+    source: wiki('Symphony_Hour'), ...recording('cavalry'),
+  },
+  // also: https://interlude.hk/who-wrote-greensleeves-the-truth-behind-the-henry-viii-legend/ https://en.wikipedia.org/wiki/Ice_cream_van
+  {
+    kind: 'sound', id: 'music-greensleeves-king', about: 'music-greensleeves', text: 'Viele glauben, ein König hat das geschrieben. Das stimmt aber nicht. Welcher König?', answer: 'Heinrich VIII.',
+    options: ['Heinrich VIII.', 'Richard Löwenherz', 'Ludwig XIV.', 'Friedrich der Große'],
+    fact: '„Greensleeves“ ist ein altes Lied aus England. Dort spielen es heute die Eiswagen.',
+    source: wiki('Greensleeves'), ...recording('greensleeves'),
+  },
+  // also: https://www.europadisc.co.uk/blog/108/300-Years-Ago-in-Leipzig....htm https://indianapublicmedia.org/harmonia/leipzig-job-ads/
+  {
+    kind: 'sound', id: 'music-jesus-first-choice', about: 'music-jesus', text: 'Das schrieb Bach in Leipzig. Die Stadt hatte zuerst einen anderen gewollt. Wen?', answer: 'Telemann',
+    options: ['Telemann', 'Händel', 'Vivaldi', 'Haydn'],
+    fact: '„Jesus bleibet meine Freude“, von 1723. Telemann sagte ab, weil Hamburg ihm mehr Geld gab.',
+    source: wiki('Georg_Philipp_Telemann'), ...recording('jesus'),
   },
 ];
