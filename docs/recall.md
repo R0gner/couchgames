@@ -67,7 +67,7 @@ For whoever has no TV in front of them (`views/own.tsx`). While they draw it is 
 `score.ts`, 0 to 100, on the server. Both pictures are brought to the same place and size, so it makes no difference where and how big somebody draws. The lines are made as thick as those of the original, because nobody can choose that. Then three things are compared: the areas of every colour (a small part), the outlines together with their direction (half of it), and the six worst places of the picture (a third).
 
 - Every sign has its own zero and its own full marks, from the tool: what a mere box or circle gets, and what a good but shaking hand gets.
-- Only the outline of something that is filled: about two thirds. The right shape in the wrong colours: about two thirds.
+- Only the outline of something that is filled: about two thirds. The right shape in the wrong colours: about two thirds. Nothing for that if the sign is a mere disc or box without its colours, `tools/signs.mjs` decides it.
 - A mere blob where the original is more than that costs a lot.
 - On paper in the shape of a flag white is a colour like the others, its edge is not a line, and a whole sheet in one colour is worth nothing.
 
