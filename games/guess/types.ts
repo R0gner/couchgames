@@ -33,7 +33,7 @@ export interface Picture {
   origin: string;
 }
 
-/** A sound in games/guess/sounds/: MP3, 4 to 8 seconds and 120 KB at most, music and anthems up to 15, speech up to 30 seconds and 240 KB */
+/** A sound in games/guess/sounds/: MP3, 4 to 8 seconds and 120 KB at most, music and anthems up to 15 (two of them more, see LONG in questions/limits.test.ts), speech up to 30 seconds and 240 KB */
 export interface Recording {
   file: string;
   /** How long it is */

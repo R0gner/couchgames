@@ -88,11 +88,16 @@ const more: Readonly<Record<string, Recording>> = {
   'bumblebee': { file: 'music-bumblebee.mp3', seconds: 13.5, author: 'United States Army Band', license: 'Public domain', origin: commons('Rimsky-Korsakov - flight of the bumblebee.oga') },
   'elise': { file: 'music-elise.mp3', seconds: 14.9, author: 'Sebion7125', license: 'CC BY-SA 3.0', origin: commons('Fur Elise.ogg') },
   'sugar-plum': { file: 'music-sugar-plum.mp3', seconds: 14.9, author: 'Kevin MacLeod', license: 'CC BY 3.0', origin: commons('Dance of the Sugar Plum Fairies (ISRC USUAN1100270).oga') },
+  'westminster': { file: 'music-westminster.mp3', seconds: 22.1, author: 'guitarguy1985', license: 'CC0', origin: 'https://freesound.org/people/guitarguy1985/sounds/66987/' },
+  'lullaby': { file: 'music-lullaby.mp3', seconds: 10.0, author: 'Garuda1982', license: 'CC0', origin: 'https://freesound.org/people/Garuda1982/sounds/416384/' },
+  'danube': { file: 'music-danube.mp3', seconds: 14.5, author: 'United States Marine Band', license: 'Public domain', origin: commons('"An der schönen, blauen Donau" performed by the U.S. Marine Band.mp3') },
+  'auld-lang-syne': { file: 'music-auld-lang-syne.mp3', seconds: 14.4, author: 'United States Navy Band', license: 'Public domain', origin: commons('Auld Lang Syne - U.S. Navy Band.ogg') },
+  'silent-night': { file: 'music-silent-night.mp3', seconds: 18.0, author: 'United States Air Force Band of the Rockies', license: 'Public domain', origin: commons('Silent Nights - Concert Band - United States Air Force Band of the Rockies.mp3') },
   'jingle-bells': { file: 'music-jingle-bells.mp3', seconds: 14.9, author: 'NASA', license: 'Public domain', origin: commons('Gemini VI Jingle Bells.ogg') },
 };
 /** Played by ourselves, see tools/melodies.py: how many seconds each of them is long */
 const own: Readonly<Record<string, number>> = {
-  'korobeiniki': 14.0, 'cucaracha': 10.3, 'auld-lang-syne': 12.5, 'birthday': 14.5, 'silent-night': 11.7, 'lullaby': 15.0, 'cancan': 13.0, 'danube': 14.1, 'toccata': 14.8, 'westminster': 14.7,
+  'korobeiniki': 14.0, 'cucaracha': 10.3, 'birthday': 14.5, 'toccata': 14.8,
 };
 
 function recording(piece: string): Recording {
@@ -274,12 +279,6 @@ export const tunes: SoundQuestion[] = [
     source: wiki('Korobeiniki'), ...recording('korobeiniki'),
   },
   {
-    kind: 'sound', id: 'music-korobeiniki-country', about: 'music-korobeiniki', text: 'Aus welchem Land kommt dieses Volkslied?', answer: 'Russland',
-    options: ['Russland', 'Griechenland', 'Ungarn', 'Finnland'],
-    fact: '„Korobeiniki“, bekannt aus „Tetris“. Das allererste „Tetris“ hatte noch gar keine Musik.',
-    source: wiki('Tetris'), ...recording('korobeiniki'),
-  },
-  {
     kind: 'sound', id: 'music-cucaracha-title', about: 'music-cucaracha', text: 'Von welchem Tier handelt dieses Lied?', answer: 'Von einer Kakerlake',
     options: ['Von einer Kakerlake', 'Von einem Esel', 'Von einem Huhn', 'Von einem Papagei'],
     fact: '„La Cucaracha“, ein altes Volkslied. Das Tier kann nicht mehr laufen, weil ihm zwei von sechs Beinen fehlen.',
@@ -316,18 +315,6 @@ export const tunes: SoundQuestion[] = [
     source: wiki('Wiegenlied_(Brahms)'), ...recording('lullaby'),
   },
   {
-    kind: 'sound', id: 'music-cancan-animal', about: 'music-cancan', text: 'Im „Karneval der Tiere“ spielt man das ganz langsam. Für welches Tier?', answer: 'Die Schildkröte',
-    options: ['Die Schildkröte', 'Der Elefant', 'Das Känguru', 'Der Schwan'],
-    fact: 'Der „Cancan“ von Jacques Offenbach. Saint-Saëns machte daraus einen Witz und verbot, ihn zu seinen Lebzeiten öffentlich zu spielen.',
-    source: wiki('The_Carnival_of_the_Animals'), ...recording('cancan'),
-  },
-  {
-    kind: 'sound', id: 'music-cancan-by', about: 'music-cancan', text: 'Wer hat das geschrieben?', answer: 'Jacques Offenbach',
-    options: ['Jacques Offenbach', 'Johann Strauss', 'Franz Lehár', 'Giuseppe Verdi'],
-    fact: 'Aus „Orpheus in der Unterwelt“. Der Cancan im Moulin Rouge wurde daraus erst rund 15 Jahre nach dem Tod von Offenbach.',
-    source: wiki('Orpheus_in_the_Underworld'), ...recording('cancan'),
-  },
-  {
     kind: 'sound', id: 'music-danube-from', about: 'music-danube', text: 'Wann läuft das in Österreich auf allen Radiosendern des ORF?', answer: 'Zum Jahreswechsel',
     options: ['Zum Jahreswechsel', 'Am Nationalfeiertag', 'Am Ostersonntag', 'Am Muttertag'],
     fact: '„An der schönen blauen Donau“ von Johann Strauss. Vorher läutet eine große Glocke in Wien. Sogar der Jugendsender macht mit.',
@@ -342,7 +329,7 @@ export const tunes: SoundQuestion[] = [
   {
     kind: 'sound', id: 'music-westminster-from', about: 'music-westminster', text: 'Wo schlägt die Uhr so?', answer: 'Big Ben in London',
     options: ['Big Ben in London', 'Notre-Dame in Paris', 'Petersdom in Rom', 'Rathaus in Prag'],
-    fact: 'Der Westminsterschlag. Geschrieben wurde er 1793 für eine Kirche in Cambridge, Big Ben hat ihn erst später übernommen.',
+    fact: 'Der Westminsterschlag. Hier läutet er an einer Universität in Iowa. Er stammt von 1793, aus einer Kirche in Cambridge.',
     source: wiki('Westminster_Quarters'), ...recording('westminster'),
   },
   {
