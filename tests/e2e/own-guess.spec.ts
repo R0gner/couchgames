@@ -90,7 +90,7 @@ async function guess(page: View, tap: 'tap' | 'click', keyboard?: Page): Promise
     }
     case 'place': case 'country': {
       const box = (await page.locator('.map-input').boundingBox())!;
-      await page.locator('.map-input')[tap]({ position: { x: box.width * 0.52, y: box.height * 0.3 } });
+      await page.locator('.map-input')[tap]({ position: { x: box.width * 0.52, y: box.height * 0.45 } });
       break;
     }
     default: {
