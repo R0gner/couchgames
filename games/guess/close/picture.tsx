@@ -28,7 +28,7 @@ function paint(canvas: HTMLCanvasElement, layers: readonly Layer[], [left, top, 
 
 export interface NearProps {
   question: QuestionView;
-  /** unveil: after so many milliseconds it goes back to the whole picture. whole: is there at once. Neither: it stays as it is. */
+  /** unveil: after so many milliseconds it goes back to the whole picture. whole: has to be there by now, at once if nothing was shown yet. Neither: it stays as it is. */
   unveil?: number;
   whole?: boolean;
 }

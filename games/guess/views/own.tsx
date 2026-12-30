@@ -65,8 +65,8 @@ const Listen = ({ q, picture, view, move }: Asked) => <><SoundAsk question={q} a
 
 /** From very near: as near as the question says, and once everybody has guessed slowly back to the whole picture */
 function Closeup({ q, picture }: { q: QuestionView; picture: ScreenView }) {
-  const showing = picture.phase === 'show', late = useRef(showing && picture.step > 0), delay = useUnveil(picture);
-  return <Near question={q} unveil={showing ? delay : undefined} whole={late.current} />;
+  const showing = picture.phase === 'show', delay = useUnveil(picture);
+  return <Near question={q} unveil={showing ? delay : undefined} whole={showing && picture.step > 0} />;
 }
 
 /* ---- answering ---- */
