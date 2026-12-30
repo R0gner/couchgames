@@ -3,7 +3,7 @@ import type { WordQuestion } from '../../types';
 
 const page = (title: string) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
-type Row = [id: string, era: number, text: string, answer: string, fact: string, title: string, also?: string[]];
+type Row = [id: string, era: number, text: string, answer: string, fact: string, title: string, also?: string[], about?: string];
 
 const ninetiesTwoThousands: Row[] = [
   ['bel-air', 1990, 'TV: The Fresh Prince ...', 'of Bel-Air', 'Will Smith was already a rapper when he got the part. He played a boy named Will Smith.', 'The Fresh Prince of Bel-Air'],
@@ -50,7 +50,7 @@ const since2010: Row[] = [
   ['marigold', 2011, 'Movie: The Best Exotic ...', 'Marigold Hotel', 'Judi Dench and Maggie Smith retire to India. The hotel is not quite like the brochure.', 'The Best Exotic Marigold Hotel'],
   ['grey', 2011, 'Book: Fifty Shades ...', 'of Grey', 'It began as a story about the vampires from “Twilight”. Grandma has read it too.', 'Fifty Shades of Grey', ['of Gray']],
   ['midwife', 2012, 'TV: Call ...', 'the Midwife', 'It is about nurses on bicycles in the poor East End of London.', 'Call the Midwife'],
-  ['gangnam', 2012, 'Psy: Gangnam ...', 'Style', 'Gangnam is a rich part of Seoul. The dance is riding a horse without the horse.', 'Gangnam Style'],
+  ['gangnam', 2012, 'Psy: Gangnam ...', 'Style', 'Gangnam is a rich part of Seoul. The dance is riding a horse without the horse.', 'Gangnam Style', undefined, 'gangnam-style'],
   ['never-ever', 2012, 'Taylor Swift: We are never ever ever getting ...', 'back together', 'It was her first number one in America. The gentleman has not commented.', 'We Are Never Ever Getting Back Together'],
   ['new-black', 2013, 'TV: Orange Is ...', 'the New Black', 'It is about a women’s prison. Orange is the color of the clothes.', 'Orange Is the New Black'],
   ['wall-street', 2013, 'Movie: The Wolf ...', 'of Wall Street', 'Leonardo DiCaprio plays a real person, who really did sink a yacht.', 'The Wolf of Wall Street (2013 film)'],
@@ -74,8 +74,8 @@ const since2010: Row[] = [
   ['espresso', 2024, 'Sabrina Carpenter: That’s that me, ...', 'espresso', 'Nobody knows exactly what the sentence means. That did not hurt it at all.', 'Espresso (song)'],
 ];
 
-const make = (rows: Row[]): WordQuestion[] => rows.map(([id, era, text, answer, fact, title, also]) => ({
-  kind: 'word', id: `word-en-${id}`, era, text, answer, fact, source: page(title), ...(also ? { also } : {}),
+const make = (rows: Row[]): WordQuestion[] => rows.map(([id, era, text, answer, fact, title, also, about]) => ({
+  kind: 'word', id: `word-en-${id}`, era, text, answer, fact, source: page(title), ...(also ? { also } : {}), ...(about ? { about } : {}),
 }));
 
 export const ownNewWords: WordQuestion[] = [...make(ninetiesTwoThousands), ...make(since2010)];

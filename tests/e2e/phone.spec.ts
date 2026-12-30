@@ -32,7 +32,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
 
     // The longest names there can be
     const phones = [await join(browser, code, 'Maximiliane1', width, height, async (page) => { await looksRight(page, 'figures'); await shot(page, `${size}-2-figures`); }), await join(browser, code, 'Wolfgangus12', width, height)] as const;
-    const [tv, host, guest] = await enter('Schätz mal', phones[0], screen, ...phones);
+    const [tv, host, guest] = await enter('Schlaumeier', phones[0], screen, ...phones);
     await looksRight(guest, 'waiting in the menu');
     await start(host, 'Lang', async (page, what) => { await looksRight(page, what); await shot(page, `${size}-2-${what}`); });
     await host.getByRole('button', { name: 'Verstanden' }).waitFor();
@@ -84,7 +84,7 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
 
 test('one person alone can play, and a phone whose round is gone is told so', async ({ browser }) => {
   const { tv, code } = await newTv(browser), page = await join(browser, code, 'Papa');
-  const [screen, phone] = await enter('Schätz mal', page, tv, page);
+  const [screen, phone] = await enter('Schlaumeier', page, tv, page);
   await start(phone);
   await phone.getByRole('button', { name: 'Verstanden' }).tap();
   await answer(phone);

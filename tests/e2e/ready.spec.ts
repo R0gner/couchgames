@@ -4,7 +4,7 @@ import { asked, change, enter, inGame, join, looksRight, newTv, problems, shot, 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`what will be played can be changed before the start, ${width} x ${height}`, async ({ browser }) => {
     const { tv: screen, code } = await newTv(browser), size = `${width}x${height}`, phone = await join(browser, code, 'Max', width, height);
-    const [tv, host] = await enter('Schätz mal', phone, screen, phone);
+    const [tv, host] = await enter('Schlaumeier', phone, screen, phone);
     const go = host.getByRole('button', { name: 'Los geht' }), choices = host.locator('.ready-choices button');
     await expect(choices).toContainText(['15 Fragen', 'Ohne Zeitlimit', 'Alle Arten']);
     await looksRight(host, 'what will be played');
