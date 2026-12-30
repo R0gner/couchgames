@@ -101,15 +101,15 @@ export async function change(host: View, what: string | RegExp, to: string | Reg
   await expect(host.locator('.ready')).toBeVisible();
 }
 
-/** "Wer flunkert?" usually has a time limit. For whatever looks at one screen after the other: everybody has as long as they need. */
+/** Most games usually have a time limit. For whatever looks at one screen after the other: everybody has as long as they need. */
 export const unhurried = (host: View): Promise<void> => change(host, /60 (Sekunden|seconds)/, /So viel jeder braucht|As long as you need/);
 
-/** In the menu of "Schlaumeier": the host starts a game of this length, usually without a time limit */
+/** In the menu of "Schlaumeier": the host starts a game of this length, without a time limit if none is named */
 export async function start(host: View, length = 'Kurz', before?: (page: View, what: string) => Promise<void>, limit = ''): Promise<void> {
   await expect(host.getByRole('heading')).toHaveText('Schlaumeier');
   if (before) await before(host, 'ready');
   await change(host, 'Fragen', length, () => before?.(host, 'length') ?? Promise.resolve());
-  if (limit || before) await change(host, 'Zeit', limit || 'So viel', () => before?.(host, 'limit') ?? Promise.resolve());
+  await change(host, 'Zeit', limit || 'So viel', () => before?.(host, 'limit') ?? Promise.resolve());
   await host.getByRole('button', { name: 'Los geht' }).tap();
 }
 

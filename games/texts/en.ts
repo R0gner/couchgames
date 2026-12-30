@@ -62,11 +62,22 @@ export const guessKinds = {
   title: 'What should come up?',
   several: (on: number, of: number) => (on === of ? 'All kinds' : on === 1 ? 'Only one kind' : `${on} of ${of} kinds`),
   options: [
-    { value: 'numbers', name: 'Numbers and years' },
-    { value: 'places', name: 'Places and countries' },
-    { value: 'sounds', name: 'Things to hear' },
-    { value: 'people', name: 'Who or what is this?' },
-    { value: 'words', name: 'Sayings and movies' },
-    { value: 'extras', name: 'Drawing and counting' },
+    { value: 'numbers', name: 'Numbers and years', parts: [
+      { value: 'number', name: 'Guess the number' }, { value: 'year', name: 'What year was it?' }, { value: 'then', name: 'The year of a photo' },
+      { value: 'clues', name: 'A year from three clues' }, { value: 'order', name: 'Sorting' },
+    ] },
+    { value: 'places', name: 'Places and countries', parts: [
+      { value: 'photo', name: 'Photos of places' }, { value: 'town', name: 'Places on the map' }, { value: 'riddle', name: 'Places as riddles' }, { value: 'country', name: 'Flags and outlines' },
+    ] },
+    { value: 'sounds', name: 'Things to hear', parts: [
+      { value: 'sound', name: 'Sounds' }, { value: 'music', name: 'Music' }, { value: 'speech', name: 'Languages' }, { value: 'anthem', name: 'Anthems' },
+    ] },
+    { value: 'people', name: 'Who or what is this?', parts: [
+      { value: 'who', name: 'Who is this?' }, { value: 'age', name: 'How old in the photo?' }, { value: 'close', name: 'Close up' },
+    ] },
+    { value: 'word', name: 'Sayings and movies' },
+    { value: 'extras', name: 'Drawing and counting', parts: [
+      { value: 'draw', name: 'Drawing shapes' }, { value: 'amount', name: 'Guessing how many' }, { value: 'seconds', name: 'Counting seconds' },
+    ] },
   ],
 };
