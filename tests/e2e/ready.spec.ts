@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { asked, change, enter, inGame, join, measure, newTv, problems, shot } from './helpers';
+import { expect } from '@playwright/test';
+import { asked, change, enter, inGame, join, looksRight, newTv, problems, shot, test } from './helpers';
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`what will be played can be changed before the start, ${width} x ${height}`, async ({ browser }) => {
@@ -7,17 +7,17 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     const [tv, host] = await enter('Schätz mal', phone, screen, phone);
     const go = host.getByRole('button', { name: 'Los geht' }), choices = host.locator('.ready-choices button');
     await expect(choices).toContainText(['15 Fragen', 'Ohne Zeitlimit', 'Alle Arten']);
-    await measure(host, 'what will be played');
+    await looksRight(host, 'what will be played');
     await shot(host, `${size}-ready`);
     // The large button is the first and the largest thing to tap
     expect((await go.boundingBox())!.height).toBeGreaterThan(90);
-    await change(host, 'Fragen', 'Lang', () => measure(host, 'how many'));
-    await change(host, 'Zeitlimit', '90 Sekunden', () => measure(host, 'how much time'));
+    await change(host, 'Fragen', 'Lang', () => looksRight(host, 'how many'));
+    await change(host, 'Zeitlimit', '90 Sekunden', () => looksRight(host, 'how much time'));
 
     await choices.filter({ hasText: 'Arten' }).tap();
     const kinds = host.locator('.several-all button[aria-pressed]');
     await expect(kinds).toHaveCount(10);
-    await measure(host, 'which kinds');
+    await looksRight(host, 'which kinds');
     await shot(host, `${size}-kinds`);
     for (const kind of await kinds.all()) if ((await kind.textContent()) !== 'Zahlen') await kind.tap();
     await expect(host.locator('.several-all .on')).toHaveCount(1);
@@ -25,14 +25,14 @@ for (const [width, height] of [[360, 560], [640, 320]] as const) {
     await host.getByRole('button', { name: 'Zahlen' }).tap();
     await expect(host.getByRole('heading')).toHaveText('Etwas muss an bleiben');
     await expect(host.locator('.several-all .on')).toHaveCount(1);
-    await measure(host, 'only one kind');
+    await looksRight(host, 'only one kind');
     await host.getByRole('button', { name: 'Fertig' }).tap();
     await expect(choices).toContainText(['20 Fragen', '90 Sekunden Zeit', 'Nur eine Art']);
     // The phone remembers it
     await host.reload();
     await inGame(phone);
     await expect(choices).toContainText(['20 Fragen', '90 Sekunden Zeit', 'Nur eine Art']);
-    await measure(host, 'what will be played, changed');
+    await looksRight(host, 'what will be played, changed');
     await go.tap();
     await host.getByRole('button', { name: 'Verstanden' }).tap();
     await asked(host);

@@ -29,6 +29,7 @@ No dependencies, types included, works with Vite and every other bundler, and in
 
 - [The connection between the devices](https://github.com/R0gner/couchgames/blob/main/docs/netcode.md): `couchgames-sdk/net`, for games with rooms online
 - [Finding what looks wrong without a browser](https://github.com/R0gner/couchgames/blob/main/docs/check.md): `couchgames-sdk/check`, on trial
+- [Finding what is wrong with menus, texts and buttons](https://github.com/R0gner/couchgames/blob/main/docs/surfaces.md): `surface()` in `couchgames-sdk/playwright`
 - [Your first game](https://github.com/R0gner/couchgames/blob/main/docs/first-game.md)
 - [The contract](https://github.com/R0gner/couchgames/blob/main/docs/platform.md)
 - [What every game keeps to](https://github.com/R0gner/couchgames/blob/main/docs/game-standard.md)

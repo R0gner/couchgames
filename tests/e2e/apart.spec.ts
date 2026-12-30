@@ -1,6 +1,6 @@
 /** People at a TV with their phones, and somebody else far away: there, or gone long ago (#41) */
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import { inGame, inside, listen, join, newTv, phoneContext, problems, shot, withPads, wrong } from './helpers';
+import { expect, type Browser, type Page } from '@playwright/test';
+import { inGame, inside, listen, join, newTv, phoneContext, problems, shot, withPads, looksRight, test } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 // The template of the SDK, which can also be played by everybody on their own device
@@ -21,7 +21,7 @@ async function evening(browser: Browser, near: number) {
   await expect(tv.locator('.lb-seat')).toHaveCount(near + 1);
   return { tv, code, people, host: people[0]!, anna };
 }
-const fine = async (page: Page, name: string): Promise<void> => { await page.waitForTimeout(400); await shot(page, `apart-${name}`); expect.soft(await wrong(page), name).toEqual([]); };
+const fine = async (page: Page, name: string): Promise<void> => { await page.waitForTimeout(400); await shot(page, `apart-${name}`); await looksRight(page, name); };
 const open = async (host: Page): Promise<void> => {
   const tile = host.locator('[data-game=mygame]');
   if (!await tile.count()) await host.locator('.lb-pages button').last().tap();

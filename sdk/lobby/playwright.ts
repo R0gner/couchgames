@@ -3,8 +3,10 @@ import type { Browser, BrowserContext, Frame, FrameLocator, Page } from '@playwr
 import type { Result } from '../contract';
 import { SCREEN, type Device, type Member, type Someone } from './evening';
 import { startLobby, type LobbyOptions, type RunningLobby } from './server';
+import { Surfaces, type SurfaceException, type SurfaceFinding, type SurfaceOptions } from './surface';
 
 export type { Someone } from './evening';
+export { lookAt, Surfaces, surfaceText, type Looked, type Surface, type SurfaceException, type SurfaceFinding, type SurfaceOptions, type SurfaceRule } from './surface';
 /** With the desk, but without pages of its own */
 export { startLobby, type LobbyOptions, type RunningLobby } from './server';
 
@@ -27,6 +29,8 @@ export interface TestOptions extends Omit<LobbyOptions, 'port' | 'pretendPads'> 
   /** false: begin() is called later */
   begin?: boolean;
 }
+
+const PHONES: readonly Size[] = [{ width: 360, height: 560 }, { width: 560, height: 360 }], SCREENS: readonly Size[] = [{ width: 1280, height: 720 }, { width: 1920, height: 1080 }, { width: 3840, height: 2160 }];
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
 
@@ -134,6 +138,24 @@ export class TestLobby {
   }
   /** Throws if there are problems. For the end of every test. */
   check(): void { if (this.problems.length) throw new Error(['the game does not keep to the contract:', ...this.problems].join('\n  ')); }
+
+  /**
+   * What is wrong with the menus, texts and buttons of the game at a device: docs/surfaces.md. The screen is looked at as from 4 metres,
+   * everything else as in somebody's hand. sizes: phones upright and lying and the screen up to 3840 x 2160 if nothing else is said.
+   * With Surfaces of your own the exceptions count for all looks of a test together.
+   */
+  async surface(who: string = SCREEN, { sizes, exceptions, ...options }: Partial<SurfaceOptions> & { sizes?: readonly Size[]; exceptions?: readonly SurfaceException[] | Surfaces } = {}): Promise<SurfaceFinding[]> {
+    const page = this.page(who), before = page.viewportSize(), out: SurfaceFinding[] = [], screen = this.at(who) === SCREEN, fingers = this.running.evening.members.some((m) => m.device === this.at(who) && m.input === 'touch');
+    const all = exceptions instanceof Surfaces ? exceptions : new Surfaces(exceptions), usual = screen ? SCREENS : fingers ? PHONES : [before ?? { width: 1280, height: 720 }];
+    try {
+      for (const size of sizes ?? usual) {
+        await page.setViewportSize(size);
+        const name = `${options.name ?? who}, ${size.width} x ${size.height}`;
+        out.push(...(await all.look(await this.frame(who), { as: screen ? 'screen' : 'phone', ...options, name })).findings);
+      }
+    } finally { if (before) await page.setViewportSize(before); }
+    return exceptions instanceof Surfaces ? out : [...out, ...all.unused()];
+  }
 
   /** What is cut off, has to be scrolled or is too small to tap at a device, on the sizes that count for phones or on others */
   async tooSmall(who: string, sizes: readonly Size[] = [{ width: 360, height: 560 }, { width: 560, height: 360 }], least = 44): Promise<string[]> {

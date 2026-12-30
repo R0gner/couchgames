@@ -1,6 +1,6 @@
 /** The rest of the test lobby, in the template with a mode `own` added: sdk/try.mjs copies this into it. */
 import { expect, test } from '@playwright/test';
-import { openLobby, startLobby } from 'couchgames-sdk/playwright';
+import { openLobby, startLobby, surfaceText } from 'couchgames-sdk/playwright';
 const game = 'http://localhost:5187/';
 test('everybody on their own device: seats, sleep, the way out, and what is noticed', async ({ browser }) => {
   const l = await openLobby(browser, { game, mode: 'own', language: 'de', shared: 'en', people: [{ name: 'Ada', input: 'controller', pad: 1 }, { name: 'Ben', input: 'keyboard', with: 'Ada' }, { name: 'Cem', input: 'touch' }] });
@@ -16,6 +16,10 @@ test('everybody on their own device: seats, sleep, the way out, and what is noti
     await expect(l.game('Ada').getByRole('button')).toHaveCount(0);
     expect(await l.tooSmall('Cem')).toEqual([]);
     expect((await l.tooSmall('Cem', [{ width: 360, height: 560 }], 200)).join()).toContain('px high, not 200');
+    // The same on whatever is there, and one thing that is not fine
+    const exceptions = [{ rule: 'small-text', at: '#menu *', limit: 12.9, reason: 'the letters of the template go by the height, which is little on a phone lying on its side' }];
+    expect(surfaceText(await l.surface('Cem', { exceptions }))).toBe('');
+    expect(surfaceText(await l.surface('Cem', { sizes: [{ width: 360, height: 560 }], target: 200 }))).toContain('small-target: button "Go"');
     await l.reload('Cem');
     // A phone taps the way out; the host is asked
     await l.game('Cem').getByRole('button', { name: 'Other games' }).tap();

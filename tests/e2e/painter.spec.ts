@@ -1,27 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
-import { THINGS } from '../../games/painter/questions/things';
-import { change, enter, inside, join, newTv, problems, shot, type View } from './helpers';
-
-/** Everything on the phone is there, large enough and not on top of each other. Nothing scrolls. */
-async function fits(page: View, what: string, least = 64): Promise<void> {
-  const wrong = await page.evaluate((low) => {
-    const out: string[] = [], root = document.scrollingElement!;
-    if (root.scrollWidth > innerWidth || root.scrollHeight > innerHeight) out.push('scrolls');
-    const all = Array.from(document.querySelectorAll<HTMLElement>('.phone h1, .phone p, .phone button, .mw-sheet, .mw-look, .phone .time')).filter((e) => !e.closest('.mw-sheet p')).map((e) => ({ e, r: e.getBoundingClientRect() }));
-    for (const { e, r } of all) {
-      const name = `${e.tagName}.${e.className} "${(e.textContent ?? '').slice(0, 30)}" ${Math.round(r.width)}x${Math.round(r.height)}`;
-      if (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`cut off: ${name}`);
-      if (e.tagName === 'BUTTON' && (r.height < low - 0.5 || r.width < 48)) out.push(`too small: ${name}`);
-      if (e.tagName !== 'BUTTON' && e.scrollWidth > e.clientWidth + 1) out.push(`too wide: ${name}`);
-    }
-    all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
-      if (a.e.contains(b.e) || b.e.contains(a.e)) return;
-      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.className || a.e.tagName} and ${b.e.className || b.e.tagName}`);
-    }));
-    return out;
-  }, least);
-  expect(wrong, what).toEqual([]);
-}
+import { expect, type Page } from '@playwright/test';
+import { thing } from './fullest';
+import { change, enter, inside, join, looksRight, newTv, problems, shot, test, type View } from './helpers';
 
 /** A line through these places, 0 to 1 across the paper */
 async function line(page: View, ...places: [number, number][]): Promise<void> {
@@ -46,7 +25,7 @@ async function flower(page: View): Promise<void> {
   await line(page, [0.5, 0.35], [0.51, 0.36]);
 }
 
-const LONGEST = THINGS.map((t) => t.text).sort((a, b) => b.length - a.length)[0]!;
+const LONGEST = thing(false);
 /** In the first round this page is told to paint the longest thing there is, whatever chance has picked */
 async function longest(page: Page): Promise<void> {
   type Part = { n?: number; thing?: string } | null;
@@ -60,36 +39,19 @@ async function longest(page: Page): Promise<void> {
   });
 }
 
-/** The corner with the address, as long as it is in real life, and the code belongs to nothing else */
-async function corner(page: Page): Promise<void> {
-  const tv = inside(page), late = await page.evaluate(() => {
+/** With the address in the corner as long as it is in real life. No picture lies below it or on another one, letters are for the check. */
+async function pictures(page: Page, what: string): Promise<void> {
+  const late = await page.evaluate(() => {
     document.querySelector('.late span')!.textContent = 'Mitspielen: couchgames.maxkroner.de';
-    const { left, right, top, bottom } = document.querySelector('.late')!.getBoundingClientRect();
-    return { left, right, top, bottom };
+    const { left, bottom } = document.querySelector('.late')!.getBoundingClientRect();
+    return { left, bottom };
   });
-  const wrong = await tv.evaluate((late) => Array.from(document.querySelectorAll('.mw h1, .mw-count, .mw-frame, .mw-totals, .mw-wall figcaption > *')).filter((e) => {
-    const r = e.getBoundingClientRect();
-    return r.left < 0 || r.right > innerWidth || (r.right > late.left && r.left < late.right && r.top < late.bottom && r.bottom > late.top);
-  }).map((e) => e.textContent), late);
-  expect(wrong).toEqual([]);
-  // The heading beside a picture that is being rated
-  const [words, frame] = await Promise.all(['.mw-single h1', '.mw-single .mw-frame'].map(async (s) => ((await tv.locator(s).count()) ? tv.locator(s).boundingBox() : null)));
-  if (words && frame) expect(words.x + words.width).toBeLessThanOrEqual(frame.x);
-}
-
-/** All pictures hang there, nothing is cut off or on top of something else */
-async function hung(tv: Page): Promise<void> {
-  await corner(tv);
-  const wrong = await inside(tv).evaluate(() => {
+  await looksRight(inside(page), what);
+  expect(await inside(page).evaluate((corner) => {
     document.getAnimations().forEach((a) => { if (a.effect?.getComputedTiming().iterations === 1) a.finish(); });
-    const all = Array.from(document.querySelectorAll('.mw-wall .mw-frame, .mw-wall figcaption > *, .mw-totals, .mw-hall h1')).map((e) => ({ e, r: e.getBoundingClientRect() }));
-    const out = all.filter(({ r }) => r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth).map(({ e }) => `cut off: ${e.className || e.tagName}`);
-    all.forEach((a, i) => all.slice(i + 1).forEach((b) => {
-      if (Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left) > 1 && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 1) out.push(`overlap: ${a.e.textContent} and ${b.e.textContent}`);
-    }));
-    return out;
-  });
-  expect(wrong).toEqual([]);
+    const all = Array.from(document.querySelectorAll('.mw-frame'), (e) => e.getBoundingClientRect()), over = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    return all.filter((r, i) => r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth || (r.right > corner.left && r.top < corner.bottom) || all.slice(i + 1).some((o) => over(r, o))).length;
+  }, late), what).toBe(0);
 }
 
 test('Meisterwerk: a TV and three phones play a whole game', async ({ browser }) => {
@@ -107,9 +69,9 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
     await expect(papa.getByRole('heading')).toHaveText(thing);
     if (round === 1) {
       expect(thing).toBe(LONGEST);
-      await corner(screen);
-      await fits(papa, 'painting upright', 48);
-      await fits(ute, 'painting sideways', 56);
+      await pictures(screen, 'painting, TV');
+      await looksRight(papa, 'painting upright');
+      await looksRight(ute, 'painting sideways');
       await flower(papa);
       const before = await inked(papa);
       await line(papa, [0.1, 0.1], [0.9, 0.9]);
@@ -122,7 +84,7 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
       await papa.locator('.mw-easel').waitFor();
       await expect.poll(() => inked(papa)).toBe(before);
       await papa.setViewportSize({ width: 640, height: 360 });
-      await fits(papa, 'turned', 56);
+      await looksRight(papa, 'turned');
       await papa.setViewportSize({ width: 360, height: 560 });
       await expect.poll(() => inked(papa)).toBe(before);
       await shot(papa, 'painter-2-paint');
@@ -130,7 +92,7 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
       await papa.getByRole('button', { name: 'Fertig' }).tap();
       await expect(tv.locator('[data-player=Papa]')).toHaveClass(/done/);
       await expect(papa.getByRole('heading')).toHaveText('Dein Bild ist fertig');
-      await fits(papa, 'done');
+      await looksRight(papa, 'done');
       await papa.getByRole('button', { name: 'Weitermalen' }).tap();
       await expect.poll(() => inked(papa)).toBe(before);
     } else await flower(papa);
@@ -150,10 +112,10 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
         await expect(phone.getByText('Das ist deins')).toHaveCount(0);
       }
       if (round === 1 && nth === 1) {
-        await fits(papa, 'rating upright');
-        await fits(ute, 'rating sideways');
+        await looksRight(papa, 'rating upright');
+        await looksRight(ute, 'rating sideways');
         await tv.waitForTimeout(700);
-        await corner(screen);
+        await pictures(screen, 'rating, TV');
         await shot(tv, 'painter-3-rate-tv');
         await shot(papa, 'painter-3-rate');
         await shot(ute, 'painter-3-rate-wide');
@@ -169,7 +131,7 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
     expect(own).toBe(3);
     await expect(tv.locator('.mw-wall figure')).toHaveCount(3);
     await expect(papa.getByRole('heading')).toHaveText(/Dein Bild ist/);
-    await hung(screen);
+    await pictures(screen, 'wall, TV');
     await shot(tv, `painter-4-wall-${round}`);
     await shot(max, `painter-4-result-${round}`);
     await max.getByRole('button', { name: round < 3 ? 'Nächste Runde' : 'Zum Ergebnis' }).tap({ timeout: 2500 }).catch(() => undefined);
@@ -177,7 +139,7 @@ test('Meisterwerk: a TV and three phones play a whole game', async ({ browser })
   await expect(tv.locator('.mw-rank')).toHaveCount(3);
   await tv.waitForTimeout(4500);
   await shot(tv, 'painter-5-end');
-  await fits(max, 'end');
+  await looksRight(max, 'end');
   await max.getByRole('button', { name: 'Einstellungen' }).tap();
   await expect(tv.locator('.couch-seat')).toHaveCount(3);
   expect(problems).toEqual([]);
@@ -191,7 +153,7 @@ test('Meisterwerk: a time limit takes what is there, and a second finger ruins n
   await max.getByRole('button', { name: 'Verstanden' }).tap();
   await papa.locator('.mw-easel').waitFor();
   await expect(tv.locator('.time')).toBeVisible();
-  await fits(papa, 'painting with a clock', 48);
+  await looksRight(papa, 'painting with a clock');
   await papa.waitForTimeout(200);
   /** Fingers as the browser tells them, in units of the paper */
   await papa.locator('.mw-live').evaluate((canvas) => {
@@ -216,9 +178,9 @@ test('Meisterwerk: eight people and their pictures fit on the TV', async ({ brow
   const { tv: screen, code } = await newTv(browser), phones: Page[] = [];
   for (const name of ['Maximilian W', 'Papa', 'Ute', 'Wilhelmine M', 'Ben', 'Anna', 'Opa Heinrich', 'Tom']) phones.push(await join(browser, code, name));
   const [tv, ...all] = await enter('Meisterwerk', phones[0]!, screen, ...phones), host = all[0]!;
-  await fits(host, 'what will be played');
+  await looksRight(host, 'what will be played');
   await host.setViewportSize({ width: 640, height: 360 });
-  await fits(host, 'what will be played, sideways');
+  await looksRight(host, 'what will be played, sideways');
   await shot(host, 'painter-6-ready-wide');
   await host.setViewportSize({ width: 360, height: 560 });
   await host.getByRole('button', { name: 'Los geht' }).tap();
@@ -235,7 +197,7 @@ test('Meisterwerk: eight people and their pictures fit on the TV', async ({ brow
     for (const [i, phone] of all.entries()) await phone.getByRole('button', { name: String(1 + ((3 * i + 4 * nth) % 10)), exact: true }).tap();
   }
   await expect(tv.locator('.mw-wall figure')).toHaveCount(8);
-  await hung(screen);
+  await pictures(screen, 'wall, TV');
   await shot(tv, 'painter-6-eight-wall');
   expect(problems).toEqual([]);
 });
