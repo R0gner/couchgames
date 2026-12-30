@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentType } from 'preact';
+import { useAccount } from '../../accounts/client/browser';
+import { AccountButton, AccountEntry, AccountPage, AccountStart, isShown } from '../../accounts/client/view';
+import { whatWasSaid } from '../../accounts/client/way';
 import { entries } from '../../games/views';
 import { ScreenOutside } from '../../lobby/client/elsewhere';
 import { LobbyPhone } from '../../lobby/client/phone';
@@ -77,10 +80,15 @@ export function App() {
   const [entered, setEntered] = useState(0);
   const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
+  /** Only this page knows whether somebody is signed in. The lobby and the games are not told. */
+  const me = useAccount(), [said, setSaid] = useState(whatWasSaid), [atAccount, openAccount] = useState(!!said);
   /** From the page of a game: it is looked at as soon as this device is in a round */
   const wanted = useRef<string | undefined>(undefined);
   /** The same, until the phone of the host shows it */
   const [opens, setOpens] = useState<string | undefined>(undefined);
+  const plays = !!(session?.visit || session?.game);
+  // Whoever comes back from Google in the middle of a game is in the game, and stays in the lobby after it
+  useEffect(() => { if (plays) { setSaid(null); openAccount(false); } }, [plays]);
   /** Who this phone was, to be that again after somebody has taken it out of the round */
   const was = useRef<{ code: string; name: string; look: string; at?: string } | null>(null);
   const onTv = place.at === 'tv' || (place.at === 'start' && !phone);
@@ -207,11 +215,14 @@ export function App() {
     );
   }
 
+  if (atAccount && isShown(me) && !plays) return <AccountPage me={me} said={said} onBack={() => { setSaid(null); openAccount(false); }} />;
+  const entry = (Kind: typeof AccountEntry) => isShown(me) && <Kind me={me} onOpen={() => openAccount(true)} />;
+
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
   const c = connection.current;
   if (onTv) {
     if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
-    if (place.at === 'start') return <StartTv busy={busy} invited={place.invited} onLanguage={changeLanguage} onNew={begin}
+    if (place.at === 'start') return <StartTv account={entry(AccountStart)} busy={busy} invited={place.invited} onLanguage={changeLanguage} onNew={begin}
       onFar={(code, name) => connect({ t: 'watch', code, far: true, screen: screenSecret(), name })} onPhone={() => setPhone(true)} />;
     if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
     if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} send={(m) => c.send(m)} />{lost}</>;
@@ -223,7 +234,7 @@ export function App() {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
       onLeave: () => { const screen = session.phones[session.you!] ?? undefined; c.send({ t: 'leave' }); forget('seat'); setSession(null); setPlace({ at: 'phone', code: session.code, screen }); ask(session.code, screen); },
     };
-    return <>{session.framed.length ? <LobbyPhone {...all} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
+    return <>{session.framed.length ? <LobbyPhone {...all} account={entry(AccountButton)} opens={opens} onOpened={() => setOpens(undefined)} /> : <Phone {...all} view={view} />}{lost}</>;
   }
   const code = place.at === 'phone' && error !== 'notFound' ? place.code : '';
   if (code && !unclaimed) return <div class="phone">{lost}</div>;
@@ -239,7 +250,7 @@ export function App() {
     <>
       <Join
         onLanguage={changeLanguage}
-        code={code} wrong={error === 'notFound'} busy={busy}
+        account={entry(AccountEntry)} code={code} wrong={error === 'notFound'} busy={busy}
         onCode={(code) => { setAddress(`#${code}`); setPlace({ at: 'phone', code, typed: true }); ask(code, AWAY); }}
         onJoin={(code, name) => enter(code, name, mine?.id)}
         onNew={(name) => { setFresh(true); connect({ t: 'create', name, look: load<string>('look') ?? undefined, language: device }); }}

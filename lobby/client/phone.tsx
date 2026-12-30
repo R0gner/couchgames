@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 /** The phone of somebody in the lobby: who they are, and the library */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useAwake } from '../../frame/client/awake';
 import { useBack } from '../../frame/client/back';
@@ -28,11 +29,13 @@ interface LobbyPhoneProps {
   onLanguage(): void;
   send(m: ClientMessage): void;
   onLeave(): void;
+  /** Something small beside whatever else is about this person: the way in to sign in. The lobby does not know what it says. */
+  account?: ComponentChildren;
   /** From the page of this game */
   opens?: string;
   onOpened(): void;
 }
-export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, opens, onOpened }: LobbyPhoneProps) {
+export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, account, opens, onOpened }: LobbyPhoneProps) {
   useAwake(true);
   const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which'>(choose ? 'figures' : 'library');
   /** Tapped, and the server has not answered yet */
@@ -74,6 +77,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
           {phoneless.length > 0 && <Button kind="second" onClick={() => go('which')}>{text.haveController}</Button>}
           <Button kind="second" onClick={() => send({ t: 'controller', on: watches })}>{watches ? text.padToo : text.watchOnly}</Button>
           {(away || session.screens.some((s) => !s.far)) && <Button kind="second" onClick={() => send({ t: 'away', on: !away })}>{away ? text.iAmNear : text.iAmAway}</Button>}
+          {account}
           <Button kind="second" onClick={onLeave}>{text.leaveSeat}</Button>
           <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>
         </div>
