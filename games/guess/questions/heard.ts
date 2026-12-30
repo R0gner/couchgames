@@ -90,23 +90,11 @@ export const heard: CountryQuestion[] = [
     fact: 'Keine Hymne der Welt ist länger: Ganz gespielt dauert sie fast fünf Minuten. Sie klingt wie eine italienische Oper.',
     colors: ['blue', 'white', 'yellow'], source: anthems('uy'), sound: navy('anthem-uy.mp3', 14.8, 'United States Navy Band - National Anthem of Uruguay (complete).ogg'),
   },
-  // Leopoldo Benedetto Vincenti, died 1914
-  {
-    kind: 'country', id: 'anthem-bo', show: 'anthem', country: 'BO', name: 'Bolivien', text: ANTHEM,
-    fact: 'Ein Italiener schrieb sie. Er leitete die Militärkapellen und schlief oft in Kleidern, um früh in der Kaserne zu sein.',
-    colors: ['green', 'red', 'yellow'], source: wiki('National_Anthem_of_Bolivia'), sound: navy('anthem-bo.mp3', 13.4, 'Himno Nacional de Bolivia instrumental.ogg'),
-  },
   // José Bernardo Alzedo, died 1878, arranged by Claudio Rebagliati, died 1909
   {
     kind: 'country', id: 'anthem-pe', show: 'anthem', country: 'PE', name: 'Peru', text: ANTHEM,
     fact: 'Bei einem Wettbewerb wurden 1821 sieben Stücke gespielt. Nach dem letzten stand der General auf: Das ist sie!',
     colors: ['red', 'white'], source: wiki('National_Anthem_of_Peru'), sound: navy('anthem-pe.mp3', 12.4, 'United States Navy Band - Marcha Nacional del Perú.ogg'),
-  },
-  // Johannes Corstianus de Puy, died 1924
-  {
-    kind: 'country', id: 'anthem-sr', show: 'anthem', country: 'SR', name: 'Suriname', text: ANTHEM,
-    fact: 'Sie begann als Lied für die Sonntagsschule. Man singt sie in zwei Sprachen: Niederländisch und Sranantongo.',
-    colors: ['green', 'red', 'white', 'yellow'], source: anthems('sr'), sound: navy('anthem-sr.mp3', 11.7, 'Surinamese national anthem, performed by the U.S. Navy Band.ogg'),
   },
   // Calixa Lavallée, died 1891
   {
@@ -119,30 +107,6 @@ export const heard: CountryQuestion[] = [
     kind: 'country', id: 'anthem-hn', show: 'anthem', country: 'HN', name: 'Honduras', text: ANTHEM,
     fact: 'Ein Thüringer hat sie komponiert: Carlos Hartling aus Schlotheim. Er kam 1896 als Musiklehrer ins Land.',
     colors: ['blue', 'white'], source: wiki('Carlos_Hartling'), sound: navy('anthem-hn.mp3', 14.8, 'Honduras National Anthem.ogg'),
-  },
-  // Manuel María Gutiérrez, died 1887
-  {
-    kind: 'country', id: 'anthem-cr', show: 'anthem', country: 'CR', name: 'Costa Rica', text: ANTHEM,
-    fact: '1852 kamen Gäste aus Großbritannien und den USA, und eine Hymne fehlte. Ein Musiker, 22, schrieb sie in wenigen Tagen.',
-    colors: ['blue', 'red', 'white'], source: wiki('Noble_patria,_tu_hermosa_bandera'), sound: navy('anthem-cr.mp3', 14.3, 'Costa Rica National Anthem.ogg'),
-  },
-  // Santos Jorge, died 1941
-  {
-    kind: 'country', id: 'anthem-pa', show: 'anthem', country: 'PA', name: 'Panama', text: ANTHEM,
-    fact: '1903 kam der erste Botschafter der USA, und es gab keine Hymne. Da nahm man ein Schülerlied, das alle mochten.',
-    colors: ['blue', 'red', 'white'], source: wiki('Himno_Istmeño'), sound: navy('anthem-pa.mp3', 12.3, 'Panama National Anthem.ogg'),
-  },
-  // José Rufino Reyes y Siancas, died 1905
-  {
-    kind: 'country', id: 'anthem-do', show: 'anthem', country: 'DO', name: 'Dominikanische Republik', text: ANTHEM,
-    fact: 'Der Komponist sah in einer Pariser Zeitung die Hymne von Argentinien. So etwas wollte er auch für sein Land.',
-    colors: ['blue', 'red', 'white'], source: wiki('National_Anthem_of_the_Dominican_Republic'), sound: navy('anthem-do.mp3', 14.8, 'Dominican Republic National Anthem.ogg'),
-  },
-  // Juan Aberle, died 1930
-  {
-    kind: 'country', id: 'anthem-sv', show: 'anthem', country: 'SV', name: 'El Salvador', text: ANTHEM,
-    fact: 'Kritiker fühlen sich an Rossinis Oper „Wilhelm Tell“ erinnert. Komponiert hat sie 1879 ein Italiener.',
-    colors: ['blue', 'white'], source: wiki('National_Anthem_of_El_Salvador'), sound: navy('anthem-sv.mp3', 14.7, 'El Salvador National Anthem.ogg'),
   },
   // John Joseph Woods, died 1934
   {
