@@ -138,6 +138,18 @@ export const heard: CountryQuestion[] = [
     fact: 'Der Komponist sah in einer Pariser Zeitung die Hymne von Argentinien. So etwas wollte er auch für sein Land.',
     colors: ['blue', 'red', 'white'], source: wiki('National_Anthem_of_the_Dominican_Republic'), sound: navy('anthem-do.mp3', 14.8, 'Dominican Republic National Anthem.ogg'),
   },
+  // Juan Aberle, died 1930
+  {
+    kind: 'country', id: 'anthem-sv', show: 'anthem', country: 'SV', name: 'El Salvador', text: ANTHEM,
+    fact: 'Kritiker fühlen sich an Rossinis Oper „Wilhelm Tell“ erinnert. Komponiert hat sie 1879 ein Italiener.',
+    colors: ['blue', 'white'], source: wiki('National_Anthem_of_El_Salvador'), sound: navy('anthem-sv.mp3', 14.7, 'El Salvador National Anthem.ogg'),
+  },
+  // John Joseph Woods, died 1934
+  {
+    kind: 'country', id: 'anthem-nz', show: 'anthem', country: 'NZ', name: 'Neuseeland', text: ANTHEM,
+    fact: 'Ein Lehrer las von einem Wettbewerb und schrieb die Melodie an einem einzigen Abend.',
+    colors: ['blue', 'red', 'white'], source: wiki('John_Joseph_Woods'), sound: navy('anthem-nz.mp3', 13.7, 'God Defend New Zealand instrumental.ogg'),
+  },
 
   // The page of the file has the words and an English translation
   {

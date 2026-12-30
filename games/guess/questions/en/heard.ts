@@ -24,6 +24,8 @@ export const words: WordsById<WordsOf['country']> = {
   'anthem-cr': ['In 1852 guests came from Britain and the USA, and there was no anthem. A musician, aged 22, wrote it in a few days.'],
   'anthem-pa': ['In 1903 the first US ambassador came, and there was no anthem. So they took a student song that everybody liked.'],
   'anthem-do': ['The composer saw the anthem of Argentina in a Paris newspaper. He wanted one like that for his own country.'],
+  'anthem-sv': ['Critics feel reminded of Rossini’s opera “William Tell”. An Italian composed it in 1879.'],
+  'anthem-nz': ['A teacher read about a contest and wrote the tune in a single evening.'],
   'speech-fi': ['This is about understanding other cultures. The language has only one word for “he” and “she”: “hän”.'],
   'speech-hu': ['Someone raves about Kosovo: a good place with kind people. The word “coach” probably comes from the Hungarian town of Kocs.'],
   'speech-pl': ['A complaint about all the exceptions in one’s own language. Germans took their word for border from it: “granica”.'],
