@@ -23,7 +23,7 @@ const germany: Row[] = [
   ['bodensee', 'Wo liegt der Bodensee?', 'Bodensee', 47.633, 9.367,
     'Im größten Teil des Sees haben sich die drei Länder am Ufer nie auf eine Grenze geeinigt.', 'Bodensee'],
   ['chiemsee', 'Wo liegt der Chiemsee?', 'Chiemsee, Bayern', 47.862, 12.401,
-    'Auf einer Insel baute sich König Ludwig sein eigenes Versailles. Gewohnt hat er dort nur ein paar Tage.', 'Neues_Schloss_Herrenchiemsee'],
+    'Er heißt auch „Bayerisches Meer“ und ist der größte See in Bayern.', 'Chiemsee'],
   ['mueritz', 'Wo liegt die Müritz?', 'Müritz, Mecklenburg-Vorpommern', 53.417, 12.683,
     'Der Name kommt wohl aus dem Slawischen und heißt „kleines Meer“.', 'Müritz'],
   ['starnberger-see', 'Wo liegt der Starnberger See?', 'Starnberger See, Bayern', 47.917, 11.317,

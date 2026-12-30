@@ -42,7 +42,7 @@ const rows: Row[] = [
   ['speed-town', 'In welchem Jahr wurde Tempo 50 in westdeutschen Orten eingeführt?', 1957,
     'In den vier Jahren davor gab es gar kein Tempolimit, nicht einmal mitten in der Stadt.', wiki('Zulässige_Höchstgeschwindigkeit_im_Straßenverkehr_(Deutschland)')],
   ['speed-country', 'Seit welchem Jahr gilt auf westdeutschen Landstraßen für Autos Tempo 100?', 1972,
-    'Von 1953 bis 1957 gab es überhaupt kein Tempolimit, nicht einmal mitten in der Stadt.', wiki('Zulässige_Höchstgeschwindigkeit_im_Straßenverkehr_(Deutschland)')],
+    'Auf Autobahnen gibt es bis heute kein allgemeines Tempolimit.', wiki('Zulässige_Höchstgeschwindigkeit_im_Straßenverkehr_(Deutschland)')],
   ['flensburg', 'In welchem Jahr wurde das Punktesystem für Verkehrssünder in Flensburg eingeführt?', 1974,
     '2017 waren dort gut zehn Millionen Menschen eingetragen. Rund drei Viertel davon waren Männer.', wiki('Fahreignungsregister')],
   ['million-beetles', 'In welchem Jahr wurde der einmillionste VW Käfer gefeiert?', 1955,

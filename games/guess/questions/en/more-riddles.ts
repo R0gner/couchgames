@@ -113,7 +113,7 @@ export const words: WordsById<WordsOf['place']> = {
   'riddle-pitcairn': ['The mutineers from the Bounty were looking for an island where nobody would find them. Where is it?', 'Pitcairn, in the Pacific',
     'Only about 35 people live there today. Most of them are descendants of the mutineers.'],
   'riddle-vimmerby': ['Pippi Longstocking was thought up by Astrid Lindgren. In which town did the author go to school?', 'Vimmerby, Sweden',
-    'Her daughter made up the name Pippi Longstocking when she was sick in bed.'],
+    'Today there is a park there, with Pippi’s house in it.'],
   'riddle-xian': ['Thousands of clay soldiers have been guarding an emperor’s grave here for more than 2000 years. Where are they?', 'Terracotta Army, near Xi’an, China',
     'Farmers found them in 1974. All they wanted to do was dig a well.'],
   'riddle-pamplona': ['People in white with red scarves run away from wild bulls here, and they do it of their own free will. In which city?', 'Pamplona, Spain',

@@ -133,7 +133,7 @@ const world: Row[] = [
   ['pitcairn', 'Die Meuterer von der Bounty suchten eine Insel, auf der niemand sie findet. Wo liegt sie?', 'Pitcairn, im Pazifik', -25.07, -130.1069,
     'Dort leben heute nur rund 35 Menschen. Die meisten stammen von den Meuterern ab.', 'Pitcairninseln'],
   ['vimmerby', 'Pippi, Michel und die Kinder aus Bullerbü: In welcher Stadt ging Astrid Lindgren zur Schule?', 'Vimmerby, Schweden', 57.6667, 15.8556,
-    'Den Namen Pippi Langstrumpf hat ihre Tochter erfunden, als sie krank im Bett lag.', 'Astrid_Lindgren'],
+    'Dort steht heute ein Park mit der Villa Kunterbunt.', 'Vimmerby'],
   ['xian', 'Tausende Soldaten aus Ton bewachen hier seit über 2000 Jahren das Grab eines Kaisers. Wo stehen sie?', 'Terrakotta-Armee, bei Xi’an, China', 34.382, 109.2535,
     'Gefunden haben sie 1974 Bauern, die eigentlich nur einen Brunnen graben wollten.', 'Mausoleum Qin Shihuangdis'],
   ['pamplona', 'Hier rennen Leute in Weiß mit rotem Halstuch vor wilden Stieren davon, und zwar freiwillig. In welcher Stadt?', 'Pamplona, Spanien', 42.8183, -1.6442,
