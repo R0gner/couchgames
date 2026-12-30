@@ -3,7 +3,7 @@ import type { PlaceQuestion } from '../types';
 const wiki = (page: string) => (page.startsWith('https://') ? page : `https://de.wikipedia.org/wiki/${encodeURI(page)}`);
 
 /** The page proves the fact, the coordinates are those of Wikipedia for the place. Ids stay as they are for ever. */
-type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string];
+type Row = [id: string, text: string, name: string, lat: number, lon: number, fact: string, page: string, about?: string];
 
 /** More of what riddles.ts asks: something to work out first, then to find on the map. */
 const germany: Row[] = [
@@ -115,7 +115,7 @@ const world: Row[] = [
   ['dracula', 'In Siebenbürgen soll ein Graf mit sehr spitzen Zähnen wohnen. Wo steht sein Zuhause?', 'Schloss Bran, Rumänien', 45.5151, 25.3672,
     'Dem Schloss im Roman von Dracula ähnelt es kaum. Besucher kommen trotzdem in Scharen.', 'Schloss Bran'],
   ['graceland', 'Der König des Rock ’n’ Roll wohnte hier hinter weißen Säulen. In welcher Stadt steht das Haus von Elvis?', 'Graceland, Memphis, USA', 35.0458, -90.0228,
-    'Er zog 1957 dort ein. Begraben ist er auch da, im Garten.', 'Graceland'],
+    'Er zog 1957 dort ein. Begraben ist er auch da, im Garten.', 'Graceland', 'person-elvis'],
   ['rushmore', 'Vier Präsidenten schauen hier aus dem Berg, jeder Kopf so hoch wie ein Haus. Wo ist das?', 'Mount Rushmore, USA', 43.879, -103.4598,
     'Fast 400 Leute haben daran gearbeitet. 1941 war Schluss, weil das Geld ausging.', 'Mount Rushmore National Memorial'],
   ['porto', 'Nach dieser Stadt heißt ein süßer, schwerer Wein, den besonders die Engländer lieben. Welche ist es?', 'Porto, Portugal', 41.1494, -8.6106,
@@ -205,6 +205,6 @@ const world: Row[] = [
 ];
 
 const questions = (rows: Row[], map: 'germany' | 'world'): PlaceQuestion[] =>
-  rows.map(([id, text, name, lat, lon, fact, page]) => ({ kind: 'place', id: `riddle-${id}`, map, text, name, lat, lon, fact, source: wiki(page) }));
+  rows.map(([id, text, name, lat, lon, fact, page, about]) => ({ kind: 'place', id: `riddle-${id}`, map, text, name, lat, lon, fact, source: wiki(page), ...(about ? { about } : {}) }));
 
 export const moreRiddles: PlaceQuestion[] = questions(germany, 'germany').concat(questions(world, 'world'));

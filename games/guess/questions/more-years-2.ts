@@ -2,7 +2,7 @@ import type { YearQuestion } from '../types';
 
 const wiki = (page: string) => `https://de.wikipedia.org/wiki/${encodeURI(page)}`;
 
-type Row = [id: string, text: string, year: number, fact: string, source: string];
+type Row = [id: string, text: string, year: number, fact: string, source: string, about?: string];
 
 /** Years from long ago, from the first half of the last century and from the last thirty years. Every year and every fact was read on the page named with it, in December 2026. */
 const rows: Row[] = [
@@ -56,7 +56,7 @@ const rows: Row[] = [
   ['potatoes', 'In welchem Jahr befahl der Alte Fritz den Bauern in Schlesien, Kartoffeln anzubauen?', 1756,
     'Es heißt, er ließ sein eigenes Feld von Soldaten bewachen. Das machte die Bauern erst neugierig.', wiki('Kartoffelbefehl')],
   ['tea-party', 'In welchem Jahr kippten Bürger in Boston den englischen Tee ins Hafenbecken?', 1773,
-    'Sie hatten sich als Indianer verkleidet und warfen 342 Kisten über Bord.', wiki('Boston_Tea_Party')],
+    'Sie hatten sich als Indianer verkleidet und warfen 342 Kisten über Bord.', wiki('Boston_Tea_Party'), 'tea-party'],
   ['werther', 'In welchem Jahr erschien „Die Leiden des jungen Werthers“ von Goethe?', 1774,
     'Er hatte das Buch in vier Wochen geschrieben. Es wurde sofort ein Bestseller.', wiki('Die_Leiden_des_jungen_Werthers')],
   ['water-closet', 'In welchem Jahr bekam ein Schotte das Patent auf sein Wasserklosett?', 1775,
@@ -138,7 +138,7 @@ const rows: Row[] = [
   ['neuschwanstein', 'In welchem Jahr begann König Ludwig, Neuschwanstein zu bauen?', 1869,
     'Niemand sollte es je besichtigen. Sechs Wochen nach seinem Tod verkaufte man schon Eintrittskarten.', wiki('Schloss_Neuschwanstein')],
   ['jeans', 'In welchem Jahr bekam Levi Strauss das Patent auf Hosen mit Nieten, die Jeans?', 1873,
-    'Er kam aus Buttenheim in Oberfranken. Die ersten Nieten stammten von einem Pferdegeschirr.', wiki('Levi_Strauss')],
+    'Er kam aus Buttenheim in Oberfranken. Die ersten Nieten stammten von einem Pferdegeschirr.', wiki('Levi_Strauss'), 'levi-strauss'],
   ['carmen', 'In welchem Jahr wurde in Paris zum ersten Mal die Oper „Carmen“ gespielt?', 1875,
     'Das Publikum war wenig begeistert. Den großen Erfolg hat Georges Bizet nicht mehr erlebt.', wiki('Carmen')],
   // The page proves the slogan of 1896, https://en.wikipedia.org/wiki/Heinz_Tomato_Ketchup the ketchup of 1876
@@ -313,7 +313,7 @@ const rows: Row[] = [
   ['tv-total', 'In welchem Jahr startete Stefan Raab mit „TV total“?', 1999,
     'Aus einem Streit um einen Zaun, den er in der Sendung zeigte, machte Raab das Lied „Maschen-Draht-Zaun“.', wiki('TV_total')],
   ['nokia', 'In welchem Jahr kam das dicke Nokia heraus, das als unzerstörbares Handy berühmt wurde?', 2000,
-    'Es heißt „Nokia 3310“ und wurde 126 Millionen Mal verkauft.', wiki('Nokia_3310')],
+    'Es heißt „Nokia 3310“ und wurde 126 Millionen Mal verkauft.', wiki('Nokia_3310'), 'nokia-phone'],
   ['sims', 'In welchem Jahr kam das Computerspiel „Die Sims“ heraus?', 2000,
     'Dem Erfinder war 1991 das Haus abgebrannt. Wie er sich alles neu aufbaute, das steckt auch im Spiel.', 'https://en.wikipedia.org/wiki/The_Sims_(video_game)'],
   ['shrek', 'In welchem Jahr kam der grüne Oger „Shrek“ zum ersten Mal ins Kino?', 2001,
@@ -392,8 +392,8 @@ const rows: Row[] = [
     'Von den 29 Teilnehmern bekamen 17 einen Nobelpreis. Marie Curie bekam sogar zwei.', 'https://en.wikipedia.org/wiki/Solvay_Conference'],
 ];
 
-export const moreYears2: YearQuestion[] = rows.map(([id, text, year, fact, source]) => (
-  { kind: 'year', id: `year-${id}`, text, year, fact, source }));
+export const moreYears2: YearQuestion[] = rows.map(([id, text, year, fact, source, about]) => (
+  { kind: 'year', id: `year-${id}`, text, year, fact, source, ...(about ? { about } : {}) }));
 
 /** With a picture. The page of the picture (origin) proves the year, `source` proves the fact. Pictures are scaled down, some are cropped, also because the painter had written the year on it. */
 export const morePhotoYears: YearQuestion[] = [
