@@ -1,6 +1,6 @@
 /** The picture for everybody at its fullest: eight people with long names, the longest texts, every kind of question and every step, in both languages */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { BLUFF, cases, credit, gone, snowman, thing, TYPED } from './fullest';
+import { BLUFF, cases, credit, gone, recalled, snowman, thing, TYPED } from './fullest';
 import { bots, inGame, listen, looksRight, problems, shot, studio, test } from './helpers';
 
 const SIZES = [[1280, 720], [3840, 2160]] as const;
@@ -104,6 +104,29 @@ for (const english of [false, true]) {
     await show('4-rate-waiting', { ...rate, done: people.slice(0, 1), waiting: people.slice(1) });
     for (const count of [8, 5, 4, 3, 2, 1]) await show(`5-wall-${count}`, { ...paint, phase: 'show', step: 1, left: null, n: 2 + count, waiting: [], wall: people.slice(0, count).map((id, i) => ({ id, picture: snowman, points: 100 - i * 9, average: i === 3 ? null : 9.7 - i })) });
     await show('6-end', { ...intro, phase: 'end', total: totals(people, 240, 20) }, { played: 3 });
+    expect(problems).toEqual([]);
+  });
+
+  test(`"Aus dem Kopf", ${language}`, async ({ browser, baseURL }) => {
+    const { people, show } = await full(browser, baseURL!, 'recall', english);
+    const intro = { phase: 'intro', step: 0, n: 1, of: 5, text: '', paints: [], paper: null, left: null, solution: null, done: [], waiting: [], ready: false, drawn: [], total: {} };
+    await show('0-intro', intro);
+    let n = 2;
+    for (const { name, text, paints, paper, solution, drawn } of recalled(english)) {
+      const draw = { ...intro, phase: 'draw', n: n++, text, paints, paper, left: 45, waiting: people, total: totals(people, 480, 7) }, usual = name === 'rings' || name === 'flag';
+      if (name === 'rings') {
+        await show('1-draw', draw);
+        await show('2-waiting', { ...draw, done: people.slice(0, 1), waiting: people.slice(1) });
+      }
+      for (const count of usual ? [8, 6, 4, 3, 2, 1, 0] : [8, 3, 1]) {
+        const shown = { ...draw, phase: 'show', left: null, waiting: [], n: n++, of: 20 }, hung = drawn.slice(0, count).map((d, i) => ({ ...d, id: people[i]! })), hidden = hung.map((d) => ({ ...d, points: null, lay: null }));
+        // Whoever comes back in the middle sees all of it at once
+        await show(`${name}-${count}-0-drawings`, { ...shown, drawn: hidden, ...(count ? {} : { step: 1, solution }) });
+        if (count) await show(`${name}-${count}-1-original`, { ...shown, step: 1, solution, drawn: hidden });
+        await show(`${name}-${count}-3-points`, { ...shown, step: 3, solution, drawn: hung });
+      }
+    }
+    await show('9-end', { ...intro, phase: 'end', total: totals(people, 480, 30) }, { played: 3 });
     expect(problems).toEqual([]);
   });
 }

@@ -1,7 +1,7 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
 import { pictureOf } from './guess/choices/pictures';
-import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
+import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, recallKinds, recallLimit, recallRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -72,4 +72,6 @@ export const entries: readonly GameEntry[] = [
     () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }, { key: 'show', ...bluffShow }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
+  named('recall', { load: () => import('./recall/views/index').then((m) => m.views as unknown as GameViews) },
+    () => [{ key: 'rounds', ...recallRounds }, { key: 'limit', ...recallLimit }, { key: 'kinds', ...recallKinds }]),
 ];

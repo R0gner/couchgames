@@ -17,7 +17,8 @@
  * the picture, and here on the left is the time or the title of a wall. Those two make room for it.
  */
 .rounds-out { top: .4rem; right: auto; left: 1rem; transition: opacity .3s; }
-.screen .time, .mw-hall h1 { transition: transform .3s; transform-origin: left; }
+.screen .time, .mw-hall h1, .fm-show header p { transition: transform .3s; transform-origin: left; }
 html:not(.still) .screen .time { transform: translateX(13rem); }
+html:not(.still) .fm-show header p { transform: translateX(14.6rem); }
 html:not(.still) .mw-hall h1 { transform: translateX(13rem) scale(.8); }
 html.still .rounds-out { opacity: 0; }

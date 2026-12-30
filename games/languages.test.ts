@@ -7,13 +7,15 @@ import { TRANSLATED, contentFrom, type Content } from '../frame/content';
 import { content as bluff } from './bluff/questions/index';
 import { content as guess } from './guess/questions/index';
 import { content as painter } from './painter/questions/index';
+import { content as recall } from './recall/questions/index';
 
-interface Written { id: string; text: string; fact?: string; language?: string }
-const GAMES = { guess, bluff, painter } as unknown as Record<string, Content<Written>>;
+interface Written { id: string; text: string; /** With its source beside it in some games */ fact?: string | { text: string }; language?: string }
+const GAMES = { guess, bluff, painter, recall } as unknown as Record<string, Content<Written>>;
 
 const sorted = (list: readonly string[]) => list.slice().sort();
 /** Every number in a question, however it is written: 160.000 and 160,000, 1,2 and 1.2 */
 const numbersIn = (text: string) => sorted(text.replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1').match(/\d+/g) ?? []);
+const factOf = ({ fact = '' }: Written): string => (typeof fact === 'string' ? fact : fact.text);
 const yearsIn = (text: string) => sorted(Array.from(new Set(text.match(/\b(1\d|20)\d\d\b(?![.,]\d)/g) ?? [])));
 
 describe.each(Object.keys(GAMES))('%s', (name) => {
@@ -36,7 +38,7 @@ describe.each(Object.keys(GAMES))('%s', (name) => {
       expect(q.language).toBe(language);
       expect(q.text, `${q.id} is still German`).not.toBe(of.text);
       expect(numbersIn(q.text), q.id).toEqual(numbersIn(of.text));
-      expect(yearsIn(q.fact ?? ''), q.id).toEqual(yearsIn(of.fact ?? ''));
+      expect(yearsIn(factOf(q)), q.id).toEqual(yearsIn(factOf(of)));
     }
   });
 
