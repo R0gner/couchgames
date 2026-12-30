@@ -45,8 +45,8 @@
 .mw-gallery { position: fixed; z-index: 12; top: 0; left: 0; right: 0; bottom: 0; background: var(--back); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-gap: 10px;
   padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
 .mw-gallery-top { display: flex; align-items: center; justify-content: space-between; min-width: 0; }
-.mw-gallery-top h1 { font-size: 24px; line-height: 1.15; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 10px; }
-.mw-gallery-close { flex: none; width: 56px; height: 56px; padding: 0; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(55, 18, 63, .18); display: flex; align-items: center; justify-content: center; }
+.mw-gallery-top h1 { font-size: 24px; line-height: 1.15; font-weight: 800; min-width: 0; overflow-wrap: break-word; margin-right: 10px; }
+.mw-gallery-close { flex: none; width: 64px; height: 64px; padding: 0; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 3px 0 rgba(55, 18, 63, .18); display: flex; align-items: center; justify-content: center; }
 .mw-gallery-close svg { width: 28px; height: 28px; }
 .mw-gallery-close:focus-visible { outline: 5px solid #2463d6; outline-offset: 3px; }
 .mw-gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-gap: 8px; min-height: 0; }
@@ -96,9 +96,12 @@
 .mw-seat b { font-size: 1.9rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mw-seat.done { transform: translateY(-.5rem); }
 .mw-tick { position: absolute; right: -.7rem; top: -1rem; width: 2.6rem; animation: mw-pop .4s cubic-bezier(.3, 1.8, .5, 1); }
-.many .mw-seat { margin: 0 .3rem; padding: .3rem 1rem .3rem .4rem; }
-.many .mw-seat .cushion { width: 3rem; margin-right: .4rem; }
-.many .mw-seat b { font-size: 1.7rem; max-width: 7.4rem; }
+/* From six people on the name has the whole width of its seat, below the figure */
+.mw-row.many { margin: 0 -3.4rem; }
+.many .mw-seat { flex: 1 1 0; flex-direction: column; justify-content: center; max-width: 14rem; min-width: 0; height: 5.6rem; margin: 0 .15rem; padding: .2rem .3rem; border-radius: 1.8rem; }
+.many .mw-seat .cushion { width: 2.8rem; margin: 0; }
+.many .mw-seat b { font-size: 1.7rem; line-height: 1.15; max-width: 100%; letter-spacing: -.02em; }
+.many .mw-tick { right: -.2rem; width: 2.4rem; }
 
 .mw-hall { grid-template-rows: auto minmax(0, 1fr) auto; padding: 1.4rem 2rem 1rem; grid-gap: .8rem; text-align: center; }
 /* On the left, the right corner belongs to the address and the code */
@@ -109,7 +112,7 @@
 .mw-wall .mw-frame { width: var(--size); height: var(--size); }
 .mw-of-1, .mw-of-2, .mw-of-3 { --size: 29.5rem; }
 .mw-of-4 { --size: 21.6rem; }
-.mw-two { --size: 15.3rem; }
+.mw-two { --size: 14.9rem; }
 /* Three and two, three and three, four and three, four and four */
 .mw-of-5, .mw-of-6 { padding: 0 16rem; }
 .mw-of-7, .mw-of-8 { padding: 0 6rem; }
@@ -124,7 +127,7 @@
 .mw-two figcaption span span { font-size: 1.7rem; line-height: 1.05; }
 .mw-two figcaption small { font-size: 1.7rem; line-height: 1.05; }
 .mw-wall .best .mw-frame { border-color: #ffc63f; box-shadow: 0 0 0 .3rem #a86f00, 0 0 0 .7rem #ffe08a, 0 1rem 1.6rem rgba(55, 18, 63, .35); }
-.mw-frame strong { position: absolute; left: 50%; bottom: -1.5rem; transform: translateX(-50%); background: #a86f00; color: #fff; font-size: 1.7rem; line-height: 2.3rem; padding: 0 1.2rem; border-radius: 1.2rem; white-space: nowrap; }
+.mw-frame strong { position: absolute; left: 50%; bottom: -1.5rem; transform: translateX(-50%); background: #8f5e00; color: #fff; font-size: 1.7rem; line-height: 2.3rem; padding: 0 1.2rem; border-radius: 1.2rem; white-space: nowrap; }
 .mw-totals { font-size: 1.8rem; font-weight: 700; animation: mw-rise .6s var(--delay) both; }
 
 .mw-intro { align-content: center; justify-items: center; }
@@ -144,8 +147,8 @@
 .mw-rank.first .cushion { width: 8.4rem; }
 .mw-rank.first > div { height: 8rem; border-radius: 4rem; font-size: 3.6rem; }
 .mw-ranking.many { grid-gap: .6rem; }
-.many .mw-rank .cushion { width: 4rem; }
-.many .mw-rank > div { height: 4rem; font-size: 2.1rem; }
-.many .mw-rank.first .cushion { width: 5.6rem; }
-.many .mw-rank.first > div { height: 5.4rem; font-size: 2.8rem; }
+.many .mw-rank .cushion { width: 3.8rem; }
+.many .mw-rank > div { height: 3.9rem; font-size: 2.1rem; }
+.many .mw-rank.first .cushion { width: 4.6rem; }
+.many .mw-rank.first > div { height: 4.4rem; font-size: 2.6rem; }
 @keyframes mw-slide { from { opacity: 0; transform: translateX(-8rem); } }

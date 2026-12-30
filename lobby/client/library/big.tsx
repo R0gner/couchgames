@@ -314,8 +314,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
                 <QrCode address={state.link} />
                 <p><b>{text.scan}</b></p>
                 <p>{needsScreen(fit) ? <>{text.openThere} {state.address}</> : text.orCode}</p>
-                <span class="lb-code">{state.code}</span>
-                {withKeys}
+                <div class="lb-code-line"><span class="lb-code">{state.code}</span>{withKeys}</div>
               </div>
             )}
           </div>

@@ -42,7 +42,7 @@ round 3, 360 x 560: covered: "How old is she?" (h1.long) is covered by button "B
 | `cut-off` | Text that does not fit into its box, ends in "...", or is below the end of a box that hides it | |
 | `outside` | Text or a button beyond the edge of the picture | |
 | `sticks-out` | Text that is wider or higher than the coloured box it stands in | |
-| `broken-word` | A word that goes on in the next line without a hyphen | |
+| `broken-word` | A word that goes on in the next line without a hyphen. Not where the browser splits words itself (`hyphens: auto`) | |
 | `two-targets` | Two things to tap lie on each other | 4 px are fine |
 | `covered` | Something lies on a text or a button | |
 | `small-target` | Something to tap is too narrow or too low | 44 px (`target`), 64 here |

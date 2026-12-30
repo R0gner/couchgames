@@ -78,7 +78,7 @@ function Wall({ session, view }: Props) {
             <div class="mw-frame"><Paper picture={h.picture} />{h.points === best && <strong>{text.best}</strong>}</div>
             <figcaption>
               <Figure look={p!.look} color={p!.color} mood="happy" crown={h.points === best} />
-              <span><b style={{ color: COLORS[p!.color] }}>{p!.name}</b><span>{formatPoints(h.points)}</span><small>{h.average === null ? text.noRating : text.average(h.average)}</small></span>
+              <span><b>{p!.name}</b><span>{formatPoints(h.points)}</span><small>{h.average === null ? text.noRating : text.average(h.average)}</small></span>
             </figcaption>
           </figure>
         ))}

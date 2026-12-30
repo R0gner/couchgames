@@ -34,24 +34,26 @@ function Answer({ at, children }: { at: number; children: string }) {
   const box = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const b = box.current!, all = b.parentElement!.offsetWidth, half = b.offsetWidth / 2;
-    b.style.left = `${Math.max(half, Math.min(all - half, (all * at) / 100)) - half}px`;
+    // In per cent, so that it is right in a window of another size as well
+    b.style.left = `${((Math.max(half, Math.min(all - half, (all * at) / 100)) - half) / all) * 100}%`;
   }, [at, children]);
   return <div class="line-answer"><i style={{ left: `${at}%` }} /><b ref={box}>{children}</b></div>;
 }
 
-/** In percent of the width */
-const EDGE = 11, LABEL = 19, HEIGHT = 21;
-/** Next to the picture there is less room */
-const NARROW_EDGE = 16, NARROW_LABEL = 28;
+/** Everything in hundredths of the picture. Next to a photo the line is shorter. */
+const WIDE = 92, NARROW = 51, HEIGHT = 17.6, LARGEST = 2.1, /** 3 % of the height */ SMALLEST = 1.7;
+/** So wide a label gets, with the whole name: a letter is not wider than this part of its height, and there are the margins */
+const labelWidth = (name: string, value: string, size: number): number => (name.length * 0.6 + value.length * 0.56) * size + 3.7;
 
 export function LineReveal({ view, question, players }: RevealProps) {
   const value = (g: GuessView) => g.value as number, answer = view.answer ? (view.answer.value as number) : null;
   const year = question.kind === 'year', say = { year: String, seconds: secondsText.value }[question.kind as string] ?? formatNumber, { step, guesses } = view;
   const all = guesses.map(value).concat(answer ?? []);
   const at = all.length ? scale(all, !year) : () => 0.5;
-  const Picture = question.picture ? Photo : question.kind === 'amount' ? Scene : null, edge = Picture ? NARROW_EDGE : EDGE;
+  const Picture = question.picture ? Photo : question.kind === 'amount' ? Scene : null, width = Picture ? NARROW : WIDE;
+  const label = (Math.max(1, ...guesses.map((g) => labelWidth(players.find((p) => p.id === g.id)?.name ?? '', say(value(g)), guesses.length > 4 ? SMALLEST : LARGEST))) / width) * 100, edge = label / 2;
   const x = (v: number) => edge + at(v) * (100 - 2 * edge);
-  const row = rows(guesses.map((g) => x(value(g))), Picture ? NARROW_LABEL : LABEL), count = Math.max(1, ...row.map((r) => r + 1));
+  const row = rows(guesses.map((g) => x(value(g))), label), count = Math.max(1, ...row.map((r) => r + 1));
   const pitch = Math.min(5.4, HEIGHT / count), best = Math.max(...guesses.map((g) => g.points ?? 0));
 
   // Came back in the middle: do not play what is over
@@ -65,8 +67,8 @@ export function LineReveal({ view, question, players }: RevealProps) {
   }, [amount]);
 
   const line = (
-    <div class="line">
-      <div class="line-guesses" style={{ height: `${Math.max(10, 3.4 + count * pitch)}rem` }}>
+    <div class={`line ${guesses.length > 4 ? 'crowded' : ''}`}>
+      <div class="line-guesses" style={{ height: `${Math.max(10, 2.6 + count * pitch)}rem` }}>
         {guesses.map((g, i) => {
           const p = players.find((q) => q.id === g.id);
           if (!p) return null;
@@ -74,7 +76,7 @@ export function LineReveal({ view, question, players }: RevealProps) {
           return (
             <div key={g.id} class={`line-guess ${g.points === best ? 'best' : ''}`} style={{ left: `${x(value(g))}%`, '--color': COLORS[p.color], '--delay': `${delay}ms` }}>
               <i style={{ height: `${1.6 + row[i]! * pitch}rem` }} />
-              <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.5}rem`, fontSize: `${Math.min(2.5, pitch * 0.55)}rem` }}>
+              <div class="line-label" data-from={g.id} style={{ bottom: `${1.6 + row[i]! * pitch}rem`, height: `${pitch - 0.3}rem`, fontSize: `${guesses.length > 4 ? SMALLEST : LARGEST}rem` }}>
                 <span>{p.name}</span><b>{say(value(g))}</b>
               </div>
             </div>

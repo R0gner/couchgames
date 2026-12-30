@@ -72,14 +72,15 @@
 .nine .bluff-card p.long { font-size: 1.9rem; }
 .bluff-card.now { transform: scale(1.07); z-index: 1; box-shadow: 0 0 0 .5rem var(--ink); }
 .bluff-card.lie { background: #e9dfee; }
-.bluff-card.lie:not(.now) { opacity: .72; }
+/* Not the names below, they have to be read */
+.bluff-card.lie:not(.now) p, .bluff-card.lie:not(.now) .bluff-believers { opacity: .72; }
 .bluff-card.truth { background: #d8f5dc; box-shadow: 0 0 0 .6rem var(--green); }
 .bluff-under { flex: none; display: flex; align-items: center; justify-content: center; height: 3.4rem; }
 .nine .bluff-under { height: 2.8rem; }
 .bluff-believers { display: flex; }
 .bluff-believers i { width: 2.9rem; margin: 0 .1rem; animation: bluff-land .55s var(--delay) cubic-bezier(.3, 1.6, .5, 1) both; }
 .nine .bluff-believers i { width: 2.4rem; }
-.bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 1rem; margin-left: .6rem; max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bluff-tag { background: var(--ink); color: #fff; border-radius: 1.4rem; font-size: 1.7rem; line-height: 2.5rem; padding: 0 .9rem; margin-left: .6rem; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: bluff-land .5s cubic-bezier(.3, 1.6, .5, 1) both; }
 .truth .bluff-tag { background: var(--green); }
 @keyframes bluff-land { from { opacity: 0; transform: translateY(-3rem) scale(.4); } }
 /* Never leaves its place: the seats are right below */
@@ -100,10 +101,14 @@
 .bluff-seat.done { transform: translateY(-.5rem); }
 .bluff-seat.got { animation: bluff-bump .5s; }
 .bluff-tick { position: absolute; right: -.6rem; top: -.9rem; width: 2.8rem; animation: bluff-land .4s cubic-bezier(.3, 1.8, .5, 1); }
-.bluff-row.many .bluff-seat { margin: 0 .3rem; padding: .3rem .8rem .3rem .4rem; min-width: 0; }
-.bluff-row.many .cushion { width: 3rem; margin-right: .5rem; }
-.bluff-row.many b { max-width: 7.3rem; font-size: 1.7rem; }
-.bluff-row.many span { font-size: 1.8rem; }
+/* From six people on the name has the whole width of its seat, below the figure and the points */
+.bluff-row.many { margin: 0 -3.4rem; }
+.bluff-row.many .bluff-seat { flex: 1 1 0; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 14rem; margin: 0 .15rem; padding: .2rem .3rem; min-width: 0; border-radius: 1.8rem; }
+.bluff-row.many .bluff-seat > div { display: contents; }
+.bluff-row.many .cushion { width: 2.8rem; margin-right: .4rem; }
+.bluff-row.many b { order: 1; flex: 0 0 100%; max-width: 100%; font-size: 1.7rem; letter-spacing: -.02em; text-align: center; }
+.bluff-row.many span { font-size: 1.7rem; }
+.bluff-row.many .bluff-tick { right: -.2rem; top: -1rem; width: 2.4rem; }
 .bluff-row.many em { font-size: 1.7rem; margin-left: .3rem; }
 @keyframes bluff-bump { 40% { transform: scale(1.12); } }
 
