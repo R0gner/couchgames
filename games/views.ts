@@ -1,7 +1,7 @@
 import type { ComponentChildren, ComponentType } from 'preact';
 import type { SessionView } from '../frame/protocol';
 import { pictureOf } from './guess/choices/pictures';
-import { bluffLength, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
+import { bluffLength, bluffShow, gameTexts, guessKinds, guessLength, painterLimit, painterRounds, timeLimit } from './texts/index';
 
 export interface ScreenProps<V = unknown> { session: SessionView; view: V }
 export interface PhoneProps<V = unknown> extends ScreenProps<V> {
@@ -69,7 +69,7 @@ export const entries: readonly GameEntry[] = [
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
   }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, options: guessKinds.options.map((o) => ({ ...o, picture: pictureOf(o.value), before: KINDS_BEFORE[o.value] ?? [] })) }]),
   named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
-    () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }]),
+    () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }, { key: 'show', ...bluffShow }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
 ];

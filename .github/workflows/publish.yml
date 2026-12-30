@@ -46,6 +46,15 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # Speech and music that may not be public (docs/bluff.md). Without them the games are the same, only silent: nobody waits for this.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          repository: R0gner/couchgames-sounds
+          ssh-key: ${{ secrets.SOUNDS_KEY }}
+          path: sounds
+          persist-credentials: false
       - run: npm ci
       - run: npm run build
       - name: Collect the files to publish

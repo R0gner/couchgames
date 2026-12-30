@@ -5,7 +5,7 @@ import { Session, type SavedSession } from '../frame/server/session';
 import { games } from './index';
 
 const NAMES = ['Max', 'Ute', 'Papa'], SCREEN = '5'.repeat(32);
-const OPTION = { length: 10, rounds: 3, limit: 90 };
+const OPTION = { length: 10, rounds: 3, limit: 90, show: 'presenter' };
 const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', { lat: 50, lon: 8 }];
 
 /** Three phones and a TV play, and everything they are shown is written down. restarts: after which steps the server is gone for ten minutes. */
