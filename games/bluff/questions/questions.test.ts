@@ -27,6 +27,7 @@ describe.each(['de', 'en'] as const)('%s', (language) => {
       expect(a, 'nothing that would be taken away').toBe(a.trim().replace(/[.!?]$/, ''));
     }
     expect(tooClose(q, q.truth)).toBe(true);
+    for (const other of q.also ?? []) expect(checkLie(other.replace(/^=/, '')), other).not.toBeNull();
     for (const lie of q.lies) expect(tooClose(q, lie), `${lie} means the truth`).toBe(false);
     q.lies.forEach((a, i) => q.lies.slice(i + 1).forEach((b) => expect(sameAnswer(a, b, language), `${a}, ${b}`).toBe(false)));
     // Nor does the question give it away

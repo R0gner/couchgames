@@ -14,11 +14,19 @@ test('what means the truth is not taken', () => {
   for (const [truth, typed] of [
     ['Würfeln', 'würfel'], ['Würfeln', 'kleine Wuerfel'], ['Würfeln', 'Wurfeln'], ['ein Pinguin', 'Pinguine'], ['ein Pinguin', 'der dicke Pingiun'], ['ein Bär', 'Bären'],
     ['eine Kaffeemaschine', 'Kaffee Maschine'], ['fauler Äpfel', 'faule Apfel'], ['mit dem Auto gefahren', 'gefahren mit einem Auto'], ['Bärte', 'der Bart'],
+    ['Kaffee', 'Kafee'], ['ein Schwein', 'Schwien'], ['Countrysängerin', 'Cantrysängerin'], ['Dosenfleisch', 'Dosenfleich'],
   ]) expect(near(truth!, typed!), `${truth}: ${typed}`).toBe(true);
   expect(near('eine Käsemilbe', 'eine winzige Milbe', ['Milbe'])).toBe(true);
   for (const [truth, typed] of [
-    ['ein Pinguin', 'ein Seehund'], ['Bier', 'Biergläser'], ['Molke', 'Wolke'], ['mit dem Auto gefahren', 'mit dem Rad gefahren'], ['Kopf', 'Topf'], ['leeres Orchester', 'leeres Glas'],
+    ['ein Pinguin', 'ein Seehund'], ['ein Schwein', 'der Schein'], ['Boxen', 'Boden'], ['Algen', 'Augen'], ['tanzen', 'tanken'], ['eine Katze', 'Kratze'], ['die Schuhe', 'die Schule'],
+    ['eine Motte', 'die Mitte'], ['Münzen', 'Mützen'], ['einen Stein', 'einen Stern'], ['Bier', 'Biergläser'], ['Molke', 'Wolke'], ['mit dem Auto gefahren', 'mit dem Rad gefahren'], ['Kopf', 'Topf'], ['leeres Orchester', 'leeres Glas'],
   ]) expect(near(truth!, typed!), `${truth}: ${typed}`).toBe(false);
+});
+
+test('what is only the truth when it stands alone', () => {
+  const near = (typed: string) => tooClose({ truth: 'bügeln', also: ['=Wäsche'] }, typed);
+  expect(['bügeln', 'Hemden bügeln', 'Wäsche', 'die Wäsche'].map(near)).toEqual([true, true, true, true]);
+  expect(['Wäsche aufhängen', 'schmutzige Wäsche verkaufen'].map(near)).toEqual([false, false]);
 });
 
 test('the same answer from two people', () => {
@@ -26,4 +34,6 @@ test('the same answer from two people', () => {
   expect(sameAnswer('Rote Socken', 'rote Socke')).toBe(true);
   expect(sameAnswer('Rote Socken', 'Socken')).toBe(false);
   expect(sameAnswer('Hund', 'Hand')).toBe(false);
+  expect(sameAnswer('kleiner Baum', 'kleiner Raum')).toBe(false);
+  expect(sameAnswer('Kaffee Maschine', 'Kaffeemaschine')).toBe(true);
 });
