@@ -95,7 +95,6 @@ export const text = {
 
   previousPage: 'Vorige Spiele',
   nextPage: 'Weitere Spiele',
-  morePages: (n: number) => (n === 1 ? 'Noch 1 Spiel' : `Weitere ${n} Spiele`),
   page: (n: number, of: number) => `${n} von ${of}`,
 
   handOver: (name: string) => `Soll ${name} aussuchen?`,
