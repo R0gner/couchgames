@@ -34,4 +34,7 @@ export const words: WordsById<SignWords> = {
   'road-minimum-speed': { text: 'The European “minimum speed 30” sign' },
   'road-end-speed-30': null,
   'road-motorway-marker': null,
+  'road-no-stopping': null,
+  'road-no-parking': { text: 'The European “no parking” sign' },
+  'road-bus-stop': null,
 };

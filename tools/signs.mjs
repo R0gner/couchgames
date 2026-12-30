@@ -14,6 +14,8 @@ import { createServer } from 'vite';
 const args = process.argv.slice(2), again = args.includes('--again'), sheet = args.includes('--sheet') ? args[args.indexOf('--sheet') + 1] : null;
 const which = args.filter((a) => !a.startsWith('--') && a !== sheet), here = (path) => new URL(`../games/recall/${path}`, import.meta.url);
 const LONG = 128, SEEN = 640;
+/** From this part of what a good hand gets on, a mere box or circle is as good as the shape without its colours */
+const MERE = 0.7;
 
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true } });
 const load = (path) => server.ssrLoadModule(`/games/recall/${path}`);
@@ -82,7 +84,9 @@ for (const file of files) {
     const grid = sign.paper ? whitened(raw, sign.paints.length) : raw, n = paintsOf(sign);
     const mere = sign.paper ? range(n).map((k) => drawn(raw.w, raw.h, () => k + 1)) : blunt(n), good = [3, 11, 29].map((seed) => (sign.paper ? shaken(grid, 0.06, seed, true) : shaken(padded(grid), 0.06, seed, false)));
     // No comparison without colours on paper: all of it is painted, so without colours every drawing is the same full sheet
-    const made = { hash: key, w: grid.w, h: grid.h, runs: pack(grid.c), marks: marksOf(grid, n, mere, good, !!sign.paper), ...(n > 1 && !sign.paper ? { plain: marksOf(plain(grid), 1, mere.map(plain), good.map(plain)) } : {}) };
+    // and none for a sign that is a mere box or circle without its colours: anybody would get points for that shape alone
+    const shape = n > 1 && !sign.paper ? marksOf(plain(grid), 1, mere.map(plain), good.map(plain)) : null;
+    const made = { hash: key, w: grid.w, h: grid.h, runs: pack(grid.c), marks: marksOf(grid, n, mere, good, !!sign.paper), ...(shape && shape.zero < MERE * shape.full ? { plain: shape } : {}) };
     next[sign.id] = made;
     const original = { grid, paints: n, marks: made.marks, sheet: !!sign.paper, plain: made.plain }, of = (g) => score(original, g).points,
       // One colour alone gets nothing on paper, one colour and a dot must not get much either

@@ -140,4 +140,18 @@ export const ROADS: readonly Sign[] = [
     id: 'road-motorway-marker', kind: 'road', text: 'Die Bake 300 Meter vor der Ausfahrt', paints: ['#154889'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_450-52_-_Ank%C3%BCndigungsbake_dreistreifig_(300_m),_StVO_2013.svg', licence: 'public domain' },
   },
+  {
+    id: 'road-no-stopping', kind: 'road', text: 'Das Schild „Halteverbot“', paints: ['#c1121c', '#154889'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_283_-_Absolutes_Haltverbot,_StVO_2017.svg', licence: 'public domain' },
+  },
+  {
+    id: 'road-no-parking', kind: 'road', text: 'Das Schild „Parkverbot“', paints: ['#154889', '#c1121c'],
+    fact: { text: 'Wer länger als drei Minuten hält oder sein Auto verlässt, der parkt schon.', source: 'https://www.gesetze-im-internet.de/stvo_2013/__12.html' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_286_-_Eingeschr%C3%A4nktes_Halteverbot,_StVO_1970.svg', licence: 'public domain' },
+  },
+  {
+    id: 'road-bus-stop', kind: 'road', text: 'Das Schild an der Bushaltestelle', paints: ['#008754', '#f0c900'],
+    fact: { text: 'Bis zu 15 Meter vor und hinter diesem Schild darf man nicht parken.', source: 'https://www.gesetze-im-internet.de/stvo_2013/anlage_2.html' },
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_224_-_Haltestelle,_StVO_2017.svg', licence: 'public domain' },
+  },
 ];

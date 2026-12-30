@@ -34,4 +34,8 @@ export const OWN_ROADS: readonly Sign[] = [
     id: 'road-en-route-66', kind: 'road', text: 'The Route 66 road sign', paints: ['#111111'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:US_66.svg', licence: 'public domain' },
   },
+  {
+    id: 'road-en-railroad-crossing', kind: 'road', text: 'The American “railroad crossing” sign', paints: ['#fcd116', '#111111'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:MUTCD_W10-1.svg', licence: 'public domain' },
+  },
 ];
