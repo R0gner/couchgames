@@ -6,7 +6,7 @@
 import { hash } from '../hash';
 import { forget, load, save } from './store';
 
-/** The hash of the id of a question, and the day it was there last, counted from 1970 */
+/** The hash of the id of a question, and the day it was there last, counted from 1970. The latest is at the end: within one day only the order tells what was the longest ago. */
 export type Known = Record<string, number>;
 
 export function known(): Known {
@@ -21,7 +21,10 @@ export function known(): Known {
 
 export function remember(names: readonly string[], day: number): void {
   const all = known();
-  for (const name of names) all[name] = day;
+  for (const name of names) {
+    delete all[name]; // otherwise it stays where it was, and a second time on one day always begins with the same again
+    all[name] = day;
+  }
   save('known', all);
 }
 
