@@ -154,4 +154,152 @@ export const clues: YearQuestion[] = [
     fact: 'Genscher kam nur bis zu den Worten „Ihre Ausreise“. Der Rest des Satzes ging im Jubel unter.',
     source: wiki('Hans-Dietrich_Genscher'),
   },
+  // also: https://de.wikipedia.org/wiki/Nelson_Mandela https://en.wikipedia.org/wiki/McDonald's_in_Russia (and the fact)
+  // en: https://en.wikipedia.org/wiki/Home_Alone
+  {
+    kind: 'year', id: 'clues-long-line', year: 1990,
+    text: 'Matthias Reim singt „Verdammt, ich lieb’ dich“, Nelson Mandela kommt frei, und Moskau hat seinen ersten McDonald’s. Welches Jahr war das?',
+    fact: 'Am ersten Tag warteten rund 38.000 Leute stundenlang auf ihren Burger. So viele waren noch bei keiner Eröffnung.',
+    source: wiki('Verdammt,_ich_lieb’_Dich'),
+  },
+  // also: https://de.wikipedia.org/wiki/Ötzi (and the fact) https://de.wikipedia.org/wiki/Wind_of_Change
+  // en: https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union https://en.wikipedia.org/wiki/Smells_Like_Teen_Spirit
+  {
+    kind: 'year', id: 'clues-new-name', year: 1991,
+    text: 'Raider heißt jetzt Twix, in den Alpen taut ein Mann aus dem Eis, und die Scorpions pfeifen „Wind of Change“. Welches Jahr war das?',
+    fact: 'Erst dachten alle, der Mann im Eis wäre ein verunglückter Bergsteiger. Dabei lag er schon über 5000 Jahre dort.',
+    source: wiki('Twix'),
+  },
+  // also: https://de.wikipedia.org/wiki/Fußball-Europameisterschaft_1992 https://de.wikipedia.org/wiki/Bill_Clinton
+  // https://www.uefa.com/uefaeuro/history/news/0253-0d8135486170-021098663126-1000--snap-shot-denmark-s-92-winners (the fact)
+  // en: https://en.wikipedia.org/wiki/1992_United_States_men's_Olympic_basketball_team https://en.wikipedia.org/wiki/Neil_Papworth (the fact)
+  {
+    kind: 'year', id: 'clues-kitchen', year: 1992,
+    text: 'Die erste SMS wünscht frohe Weihnachten, Dänemark wird überraschend Europameister, und Bill Clinton gewinnt die Wahl. Wann war das?',
+    fact: 'Dänemark durfte erst kurz vorher mitmachen, für Jugoslawien. Der Trainer wollte da eigentlich seine Küche neu machen.',
+    source: wiki('Short_Message_Service'),
+  },
+  // also: https://de.wikipedia.org/wiki/Postleitzahl_(Deutschland) https://de.wikipedia.org/wiki/Tschechoslowakei https://en.wikipedia.org/wiki/Jurassic_Park_(film) (the fact)
+  // en: https://en.wikipedia.org/wiki/World_Wide_Web
+  {
+    kind: 'year', id: 'clues-five-digits', year: 1993,
+    text: 'Alle Deutschen lernen eine neue Postleitzahl, im Kino brechen die Saurier aus, und die Tschechoslowakei teilt sich. In welchem Jahr war das?',
+    fact: 'Die Saurier sieht man im ganzen Film nur 15 Minuten lang. Die meisten davon waren Modelle und nicht aus dem Computer.',
+    source: wiki('Jurassic_Park'),
+  },
+  // also: https://de.wikipedia.org/wiki/Nelson_Mandela https://de.wikipedia.org/wiki/Michael_Schumacher
+  // en: https://en.wikipedia.org/wiki/Friends
+  {
+    kind: 'year', id: 'clues-dry-feet', year: 1994,
+    text: 'In welchem Jahr fahren die ersten Züge unter dem Ärmelkanal, wird Nelson Mandela Präsident und Michael Schumacher Weltmeister?',
+    fact: 'Ein Bauarbeiter kam als Erster zu Fuß durch. Die BBC sagte, das habe seit 8000 Jahren keiner mehr geschafft.',
+    source: english('Channel_Tunnel'),
+  },
+  // also: https://de.wikipedia.org/wiki/Schengener_Abkommen (26 March) https://de.wikipedia.org/wiki/James_Bond_007_–_GoldenEye
+  // en: https://en.wikipedia.org/wiki/EBay (and the fact) https://en.wikipedia.org/wiki/Toy_Story
+  {
+    kind: 'year', id: 'clues-wrapped', year: 1995,
+    text: 'Der Reichstag ist eingepackt, nach Holland fährt man jetzt ohne Kontrolle, und Pierce Brosnan ist der neue James Bond. Wann war das?',
+    fact: 'Christo und Jeanne-Claude hatten 24 Jahre lang darum gekämpft. Am Ende stimmte sogar der Bundestag darüber ab.',
+    source: wiki('Verhüllter_Reichstag'),
+  },
+  // also: https://de.wikipedia.org/wiki/Fußball-Europameisterschaft_1996 https://de.wikipedia.org/wiki/Ladenschluss (1 November) https://en.wikipedia.org/wiki/Dolly_(sheep) (the fact)
+  // en: https://en.wikipedia.org/wiki/Tamagotchi https://en.wikipedia.org/wiki/Macarena_(song)
+  {
+    kind: 'year', id: 'clues-sheep', year: 1996,
+    text: 'Schaf Dolly kommt zur Welt, Oliver Bierhoff schießt das Golden Goal, und die Läden dürfen abends bis acht Uhr öffnen. Wann war das?',
+    fact: 'Dolly entstand aus einer Zelle vom Euter. Darum bekam sie den Namen der Sängerin Dolly Parton.',
+    source: wiki('Dolly_(Schaf)'),
+  },
+  // also: https://de.wikipedia.org/wiki/Gerhard_Schröder https://de.wikipedia.org/wiki/Reform_der_deutschen_Rechtschreibung_von_1996 (1 August)
+  // en: https://en.wikipedia.org/wiki/Google (and the fact) https://en.wikipedia.org/wiki/70th_Academy_Awards https://en.wikipedia.org/wiki/Good_Friday_Agreement
+  {
+    kind: 'year', id: 'clues-double-s', year: 1998,
+    text: 'Guildo Horn hat uns alle lieb, Gerhard Schröder wird Kanzler, und „daß“ schreibt man auf einmal „dass“. In welchem Jahr war das?',
+    fact: 'Das Lied für Guildo Horn war von Stefan Raab. Er nannte sich dafür „Alf Igel“, ein Scherz auf den Schlagerkönig Ralph Siegel.',
+    source: wiki('Guildo_hat_euch_lieb!'),
+  },
+  // also: https://de.wikipedia.org/wiki/Euro https://de.wikipedia.org/wiki/UEFA_Champions_League_1998/99
+  // https://inside.fifa.com/news/united-stun-bayern-in-camp-nou-comeback-2343860 (the fact)
+  // en: https://en.wikipedia.org/wiki/Year_2000_problem https://en.wikipedia.org/wiki/SpongeBob_SquarePants (and the fact)
+  {
+    kind: 'year', id: 'clues-elevator', year: 1999,
+    text: 'Den Euro gibt es nur auf dem Konto, Günther Jauch sucht die ersten Millionäre, und Bayern verliert in der Nachspielzeit. Wann war das?',
+    fact: 'Der Chef der UEFA war gerade im Aufzug. Unten sah er dann: Die Sieger weinen, und die Verlierer tanzen.',
+    source: 'https://de.wikipedia.org/wiki/Wer_wird_Million%C3%A4r%3F',
+  },
+  // also: https://de.wikipedia.org/wiki/Olympische_Sommerspiele_2000 https://de.wikipedia.org/wiki/Internationale_Raumstation
+  // https://www.nasa.gov/history/space-station-20th-expedition-1-arrives-at-the-international-space-station/ (the fact)
+  // en: https://en.wikipedia.org/wiki/Year_2000_problem
+  {
+    kind: 'year', id: 'clues-container', year: 2000,
+    text: 'Zlatko zieht in den „Big Brother“-Container, drei Männer ziehen in die Raumstation ISS, und Sydney feiert Olympia. Welches Jahr war das?',
+    fact: 'Als Erstes schalteten die drei im All zwei wichtige Dinge ein: das heiße Wasser und das Klo.',
+    source: wiki('Big_Brother_(Fernsehshow)'),
+  },
+  // also: https://de.wikipedia.org/wiki/Der_Schuh_des_Manitu https://de.wikipedia.org/wiki/Starterkit (17 December, and the fact)
+  // en: https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher's_Stone_(film) https://en.wikipedia.org/wiki/IPod https://en.wikipedia.org/wiki/Dennis_Tito (and the fact)
+  {
+    kind: 'year', id: 'clues-four-minutes', year: 2001,
+    text: 'Schalke ist vier Minuten lang Meister, alle lachen über den „Schuh des Manitu“, und die Bank verkauft Beutel mit Euromünzen. Wann war das?',
+    fact: 'In jedem Beutel waren 20 Münzen für 20 Mark. Sie waren genau einen Pfennig mehr wert, und den zahlte der Staat.',
+    source: wiki('FC_Schalke_04'),
+  },
+  // also: https://de.wikipedia.org/wiki/Fußball-Weltmeisterschaft_2002 https://en.wikipedia.org/wiki/The_Ketchup_Song_(Aserejé) (and the fact)
+  // en: https://en.wikipedia.org/wiki/Euro_banknotes https://en.wikipedia.org/wiki/Spider-Man_(2002_film)
+  {
+    kind: 'year', id: 'clues-rubber-boots', year: 2002,
+    text: 'Kanzler Schröder steht in Gummistiefeln da, alle tanzen zum „Ketchup Song“, und Deutschland verliert das WM-Finale in Japan. Wann war das?',
+    fact: 'Im „Ketchup Song“ singt einer ein englisches Lied mit und kann kein Englisch. Darum ist der Refrain nur Unsinn.',
+    source: 'https://www.bundestag.de/webarchiv/textarchiv/2012/40277311_kw34_elbehochwasser_kalenderblatt-209150',
+  },
+  // also: https://de.wikipedia.org/wiki/Arnold_Schwarzenegger https://de.wikipedia.org/wiki/Fußball-Weltmeisterschaft_der_Frauen_2003
+  // https://de.wikipedia.org/wiki/Fußball-Europameisterschaft_der_Frauen_1989 (the fact)
+  // en: https://en.wikipedia.org/wiki/Concorde (24 October, and the fact) https://en.wikipedia.org/wiki/Finding_Nemo
+  {
+    kind: 'year', id: 'clues-coffee-set', year: 2003,
+    text: 'Dosen kosten auf einmal Pfand, Arnold Schwarzenegger wird Gouverneur, und unsere Fußballerinnen werden Weltmeister. Welches Jahr war das?',
+    fact: 'Es war ihr erster WM-Titel. Für ihren ersten Sieg bei einer EM hatten sie noch ein Kaffeeservice bekommen.',
+    source: wiki('Einwegpfand'),
+  },
+  // also: https://de.wikipedia.org/wiki/Praxisgebühr https://de.wikipedia.org/wiki/Dragostea_din_tei (and the fact)
+  // en: https://en.wikipedia.org/wiki/Facebook (and the fact) https://en.wikipedia.org/wiki/2004_enlargement_of_the_European_Union https://en.wikipedia.org/wiki/Friends
+  {
+    kind: 'year', id: 'clues-linden-tree', year: 2004,
+    text: 'Welches Jahr ist das: Otto Rehhagel holt mit Griechenland den EM-Titel, beim Arzt zahlt man zehn Euro, und alle singen „Dragostea din tei“?',
+    fact: 'Kaum jemand verstand das Lied, denn es ist auf Rumänisch. Der Titel heißt wörtlich „Liebe aus dem Lindenbaum“.',
+    source: wiki('Otto_Rehhagel'),
+  },
+  // also: https://de.wikipedia.org/wiki/Benedikt_XVI. https://en.wikipedia.org/wiki/Me_at_the_zoo (23 April, and the fact)
+  // en: https://en.wikipedia.org/wiki/Wedding_of_Prince_Charles_and_Camilla_Parker_Bowles https://en.wikipedia.org/wiki/March_of_the_Penguins
+  {
+    kind: 'year', id: 'clues-long-trunks', year: 2005,
+    text: 'Schnappi, das kleine Krokodil, ist die Nummer eins, ein Bayer wird Papst, und bei YouTube gibt es das erste Video. Wann war das?',
+    fact: 'Das erste Video dauert 19 Sekunden. Ein junger Mann steht im Zoo und sagt, dass die Elefanten lange Rüssel haben.',
+    source: english('Schnappi,_das_kleine_Krokodil'),
+  },
+  // also: https://de.wikipedia.org/wiki/Pluto https://de.wikipedia.org/wiki/Zinédine_Zidane
+  // en: https://en.wikipedia.org/wiki/Twitter https://americandialect.org/plutoed_voted_2006_word_of_the_year/ (the fact)
+  {
+    kind: 'year', id: 'clues-lost-planet', year: 2006,
+    text: 'Pluto ist kein Planet mehr, Bruno der Bär spaziert durch Bayern, und Zidane verliert im Endspiel die Nerven. In welchem Jahr war das?',
+    fact: 'Bärenjäger aus Finnland suchten Bruno mit ihren Hunden. Nach knapp zwei Wochen gaben sie auf.',
+    source: wiki('JJ1'),
+  },
+  // also: https://de.wikipedia.org/wiki/Usain_Bolt https://de.wikipedia.org/wiki/Siegessäule_(Berlin) (24 July) https://en.wikipedia.org/wiki/Usain_Bolt (the fact)
+  // en: https://en.wikipedia.org/wiki/Mamma_Mia!_(film) https://en.wikipedia.org/wiki/2008_United_States_presidential_election
+  {
+    kind: 'year', id: 'clues-shoelace', year: 2008,
+    text: 'In vielen Kneipen darf keiner mehr rauchen, Usain Bolt läuft allen davon, und Barack Obama spricht an der Siegessäule. Wann war das?',
+    fact: 'Beim Weltrekord in Peking war Bolts Schnürsenkel offen. Und gejubelt hat er schon vor dem Ziel.',
+    source: wiki('Nichtraucherschutzgesetze_in_Deutschland'),
+  },
+  // also: https://en.wikipedia.org/wiki/US_Airways_Flight_1549 https://de.wikipedia.org/wiki/VfL_Wolfsburg https://www.nbcnews.com/news/amp/wbna28984884 (the fact)
+  // en: https://en.wikipedia.org/wiki/Susan_Boyle https://en.wikipedia.org/wiki/WhatsApp
+  {
+    kind: 'year', id: 'clues-library-book', year: 2009,
+    text: 'Für alte Autos gibt der Staat Geld, ein Flugzeug landet auf dem Fluss in New York, und Wolfsburg wird Deutscher Meister. Wann war das?',
+    fact: 'Im Flugzeug blieb ein Buch aus der Bücherei zurück. Der Pilot bat um Aufschub, und die Bücherei verzieh ihm alles.',
+    source: wiki('Umweltprämie'),
+  },
 ];
