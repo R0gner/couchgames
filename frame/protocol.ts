@@ -176,8 +176,6 @@ export interface LobbyView extends SessionView {
   focus: string | null;
   /** The game they have played last */
   last: string | null;
-  /** They have just come back from it, and nobody has chosen anything since then */
-  back: boolean;
   /** By person: the game they would like to play */
   wishes: Record<PlayerId, string>;
 }

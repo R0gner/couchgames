@@ -1,6 +1,7 @@
 /** @jsxImportSource preact */
 /** The library on a big screen: the TV or laptop of a room, for controllers, keyboard, mouse and fingers */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useBack } from '../../../frame/client/back';
 import { QrCode } from '../../../frame/client/qr';
 import { placeOf, placesOf, type Held, type Member, type Send, type State } from './data';
 import { modeFor, type Choice, type Fit } from '../../fits';
@@ -21,8 +22,8 @@ import { text } from './texts/index';
 import { whoPressed, type Source } from './who';
 import './library.css';
 
-export interface Extra { name: string; does(): void }
-type Dialog = { what: 'settings' | 'who' } | { what: 'other' | 'remove'; person: string; /** From the view with everybody, and back to it */ all?: boolean } | { what: 'me' | 'back' | 'name' | 'phone'; person: string };
+export interface Extra { name: string; /** Not only at this screen, so it is for whoever chooses */ forAll?: boolean; does(): void }
+type Dialog = { what: 'settings' | 'who' | 'leave' } | { what: 'other' | 'remove'; person: string; /** From the view with everybody, and back to it */ all?: boolean } | { what: 'me' | 'back' | 'name' | 'phone'; person: string };
 /** Not about oneself */
 const hostOnly = (d: Dialog): boolean => ['settings', 'who', 'other', 'remove'].includes(d.what);
 export interface BigProps {
@@ -34,8 +35,8 @@ export interface BigProps {
   notice?: string | false;
   /** What this screen can do besides: its language, full screen. Behind one button, for every kind of hand. */
   extras?: readonly Extra[];
-  /** Back on the shelf, where there is nothing left to go back to */
-  onBack?(): void;
+  /** Out of the round: this screen shows the start page again */
+  onLeave?(): void;
 }
 
 /** Which button of a controller somebody has to press here, if they have one here */
@@ -65,7 +66,7 @@ const JOIN_KEY = 'Space';
 const NOTICE = 2.2;
 const sizeOfName = (name: string): string => (name.length > 20 ? 'longest' : name.length > 13 ? 'long' : '');
 
-export function BigLibrary({ state, device, send, notice, extras = [], onBack }: BigProps) {
+export function BigLibrary({ state, device, send, notice, extras = [], onLeave }: BigProps) {
   const { company } = state, here = company.devices.find((d) => d.id === device)?.place ?? '', host = hostOf(state);
   /** Whoever chooses is at this screen or in the same room. Otherwise this is a guest screen: wishes only, never a start button. */
   const canChoose = !!host && placeOf(company, host) === here;
@@ -131,12 +132,16 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   // ---- what lies over everything
 
   const close = (): void => setDialog(null), show = (d: Dialog, on = 0): void => setDialog({ ...d, on });
+  /** Nobody is there yet: nothing is lost, so nobody is asked */
+  const leave = (): void => { if (company.people.length) show({ what: 'leave' }); else onLeave?.(); };
+  useBack(!!onLeave, () => { if (dialog) close(); else leave(); });
   const showAll = (person?: string): void => show({ what: 'who' }, Math.max(0, company.people.findIndex((p) => p.id === person)));
   const handOver = (person: string): void => { send({ t: 'host', person }); if (now) setWhere({ ...now, spot: { at: 'game' } }); };
   /** null: nothing to ask any more, somebody has left or was quicker */
   const questionOf = (d: Dialog): Question | null => {
     const quit: Answer = { name: text.close, does: () => undefined, quiet: true };
-    if (d.what === 'settings') return { title: text.settings, answers: [...(host && canChoose ? [{ name: text.whoPlays, stays: true, does: () => showAll() }] : []), sendLink(host), ...extras, ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), quit] };
+    if (d.what === 'leave') return !onLeave ? null : { title: text.leaveAsk, words: text.leaveScreen, pair: true, answers: [{ name: text.stay, does: () => undefined }, { name: text.yesLeave, quiet: true, does: onLeave }] };
+    if (d.what === 'settings') return { title: text.settings, answers: [...(host && canChoose ? [{ name: text.whoPlays, stays: true, does: () => showAll() }] : []), sendLink(host), ...extras.filter((e) => !host || canChoose || !e.forAll), ...(company.people.length && !keyboardOf ? [{ name: text.withKeyboard, does: () => sitDown({ from: 'keyboard' }) }] : []), ...(onLeave ? [{ name: text.leaveRound, stays: true, does: leave }] : []), quit] };
     if (!('person' in d)) return { title: text.whoPlays, people: company.people, answers: [...company.people.map((p): Answer => ({ name: p.name, stays: true, does: () => show({ what: 'other', person: p.id, all: true }) })), quit] };
     const p = company.people.find((x) => x.id === d.person);
     if (!p) return null;
@@ -180,7 +185,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
     if (dialog!.what === 'name') { typing.current?.press(press, held); return; }
     const n = question!.answers.length, column = columnOf(question!), people = question!.people?.length, to = (next: number): void => setDialog({ ...dialog!, on: next });
     if (press === 'choose') { answer(on); return; }
-    if (press === 'back') { answer(dialog!.what === 'remove' ? 0 : n - 1); return; }
+    if (press === 'back') { answer(dialog!.what === 'remove' || dialog!.what === 'leave' ? 0 : n - 1); return; }
     if (press === 'wish') return;
     if (people) { to(moveOn(people, on, press, held)); return; }
     // Beside each other, and the last one is below both
@@ -193,6 +198,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   /** The settings and other people are for the host, about themselves everybody decides. A keyboard that belongs to nobody helps. */
   const mayAnswer = (p: Member | null, source: Source): boolean => {
     const of = 'person' in dialog! && !hostOnly(dialog!) ? dialog!.person : host?.id;
+    // Whoever chooses is somewhere else: what this screen does is up to those who sit here
+    if (!canChoose && (dialog!.what === 'settings' || dialog!.what === 'leave')) return true;
     return !company.people.length || p?.id === of || (source.from === 'keyboard' && !keyboardOf);
   };
   const pick = (id: string): void => {
@@ -207,13 +214,13 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
       case 'person': pick(spot.id);
     }
   };
-  const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else onBack?.(); };
+  const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else leave(); };
   /** joins: the key that stands next to the code. The others help the host as long as the keyboard belongs to nobody. */
   const pressed = (press: Press | 'other', source: Source, held = false, joins = false): void => {
     if (joins && !question && !keyboardOf) { sitDown(source); return; }
     const p = whoPressed(company, device, source);
     if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press, held); return; }
-    if (!p) { if (source.from === 'keyboard' && press === 'back') onBack?.(); else sitDown(source); return; }
+    if (!p) { if (source.from === 'keyboard' && press === 'back') leave(); else sitDown(source); return; }
     if (press === 'other') return;
     if (choosing.includes(p.id)) {
       if (press === 'left' || press === 'right') send({ t: 'look', person: p.id, figure: nextFigure(company.people, p, press === 'left' ? -1 : 1) });
@@ -266,12 +273,14 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
   const more = extras.length > 0 && (
     <button type="button" tabIndex={-1} class={`lb-more ${now?.spot.at === 'side' && now.spot.what === 'more' ? 'on' : ''}`} aria-label={text.settings} onClick={() => show({ what: 'settings' })}><Sign id="more" /></button>
   );
+  // Later it is in the settings. Where the picture is not as high as the device there is room for it all the time.
+  const wayOut = onLeave && <button type="button" tabIndex={-1} class="lb-out" onClick={leave}><i aria-hidden="true" />{text.leaveRound}</button>;
   const named = dialog?.what === 'name' && question ? company.people.find((p) => p.id === dialog.person) : null;
   if (!named) typing.current = null;
   const over = named ? <NameDialog key={named.id} of={named} typing={typing} onName={(name) => send({ t: 'name', person: named.id, name })} onClose={close} />
     : question && dialog && <Ask of={question} on={on} onPick={(i) => (mayAnswer(whoPressed(company, device, { from: 'mouse' }), { from: 'mouse' }) || !hostOnly(dialog) ? answer(i) : setNudge((n) => n + 1))} />;
   const line = notice && <p class="lb-notice">{notice}</p>;
-  if (!company.people.length || !now || !open) return <First state={state}>{line}{more}{over}</First>;
+  if (!company.people.length || !now || !open) return <First state={state}>{line}{more}{wayOut}{over}</First>;
 
   /** A click or a tap. The host does it, everybody else at their own computer can only wish. */
   const byHand = (does: () => void, others?: (p: Member) => void) => (): void => {
@@ -343,6 +352,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onBack }:
         )}
         {over}
       </div>
+      {!over && wayOut}
     </div>
   );
 }

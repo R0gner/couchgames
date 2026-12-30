@@ -38,7 +38,7 @@ TypeScript, Vite, Preact for the views (a game may draw with whatever it likes i
 ## Session
 
 - A session has a code of four letters, seats for up to 8 people and any number of screens. It lives as long as somebody is connected, and for a while after that.
-- `/` is the start page: on a big screen it leads to a new session with a QR code, on a phone to joining. `/#ABCD` joins with the phone, that is what the QR code says. `/#tv-ABCD` shows the session on another screen.
+- `/` is the start page: a new session, or into one with its code. On a big screen the first is in front, on a phone the second. `/#ABCD` joins with the phone, that is what the QR code says. `/#tv-ABCD` shows the session on another screen.
 - Everybody with a phone has a secret token in their browser, with which they get their seat back. A screen has a secret of its own for its page (`frame/server/screens.ts`), so whoever sits there with a controller or at the keyboard is still there after a reload.
 - The first person is the host: chooses the game, starts, may go on without waiting. If they are gone for a while, the next one is.
 - What people point at (the open game, the last one, wishes, whoever was asked to choose) is the `Shelf` of a session and goes on after a restart. What the lobby does with it: "The lobby" in `docs/platform.md`.
@@ -81,7 +81,7 @@ Whoever likes can sign in with Google. Then their name, their figure and what th
 ## A game in a frame
 
 - **On the server** (`frame/server/visit.ts`) a session has a `Visit`: the game, who is in it, a key for each of them, and the `revision` that goes up with every change of the group. All of it survives a restart, with a jump of the revision, because the devices may have been told more than was written down.
-- **In the page** `frame/client/visit.tsx` shows the frame and what the lobby lays over it, `gameframe.ts` talks to it, `back.ts` keeps the back gesture on the page, `full.ts` brings full screen back, `warm.ts` fetches the small files of the games while people are still in the lobby.
+- **In the page** `frame/client/visit.tsx` shows the frame and what the lobby lays over it, `gameframe.ts` talks to it, `back.ts` keeps the back gesture on the page and is the only one that writes its address, `full.ts` brings full screen back, `warm.ts` fetches the small files of the games while people are still in the lobby.
 - **Screens:** `/#tv-ABCD` is the picture for all, `/#far-ABCD` the one that somebody far away has for themselves.
 - **Games from other addresses** are in `lobby/others/` (docs/platform.md). `pageOf()` in `lobby/list.ts` says where the page of a game is. `warm.ts` leaves them out, the lobby may not fetch from them. The frame gets the focus before the game is ready, because a page from another address may only move the focus once it has it. `tests/e2e/others.spec.ts` plays the template of the SDK like this.
 - **The code over a game** is `latecode.tsx`: small and half transparent, a click, the key H (`isCodeKey()` in `sdk/frame.ts`, a game passes it on as `code`) or the menu of the lobby hides it, and the device remembers that for all games. In that menu it stands large, with the address and the picture to scan.

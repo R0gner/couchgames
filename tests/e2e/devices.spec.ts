@@ -1,6 +1,6 @@
 /** People and devices (#27): several at one screen with controllers and the keyboard, and their phones next to it. */
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
-import { choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads } from './helpers';
+import { choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads, fromAfar } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); await looksRight(page, what); };
 const seats = (page: Page) => page.locator('.lb-seat'), choosing = (page: Page) => page.locator('.lb-seat.choosing');
@@ -227,7 +227,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await max.getByRole('button', { name: 'Nein' }).tap();
     await expect(seats(tv)).toHaveCount(2);
     await remove();
-    await max.getByRole('button', { name: 'Zurück zum Regal' }).tap();
+    await max.getByRole('button', { name: 'Zurück' }).tap();
     await expect(seats(tv)).toHaveCount(1);
     await press('choose');
     await press('choose');
@@ -243,10 +243,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
 
 test('somebody far away sits at their own screen, and a phone that scans its code is there as well', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), far = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
-  await far.goto('/');
-  await far.getByRole('button', { name: 'Ich bin woanders' }).click();
-  await far.locator('#far').fill(code);
-  await far.getByRole('button', { name: 'Weiter' }).click();
+  await fromAfar(far, code);
   await far.getByRole('button', { name: 'Mit meinem Handy dazu' }).click();
   await expect(seats(far)).toHaveCount(1);
   await far.keyboard.press('Enter');
@@ -265,7 +262,7 @@ test('somebody far away sits at their own screen, and a phone that scans its cod
   const near = listen(await (await phoneContext(browser)).newPage());
   await near.goto('/');
   await near.locator('#code').fill(code);
-  await near.getByRole('button', { name: 'Weiter' }).tap();
+  await near.getByRole('button', { name: 'Mitspielen' }).tap();
   await expect(near.getByRole('heading', { name: 'Siehst du den Bildschirm der anderen?' })).toBeVisible();
   await near.getByRole('button', { name: 'Ja, ich sehe ihn' }).tap();
   await expect(near.getByRole('heading', { name: 'Bist du schon dabei?' })).toHaveCount(0);
@@ -369,13 +366,12 @@ test.describe('an evening with five controllers', () => {
       await p.locator(`[data-person=p${i + 1}]`).tap();
       await p.locator('#name').fill(`Person ${i + 1}`);
       await p.getByRole('button', { name: 'Mitspielen' }).tap();
-      await expect(p.locator('.lb-choose, .lb-back')).toBeVisible();
+      await expect(p.locator('.lb-choose')).toBeVisible();
       phones.push(p);
     }
     await expect(seats(tv)).toHaveCount(5);
     const [host, , third, fourth] = phones as [Page, Page, Page, Page];
 
-    await host.getByRole('button', { name: 'Ein anderes Spiel' }).tap();
     // One of them sits out with the phone, and the phone of the host shows it
     await third.getByRole('button', { name: 'Über mich' }).tap();
     await fine(third, 'evening-about-me');
@@ -387,7 +383,7 @@ test.describe('an evening with five controllers', () => {
     await host.locator('.lb-there').tap();
     await expect(host.locator('.lb-card.resting')).toHaveCount(1);
     await fine(host, 'evening-host');
-    await host.getByRole('button', { name: 'Zurück zum Regal' }).tap();
+    await host.getByRole('button', { name: 'Zurück' }).tap();
     await choose(host, 'Münzen');
     await inGame(tv);
     await people(4);

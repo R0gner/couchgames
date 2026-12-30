@@ -1,6 +1,6 @@
 /** The real lobby with the games in frames: into a game together, out of it, and everything that can happen in between (#26). */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, unhurried } from './helpers';
+import { asked, choose, inGame, inside, join, listen, looksRight, newTv, phoneContext, problems, shot, test, unhurried, fromAfar } from './helpers';
 
 const tap = (page: Page, name: string | RegExp) => inside(page).getByRole('button', { name }).tap();
 /** In the middle of a game: only the name is asked, and the game is there */
@@ -61,31 +61,46 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
   await max.getByRole('button', { name: 'Alle', exact: true }).tap();
   for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
   await expect(tv.locator('.lb-seat')).toHaveCount(3);
-  await expect(tv.locator('[data-game=guess]')).toContainText('Gerade gespielt');
+  await expect(tv.locator('[data-game=guess]')).toContainText('Zuletzt gewählt');
   // Who has chosen their figure already is not asked again
   await expect(ute.getByRole('heading', { name: 'Worauf hast du Lust?' })).toBeVisible();
-  await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+  // All games, and what was played last is marked
+  await expect(max.locator('.lb-choose')).toBeVisible();
+  await expect(max.locator('[data-game=guess] .lb-flag')).toHaveText('Zuletzt gewählt');
   await shot(max, 'frames-back');
-  await max.getByRole('button', { name: 'Ein anderes Spiel' }).tap();
 
   await choose(max, 'Meisterwerk');
   await inGame(tv, max, ute);
   await expect(inside(tv).getByRole('heading', { name: 'Meisterwerk' })).toBeVisible();
-  // From the TV for everybody
+  // From the TV for everybody. Nothing has begun, so nobody is asked.
   await tv.mouse.move(400, 300);
   await inside(tv).getByRole('button', { name: 'Andere Spiele' }).click();
+  for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
+  // The back gesture of the host does the same
+  await choose(max, 'Meisterwerk');
+  await inGame(tv, max, ute);
+  await expect(inside(max).getByRole('button', { name: 'Los geht' })).toBeVisible();
+  await max.goBack();
+  for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(max.locator('.lb-choose')).toBeVisible();
+  // In the middle of a match they are asked
+  await choose(max, 'Meisterwerk');
+  await inGame(tv, max, ute);
+  await tap(max, 'Los geht');
+  await expect(inside(max).getByRole('button', { name: 'Los geht' })).toHaveCount(0);
+  await tv.goBack();
   await expect(tv.getByRole('heading', { name: 'Für alle aufhören?' })).toBeVisible();
   await shot(tv, 'frames-stop-tv');
   await tv.getByRole('button', { name: 'Weiterspielen' }).click();
-  await inside(tv).getByRole('button', { name: 'Andere Spiele' }).click();
+  await tv.goBack();
   await tv.getByRole('button', { name: 'Ja, aufhören' }).click();
   await expect(tv.locator('.lb-join .lb-code')).toHaveText(code);
-  await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+  await expect(max.locator('.lb-choose')).toBeVisible();
 
   // In the middle of a match the game asks, and then nobody asks again: neither for one nor for all
   const stop = async (page: Page, answer: string) => { await inside(page).locator('.rounds-bar').tap(); await shot(page, 'frames-stop-host'); await tap(page, answer); };
   for (const answer of ['Nur ich höre auf', 'Alle hören auf']) {
-    await max.getByRole('button', { name: 'Noch einmal' }).tap();
+    await choose(max, 'Meisterwerk');
     await inGame(tv, max, ute);
     for (const page of [max, ute]) await page.setViewportSize({ width: 384, height: 750 });
     await tap(max, 'Los geht');
@@ -95,13 +110,11 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
     await expect(max.locator('.asking')).toHaveCount(0);
     if (answer.startsWith('Nur')) {
       await expect(max.getByText('Die anderen spielen gerade Meisterwerk.')).toBeVisible();
-      // Two are too few: they are back in the menu, where Ute decides now. There the lobby asks, and only the lobby.
+      // Two are too few: they are back in the menu, where Ute decides now. Nothing is lost there, so nobody is asked.
       await tap(ute, 'Andere Spiele');
-      await expect(ute.getByRole('heading', { name: 'Wer hört auf?' })).toBeVisible();
-      await ute.getByRole('button', { name: 'Alle', exact: true }).tap();
     }
     for (const page of [tv, max, ute, opa]) await expect(page.locator('iframe')).toHaveCount(0);
-    await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+    await expect(max.locator('.lb-choose')).toBeVisible();
   }
   expect(problems).toEqual([]);
 });
@@ -156,14 +169,8 @@ test('reload, a lost line, a restart and a new version in the middle of a game: 
 
 test('somebody far away has the picture for themselves, and turns it off without the others', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), far = listen(await (await browser.newContext()).newPage());
-  await far.goto('/');
-  await far.getByRole('button', { name: 'Ich bin woanders' }).click();
-  await far.locator('#far').fill(code.toLowerCase());
+  await fromAfar(far, code.toLowerCase());
   await shot(far, 'frames-far');
-  const [form, next, link, games] = await Promise.all(['.far', '.far .button', '.corner-link', '.start-games'].map(async (s) => (await far.locator(s).boundingBox())!));
-  expect(next!.x + next!.width).toBeLessThan(games!.x);
-  expect(form!.y + form!.height).toBeLessThan(link!.y);
-  await far.getByRole('button', { name: 'Weiter' }).click();
   await far.getByRole('button', { name: 'Mit meinem Handy dazu' }).click();
   await expect(far.locator('.lb-seat')).toHaveCount(1);
   await choose(max, 'Schlaumeier');
@@ -178,7 +185,7 @@ test('somebody far away has the picture for themselves, and turns it off without
   await expect(inside(tv).locator('.couch-seat')).toHaveCount(1);
   // One person alone just goes
   await tap(max, 'Andere Spiele');
-  await expect(max.getByRole('heading', { name: 'Alle sind wieder da' })).toBeVisible();
+  await expect(max.locator('.lb-choose')).toBeVisible();
   await expect(tv.locator('.lb-shelves')).toBeVisible();
   expect(problems).toEqual([]);
 });

@@ -39,7 +39,6 @@
 .fm-hanging > footer { transition: opacity .5s; }
 .fm-hanging > .later { opacity: 0; visibility: hidden; }
 .fm-hanging .fm-fact { max-width: 620px; }
-.fm-hanging small { font-size: 13px; line-height: 1.2; overflow-wrap: anywhere; }
 .button.fm-next { background: var(--green); }
 .button.fm-next:disabled { opacity: 1; }
 .phone.fm-hanging.room-1, .phone.fm-hanging.room-2, .phone.fm-hanging.room-3, .phone.fm-hanging.room-4 { grid-gap: 6px; }

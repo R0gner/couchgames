@@ -33,7 +33,7 @@ English gets its own words in `questions/en/<file>.ts`, `null` for what only Ger
 
 Every solution says in small letters where the picture comes from, and the last page that all marks belong to their owners.
 
-Copyright: only what Wikimedia Commons calls public domain or CC0 (nearly every plain logo is "too simple" there), traffic signs of German law (public domain by § 5 UrhG), and simple shapes drawn by ourselves after the official measures (`licence: 'own'`, and `page` shows the original). A logo stays a trademark of its owner. We only ask how well somebody remembers it, and we say so where the pictures are credited. No logo that is a work of art by itself, like a drawn animal or a character.
+Copyright: only what Wikimedia Commons calls public domain or CC0 (nearly every plain logo is "too simple" there), traffic signs of German law (public domain by § 5 UrhG), and simple shapes drawn by ourselves after the official measures (`licence: 'own'`, and `page` shows the original). A logo stays a trademark of its owner. We only ask how well somebody remembers it, and the end of a game says so. Nothing with these licences has to be credited, so no source is shown below a drawing. It stays in `questions/`, next to every sign. No logo that is a work of art by itself, like a drawn animal or a character.
 
 ### The tool
 

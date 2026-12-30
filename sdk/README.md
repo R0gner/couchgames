@@ -20,6 +20,7 @@ lobby.ready();                       // there is something to see, the curtain g
 for (const seat of lobby.seats) if (seat.input === 'controller') move(seat.person, controllers.of(seat.person));
 
 lobby.result({ match: crypto.randomUUID(), together: false, rounds: 5, points: { p1: 310, p2: 240 }, winners: ['p1'] });
+lobby.playing(false);                // in the menu and after a match: then nobody is asked before they leave
 lobby.leave();                       // back to the lobby, which asks whatever has to be asked
 ```
 

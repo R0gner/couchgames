@@ -18,7 +18,7 @@ import { text } from '../texts/index';
 import { Easel } from './easel';
 import { Skip } from './phone';
 import { bestOf, byTotal, standings, useSounds } from './screen';
-import { Compared, Count, Stage, pageOf, ratioOf, useSize } from './stage';
+import { Compared, Count, Stage, ratioOf, useSize } from './stage';
 
 type Props = OwnProps<PhoneView, ScreenView>;
 
@@ -129,7 +129,6 @@ function Wall(props: Props) {
           {solution?.fact && <p class="fm-fact">{solution.fact}</p>}
           {room < 1 && view.n > 1 && session.players.length > 1 && <p>{text.total}: {standings(byTotal(session.players, picture).map((p) => ({ name: p.id === you ? text.own.you : p.name, points: picture.total[p.id] ?? 0 })))}</p>}
           {session.host === you ? <Button class="fm-next" disabled={!view.next} onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
-          {room < 2 && solution && <small>{text.from(solution.from.licence, pageOf(solution.from.page), solution.from.author)}</small>}
         </footer>
       )}
       {opened && step === 3 && <Large view={view} drawn={opened} name={opened.name} onClose={() => setLarge(null)} />}

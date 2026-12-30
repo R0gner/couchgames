@@ -185,10 +185,7 @@ test.describe('with Google', () => {
     await button(page, 'Weiter').tap();
     const { tv, code } = await newTv(browser);
     await page.goto(`/#${code}`);
-    await expect(page.locator('#name')).toHaveValue('Cleo');
-    await seesAll(page, 'joining', PHONES);
-    await button(page, 'Mitspielen').tap();
-    // Nothing to choose any more
+    // Nothing to type and nothing to choose: they are in the round at once
     await heading(page, 'Was spielen wir, Cleo?');
     await expect(tv.locator('.lb-seat .figure-bear')).toBeVisible();
 
@@ -198,13 +195,38 @@ test.describe('with Google', () => {
     await button(first, 'Mitspielen').tap();
     await button(first, 'Bär').tap();
     await expect(next.tv.locator('.lb-seat .figure-bear')).toBeVisible();
-    await page.goto('/');
-    await page.goto(`/#${next.code}`);
+    // With the code typed as well
+    await button(page, 'Runde verlassen').tap();
+    await button(page, 'Ja, verlassen').tap();
+    await expect(tv.locator('.lb-seat')).toHaveCount(0);
+    await page.locator('#code').fill(next.code);
     await button(page, 'Mitspielen').tap();
+    await button(page, 'Ja, ich sehe ihn').tap();
     await heading(page, 'Wer willst du sein?');
     await button(page, 'Frosch').tap();
     await expect(next.tv.locator('.lb-seat .figure-frog')).toBeVisible();
     expect(await whoIs(page)).toEqual(['Cleo', 'bear']);
+    // Their phone for a seat that has a name already: the seat keeps it, and they sit there once
+    const third = await newTv(browser);
+    await third.tv.keyboard.press('Enter');
+    await third.tv.keyboard.press('Enter');
+    await third.tv.locator('.lb-seat').first().click();
+    await button(third.tv, 'Name ändern').click();
+    await third.tv.keyboard.type('Rita');
+    await third.tv.keyboard.press('Enter');
+    await button(page, 'Runde verlassen').tap();
+    await button(page, 'Ja, verlassen').tap();
+    await page.goto(`/#${third.code}`);
+    await page.getByRole('button', { name: 'Rita' }).tap();
+    await heading(page, 'Was spielen wir, Rita?');
+    await expect(third.tv.locator('.lb-seat')).toHaveCount(1);
+    await expect(third.tv.locator('.lb-seat')).toContainText('Rita');
+    // And a round of their own
+    await button(page, 'Runde verlassen').tap();
+    await button(page, 'Ja, verlassen').tap();
+    await button(page, 'Neue Runde starten').tap();
+    await button(page, 'Jeder auf sein Handy').tap();
+    await heading(page, 'Was spielen wir, Cleo?');
     expect(problems).toEqual([]);
   });
 
@@ -224,14 +246,14 @@ test.describe('with Google', () => {
     if (!await button(page, 'Über Google anmelden').isVisible()) await button(page, 'Anmelden').tap();
     await expect(button(page, 'Über Google anmelden')).toBeEnabled();
     await button(page, 'Zurück').tap();
-    await expect(page.getByText('Welcher Code steht auf dem Fernseher?')).toBeVisible();
+    await expect(page.getByText('Welchen Code hat eure Runde?')).toBeVisible();
     // Said once
     await page.reload();
     await expect(button(page, 'Anmelden')).toBeVisible();
     await expect(page.getByText('nicht geklappt')).toHaveCount(0);
     // Opened without anything behind the #, or with something made up
     await page.goto('/signin.html');
-    await expect(page.getByText('Welcher Code steht auf dem Fernseher?')).toBeVisible();
+    await expect(page.getByText('Welchen Code hat eure Runde?')).toBeVisible();
     await page.goto('/signin.html#id_token=a.b.c&state=x');
     await expect(page.getByText('Das Anmelden hat gerade nicht geklappt.')).toBeVisible();
     // The browser writes the 400 down itself
@@ -257,7 +279,7 @@ test.describe('with Google', () => {
       await seesAll(page, `data en ${n}`, PHONES);
       await page.locator('.account-data .main').tap();
     }
-    await expect(page.getByText('What code is on the TV?')).toBeVisible();
+    await expect(page.getByText('What is the code of your round?')).toBeVisible();
     await seesAll(page, 'start en', PHONES);
     await button(page, 'Sign in').tap();
     await seesAll(page, 'before en', PHONES);
@@ -268,7 +290,7 @@ test.describe('with Google', () => {
 test('without the id of Google nothing about signing in is anywhere, and everything works', async ({ browser }) => {
   const { page } = await phone(browser), none = async (p: Page) => { await expect(p.getByText(/Anmelden|Mein Konto/)).toHaveCount(0); };
   expect(await (await page.request.get('/account/me')).json()).toMatchObject({ offer: false, in: false });
-  await expect(button(page, 'Weiter')).toBeVisible();
+  await expect(button(page, 'Mitspielen')).toBeVisible();
   await none(page);
   const { tv, code } = await newTv(browser);
   await none(tv);

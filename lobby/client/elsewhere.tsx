@@ -10,6 +10,7 @@ import type { ClientMessage, LobbyView, Seat } from '../../frame/protocol';
 import { text } from '../../frame/texts/index';
 import { AWAY, companyOf } from '../company';
 import { RULES, entry, fit } from '../fits';
+import { LeaveBar } from './library/parts';
 import { reasonText, text as words } from './library/texts/index';
 import { gameOf, isFar } from './state';
 
@@ -34,10 +35,11 @@ function In({ session, person, send }: OutsideProps & { person: Seat }) {
   }
 }
 
-export function PhoneOutside({ session, me, send }: OutsideProps & { me: Seat }) {
+export function PhoneOutside({ session, me, send, onLeave }: OutsideProps & { me: Seat; /** Out of the round */ onLeave(): void }) {
   const { id, game, people } = session.visit!, plays = people.includes(me.id), rests = session.resting.includes(me.id);
   return (
-    <div class={`phone centered ${rests ? 'lb-resting' : ''}`}>
+    <div class={`phone centered lb-barred ${rests ? 'lb-resting' : ''}`}>
+      <LeaveBar code={session.code} onLeave={onLeave} />
       <Message picture={<Figure look={me.look} color={me.color} mood={plays ? 'happy' : 'wait'} />} title={rests ? text.youRest : (plays ? text.playsThere : text.othersPlay)(nameOf(game))}>
         {rests && <p>{text.othersPlay(nameOf(game))}</p>}
         {plays ? <Button kind="second" onClick={() => send({ t: 'out', visit: id, everybody: false })}>{text.playNoMore}</Button> : <In session={session} person={me} send={send} />}

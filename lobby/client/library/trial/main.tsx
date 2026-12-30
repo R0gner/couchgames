@@ -51,14 +51,14 @@ function Scene({ view, group, games, last }: { view: ViewId; group: GroupId; gam
   const [state, set] = useState(() => stateOf(group, games, last ?? null)), [playing, play] = useState<string | null>(null);
   const device = view === 'laptop' ? 'laptop' : 'tv';
   const send = (want: Want): void => {
-    set((s) => reduce({ ...s, back: false }, want, device, words().guest));
+    set((s) => reduce(s, want, device, words().guest));
     if (want.t === 'start') play(want.game);
   };
   // Who chooses may have changed, but a phone stays the phone of its owner
   const you = view === 'guest' ? 'dora' : 'ada', big = (view === 'tv' || view === 'laptop') && !playing;
   document.documentElement.classList.toggle('tv', big);
   if (playing) return <Playing state={state} game={playing} onBack={() => { play(null); set((s) => comeBack(s, playing)); }} />;
-  return big ? <BigLibrary state={state} device={device} send={send} extras={[{ name: words().other, does: () => { show(change()); set((s) => ({ ...s })); } }, { name: words().back, does: () => to({}) }]} onBack={() => to({})} /> : <PhoneLibrary state={state} you={you} send={send} />;
+  return big ? <BigLibrary state={state} device={device} send={send} extras={[{ name: words().other, does: () => { show(change()); set((s) => ({ ...s })); } }, { name: words().back, does: () => to({}) }]} onLeave={() => to({})} /> : <PhoneLibrary state={state} you={you} send={send} />;
 }
 
 function Trial() {

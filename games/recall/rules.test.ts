@@ -90,7 +90,7 @@ test('nothing of the original is in any message before its step', () => {
   const t = table(['A', 'B'], { rounds: 8 });
   const messages = (): string => JSON.stringify([t.screen(), t.phone('A'), t.phone('B')]);
   /** Everything that says something about a sign */
-  const secrets = (s: Asked): string[] => [JSON.stringify(s.svg).slice(1, -1), s.id, s.from.page, s.grid.runs, ...(s.fact ? [JSON.stringify(s.fact)] : [])];
+  const secrets = (s: Asked): string[] => [JSON.stringify(s.svg).slice(1, -1), s.id, s.grid.runs, ...(s.fact ? [JSON.stringify(s.fact)] : [])];
   const check = (): void => {
     const m = messages();
     t.s.signs.forEach((s, i) => {
@@ -390,7 +390,7 @@ test('a flag is played like everything else, with all of its paper', () => {
   const full = (a: number, b: number): Op[] => [...stripes, { c: a, x: 500, y: 100 }, { c: b, x: 500, y: 600 }];
   const good = full(1, 2), wrong = full(2, 1), marks = marksOf(grid, 3, [compared({ paints, paper }, gridOf([], paper))], [compared({ paints, paper }, gridOf(good, paper))]);
   const t = table(['A', 'B']);
-  only(t, { id: 'flag-x', text: 'Die Flagge', paints, paper, svg: '<svg/>', grid: { w: wide, h: high, runs: pack(grid.c), marks }, from: { page: 'https://example.org/', licence: 'own' } });
+  only(t, { id: 'flag-x', text: 'Die Flagge', paints, paper, svg: '<svg/>', grid: { w: wide, h: high, runs: pack(grid.c), marks } });
   t.begin();
   t.paint('A', good);
   t.paint('B', wrong);

@@ -77,4 +77,8 @@ export const needsScreen = (fit: Fit): boolean => fit.reasons.some((r) => r.why 
 /** By game: everybody who would like to play it, without whoever chooses or sits out */
 export const wishesFor = (state: State, game: string): Member[] => state.company.people.filter((p) => p.id !== state.company.host && !p.rests && state.wishes[p.id] === game);
 export const hostOf = (state: State): Member | undefined => state.company.people.find((p) => p.id === state.company.host);
+/** From the round to the start page, above everything that a phone shows in the lobby. Like the strip above a game, one step further out. */
+export const LeaveBar = ({ code, onLeave }: { code: string; onLeave(): void }) => (
+  <div class="lb-bar"><button type="button" onClick={onLeave}><i aria-hidden="true" /><span>{text.leaveRound}</span></button><p>{text.code} <b>{code}</b></p></div>
+);
 export const Wishes = ({ of }: { of: Member[] }) => (of.length ? <span class="lb-wishes">{of.map((p) => <Person key={p.id} of={p} />)}</span> : null);

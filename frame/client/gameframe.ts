@@ -14,6 +14,8 @@ export interface FrameHandlers {
   ready(yes: boolean): void;
   /** who: they have been asked already */
   leave(who?: Leaving): void;
+  /** Whether a match is running. Until the game says something else it is. */
+  playing(on: boolean): void;
   result(result: Result): void;
   /** The key for the code was pressed in the game */
   code(): void;
@@ -49,6 +51,7 @@ export class GameFrame {
         if (message.contract !== CONTRACT) return;
         this.at = 'started';
         this.on.ready(false);
+        this.on.playing(true);
         this.send(this.on.start());
         if (this.paused) this.send({ t: 'pause', on: true });
         break;
@@ -60,6 +63,7 @@ export class GameFrame {
       case 'result': this.on.result(message); break;
       case 'leave': this.on.leave(message.who); break;
       case 'code': this.on.code(); break;
+      case 'playing': this.on.playing(message.on); break;
       case 'pong': break;
     }
     this.waited = 0;

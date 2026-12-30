@@ -28,16 +28,22 @@ lobby.result({ match: 'k3f9', together: true, rounds: 12, points: { p1: 640, p2:
 
 ## The lobby
 
+There are three levels, and on each one the way back to the one before can be seen at the top left: **the start page, the round, the game**.
+
+- **The start page** has two ways, on every device: into a round that is there already, with its code, or a new one. On a phone a new round begins with the question where everybody looks: at their own phone, at a TV or laptop, or at this very phone. On a TV or a laptop "New round" shows the picture there, and "Join in" leads to the code.
+- **The round** is the library with everybody in it. A phone always shows the code there, and "Leave the round" next to it. With others in the round it asks once, alone it does not. The others go on, and the next one chooses. A big screen has the same way out: as a button as long as nobody is there, later in the settings. It only turns its own picture off.
+- **The game**: as long as no match is running nobody is asked, and the host takes everybody along. In the middle of a match they are asked. After it everybody is back at the shelves with all games.
+
 A library: the games are boxes on shelves, what fits the group stands in front, everything else stands below what is missing. On every screen all shelves stand in one scrolling vertical list; nobody turns pages.
 
 - **Only the host chooses.** That is the first person of the evening, until they hand it on or are gone for 20 seconds. If somebody it was handed to comes back they choose again. It can only be handed to somebody who is there.
 - **Everybody else wishes.** Their figure sits on the box, on all devices. A wish stays until the game is played or it is taken back.
 - **What the host looks at is open on every screen**, whether they do it on their phone or at the TV. Whoever is at the keyboard or the mouse of the TV sits next to the host, so that counts as the host. A picture that somebody far away has for themselves only shows it.
-- **After a game** the last one is in front, and "Once more" is one tap for the host.
+- **After a game** all games are there, on the phone of the host as well, and the last one says so.
 - **Without a screen** (the TV is off for 20 seconds) the games that need one stand below "needs a screen".
 - **A game that only has a page of its own** (`link` in `lobby/list.ts`, none at the moment) is opened there. That page does not know the lobby, so only how many they are has to fit.
 - **Language, full screen and casting** are behind one button on the open game, for the mouse, the keyboard and a controller. On a phone figure, name and language are together.
-- **The back gesture** on a phone leads to the shelf.
+- **The back gesture** goes back one level, or one page inside of it, and never leaves the page by mistake.
 
 ### People and devices
 
@@ -47,7 +53,8 @@ A person is not a device. Somebody can have a phone, a controller, or both, and 
 - **The same name again takes the same seat**: whoever opens the link in another browser sits down where they were, without a question, once the browser before has been gone for 10 seconds. The seat belongs to the new one then.
 - **The keyboard and the mouse of a screen belong to nobody at first**, and then they do what the host does. The space bar gives a seat at it, that stands next to the code as long as the keyboard is free, and "Settings" has the same. From then on it is theirs alone.
 - **The first game they can play is open** until somebody has chosen, on a screen or on the start page. After that the selection stays where it is, whoever comes.
-- **The start page works like the shelf**: arrow keys or a controller move from button to button, and "New game" is where it begins.
+- **The start page works like the shelf**: arrow keys or a controller move from button to button, and "New round" is where it begins.
+- **Whoever is signed in** is not asked for their name, and not for their figure if it is free.
 - **About me** is on the back button for everybody but the host, and on their own seat for the host: figure, name, add a phone, sit out, go away. Names can be written with a controller.
 - **Adding a phone**: scan the code as always. If somebody sits there without a phone, the phone asks first whether it is one of them. Whoever joined with the phone first and took a controller later says so on the phone, "About me".
 - **A seat stays** when a controller is unplugged, a screen is loaded anew or its browser was closed. The next button that is pressed there on a controller without an owner gets the seat back that was lost last, whatever number the browser gives the controller now. Seats of people far away are not given to anybody else.
@@ -59,9 +66,9 @@ A person is not a device. Somebody can have a phone, a controller, or both, and 
 - **Taking somebody out**: everybody their own seat, the host anybody's, after one question more. A phone that is there says so at once, one that sleeps when it wakes up, and one tap brings them back with the same name. A controller they had belongs to nobody then.
 - **Places**: a screen that somebody has for themselves is a place of its own, with everybody who sits at it or has scanned the code on it. So is a phone that is away. Everybody else is at home.
 - **Where a phone is**: scanned means near the screen. Whoever types the code is asked "Can you see the screen of the others?", because that is done on the couch and anywhere else. A link that ends in `.away` says it without a question. It can be changed in "About me" until a game begins.
-- **"I am somewhere else"** on the start page of a laptop asks for the code and what they play with: only this computer, then their name, and they sit at its keyboard. Or with their phone as well, then the laptop is their picture for all.
+- **A laptop far away** joins with the code like a phone. Whoever does not see the screen of the others is asked what they play with: only this computer, then their name, and they sit at its keyboard. Or with their phone as well, then the laptop is their picture for all. The settings of such a screen are for whoever sits there.
 - **Sending the link**: phones have a button for it under "Invite" or next to "About me", a TV and a laptop in the settings, and there everybody who sits at it in "About me". It is shared the way the device does it, or copied, and the text says who invites, in the language of the device. The link ends in `.away`. A phone or a tablet asks for the name, a laptop first what they play with.
-- **Without a TV**: a phone can begin a round. Everybody who joins has everything on their own phone. A laptop that joins it from somewhere else is not the screen for all.
+- **Without a TV**: a phone can begin a round, "Everybody at their own phone". Whoever joins has everything on theirs. A laptop that joins it from somewhere else is not the screen for all.
 - **One screen or own devices** is asked only where both fit. Together in one room the screen for all is proposed, with somebody far away their own devices.
 - **Whoever has been away for 20 seconds or sits out does not count** (#41, #111): not for what fits, not for how it is played, not for how many they are. They keep their seat, but a game begins without them. When they are back their phone offers to join in, a controller comes in with any button. Whoever leaves in the middle of a game keeps their place in it. If nobody is there at all everybody counts, so the shelves do not move while all phones sleep.
 - **Somebody far away changes how the others play**, so the open game says why: "Anna is far away, so everybody plays on their own device". The TV says it again while the game runs on the phones. One tap of the host brings the game to the TV: everybody near it plays there with their phone as a controller, and only Anna has it on her own device. For the game that is `own` with several people at one device, so `perDevice` is the limit. With more people at the TV the tap offers it without Anna. This is only for games with `couch` and `own` that are not `mixed`, those need no choice.
@@ -211,7 +218,8 @@ Every message is an object with `t` and with `couchgames`, the number of the con
 | `ready` | There is something to see, the curtain goes up |
 | `result` | A match was played to its end. The game goes on. |
 | `code` | The key H was pressed: the lobby hides its small code at the top right, or brings it back. The SDK says it, except while somebody writes. |
-| `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. **Nobody is asked twice:** a game that has a question of its own, in the middle of a match, asks who stops right there and says it with `who`: `"me"` or `"everybody"`. Then the lobby does it without a word. `"everybody"` only counts from the host or a `screen`. |
+| `leave` | Somebody at this device wants back to the lobby. Say it at once, **the lobby asks** what has to be asked: at the `screen` whether to stop for everybody, the host whether only they go or everybody. If no match is running (`playing`) neither is asked, and everybody goes back. Anybody else leaves alone, and can come in again. A second `screen` that somebody far away has for themselves goes without the others. **Nobody is asked twice:** a game that has a question of its own, in the middle of a match, asks who stops right there and says it with `who`: `"me"` or `"everybody"`. Then the lobby does it without a word. `"everybody"` only counts from the host or a `screen`. |
+| `playing` | Optional. `on: false` in the menu and after a match, `on: true` as soon as a match begins: `lobby.playing(false)`. Then nobody is asked whether they really want to stop although nothing has begun. A game that never says it counts as running, and after every `hello` it does again until it says something else. |
 
 **`start`** carries:
 
@@ -270,7 +278,7 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 5. Ben's phone falls asleep while he paints, and the browser throws the page away. The others get `group` with Ben `here: false` and go on once they are done. When he is back, the lobby loads and gives him his seat, the game says `hello`, gets the same `visit` and `key`, and shows him where the others are.
 6. Eva comes in late and scans the code. She is in `group`, gets a `start`, and paints with them.
 7. After the last picture all pages say `result` with the same `match`, the first one counts. Ada's phone has "Again" and "Back to the lobby".
-8. She taps "Again", and they play a second match. After that "Back to the lobby": `leave`. The lobby asks "Only you, or everybody?" Everybody. All frames are gone, all six are in the lobby.
+8. She taps "Again", and they play a second match. After that "Back to the lobby": `leave`. The game has said `playing` with `on: false`, so nobody is asked. All frames are gone, all six are in the lobby.
 
 ## Example 2: Rotbox on their own devices
 
@@ -292,8 +300,8 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 - **What the frame allows** is the same for every game, from here or from another domain: `allow="autoplay; gamepad"` and `sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock"`. So a game keeps its own origin and with it its storage and its server. It cannot open windows, and it cannot replace the lobby.
 - **Full screen and keeping the screen awake belong to the lobby.** It asks for both again after a device was locked. A game asks for neither.
 - **Sound** may begin without a touch inside of the game, because somebody has touched the lobby. After a reload, or once the page was hidden for a while, a browser may want another touch. The lobby notices that at the big screen and offers it. So a game tries `resume()` again about once a second while its sound does not run and the page is visible, and never waits for a touch of its own.
-- **The back gesture** first goes back in the game, if the game has made entries in the history, and then to the lobby, which asks. A game never has to do anything for it.
-- **At the top right of a `screen`** the lobby shows the code for people who come late, small and half transparent: keep the last 12 % of the width free there, down to 7 % of the height. A click on the code hides it, and so do the menu of the lobby and the key H, which bring it back. **H belongs to the lobby**, use it for nothing else. The game has the keys, so the SDK passes this one on; in a game with an older SDK only the click and the menu work.
+- **The back gesture** first goes back in the game, if the game has made entries in the history, and then to the lobby, which asks if a match is running. A game never has to do anything for it.
+- **At the top right of a `screen`** the lobby shows the code for people who come late, small and half transparent: keep the last 12 % of the width free there, down to 7 % of the height. A click on the code hides it, and so do the menu of the lobby (it opens while a match is running) and the key H, which bring it back. **H belongs to the lobby**, use it for nothing else. The game has the keys, so the SDK passes this one on; in a game with an older SDK only the click and the menu work.
 - A page in a frame does not know about the notch of a phone, `env(safe-area-inset-*)` is 0. The lobby keeps the frame away from it.
 - `connect()` says `hello` once, as soon as it is called. Call it right at the start and load the rest after that.
 - The storage of a game on another domain is separate inside of the frame, and Safari may empty it after a week.

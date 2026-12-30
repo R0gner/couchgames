@@ -74,6 +74,8 @@ test('what is not for us, or not known yet, is nothing', () => {
   expect(game({ t: 'leave', who: 'me' })).toEqual({ t: 'leave', who: 'me' });
   // A later answer: then the lobby asks
   for (const who of ['somebody', 1, null]) expect(game({ t: 'leave', who })).toEqual({ t: 'leave' });
+  expect(game({ t: 'playing', on: false, later: 1 })).toEqual({ t: 'playing', on: false });
+  for (const on of [undefined, 1, 'yes']) expect(game({ t: 'playing', on })).toBeNull();
   expect(game({ t: 'ping' })).toBeNull();
 });
 
