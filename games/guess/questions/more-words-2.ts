@@ -82,7 +82,7 @@ const shows: Row[] = [
   ['sachsenklinik', 1998, 'Fernsehen: In aller ...', 'Freundschaft', 'Am Anfang filmte man vor einer echten Klinik, und die hieß genauso. Sie steht in Bad Lausick bei Leipzig.', page('In aller Freundschaft')],
   ['yanar', 2001, 'Kaya Yanar: Du kommst hier ...', 'net rein', 'Der Türsteher hieß Hakan. Das Vorbild der Show kam aus England, sogar einige Sketche hat man übernommen.', page('Was guckst du?!'), ['nicht rein', 'nit rein']],
   ['wissen-ah', 2001, 'Kinderfernsehen: Wissen macht ...', 'Ah', 'Das Motto der Sendung lautet „Klugscheißen“. Entstanden ist sie aus dem Club der „Sendung mit der Maus“.', page('Wissen macht Ah!')],
-  ['nonnen', 2002, 'Fernsehen: Um Himmels ...', 'Willen', 'In der Serie stritt die Nonne immer mit dem Bürgermeister. Später fand die Schauspielerin einen echten, in Landshut.', page('Um Himmels Willen')],
+  ['nonnen', 2002, 'Fernsehen: Um Himmels ...', 'Willen', 'Das Kloster aus der Serie ist in Wirklichkeit ein Schloss. Es steht in Niederaichbach, nicht weit von Landshut.', page('Um Himmels Willen')],
   ['daneben', 2003, 'Fernsehen: Genial ...', 'daneben', 'Die Idee ist ein altes Partyspiel: Einer sucht ein Wort im Lexikon, die anderen erfinden, was es heißt.', page('Genial daneben')],
   ['dschungel', 2004, 'Fernsehen: Ich bin ein Star, ...', 'holt mich hier raus', 'Der Dschungel ist eine frühere Farm in Australien. Ein Sender aus England hat sie gepachtet und umgebaut.', page('Ich bin ein Star – Holt mich hier raus!')],
   ['fuerstenhof', 2005, 'Fernsehen: Sturm ...', 'der Liebe', 'Die Serie läuft seit 2005. So lange hält sonst kein Sturm.', page('Sturm der Liebe')],
