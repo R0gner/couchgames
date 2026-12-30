@@ -28,7 +28,7 @@ lobby.result({ match: 'k3f9', together: true, rounds: 12, points: { p1: 640, p2:
 
 ## The lobby
 
-A library: the games are boxes on shelves, what fits the group stands in front, everything else stands below what is missing. On a phone all shelves stand in one scrolling vertical list; on the big screen they are divided into pages once they no longer fit on one.
+A library: the games are boxes on shelves, what fits the group stands in front, everything else stands below what is missing. On every screen all shelves stand in one scrolling vertical list; nobody turns pages.
 
 - **Only the host chooses.** That is the first person of the evening, until they hand it on or are gone for 20 seconds. If somebody it was handed to comes back they choose again. It can only be handed to somebody who is there.
 - **Everybody else wishes.** Their figure sits on the box, on all devices. A wish stays until the game is played or it is taken back.
