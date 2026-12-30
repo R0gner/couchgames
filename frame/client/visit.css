@@ -10,5 +10,5 @@
 /* On a slow line there is something to read, on a quick one nothing flashes */
 .curtain p { animation: curtain-in .3s .5s both; }
 @keyframes curtain-in { from { opacity: 0; } }
-/* The corner that no game uses: the way in is on the right, the question in the middle, the people below */
+/* The way in is on the right, the question in the middle, the people below. What a game has in this corner can wait: this goes with the first click. */
 .sound-offer { position: fixed; z-index: 5; left: 1.8rem; top: 1.4rem; min-height: 3.6rem; padding: .4rem 1.8rem; border-radius: 1.8rem; background: var(--ink); color: #fff; font-size: 1.7rem; font-weight: 700; }

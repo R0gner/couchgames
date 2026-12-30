@@ -12,6 +12,12 @@
 
 .rounds-menu h1 { position: absolute; left: 0; right: 0; top: 7rem; text-align: center; font-size: 8rem; letter-spacing: -.02em; }
 .rounds-menu > p:not(.lobby-next) { position: absolute; left: 0; right: 0; top: 18rem; text-align: center; font-size: 2.8rem; font-weight: 700; }
-/* The corner above belongs to the lobby */
-.rounds-out { top: 5.4rem; transition: opacity .3s; }
+/*
+ * The way out is there while the mouse moves. No corner is free all the time: on the right is the way in, a question may be as wide as
+ * the picture, and here on the left is the time or the title of a wall. Those two make room for it.
+ */
+.rounds-out { top: .4rem; right: auto; left: 1rem; transition: opacity .3s; }
+.screen .time, .mw-hall h1 { transition: transform .3s; transform-origin: left; }
+html:not(.still) .screen .time { transform: translateX(13rem); }
+html:not(.still) .mw-hall h1 { transform: translateX(13rem) scale(.8); }
 html.still .rounds-out { opacity: 0; }

@@ -28,8 +28,12 @@ async function full(browser: Browser, address: string, game: string, english: bo
   await tv.frameLocator('iframe.visit').locator('.screen ol').waitFor();
   const people = film.take();
   others.forEach((b) => b.close());
-  // The way out goes when the mouse has been still for a moment
-  await tv.frameLocator('iframe.visit').locator('html.still').waitFor();
+  // As if somebody moved the mouse all the time: the way out is there, and nothing may be below it
+  await tv.frameLocator('iframe.visit').locator('html').evaluate((e) => {
+    const moved = (): void => { if (e.classList.contains('still')) e.classList.remove('still'); };
+    new MutationObserver(moved).observe(e, { attributeFilter: ['class'] });
+    moved();
+  });
   return {
     people,
     async show(what, picture, evening = {}) {
