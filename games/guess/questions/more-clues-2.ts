@@ -76,7 +76,7 @@ export const clues: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Dschinghis_Khan_(Lied) https://de.wikipedia.org/wiki/Walkman
   // en: https://en.wikipedia.org/wiki/Margaret_Thatcher (4 May)
   {
-    kind: 'year', id: 'clues-sewing-machine', year: 1979,
+    kind: 'year', id: 'clues-sewing-machine', about: 'balloon-escape', year: 1979,
     text: 'Zwei Familien fliegen im selbst genähten Ballon aus der DDR, Dschinghis Khan tanzt beim Grand Prix, und es gibt den Walkman. Wann war das?',
     fact: 'So viel Stoff fiel auf. Darum sagten die Familien beim Einkaufen, sie wären in einem Segelclub.',
     source: wiki('Ballonflucht'),
@@ -166,7 +166,7 @@ export const clues: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Ötzi (and the fact) https://de.wikipedia.org/wiki/Wind_of_Change
   // en: https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union https://en.wikipedia.org/wiki/Smells_Like_Teen_Spirit
   {
-    kind: 'year', id: 'clues-new-name', year: 1991,
+    kind: 'year', id: 'clues-new-name', about: 'the-scorpions', year: 1991,
     text: 'Raider heißt jetzt Twix, in den Alpen taut ein Mann aus dem Eis, und die Scorpions pfeifen „Wind of Change“. Welches Jahr war das?',
     fact: 'Erst dachten alle, der Mann im Eis wäre ein verunglückter Bergsteiger. Dabei lag er schon über 5000 Jahre dort.',
     source: wiki('Twix'),

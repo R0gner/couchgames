@@ -105,7 +105,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Wilhelm_Conrad_Röntgen (22 December) https://de.wikipedia.org/wiki/Brüder_Lumière (28 December)
   {
-    kind: 'year', id: 'clues-see-through', year: 1895,
+    kind: 'year', id: 'clues-see-through', about: 'first-xray', year: 1895,
     text: 'Röntgen sieht seiner Frau durch die Hand, die Brüder Lumière zeigen Filme, und ein Sportlehrer erfindet Volleyball. Welches Jahr war das?',
     fact: 'Volleyball hieß zuerst „Mintonette“. Gedacht war es für Leute, denen Basketball zu anstrengend war.',
     source: en('Volleyball'),
@@ -129,7 +129,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Die_wunderbare_Reise_des_kleinen_Nils_Holgersson_mit_den_Wildgänsen https://en.wikipedia.org/wiki/Kellogg's (19 February)
   {
-    kind: 'year', id: 'clues-false-captain', year: 1906,
+    kind: 'year', id: 'clues-false-captain', about: 'false-captain', year: 1906,
     text: 'Ein falscher Hauptmann verhaftet einen Bürgermeister, Nils Holgersson fliegt davon, und Kellogg verkauft Cornflakes. Wann war das?',
     fact: 'Vier Jahre sollte der Hauptmann von Köpenick sitzen. Schon nach zwei Jahren begnadigte ihn der Kaiser.',
     source: de('Hauptmann_von_Köpenick'),

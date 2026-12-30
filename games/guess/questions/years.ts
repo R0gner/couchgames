@@ -45,7 +45,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1902-ubahn.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Kottbusser_Tor_Hochbahnhof_1902.jpg' },
   },
   {
-    kind: 'year', id: 'year-1903-wright', text: 'Die Brüder Wright fliegen zum ersten Mal mit Motor. In welchem Jahr war das?', year: 1903,
+    kind: 'year', id: 'year-1903-wright', about: 'first-flight', text: 'Die Brüder Wright fliegen zum ersten Mal mit Motor. In welchem Jahr war das?', year: 1903,
     fact: 'Der Flug dauerte 12 Sekunden und ging 37 Meter weit. Das ist kürzer als ein heutiger Jumbojet.',
     source: 'https://de.wikipedia.org/wiki/Br%C3%BCder_Wright',
     picture: { file: '1903-wright.webp', author: 'John T. Daniels', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:First_flight2.jpg' },
@@ -219,7 +219,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1989-mauer.webp', author: 'F. Lee Corkran / US-Verteidigungsministerium', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:BrandenburgerTorDezember1989.jpg' },
   },
   {
-    kind: 'year', id: 'year-1989-schule', text: 'Eine Schulklasse in Budapest. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
+    kind: 'year', id: 'year-1989-schule', about: 'border-picnic', text: 'Eine Schulklasse in Budapest. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
     fact: 'Im selben Sommer flohen Hunderte aus der DDR bei einem Picknick über die ungarische Grenze.',
     source: 'https://de.wikipedia.org/wiki/Paneuropäisches_Picknick',
     picture: { file: '1989-schule.webp', author: 'Fortepan / tm', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Vill%C3%A1nyi_%C3%BAt_5-7._Kaffka_Margit_Gimn%C3%A1zium_(ma_Szent_Margit_Gimn%C3%A1zium)._Fortepan_2027.jpg' },
