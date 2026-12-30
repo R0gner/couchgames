@@ -61,7 +61,51 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Sparkasse.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-post', kind: 'logo', text: 'Das Zeichen der Deutschen Post', paints: ['#000000'],
+    id: 'logo-post', kind: 'logo', text: 'Das Zeichen der Deutschen Post', paints: ['#ffcc00', '#000000'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Posthorn-Deutschland.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-bvb', kind: 'logo', text: 'Das Wappen von Borussia Dortmund', paints: ['#ffd900', '#000000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Borussia_Dortmund_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-edeka', kind: 'logo', text: 'Das Logo von Edeka', paints: ['#ffde00', '#005ca9'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Edeka_Logo_Aktuell.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-lidl', kind: 'logo', text: 'Das Logo von Lidl', paints: ['#0050aa', '#fff000', '#e60a14'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Lidl-Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-bayer', kind: 'logo', text: 'Das Logo von Bayer', paints: ['#10384f', '#89d329', '#00bcff'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Logo_Bayer.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-ikea', kind: 'logo', text: 'Das Logo von IKEA', paints: ['#0058a3', '#fbd914'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Ikea_logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-aral', kind: 'logo', text: 'Das Logo von Aral', paints: ['#1670b8'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Aral_Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-adac', kind: 'logo', text: 'Das Logo vom ADAC', paints: ['#ffcf00', '#231f20'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:ADAC-Logo.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-aok', kind: 'logo', text: 'Das Logo der AOK', paints: ['#005e3f'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:AOK-2021.svg', licence: 'own' },
+  },
+  {
+    id: 'logo-apotheke', kind: 'logo', text: 'Das Zeichen der Apotheke', paints: ['#df091d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Deutsche_Apotheke_Logo.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-bio-siegel', kind: 'logo', text: 'Das deutsche Bio-Siegel', paints: ['#71bf44', '#231f20'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Bio-Siegel-EG-Öko-VO-Deutschland.svg', licence: 'public domain' },
+  },
+  {
+    id: 'logo-volksbank', kind: 'logo', text: 'Das Zeichen der Volksbank', paints: ['#0a438a', '#e05f0c'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Volksbank_Logo.svg', licence: 'own' },
   },
 ];
