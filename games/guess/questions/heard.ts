@@ -241,6 +241,14 @@ export const heard: CountryQuestion[] = [
     fact: 'Die Melodie ist aus Italien und über 400 Jahre alt. Auch in „Die Moldau“ von Smetana steckt sie.',
     colors: ['blue', 'white'], source: wiki('Hatikvah'), sound: navy('anthem-il.mp3', 14.0, 'Hatikvah instrumental.ogg'),
   },
+  // An old march, printed in 1761. The version for band is probably the one by Bartolomé Pérez Casas, who died on 15 January 1956:
+  // free in Germany from 1 January 2027, in the USA because it is from 1908. A record of 1915
+  {
+    kind: 'country', id: 'anthem-es', show: 'anthem', country: 'ES', name: 'Spanien', text: ANTHEM,
+    fact: 'Mitsingen kann man nicht: Sie hat keinen offiziellen Text. Diese Aufnahme ist von 1915.',
+    colors: ['red', 'yellow'], source: wiki('Marcha_Real'),
+    sound: { file: 'anthem-es.mp3', seconds: 10.7, author: 'Banda Odeon, Barcelona', license: 'Public domain', origin: commons('Marcha Real (1915).ogg') },
+  },
 
   // The page of the file has the words and an English translation
   {
