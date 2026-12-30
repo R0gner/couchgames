@@ -26,4 +26,12 @@ export const OWN_ROADS: readonly Sign[] = [
     id: 'road-en-winding-road', kind: 'road', text: 'The American “winding road” sign', paints: ['#111111', '#fcd116'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:MUTCD_W1-5R.svg', licence: 'public domain' },
   },
+  {
+    id: 'road-en-interstate', kind: 'road', text: 'The Interstate highway shield', paints: ['#003f87', '#af1e2d'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:I-blank.svg', licence: 'public domain' },
+  },
+  {
+    id: 'road-en-route-66', kind: 'road', text: 'The Route 66 road sign', paints: ['#111111'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:US_66.svg', licence: 'public domain' },
+  },
 ];
