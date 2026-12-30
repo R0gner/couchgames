@@ -87,10 +87,6 @@ export const text: typeof de.text = {
   openThere: 'Open there:',
   openWithCode: (address: string, code: string) => `Open there: ${address}, Code\u00a0${code}`,
 
-  previousPage: 'Previous games',
-  nextPage: 'More games',
-  page: (n, of) => `${n} of ${of}`,
-
   handOver: (name) => `Shall ${name} choose?`,
   handOverMeans: (name) => `From then on only ${name} chooses the games.`,
   yes: (name) => `Yes, ${name}`,

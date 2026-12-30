@@ -31,10 +31,8 @@ for (const [width, height] of [[1280, 720], [1366, 768], [1280, 960], [1920, 108
     for (const group of GROUPS) for (const games of COUNTS) {
       const what = `tv ${width} ${group} ${games}`;
       await open(page, 'tv', group, games, games === 12 ? 'stars' : 'rotbox');
+      await expect(page.locator('.lb-box')).toHaveCount(games);
       await fine(page, what);
-      // Every page of the shelves, and one game that does not fit
-      const next = page.getByRole('button', { name: 'Weitere Spiele' });
-      for (let i = 2; await next.count() && await next.isEnabled(); i++) { await next.click(); await fine(page, `${what} page ${i}`); }
       const not = page.locator('.lb-box.not').first();
       if (await not.count()) { await not.click(); await fine(page, `${what} not`); }
     }
@@ -278,4 +276,64 @@ test('on phones: the host changes the mode and hands over, a guest wishes', asyn
   await host.locator('[data-game=bluff]').tap();
   await expect(host.locator('[data-game=bluff]')).toHaveClass(/\bmine\b/);
   await expect(host.getByRole('heading', { name: 'Dora sieht deinen Wunsch' })).toBeVisible();
+});
+
+for (const games of [12, 30] as const) {
+  test(`with a controller through all ${games} games: the focused box stays inside the shelf area, down to the sofa and back to the top`, async ({ browser }) => {
+    const { page, press } = await withPads(browser, 1);
+    await open(page, 'tv', 'nobody', games);
+    await press('choose', 0);
+    await press('choose', 0);
+    await expect(page.locator('.lb-seat.choosing')).toHaveCount(0);
+    const insideArea = () => page.evaluate(() => {
+      const area = document.querySelector('.lb-shelves')!.getBoundingClientRect();
+      const box = document.querySelector('.lb-box.on');
+      if (!box) return false;
+      const r = box.getBoundingClientRect();
+      const row = box.closest('.lb-row')!, shelf = row.closest('.lb-shelf')!;
+      const head = shelf.querySelector('.lb-row') === row ? shelf.querySelector('h2')!.getBoundingClientRect() : null;
+      return r.top >= area.top - 1 && r.bottom <= area.bottom + 1 && (!head || head.top >= area.top - 1);
+    });
+    const rows = await page.locator('.lb-row').count();
+    await expect.poll(insideArea).toBe(true);
+    for (let i = 1; i < rows; i++) {
+      await press('down');
+      await expect.poll(insideArea).toBe(true);
+    }
+    // One more down goes to the sofa
+    await press('down');
+    await expect(page.locator('.lb-seat.on')).toHaveCount(1);
+    // And back up to the very top
+    await press('up');
+    await expect.poll(insideArea).toBe(true);
+    for (let i = 1; i < rows; i++) {
+      await press('up');
+      await expect.poll(insideArea).toBe(true);
+    }
+    await expect.poll(() => page.locator('.lb-shelves').evaluate((e) => e.scrollTop)).toBe(0);
+  });
+}
+
+test('scrolling the TV shelf with the mouse wheel keeps the choice, and the next press brings it back', async ({ browser }) => {
+  const { page, press } = await withPads(browser, 1);
+  await open(page, 'tv', 'nobody', 30);
+  await press('choose', 0);
+  await press('choose', 0);
+  await expect(page.locator('.lb-seat.choosing')).toHaveCount(0);
+  const first = await page.locator('.lb-box.on').getAttribute('data-game');
+  const box = (await page.locator('.lb-shelves').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => page.locator('.lb-shelves').evaluate((e) => e.scrollTop)).toBeGreaterThan(200);
+  // Scrolling alone does not change what is chosen
+  await expect(page.locator('.lb-box.on')).toHaveAttribute('data-game', first!);
+  await expect(page.locator('.lb-panel')).toHaveAttribute('data-open', first!);
+  // The next press moves on from the focused game and brings it back into view
+  await press('down');
+  await expect(page.locator('.lb-box.on')).not.toHaveAttribute('data-game', first!);
+  await expect.poll(() => page.evaluate(() => {
+    const area = document.querySelector('.lb-shelves')!.getBoundingClientRect();
+    const r = document.querySelector('.lb-box.on')!.getBoundingClientRect();
+    return r.top >= area.top - 1 && r.bottom <= area.bottom + 1;
+  })).toBe(true);
 });

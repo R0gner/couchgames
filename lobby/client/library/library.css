@@ -18,11 +18,13 @@
 .lb-code { display: inline-block; background: var(--ink); color: #fff; border-radius: .45em; padding: .04em .26em .04em .4em; font-weight: 800; letter-spacing: .12em; line-height: 1.25; }
 
 /* The look of the shelves, belongs to shelf.tsx. Its numbers are in there as well. */
-.lb-shelves { position: absolute; left: 4rem; top: 1.7rem; width: 60rem; }
+.lb-shelves { position: absolute; left: 2rem; top: 1.2rem; width: 64rem; height: 38rem; padding: .5rem 2rem .6rem; overflow-y: auto; overflow-x: hidden; overscroll-behavior-y: contain; scrollbar-width: none; transition: scroll-margin-top .2s; }
+.lb-shelves::-webkit-scrollbar { display: none; }
+.lb-shelves.fade-top { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem); mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem); }
+.lb-shelves.fade-bottom { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4rem), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.4rem), transparent 100%); }
+.lb-shelves.fade-top.fade-bottom { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem, #000 calc(100% - 1.4rem), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 1.2rem, #000 calc(100% - 1.4rem), transparent 100%); }
 .lb-shelf + .lb-shelf { margin-top: 1.35rem; }
 .lb-shelf h2 { display: flex; align-items: center; height: 2.6rem; font-size: 2.05rem; line-height: 2.6rem; font-weight: 800; white-space: nowrap; }
-/* Next to the pages */
-.lb-shelf:first-child h2 { max-width: 43rem; }
 .lb-shelf h2 .lb-sign { margin-right: .8rem; font-size: 2.3rem; }
 .lb-shelf h2 span { overflow: hidden; text-overflow: ellipsis; }
 .lb-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-column-gap: 1.8rem; align-items: end; padding-top: 1.6rem; }
@@ -45,14 +47,10 @@
 .lb-box .lb-wishes .figure { width: 4.6rem; margin-left: -1.3rem; filter: drop-shadow(0 0 .12rem #fff) drop-shadow(0 0 .12rem #fff); }
 .many .lb-box .lb-wishes .figure { width: 3.9rem; }
 .lb-tag { position: absolute; left: .5rem; bottom: .4rem; max-width: calc(100% - 1rem); background: var(--ink); color: #fff; border-radius: 1rem; padding: .15rem .75rem; font-size: 1.72rem; font-weight: 800; line-height: 1.08; }
-.many .lb-tag { left: .3rem; bottom: .18rem; max-width: calc(100% - .6rem); padding: .1rem .55rem; font-size: 1.7rem; line-height: 1.04; }
+.many .lb-tag { left: .3rem; bottom: .25rem; max-width: calc(100% - .6rem); padding: .1rem .45rem; font-size: 1.5rem; line-height: 1.08; letter-spacing: -.02em; white-space: nowrap; }
 .lb-fill { display: flex; justify-content: space-around; align-items: flex-end; min-width: 0; }
 .lb-shelves .lb-decor { height: calc(var(--h) - .6rem); }
-.lb-pager { position: absolute; left: 47.6rem; top: .2rem; width: 17rem; height: 5rem; display: grid; grid-template-columns: 5rem 1fr 5rem; align-items: center; text-align: center; font-size: 1.8rem; font-weight: 800; white-space: nowrap; }
-.lb-pager button { width: 5rem; height: 5rem; border-radius: 50%; background: rgba(255, 255, 255, .7); }
-.lb-pager button:disabled { opacity: .35; cursor: default; }
-.lb-pager .lb-sign { margin: 0 auto; font-size: 2.6rem; }
-.lb-pager + .lb-panel, .lb-panel { z-index: 1; }
+.lb-panel { z-index: 1; }
 
 /* The open box */
 .lb-panel { position: absolute; left: 67.6rem; top: 1.6rem; width: 28.6rem; height: 39.2rem; background: #fff; border-radius: 2.2rem; padding: .9rem; display: flex; flex-direction: column; box-shadow: 0 .7rem 0 rgba(55, 18, 63, .18); }
@@ -128,8 +126,7 @@
 
 /* Something about this device, above everything */
 .lb-stage .lb-notice { position: absolute; left: 4rem; top: .5rem; width: 60rem; font-size: 1.75rem; line-height: 2.6rem; font-weight: 800; white-space: nowrap; }
-.noticed .lb-shelves { top: 3.9rem; }
-.noticed .lb-pager { top: 2.6rem; }
+.noticed .lb-shelves { top: 3.4rem; height: 35.8rem; }
 
 /* The sofa and whoever sits on it */
 .lb-sofa { position: absolute; left: 4rem; top: 42rem; width: 60rem; height: 14.25rem; }
@@ -377,4 +374,4 @@
   .lb-back h2 { margin: 0; font-size: 29px; }
   .lb-whom .lb-people { grid-template-columns: repeat(4, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .lb-panel.shake, .nudge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lb-shelves { transition: none; } .lb-panel.shake, .nudge { animation: none; } }

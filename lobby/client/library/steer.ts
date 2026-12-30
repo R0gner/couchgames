@@ -17,22 +17,22 @@ export type Spot = { at: 'game' } | { at: 'side'; what: Side } | { at: 'person';
 
 export interface Where { game: string; spot: Spot }
 export interface Plan {
-  /** Pages of rows of games */
-  pages: readonly (readonly (readonly string[])[])[];
+  /** Rows of games */
+  rows: readonly (readonly string[])[];
   side: readonly Side[];
   /** From left to right */
   people: readonly string[];
 }
 
-export interface Cell { page: number; row: number; column: number }
+export interface Cell { row: number; column: number }
 export function find(map: Plan, game: string): Cell | null {
-  for (const [page, rows] of map.pages.entries()) for (const [row, ids] of rows.entries()) {
+  for (const [row, ids] of map.rows.entries()) {
     const column = ids.indexOf(game);
-    if (column >= 0) return { page, row, column };
+    if (column >= 0) return { row, column };
   }
   return null;
 }
-export const firstOf = (map: Plan): string | null => map.pages[0]?.[0]?.[0] ?? null;
+export const firstOf = (map: Plan): string | null => map.rows[0]?.[0] ?? null;
 
 const clamp = (n: number, length: number): number => Math.max(0, Math.min(length - 1, n));
 const game = (id: string): Where => ({ game: id, spot: { at: 'game' } });
@@ -40,14 +40,14 @@ const game = (id: string): Where => ({ game: id, spot: { at: 'game' } });
 function fromGame(map: Plan, now: Where, to: Direction): Where {
   const c = find(map, now.game);
   if (!c) { const first = firstOf(map); return first ? game(first) : now; }
-  const rows = map.pages[c.page]!, row = rows[c.row]!;
+  const row = map.rows[c.row]!;
   switch (to) {
     case 'left': return c.column > 0 ? game(row[c.column - 1]!) : now;
     case 'right':
       if (c.column < row.length - 1) return game(row[c.column + 1]!);
       return map.side.length ? { ...now, spot: { at: 'side', what: (['mode', 'go'] as const).find((s) => map.side.includes(s)) ?? map.side[0]! } } : now;
     case 'up': case 'down': {
-      const step = to === 'up' ? -1 : 1, next = rows[c.row + step] ?? (step < 0 ? map.pages[c.page - 1]?.slice(-1)[0] : map.pages[c.page + 1]?.[0]);
+      const next = map.rows[c.row + (to === 'up' ? -1 : 1)];
       if (next) return game(next[clamp(c.column, next.length)]!);
       return to === 'down' && map.people.length ? { ...now, spot: { at: 'person', id: map.people[clamp(Math.round((c.column / Math.max(1, row.length - 1)) * (map.people.length - 1)), map.people.length)]! } } : now;
     }
