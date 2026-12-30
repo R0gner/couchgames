@@ -28,6 +28,16 @@ export interface Picture {
   origin: string;
 }
 
+/** A sound in games/guess/sounds/: MP3, 4 to 8 seconds, music and speech up to 15, 120 KB at most (15 seconds: 240) */
+export interface Recording {
+  file: string;
+  /** How long it is */
+  seconds: number;
+  author: string;
+  license: string;
+  origin: string;
+}
+
 /** Typed in with the keypad. Whole numbers from 1 to 999999, larger ones with another unit ("Millionen"). */
 export interface NumberQuestion extends Base {
   kind: 'number';
@@ -56,11 +66,16 @@ export interface PlaceQuestion extends Base {
   map?: 'world' | 'germany';
 }
 
-/** What year is it from? Typed in with the keypad, 1000 to this year. With a photo, or only in words. */
+/**
+ * What year is it from? Typed in with the keypad, 1000 to this year. With a photo, with music, or only in words.
+ * clues-... is a riddle of three things that happened in the same year, at most 140 characters.
+ */
 export interface YearQuestion extends Base {
   kind: 'year';
   year: number;
   picture?: Picture;
+  /** music-... : when was this played for the first time? */
+  sound?: Recording;
 }
 
 /** How many are there? The picture is drawn by us and only visible for some seconds, see amounts/. Made up by chance, not written down. */
@@ -78,9 +93,14 @@ export interface AmountQuestion {
 /** Which country is it? Tapped on the map of the world, the whole country lights up. */
 export interface CountryQuestion extends Base {
   kind: 'country';
-  show: 'flag' | 'outline';
+  /** What there is to see, or to hear: its anthem, or somebody who speaks as they do there */
+  show: 'flag' | 'outline' | 'anthem' | 'speech';
   /** ISO 3166 alpha-2, upper case: "PE" */
   country: string;
+  /** Others that are just as right, for a language of several countries */
+  also?: string[];
+  /** For an anthem and for speech */
+  sound?: Recording;
   /** "Peru" */
   name: string;
 }
@@ -119,15 +139,34 @@ export interface WordQuestion extends Base {
   also?: string[];
 }
 
+/** Four things that have to be put in order, by weight, by speed, by price, by whatever can be measured. The text at most 70 characters. */
+export interface OrderQuestion extends Base {
+  kind: 'order';
+  /** What is compared, one word like "weight". The more different ones there are, the better. */
+  by: string;
+  /** What stands above the first and below the last one: ["am leichtesten", "am schwersten"], at most 20 characters each */
+  ends: [first: string, last: string];
+  /** Exactly four in the right order, the smallest value first. The name at most 24 characters. shown: the value in words, "5,4 Tonnen", at most 16. */
+  things: OrderThing[];
+}
+export interface OrderThing { name: string; value: number; shown: string }
+
+/**
+ * Something seen from very near: what is it? Four answers. Three pictures in games/guess/closeups/, cut out of the same photo:
+ * <name>-1.webp is so near that hardly anybody knows it, -2 shows more, -3 shows all of it. Whoever wants to see more gets fewer points. The text at most 40 characters.
+ */
+export interface CloseQuestion extends Base {
+  kind: 'close';
+  /** file: the <name> of the three */
+  picture: Picture;
+  /** Exactly four, the right one is among them */
+  options: string[];
+  answer: string;
+}
+
 /** What is to be heard? Four answers, one of them is right. The file is in games/guess/sounds/, MP3. */
-export interface SoundQuestion extends Base {
+export interface SoundQuestion extends Base, Recording {
   kind: 'sound';
-  file: string;
-  /** How long the sound is */
-  seconds: number;
-  author: string;
-  license: string;
-  origin: string;
   /** Exactly four, the right one is among them. The game shuffles them. */
   options: string[];
   answer: string;
@@ -135,7 +174,7 @@ export interface SoundQuestion extends Base {
 
 export type Question =
   | NumberQuestion | PlaceQuestion | YearQuestion | AmountQuestion
-  | CountryQuestion | AgeQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion;
+  | CountryQuestion | AgeQuestion | SecondsQuestion | DrawQuestion | WordQuestion | SoundQuestion | OrderQuestion | CloseQuestion;
 /** Those that are written down in questions/ */
 export type WrittenQuestion = Exclude<Question, AmountQuestion | SecondsQuestion | DrawQuestion>;
 
@@ -154,5 +193,9 @@ export interface WordsOf {
   age: [text: string, name: string, fact: string];
   /** options: in the same order as the German ones, so the right one is where it was */
   sound: [text: string, options: [string, string, string, string], fact: string];
+  /** things: name and value of each, in the same order as the German ones */
+  order: [text: string, ends: [string, string], things: [name: string, shown: string][], fact: string];
+  /** options: in the same order as the German ones */
+  close: [text: string, options: [string, string, string, string], fact: string];
   word: never;
 }

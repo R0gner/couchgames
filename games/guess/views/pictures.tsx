@@ -3,7 +3,7 @@ import type { QuestionView, ScreenView } from '../rules';
 import { hash } from '../shared';
 import { text } from '../texts/index';
 
-const files = import.meta.glob<string>('../pictures/*.webp', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob<string>(['../pictures/*.webp', '../closeups/*.webp'], { eager: true, query: '?url', import: 'default' });
 const addresses = new Map(Object.keys(files).map((path) => [hash(path.split('/').pop()!), files[path]!]));
 
 /** Where the photo is, undefined for one this page does not know */
@@ -16,7 +16,7 @@ export function Photo({ question }: { question: QuestionView }) {
 
 /** The sentence about the answer, and whose photo it is */
 export const Fact = ({ view }: { view: ScreenView }) => (
-  <><span>{view.answer?.fact}</span>{view.credit && <small>{(view.question?.kind === 'sound' ? text.recording : text.photo)(view.credit.author, view.credit.license)}</small>}</>
+  <><span>{view.answer?.fact}</span>{view.credit && <small>{(view.question?.sound ? text.recording : text.photo)(view.credit.author, view.credit.license)}</small>}</>
 );
 
 /** A place that is asked for without a photo */

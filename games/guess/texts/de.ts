@@ -11,8 +11,10 @@ export const text = {
   introPhone: 'Gleich kommt die erste Frage. Sie steht auf dem Fernseher und hier.',
   introNext: 'Verstanden, weiter',
   question: (n: number, of: number) => `Frage ${n} von ${of}`,
-  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', seconds: 'Jeder zählt für sich, auf dem eigenen Handy', amount: 'Schau genau hin, gleich ist das Bild weg', draw: 'Merk dir die Form, gleich ist sie weg', age: 'Tippe das Alter ins Handy', country: 'Tippe das Land auf der Karte im Handy an', sound: 'Tippe die Antwort im Handy an', word: 'Schreib das Ende ins Handy' } as Partial<Record<Question['kind'], string>>,
+  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', seconds: 'Jeder zählt für sich, auf dem eigenen Handy', amount: 'Schau genau hin, gleich ist das Bild weg', draw: 'Merk dir die Form, gleich ist sie weg', age: 'Tippe das Alter ins Handy', country: 'Tippe das Land auf der Karte im Handy an', sound: 'Tippe die Antwort im Handy an', word: 'Schreib das Ende ins Handy', order: 'Schieb die Karten im Handy in die richtige Reihenfolge', close: 'Tippe die Antwort im Handy an' } as Partial<Record<Question['kind'], string>>,
   gone: { amount: 'Tippe deine Schätzung ins Handy', draw: 'Zeichne sie jetzt auf dem Handy' } as Partial<Record<Question['kind'], string>>,
+  /** An outline, as long as it is there */
+  outline: 'Merk dir den Umriss, gleich ist er weg',
   waiting: (who: string) => `Wir warten noch auf ${who}`,
   ready: 'Alle sind fertig',
   typeNumber: 'Tippe deine Schätzung',
@@ -27,6 +29,7 @@ export const text = {
   years: 'Jahre',
   age: years,
   hear: 'Nochmal anhören',
+  sound: 'Ton',
   silent: 'Einmal auf diese Seite klicken, dann ist der Ton an.',
   remember: 'Schau auf den Fernseher und merk dir die Form',
   drawSoon: 'Gleich zeichnest du sie hier.',
@@ -40,6 +43,17 @@ export const text = {
   change: 'Ändern',
   lookNow: 'Schau jetzt auf den Fernseher',
   counting: 'Gleich kannst du hier tippen.',
+  order: {
+    how: 'Schieb die Karten, oder tippe zwei an: Dann tauschen sie den Platz.',
+    from: (first: string, last: string) => `Ganz oben: ${first}. Ganz unten: ${last}.`,
+    sent: 'Deine Reihenfolge ist abgeschickt',
+  },
+  more: {
+    ask: 'Mehr vom Bild zeigen',
+    sure: (most: number) => `Dann bekommst du höchstens ${most} Punkte.`,
+    yes: 'Ja, zeigen',
+    no: 'Nein',
+  },
   skip: (who: string) => `Ohne ${who} weiter`,
   skipSure: (who: string) => `Wirklich nicht mehr auf ${who} warten?`,
   yes: 'Ja, weiter',
@@ -79,13 +93,14 @@ export const text = {
   sorts: {
     number: 'Zahl', photo: 'Ort mit Foto', town: 'Ort auf der Karte', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
     sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
+    then: 'Jahr mit Foto', clues: 'Jahr als Rätsel', music: 'Jahr der Musik', heard: 'Land zum Hören', order: 'Reihenfolge', close: 'Ganz nah dran',
   } as Record<Sort, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,
   /** For whoever has everything on one page */
   own: {
     intro: ['Hier erscheint eine Frage.', 'Du schätzt, jeder für sich.', 'Je näher du dran bist, desto mehr Punkte bekommst du.'],
     soon: 'Gleich kommt die erste Frage.',
-    look: { amount: 'Schau genau hin, gleich ist das Bild weg.', draw: 'Merk dir die Form, gleich ist sie weg.' } as Partial<Record<Question['kind'], string>>,
+    look: { amount: 'Schau genau hin, gleich ist das Bild weg.', draw: 'Merk dir die Form, gleich ist sie weg.', country: 'Merk dir den Umriss, gleich ist er weg.' } as Partial<Record<Question['kind'], string>>,
     people: (n: number) => `${n} Leute`,
     you: 'Du',
   },

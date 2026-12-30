@@ -4,7 +4,7 @@ export const text: typeof german = {
   title: 'Couchgames',
   claim: 'Games for everybody on the couch. The picture is here, you play with your phone.',
   newRound: 'New game',
-  photos: 'Photos are scaled down and some are cropped. Names and licenses are shown with every answer.',
+  photos: 'Photos are scaled down and some are cropped, recordings are shortened. Names and licenses are shown with every answer.',
   fullscreen: 'Full screen',
   cast: 'Show on the TV',
 

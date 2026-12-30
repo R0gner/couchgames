@@ -6,7 +6,9 @@ import { countryName } from '../map/countries';
 import { CountryInput, MapInput } from '../map/input';
 import { text } from '../texts/index';
 import type { InputProps } from './kinds';
-import { LookButton } from './look';
+import { Corner } from './look';
+import { Photo } from './pictures';
+import { More } from './sure';
 
 /** Why a year cannot be sent yet. Nothing is wrong before all four digits are there. */
 const yearProblem = (typed: string): string => {
@@ -27,19 +29,25 @@ export function useNumber({ question, start, onDraft }: Pick<InputProps, 'questi
   };
 }
 
-export function NumberInput({ question, start, onSend, onDraft, onLook }: InputProps) {
+/** The class for a text that needs smaller letters */
+const longOf = ({ length }: string): string => {
+  if (length > 90) return 'longest';
+  return length > 60 ? 'long' : '';
+};
+
+export function NumberInput({ question, start, onSend, onDraft, onLook, onHear }: InputProps) {
   const { typed, digits, hint, unit, problem, year, ready, change } = useNumber({ question, start, onDraft });
   return (
-    <div class="ask ask-number">
+    <div class={`ask ask-number ${question.text.length > 90 ? 'tight' : ''}`}>
       <div class="ask-top">
-        <h1 class={question.text.length > 60 ? 'long' : ''}>{question.text}</h1>
+        <h1 class={longOf(question.text)}>{question.text}</h1>
         {/* The unit is there before the first digit, so that nobody types meters where kilometers are asked for */}
         <output class={typed || unit ? '' : 'empty'}>
           {typed ? <b>{year ? typed : formatNumber(Number(typed))}</b> : unit ? <b class="blank" /> : <span>{hint}</span>}
           {unit && <span class={unit.length > 13 ? 'long' : ''}>{unit}</span>}
         </output>
       </div>
-      <Keypad corner={onLook && <LookButton onClick={onLook} />} value={typed} digits={digits} onChange={change} />
+      <Keypad corner={(onLook ?? onHear) && <Corner onLook={onLook} onHear={onHear} />} value={typed} digits={digits} onChange={change} />
       {/* Why it cannot be sent stands on the button itself */}
       <Button class={`send ${problem ? 'why' : ''}`} disabled={!ready} onClick={() => onSend(Number(typed))}>{problem || (typed || !unit ? text.send : hint)}</Button>
     </div>
@@ -52,19 +60,19 @@ export function PlaceInput({ question, start, onSend, onDraft, onLook }: InputPr
     <div class={`ask ask-place ${onLook ? 'with-look' : ''}`}>
       <div class="ask-top"><h1 class={question.text.length > 80 ? 'longest' : 'long'}>{question.text}</h1></div>
       <div class="ask-map"><MapInput map={question.map} value={place} onChange={(p) => { setPlace(p); onDraft(p); }} /></div>
-      {onLook && <LookButton onClick={onLook} />}
+      <Corner onLook={onLook} />
       <Button class="send" disabled={!place} onClick={() => place && onSend(place)}>{place ? text.send : text.tapMap}</Button>
     </div>
   );
 }
 
-export function CountryAnswer({ question, start, onSend, onDraft, onLook }: InputProps) {
+export function CountryAnswer({ question, start, onSend, onDraft, onLook, onHear }: InputProps) {
   const [code, setCode] = useState(typeof start === 'string' ? start : null);
   return (
-    <div class={`ask ask-place ${onLook ? 'with-look' : ''}`}>
+    <div class={`ask ask-place ${onLook ?? onHear ? 'with-look' : ''}`}>
       <div class="ask-top"><h1 class="long">{question.text}</h1></div>
       <div class="ask-map"><CountryInput value={code} onChange={(c) => { setCode(c); onDraft(c); }} /></div>
-      {onLook && <LookButton onClick={onLook} />}
+      <Corner onLook={onLook} onHear={onHear} />
       <Button class="send" disabled={!code} onClick={() => code && onSend(code)}>{code ? text.thisCountry(countryName(code)) : text.tapCountry}</Button>
     </div>
   );
@@ -76,6 +84,18 @@ export function ChoiceInput({ question, start, onSend }: InputProps) {
     <div class="ask ask-choice">
       <div class="ask-top"><h1>{question.text}</h1></div>
       <div class="choices">{question.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
+    </div>
+  );
+}
+
+/** What is it? The picture is on the phone as well, because everybody can see more of it on their own. */
+export function CloseInput({ question, start, onSend, hint, onLook }: InputProps) {
+  return (
+    <div class="ask ask-close">
+      <div class="ask-top"><h1>{question.text}</h1></div>
+      <button type="button" class="ask-picture" aria-label={text.look} onClick={onLook}><Photo question={question} /></button>
+      <div class="choices">{question.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
+      {hint && <More key={hint.most} {...hint} />}
     </div>
   );
 }

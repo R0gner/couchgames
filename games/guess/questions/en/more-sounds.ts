@@ -1,0 +1,33 @@
+import type { WordsById } from '../../../../frame/content';
+import type { WordsOf } from '../../types';
+
+export const words: WordsById<WordsOf['sound']> = {
+  'sound-fuchs': ['Which animal is calling in the night?', ['Fox', 'Tawny owl', 'Roebuck', 'Wildcat'],
+    'When it jumps north in the snow, it gets its mouse over 80 percent of the time. It probably senses the Earth’s magnetic field.'],
+  'sound-wapiti': ['Which animal is calling here?', ['Elk', 'Sea eagle', 'Humpback whale', 'Elephant'],
+    'Its antlers weigh about 14 kilograms, and it grows new ones every year: toward the end more than 1.5 centimeters a day.'],
+  'sound-kroete': ['Which animal is this?', ['Toad', 'Sheep', 'Goat', 'Donkey'],
+    'This toad from Arizona spends most of the year asleep, deep underground. Only thunder and rain wake it up.'],
+  'sound-gibbon': ['Which animal is singing here?', ['Gibbon', 'Bird of paradise', 'Dolphin', 'Howler monkey'],
+    'Gibbons sing duets: she makes the great call, he answers and often adds the ending.'],
+  'sound-nachtigall': ['Which bird is singing here?', ['Nightingale', 'Blackbird', 'Song thrush', 'Skylark'],
+    'The male sings around the clock until he has found a mate. After that he only sings during the day.'],
+  'sound-nachtschwalbe': ['Who is purring like this in the night?', ['A bird', 'A cricket', 'A toad', 'A cat'],
+    'It is a nightjar. In ancient Rome people said that it sucked the milk from goats at night.'],
+  'sound-schneehuhn': ['Which animal is this?', ['Grouse', 'Frog', 'Squirrel', 'Baboon'],
+    'This grouse lives in the snow of Alaska. It has stiff feathers on its feet, so it can walk on the snow.'],
+  'sound-see-eis': ['What is howling in such an eerie way?', ['Ice on a lake', 'Whales in the ocean', 'Wind in a chimney', 'Wolves far away'],
+    'With only a little snow on the ice, there is nothing left to hear. That is why few people know it.'],
+  'sound-meeresorgel': ['Who or what is playing this organ?', ['Waves by the sea', 'Wind on a mountain', 'A child in a church', 'A waterfall'],
+    'In Zadar, Croatia, there are 35 pipes under the stones on the shore. The waves push air through them.'],
+  'sound-fagott': ['Which instrument is this?', ['Bassoon', 'Bass clarinet', 'Tenor saxophone', 'Trombone'],
+    'A bassoon is a folded tube. Stretched out, it would be about 2.6 meters long.'],
+  'sound-klarinette': ['Which instrument is this?', ['Clarinet', 'Soprano saxophone', 'Oboe', 'Flute'],
+    'Its name means “small trumpet.” It was probably invented by Johann Christoph Denner in Nuremberg, Germany.'],
+  'sound-waschbrett': ['What is making this sound?', ['Washboard', 'Vegetables on a grater', 'Saw in wood', 'Shoes on a doormat'],
+    'In Louisiana people make music with it. They wear it as a metal vest and scratch it.'],
+  'sound-taetowiermaschine': ['What is buzzing here?', ['Tattoo machine', 'Dentist’s drill', 'Electric razor', 'Sewing machine'],
+    'In 1891 it was modeled on an electric pen by Edison, which pricked holes into paper to make copies.'],
+  'sound-dreschen': ['What is knocking here?', ['Grain being threshed', 'Crate being nailed shut', 'Paving stones being laid', 'Dancing in wooden shoes'],
+    'Four people take turns without hitting each other. The straw was once used to cover roofs.'],
+};

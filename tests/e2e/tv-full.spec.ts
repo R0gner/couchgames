@@ -1,6 +1,6 @@
 /** The picture for everybody at its fullest: eight people with long names, the longest texts, every kind of question and every step, in both languages */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { BLUFF, cases, credit, snowman, thing, TYPED } from './fullest';
+import { BLUFF, cases, credit, gone, snowman, thing, TYPED } from './fullest';
 import { bots, inGame, listen, looksRight, problems, shot, studio, test } from './helpers';
 
 const SIZES = [[1280, 720], [3840, 2160]] as const;
@@ -52,7 +52,7 @@ for (const english of [false, true]) {
     const intro = { phase: 'intro', step: 0, n: 0, of: 20, question: null, done: [], waiting: [], ready: false, guesses: [], answer: null, credit: null, again: 0, total: {}, left: null };
     await show('0-intro', intro);
     for (const [at, c] of cases(english).entries()) {
-      const q = { unit: '', ...c.q }, hidden = c.first ? { ...q, drawn: undefined, shape: undefined, visible: false } : q, guesses = people.map((id, i) => ({ id, value: c.values[i] }));
+      const q = { unit: '', ...c.q }, hidden = c.first ? { ...gone(c.q), unit: '' } : q, guesses = people.map((id, i) => ({ id, value: c.values[i] }));
       const ask = { ...intro, phase: 'ask', n: at + 2, question: hidden, waiting: people, total: totals(people, 1000, 1), left: 45 };
       if (c.first) await show(`${c.name}-0-look`, { ...ask, left: null, question: { ...q, visible: true } });
       await show(`${c.name}-1-ask`, ask);

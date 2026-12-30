@@ -4,7 +4,7 @@ import type { SoundQuestion } from '../types';
 export const sounds: SoundQuestion[] = [
   {
     kind: 'sound', id: 'sound-schreibmaschine', text: 'Was ist das für ein Geräusch?', answer: 'Schreibmaschine',
-    options: ['Schreibmaschine', 'Nähmaschine', 'Strickmaschine', 'Registrierkasse'],
+    options: ['Schreibmaschine', 'Fernschreiber', 'Addiermaschine', 'Registrierkasse'],
     fact: 'Das ist eine „Erika 5“ von 1940. Die kleine Glocke sagt: Gleich ist die Zeile zu Ende.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Typewriter.ogg',
     file: 'schreibmaschine.mp3', seconds: 7.6,
@@ -12,7 +12,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-waehlscheibe', text: 'Was ist das für ein Geräusch?', answer: 'Wählscheibe am Telefon',
-    options: ['Wählscheibe am Telefon', 'Angelrolle', 'Eieruhr zum Aufziehen', 'Kaffeemühle'],
+    options: ['Wählscheibe am Telefon', 'Zahlenschloss am Tresor', 'Spielzeug zum Aufziehen', 'Angelrolle'],
     fact: 'Das Telefon ist von Siemens & Halske und hat ein Gehäuse aus Metall.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_AutomatictelephoneSiemensampHalske8211dialing.ogg',
     file: 'waehlscheibe.mp3', seconds: 7.0,
@@ -20,7 +20,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-telefon', text: 'Was ist das für ein Geräusch?', answer: 'Altes Telefon',
-    options: ['Altes Telefon', 'Fahrradklingel', 'Standuhr', 'Straßenbahn'],
+    options: ['Altes Telefon', 'Alte Türklingel', 'Klingel in der Schule', 'Glocke am Bahnübergang'],
     fact: 'Neben diesem Telefon wurden 84 Dezibel gemessen. Da hat es jeder im Haus gehört.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_AutomatictelephoneSiemensampHalske8211ringing.ogg',
     file: 'telefon.mp3', seconds: 7.0,
@@ -28,7 +28,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-wecker', text: 'Was ist das für ein Geräusch?', answer: 'Wecker',
-    options: ['Wecker', 'Fahrradklingel', 'Windspiel', 'Eiswagen'],
+    options: ['Wecker', 'Feuerglocke', 'Türklingel', 'Klingel im Theater'],
     fact: 'Der alte Wecker hat zwei Glocken und steht heute in einem Museum in Slowenien.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Alarmclockringing.ogg',
     file: 'wecker.mp3', seconds: 5.0,
@@ -36,7 +36,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-teppichklopfer', text: 'Was ist das für ein Geräusch?', answer: 'Teppichklopfer',
-    options: ['Teppichklopfer', 'Tischtennis', 'Schritte im Treppenhaus', 'Trommel'],
+    options: ['Teppichklopfer', 'Boxer am Sandsack', 'Axt beim Holzhacken', 'Große Trommel'],
     fact: 'Dieser Teppichklopfer stammt aus den 1970er Jahren und ist ein Erinnerungsstück.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Carpetbeater.ogg',
     file: 'teppichklopfer.mp3', seconds: 6.0,
@@ -44,7 +44,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-kettensaege', text: 'Was ist das für ein Geräusch?', answer: 'Kettensäge',
-    options: ['Kettensäge', 'Moped', 'Rasenmäher', 'Laubbläser'],
+    options: ['Kettensäge', 'Moped', 'Kreissäge', 'Laubbläser'],
     fact: 'Die Firma Stihl, die diese Säge gebaut hat, gibt es seit 1926. Sie gehört bis heute der Familie.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Chainsaw.ogg',
     file: 'kettensaege.mp3', seconds: 7.0,
@@ -52,7 +52,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-kreide', text: 'Was ist das für ein Geräusch?', answer: 'Kreide auf der Tafel',
-    options: ['Kreide auf der Tafel', 'Specht am Baum', 'Messer auf dem Brett', 'Dominosteine'],
+    options: ['Kreide auf der Tafel', 'Gemüse auf der Reibe', 'Messer auf dem Brett', 'Dominosteine auf dem Tisch'],
     fact: 'Tafelkreide ist meistens gar keine Kreide, sondern Gips.',
     source: 'https://de.wikipedia.org/wiki/Tafelkreide',
     file: 'kreide.mp3', seconds: 6.0,
@@ -60,15 +60,15 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-pferd', text: 'Was ist das für ein Geräusch?', answer: 'Pferd auf Pflaster',
-    options: ['Pferd auf Pflaster', 'Holzschuhe', 'Stepptanz', 'Hammer und Meißel'],
-    fact: 'Das Pferd heißt Humana. Die Stute lebt in einem Landwirtschaftsmuseum in Polen.',
+    options: ['Pferd auf Pflaster', 'Jemand in Holzschuhen', 'Stepptanz', 'Zwei halbe Kokosnüsse'],
+    fact: 'Das Pferd hieß Humana. Die Stute lebte in einem Landwirtschaftsmuseum in Polen.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Clatterofhorseshoesonthepavement.ogg',
     file: 'pferd.mp3', seconds: 5.6,
     author: 'Work With Sounds / Museum of Municipal Engineering', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Clatterofhorseshoesonthepavement.ogg',
   },
   {
     kind: 'sound', id: 'sound-nebelhorn', text: 'Was ist das für ein Geräusch?', answer: 'Nebelhorn',
-    options: ['Nebelhorn', 'Tuba', 'Autohupe', 'Kuh'],
+    options: ['Nebelhorn', 'Vuvuzela im Stadion', 'Alphorn in den Bergen', 'Sirene einer Fabrik'],
     fact: 'Es half Fischern bei Nebel zurück in den Hafen, mit einem Signal in jeder Minute.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Foghorn.ogg',
     file: 'nebelhorn.mp3', seconds: 8.0,
@@ -76,7 +76,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-rasenmaeher', text: 'Was ist das für ein Geräusch?', answer: 'Rasenmäher',
-    options: ['Rasenmäher', 'Motorboot', 'Staubsauger', 'Hubschrauber'],
+    options: ['Rasenmäher', 'Motorboot', 'Motorroller', 'Sportflugzeug'],
     fact: 'Dieser Rasenmäher ist ein Klippo aus Schweden. Den Namen kennt man vor allem in Skandinavien.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Lawnmower.ogg',
     file: 'rasenmaeher.mp3', seconds: 7.0,
@@ -84,7 +84,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-dampfpfeife', text: 'Was ist das für ein Geräusch?', answer: 'Pfeife einer Dampflok',
-    options: ['Pfeife einer Dampflok', 'Wasserkessel', 'Schiedsrichter', 'Kirchenorgel'],
+    options: ['Pfeife einer Dampflok', 'Wasserkessel auf dem Herd', 'Pfeife einer Orgel', 'Hupe eines Lastwagens'],
     fact: 'Der Lokführer zieht an einem Seil, und Dampf schießt gegen den Rand einer Glocke.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg',
     file: 'dampfpfeife.mp3', seconds: 6.8,
@@ -92,7 +92,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-dampflok', text: 'Was ist das für ein Geräusch?', answer: 'Dampflok',
-    options: ['Dampflok', 'Waschmaschine', 'Straßenbahn', 'Espressomaschine'],
+    options: ['Dampflok', 'Espressomaschine', 'Heißluftballon', 'Autowaschanlage'],
     fact: 'Die Lok heißt „Anna Nr. 6“, ist von 1940 und fährt heute im Industriemuseum Zeche Zollern.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Steamlocomotive.ogg',
     file: 'dampflok.mp3', seconds: 7.6,
@@ -100,15 +100,15 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-melken', text: 'Was ist das für ein Geräusch?', answer: 'Kuh wird gemolken',
-    options: ['Kuh wird gemolken', 'Fenster werden geputzt', 'Jemand sägt ein Brett', 'Gartenschlauch'],
-    fact: 'Die Kuh heißt Cvetana. Sie gibt am Tag etwa 8 Liter Milch.',
+    options: ['Kuh wird gemolken', 'Schuhe werden geputzt', 'Jemand sägt ein Brett', 'Reifen wird aufgepumpt'],
+    fact: 'Die Kuh hieß Cvetana. Sie gab am Tag etwa 8 Liter Milch.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Handmilking.ogg',
     file: 'melken.mp3', seconds: 6.5,
     author: 'Work With Sounds / Technical Museum of Slovenia', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:WWS_Handmilking.ogg',
   },
   {
     kind: 'sound', id: 'sound-kuh', text: 'Welches Tier ist das?', answer: 'Kuh',
-    options: ['Kuh', 'Esel', 'Schaf', 'Seelöwe'],
+    options: ['Kuh', 'Hirsch', 'Kamel', 'Seelöwe'],
     fact: 'Diese Kuh muht mitten in London: Dort gibt es einen richtigen Bauernhof in der Stadt.',
     source: 'https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg',
     file: 'kuh.mp3', seconds: 5.7,
@@ -116,7 +116,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-akkordeon', text: 'Welches Instrument ist das?', answer: 'Akkordeon',
-    options: ['Akkordeon', 'Saxofon', 'Dudelsack', 'Geige'],
+    options: ['Akkordeon', 'Harmonium', 'Drehorgel', 'Mundharmonika'],
     fact: 'Der Wiener Cyrill Demian ließ sich den Namen 1829 patentieren: Ein Knopf spielt gleich einen ganzen Akkord.',
     source: 'https://de.wikipedia.org/wiki/Akkordeon',
     file: 'akkordeon.mp3', seconds: 7.2,
@@ -124,15 +124,15 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-didgeridoo', text: 'Welches Instrument ist das?', answer: 'Didgeridoo',
-    options: ['Didgeridoo', 'Alphorn', 'Tuba', 'Fagott'],
+    options: ['Didgeridoo', 'Alphorn', 'Maultrommel', 'Langhorn aus Tibet'],
     fact: 'Ausgehöhlt wird es von Termiten: Sie fressen den Stamm eines Eukalyptus von innen leer.',
     source: 'https://de.wikipedia.org/wiki/Didgeridoo',
     file: 'didgeridoo.mp3', seconds: 7.5,
     author: 'Cassa342', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Didgeridoo_sound.ogg',
   },
   {
-    kind: 'sound', id: 'sound-bulldog', text: 'Was ist das für ein Geräusch?', answer: 'Alter Traktor',
-    options: ['Alter Traktor', 'Dampflok', 'Hubschrauber', 'Fischkutter'],
+    kind: 'sound', id: 'sound-bulldog', text: 'Was tuckert denn hier?', answer: 'Alter Traktor',
+    options: ['Alter Traktor', 'Alter Lastwagen', 'Altes Motorrad', 'Altes Flugzeug'],
     fact: 'Das ist ein Lanz Bulldog. Sein Motor sah von vorn ein wenig aus wie das Gesicht einer Bulldogge.',
     source: 'https://de.wikipedia.org/wiki/Lanz_Bulldog',
     file: 'bulldog.mp3', seconds: 7.0,
@@ -140,7 +140,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-gefluegel', text: 'Wer macht hier so einen Lärm?', answer: 'Enten, Gänse und Hühner',
-    options: ['Enten, Gänse und Hühner', 'Schafe und Ziegen', 'Frösche am Teich', 'Affen im Zoo'],
+    options: ['Enten, Gänse und Hühner', 'Frösche und Kröten', 'Möwen und Seehunde', 'Affen und Papageien'],
     fact: 'Aufgenommen wurde das im Gehege eines Landwirtschaftsmuseums in Polen.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Poultryenclosure.ogg',
     file: 'gefluegel.mp3', seconds: 7.2,
@@ -148,7 +148,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-trillerpfeife', text: 'Was ist das für ein Geräusch?', answer: 'Pfeife eines Polizisten',
-    options: ['Pfeife eines Polizisten', 'Wasserkessel', 'Blockflöte', 'Quietschende Tür'],
+    options: ['Pfeife eines Polizisten', 'Wasserkessel', 'Ton einer Blockflöte', 'Pfiff auf zwei Fingern'],
     fact: 'Damit rief die Polizei in Essen noch um 1980 Verstärkung. Dann kamen die Funkgeräte.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Policewhistle.ogg',
     file: 'trillerpfeife.mp3', seconds: 5.6,
@@ -156,7 +156,7 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-feuerwerk', text: 'Was ist das für ein Geräusch?', answer: 'Feuerwerk',
-    options: ['Feuerwerk', 'Gewitter', 'Popcorn im Topf', 'Hagel auf dem Dach'],
+    options: ['Feuerwerk', 'Gewitter', 'Kegelbahn', 'Sprengung im Steinbruch'],
     fact: 'Das ist Silvester in Schweden. Erfunden haben das Feuerwerk die Chinesen, vor über 1000 Jahren.',
     source: 'https://commons.wikimedia.org/wiki/File:WWS_Fireworks.ogg',
     file: 'feuerwerk.mp3', seconds: 7.8,
@@ -164,8 +164,8 @@ export const sounds: SoundQuestion[] = [
   },
   {
     kind: 'sound', id: 'sound-mundharmonika', text: 'Welches Instrument ist das?', answer: 'Mundharmonika',
-    options: ['Mundharmonika', 'Akkordeon', 'Trompete', 'Klarinette'],
-    fact: '1830 baute Christian Messner in Trossingen eine aus Wien nach. Zwei Jahre später hatte er eine Werkstatt.',
+    options: ['Mundharmonika', 'Akkordeon', 'Melodica', 'Saxofon'],
+    fact: 'Um 1830 baute Christian Messner in Trossingen eine aus Wien nach. Bald darauf hatte er eine Werkstatt.',
     source: 'https://de.wikipedia.org/wiki/Mundharmonika',
     file: 'mundharmonika.mp3', seconds: 7.9,
     author: 'Julien Grandgagnage', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Bluesharp_riff.ogg',

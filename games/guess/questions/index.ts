@@ -9,7 +9,7 @@ const others = import.meta.glob<Record<string, unknown>>(['./*/*.ts', '!./*/*.te
 const isQuestion = (q: unknown): q is WrittenQuestion => !!q && typeof q === 'object' && 'kind' in q;
 
 const COUNTRY: Readonly<Record<Translated, Record<CountryQuestion['show'], string>>> = {
-  en: { flag: 'Which country has this flag?', outline: 'Which country has this shape?' },
+  en: { flag: 'Which country has this flag?', outline: 'Which country has this shape?', anthem: 'Which country has this anthem?', speech: 'Where do people speak like this?' },
 };
 
 /** The same question in other words. What has no language stays as it is, above all the answer. */
@@ -21,6 +21,8 @@ function put(q: WrittenQuestion, words: WordsOf[WrittenQuestion['kind']], langua
     case 'year': { const [text, fact] = same(q.kind); return { ...q, language, text, fact }; }
     case 'country': { const [fact] = same(q.kind); return { ...q, language, text: COUNTRY[language][q.show], name: countryName(q.country, language), fact }; }
     case 'sound': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
+    case 'close': { const [text, options, fact] = same(q.kind); return { ...q, language, text, options, answer: options[q.options.indexOf(q.answer)]!, fact }; }
+    case 'order': { const [text, ends, things, fact] = same(q.kind); return { ...q, language, text, ends, things: q.things.map((t, i) => ({ ...t, name: things[i]![0], shown: things[i]![1] })), fact }; }
     // Written down in one language only, see WordsOf
     case 'word': return q;
   }
