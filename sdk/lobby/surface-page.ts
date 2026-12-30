@@ -496,10 +496,13 @@ export async function lookInPage({ asked, probe }: { asked: Asked; probe?: Probe
         let holder: Element | null = i.e;
         // What hides the rest lets nothing stick out
         const hides = (e: Element): boolean => css(e).display !== 'inline' && (css(e).overflowX !== 'visible' || css(e).overflowY !== 'visible');
-        while (holder && holder !== document.body && (hides(holder) || (!drawn(holder) && targetOf(holder) !== holder))) holder = /absolute|fixed/.test(css(holder).position) || hides(holder) ? null : up(holder);
-        if (holder && holder !== document.body && holder !== document.documentElement && !(holder instanceof SVGElement) && share(holder) < 0.9 && !turned(i.e)) {
+        // And out of the box around that one, as long as nothing on the way was put somewhere by hand
+        for (let ends = false; holder && !ends; holder = up(holder)) {
+          while (holder && holder !== document.body && (hides(holder) || (!drawn(holder) && targetOf(holder) !== holder))) holder = /absolute|fixed/.test(css(holder).position) || hides(holder) ? null : up(holder);
+          if (!holder || holder === document.body || holder === document.documentElement || holder instanceof SVGElement || share(holder) >= 0.9 || turned(i.e)) break;
           const h = boxOf(holder), out = Math.max(...i.lines.map((l) => Math.max(h.l - l.l, h.t - l.t, l.r - h.r, l.b - h.b)));
-          if (css(holder).display !== 'inline' && out > Math.max(2 * u, i.size * 0.1)) report('sticks-out', i, out, 0, { other: holder === i.e ? 'its own box' : nameOf(holder) });
+          if (css(holder).display !== 'inline' && out > Math.max(2 * u, i.size * 0.1)) { report('sticks-out', i, out, 0, { other: holder === i.e ? 'its own box' : nameOf(holder) }); break; }
+          ends = /absolute|fixed/.test(css(holder).position);
         }
         // A word that goes on in the next line without a hyphen
         if (i.lines.length > 1 && s.hyphens !== 'auto') for (const n of Array.from(i.e.childNodes)) if (n.nodeType === 3) for (const w of (n as Text).data.matchAll(/[\p{Script=Latin}\p{N}]{2,}/gu)) {

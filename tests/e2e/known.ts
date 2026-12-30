@@ -51,6 +51,7 @@ const FAULTS: readonly Known[] = [
   { rule: 'contrast', at: '.mw-frame strong', limit: 4.2, reason: 'White on the gold of the best picture.', needed: [['tv-full', 'Meisterwerk']] },
   { rule: 'contrast', at: '.mw-end > p', limit: 1.7, reason: 'At the end of a game with eight people the points of the evening lie on the last bar.', needed: [['tv-full', 'Meisterwerk']] },
   { rule: 'covered', at: '.lb-hint', limit: 36, reason: 'The settings button lies on what the small buttons of a controller do.', needed: [] },
+  { rule: 'sticks-out', at: '.lb-key', limit: 19.5, reason: 'When several things are missing for a game, the last line of the panel is below it.', needed: [['library', 'every screen fits on a TV with 1280 x 720']] },
   { rule: 'sticks-out', at: '.lb-send', limit: 2.5, reason: 'The code is wider than its button on a narrow phone lying on its side.', needed: [] },
   { rule: 'small-target', at: '.pic-close, .mw-gallery-close', limit: 56, reason: 'What closes a picture is a little too small.', needed: [] },
   { rule: 'cut-off', at: '.own-one span', limit: 186, reason: 'With eight people the names beside their answers are shortened on a phone.', needed: [['own-guess', 'eight people, upright']] },
