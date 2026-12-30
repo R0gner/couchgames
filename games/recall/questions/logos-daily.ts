@@ -56,4 +56,8 @@ export const LOGOS_DAILY: readonly Sign[] = [
     fact: { text: 'Hennes heißt auf Schwedisch „ihres“, denn es gab nur Damenmode. Das M kam von einem Laden für Jagdkleidung.', source: 'https://de.wikipedia.org/wiki/H%26M' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:H&M-Logo.svg', licence: 'own' },
   },
+  {
+    id: 'logo-sparkasse', kind: 'logo', text: 'Das Logo der Sparkasse', paints: ['#ee0000'],
+    from: { page: 'https://commons.wikimedia.org/wiki/File:Sparkasse.svg', licence: 'public domain' },
+  },
 ];
