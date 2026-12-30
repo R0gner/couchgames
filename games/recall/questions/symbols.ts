@@ -118,7 +118,7 @@ export const SYMBOLS: readonly Sign[] = [
     from: { page: 'https://de.wikipedia.org/wiki/Gro%C3%9Fer_B%C3%A4r', licence: 'own' },
   },
   {
-    id: 'symbol-hazard-lights', kind: 'symbol', text: 'Der Knopf für die Warnblinker', paints: ['#d40000'],
+    id: 'symbol-hazard-lights', kind: 'symbol', text: 'Der Knopf für den Warnblinker', paints: ['#d40000'],
     from: { page: commons('ISO_7000_-_Ref-No_0085.svg'), licence: 'public domain' },
   },
   {

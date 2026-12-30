@@ -3,7 +3,7 @@ import type { SignWords } from '../../types';
 
 export const words: WordsById<SignWords> = {
   'road-stop': { text: 'The stop sign', fact: 'You can still recognize the eight-sided shape when the sign is dirty or covered in snow.' },
-  'road-yield': { text: 'The yield sign' },
+  'road-yield': { text: 'The “yield” or “give way” sign' },
   'road-priority-once': null,
   'road-priority-end': null,
   'road-oncoming-priority': null,

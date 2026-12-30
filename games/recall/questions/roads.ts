@@ -137,11 +137,11 @@ export const ROADS: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_278-30_-_Ende_der_zul%C3%A4ssigen_H%C3%B6chstgeschwindigkeit,_StVO_2017.svg', licence: 'public domain' },
   },
   {
-    id: 'road-motorway-marker', kind: 'road', text: 'Die Bake 300 Meter vor der Ausfahrt', paints: ['#154889'],
+    id: 'road-motorway-marker', kind: 'road', text: 'Die Bake 300 Meter vor der Autobahnausfahrt', paints: ['#154889'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_450-52_-_Ank%C3%BCndigungsbake_dreistreifig_(300_m),_StVO_2013.svg', licence: 'public domain' },
   },
   {
-    id: 'road-no-stopping', kind: 'road', text: 'Das Schild „Halteverbot“', paints: ['#c1121c', '#154889'],
+    id: 'road-no-stopping', kind: 'road', text: 'Das Schild „Absolutes Halteverbot“', paints: ['#c1121c', '#154889'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Zeichen_283_-_Absolutes_Haltverbot,_StVO_2017.svg', licence: 'public domain' },
   },
   {

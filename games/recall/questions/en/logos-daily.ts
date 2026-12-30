@@ -3,7 +3,7 @@ import type { SignWords } from '../../types';
 
 export const words: WordsById<SignWords> = {
   'logo-db': { text: 'The logo of Germany’s railway, DB' },
-  'logo-langnese': { text: 'The Langnese ice cream sign', fact: 'Many countries have the same heart on their ice cream, only the name beside it changes, like Wall’s or Algida.' },
+  'logo-langnese': { text: 'The sign of Wall’s, Algida or Langnese ice cream', fact: 'Many countries have the same heart on their ice cream, only the name beside it changes.' },
   'logo-dhl': { text: 'The DHL logo', fact: 'DHL stands for the last names of its three founders in San Francisco: Dalsey, Hillblom and Lynn.' },
   'logo-hsv': null,
   'logo-tui': { text: 'The TUI logo', fact: 'TUI used to be called Preussag and came from mines and ironworks, not from holidays at all.' },
