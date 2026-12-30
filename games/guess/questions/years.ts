@@ -201,7 +201,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1985-studentenbude.webp', author: 'Fortepan / Semmelweis Egyetem Levéltára', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:T%C3%B6m%C5%91_utca_35._SOTE_(ma_Semmelweis_Egyetem)_Balassa_J%C3%A1nos_koll%C3%A9gium_szob%C3%A1ja._Fortepan_74588.jpg' },
   },
   {
-    kind: 'year', id: 'year-1987-gipfel', text: 'Gorbatschow und Reagan unterschreiben. In welchem Jahr war das?', year: 1987,
+    kind: 'year', id: 'year-1987-gipfel', about: 'person-gorbatschow', text: 'Gorbatschow und Reagan unterschreiben. In welchem Jahr war das?', year: 1987,
     fact: 'Danach mussten beide Seiten alle ihre Raketen mittlerer Reichweite an Land verschrotten.',
     source: 'https://de.wikipedia.org/wiki/INF-Vertrag',
     picture: { file: '1987-gipfel.webp', author: 'White House Photographic Office', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Reagan_and_Gorbachev_signing.jpg' },

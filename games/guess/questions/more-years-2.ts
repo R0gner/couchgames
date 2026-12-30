@@ -353,7 +353,7 @@ const rows: Row[] = [
   ['instagram', 'In welchem Jahr kam Instagram heraus?', 2010,
     'Im Namen stecken die Sofortbildkamera und das Telegramm.', wiki('Instagram')],
   ['nowitzki', 'In welchem Jahr wurde Dirk Nowitzki mit Dallas Meister in der NBA?', 2011,
-    'Er war der erste Deutsche, dem das gelang.', wiki('Dirk_Nowitzki')],
+    'Er war der erste Deutsche, dem das gelang.', wiki('Dirk_Nowitzki'), 'person-nowitzki'],
   ['stratosphere', 'In welchem Jahr sprang Felix Baumgartner aus fast 40 Kilometern Höhe ab?', 2012,
     'Er fiel schneller als der Schall, mit über 1300 Kilometern pro Stunde.', wiki('Red_Bull_Stratos')],
   ['frozen', 'In welchem Jahr kam „Die Eiskönigin“ mit Elsa und Anna ins Kino?', 2013,
