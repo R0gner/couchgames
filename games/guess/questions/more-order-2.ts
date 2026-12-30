@@ -57,18 +57,6 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Das Faultier wird unter Wasser noch langsamer: Sein Herz schlägt dann nicht einmal ein Drittel so schnell wie sonst.',
     source: en('Sloth'),
   },
-  // In liters. also: https://de.wikipedia.org/wiki/Pansen (up to 100) https://en.wikipedia.org/wiki/Elephant (8.5) https://en.wikipedia.org/wiki/Stomach (about one)
-  {
-    kind: 'order', id: 'order-fits', by: 'volume', text: 'Sortiere danach, wie viel hineinpasst', ends: ['am meisten', 'am wenigsten'],
-    things: [
-      { name: 'Größter Magen der Kuh', value: 100, shown: '100 Liter' },
-      { name: 'Schnabel vom Pelikan', value: 11, shown: '11 Liter' },
-      { name: 'Rüssel vom Elefanten', value: 8.5, shown: '8,5 Liter' },
-      { name: 'Magen vom Menschen', value: 1, shown: 'rund 1 Liter' },
-    ],
-    fact: 'In den Schnabel vom Pelikan passt sogar zwei- bis dreimal so viel wie in seinen Magen.',
-    source: 'https://animals.sandiegozoo.org/animals/pelican',
-  },
   // also: https://en.wikipedia.org/wiki/African_bush_elephant (100 to 120 kg) https://en.wikipedia.org/wiki/Infant https://en.wikipedia.org/wiki/Giant_panda (90 to 130 g)
   {
     kind: 'order', id: 'order-newborn', by: 'weight', text: 'Sortiere danach, wie schwer sie bei der Geburt sind', ends: ['am schwersten', 'am leichtesten'],
@@ -179,7 +167,7 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Kaum ein Säugetier hat so viele Schweißdrüsen wie wir. Deshalb können wir uns so gut abkühlen.',
     source: wiki('Nervenzelle'),
   },
-  // also: https://en.wikipedia.org/wiki/House_dust_mite https://en.wikipedia.org/wiki/Hair’s_breadth (75 thousandths of a millimeter) https://en.wikipedia.org/wiki/SARS-CoV-2 (60 to 140 nanometers)
+  // also: https://en.wikipedia.org/wiki/House_dust_mite https://en.wikipedia.org/wiki/Hair%27s_breadth (75 thousandths of a millimeter) https://en.wikipedia.org/wiki/SARS-CoV-2 (60 to 140 nanometers)
   {
     kind: 'order', id: 'order-tiny', by: 'size', text: 'Sortiere danach, wie groß es ist', ends: ['am größten', 'am kleinsten'],
     things: [
@@ -190,6 +178,18 @@ export const moreOrders2: OrderQuestion[] = [
     ],
     fact: 'Weil die roten Blutkörperchen so klein sind, haben 20 bis 30 Billionen davon in uns Platz.',
     source: en('Red_blood_cell'),
+  },
+  // Percent of what the body burns at rest, all on one page
+  {
+    kind: 'order', id: 'order-hungry-organs', by: 'energy-use', text: 'Sortiere danach, wie viel Energie sie beim Ausruhen brauchen', ends: ['am meisten', 'am wenigsten'],
+    things: [
+      { name: 'Leber', value: 27, shown: '27 Prozent' },
+      { name: 'Gehirn', value: 19, shown: '19 Prozent' },
+      { name: 'Nieren', value: 10, shown: '10 Prozent' },
+      { name: 'Herz', value: 7, shown: '7 Prozent' },
+    ],
+    fact: 'Das Herz schlägt zwar Tag und Nacht, aber die Leber braucht fast viermal so viel. Sie hat rund um die Uhr zu tun.',
+    source: en('Basal_metabolic_rate'),
   },
 
   // --- Food and drink ---
@@ -291,6 +291,18 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Wer das Geschirr aus einer vollen Spülmaschine von Hand spült, braucht im Schnitt dreimal so viel Wasser.',
     source: 'https://consumer.bz.it/de/print/pdf/node/300',
   },
+  // All the water it takes to make it, all on one page
+  {
+    kind: 'order', id: 'order-hidden-water', by: 'water-footprint', text: 'Sortiere danach, wie viel Wasser es braucht, um das herzustellen', ends: ['am meisten', 'am wenigsten'],
+    things: [
+      { name: '1 Kilo Rindfleisch', value: 15000, shown: '15.000 Liter' },
+      { name: 'Ein T-Shirt', value: 2000, shown: '2.000 Liter' },
+      { name: 'Eine Tasse Kaffee', value: 140, shown: '140 Liter' },
+      { name: 'Ein Blatt Papier', value: 10, shown: 'bis zu 10 Liter' },
+    ],
+    fact: 'Für eine Tasse Kaffee ist das fast eine Badewanne voll. Mitgezählt ist auch der Regen, der auf das Feld fällt.',
+    source: wiki('Virtuelles_Wasser'),
+  },
   // also: https://www.energie-lexikon.info/wasserkocher.html https://de.wikipedia.org/wiki/Staubsauger (the limit in Europe since 2017) https://en.wikipedia.org/wiki/LED_lamp (17 % of 60 watts)
   {
     kind: 'order', id: 'order-watts', by: 'power', text: 'Sortiere danach, wie viel Watt es braucht', ends: ['am meisten', 'am wenigsten'],
@@ -389,17 +401,17 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Deshalb hält ein kleiner Korb aus Draht den Korken fest. Ohne ihn könnte er von selbst losfliegen.',
     source: en('Champagne'),
   },
-  // also: https://en.wikipedia.org/wiki/FM_broadcasting (87.5 to 108 million) https://en.wikipedia.org/wiki/Tuning_fork https://en.wikipedia.org/wiki/Utility_frequency (50, in America 60) https://en.wikipedia.org/wiki/Wi-Fi (the fact)
+  // 1, 0.07, up to 0.01 and 0.0001 millisievert, a CT scan is 1 at least. also: https://en.wikipedia.org/wiki/Orders_of_magnitude_(radiation) (the flight) https://en.wikipedia.org/wiki/Banana_equivalent_dose
   {
-    kind: 'order', id: 'order-swings', by: 'vibrations', text: 'Sortiere danach, wie oft es in der Sekunde schwingt', ends: ['am häufigsten', 'am seltensten'],
+    kind: 'order', id: 'order-bananas', by: 'radiation', text: 'Sortiere danach, wie viel Strahlung man dabei abbekommt', ends: ['am meisten', 'am wenigsten'],
     things: [
-      { name: 'Welle in der Mikrowelle', value: 2450000000, shown: '2,5 Milliarden' },
-      { name: 'Radiowelle auf UKW', value: 100000000, shown: 'rund 100 Mio.' },
-      { name: 'Stimmgabel', value: 440, shown: '440' },
-      { name: 'Strom aus der Steckdose', value: 50, shown: '50' },
+      { name: 'Untersuchung im CT', value: 10000, shown: '10.000 Bananen' },
+      { name: 'Flug nach Amerika', value: 700, shown: '700 Bananen' },
+      { name: 'Einen Zahn röntgen', value: 100, shown: '100 Bananen' },
+      { name: 'Eine Banane essen', value: 1, shown: '1 Banane' },
     ],
-    fact: 'Das WLAN funkt oft mit fast den gleichen Wellen wie die Mikrowelle. Darum kann es beim Aufwärmen stocken.',
-    source: en('Microwave_oven'),
+    fact: 'Beim Fliegen kommt die Strahlung aus dem Weltall. Und Bananen strahlen wirklich ein wenig, ganz harmlos.',
+    source: en('Background_radiation'),
   },
 
   // --- Weather and the earth ---
@@ -448,7 +460,7 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Niagarafälle', value: 57, shown: '57 Meter' },
       { name: 'Rheinfall, Schweiz', value: 23, shown: '23 Meter' },
     ],
-    fact: 'Die Niagarafälle sind nicht wegen der Höhe berühmt, sondern wegen der Breite. Der größte ist fast 800 Meter breit.',
+    fact: 'Die Niagarafälle sind nicht für ihre Höhe berühmt, sondern für die Breite. Der größte Fall ist fast 800 Meter breit.',
     source: en('Niagara_Falls'),
   },
   // Millions of square kilometers. also: https://en.wikipedia.org/wiki/Antarctica https://en.wikipedia.org/wiki/Sahara https://en.wikipedia.org/wiki/Mediterranean_Sea https://en.wikipedia.org/wiki/Asia (44.6)
@@ -463,14 +475,14 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Am Himmel sieht er so groß aus, aber der ganze Mond hat weniger Fläche als Asien.',
     source: en('Moon'),
   },
-  // 40 flashes a second, 132 million births and 39 million flights in 2025. also: https://ourworldindata.org/births-and-deaths https://www.atag.org/facts-figures https://www.usgs.gov/faqs/why-are-we-having-so-many-earthquakes-has-naturally-occurring-earthquake-activity-been
+  // 40 flashes a second, 132 million births, 39 million flights and 16 earthquakes of 7 and more in a year. also: https://ourworldindata.org/births-and-deaths https://www.atag.org/facts-figures https://www.usgs.gov/faqs/why-are-we-having-so-many-earthquakes-has-naturally-occurring-earthquake-activity-been
   {
-    kind: 'order', id: 'order-every-day', by: 'times-a-day', text: 'Sortiere danach, wie oft es auf der Erde am Tag passiert', ends: ['am häufigsten', 'am seltensten'],
+    kind: 'order', id: 'order-every-day', by: 'times-a-day', text: 'Sortiere danach, wie oft es auf der Erde passiert', ends: ['am häufigsten', 'am seltensten'],
     things: [
-      { name: 'Ein Blitz', value: 3456000, shown: '3,5 Millionen' },
-      { name: 'Ein Kind wird geboren', value: 361000, shown: 'rund 360.000' },
-      { name: 'Ein Linienflug', value: 107000, shown: 'rund 100.000' },
-      { name: 'Ein Erdbeben', value: 55, shown: 'rund 55' },
+      { name: 'Ein Blitz', value: 3456000, shown: '3,5 Mio. am Tag' },
+      { name: 'Ein Kind wird geboren', value: 361000, shown: '360.000 am Tag' },
+      { name: 'Ein Linienflug', value: 107000, shown: '100.000 am Tag' },
+      { name: 'Ein schweres Erdbeben', value: 0.044, shown: 'alle 3 Wochen' },
     ],
     fact: 'In jeder Sekunde blitzt es ungefähr 40-mal. Bevor Satelliten mitzählten, dachte man, es sei 100-mal.',
     source: 'https://www.noaa.gov/jetstream/lightning',
@@ -496,7 +508,7 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Rekord der Antarktis', value: -89.2, shown: 'minus 89 Grad' },
       { name: 'Im Gefrierschrank', value: -18, shown: 'minus 18 Grad' },
     ],
-    fact: 'Der Mond hat keine Luft, die ihn warm hält. Am Tag hat es dort 120 Grad, in der Nacht minus 133.',
+    fact: 'Der Mond hat keine Luft, die ihn warm hält. Am Tag sind es dort 120 Grad, in der Nacht minus 133.',
     source: 'https://science.nasa.gov/moon/weather-on-the-moon/',
   },
   // Direct sunlight 32,000 to 100,000, full moon up to 0.3
@@ -620,7 +632,7 @@ export const moreOrders2: OrderQuestion[] = [
       { name: 'Zahn, ganz außen', value: 5, shown: 'Härte 5' },
       { name: 'Gold', value: 2.5, shown: 'Härte 2,5' },
     ],
-    fact: 'Der Zahnschmelz ist das Härteste, was wir im Körper haben, viel härter als Knochen.',
+    fact: 'Nichts in unserem Körper ist härter als der Zahnschmelz. Ein Sandkorn kann ihn trotzdem zerkratzen.',
     source: en('Tooth_enamel'),
   },
   // 5,120, 3,884, 1,481 and 343 meters a second. also: https://de.wikipedia.org/wiki/Schallgeschwindigkeit (ice)
@@ -635,7 +647,7 @@ export const moreOrders2: OrderQuestion[] = [
     fact: 'Im Wasser hat man das 1826 im Genfer See gemessen: In einem Boot schlug eine Glocke, im anderen lauschte man.',
     source: en('Speed_of_sound'),
   },
-  // also: https://en.wikipedia.org/wiki/TNT (gasoline 47 megajoules) https://en.wikipedia.org/wiki/Chocolate (2,240 kilojoules in 100 g) https://en.wikipedia.org/wiki/Lithium-ion_battery (up to 250 watt-hours)
+  // also: https://en.wikipedia.org/wiki/TNT (gasoline 47 megajoules) https://de.wikipedia.org/wiki/Sprengstoff (the fact) https://en.wikipedia.org/wiki/Chocolate (2,240 kilojoules in 100 g) https://en.wikipedia.org/wiki/Lithium-ion_battery (up to 250 watt-hours)
   {
     kind: 'order', id: 'order-energy', by: 'energy', text: 'Sortiere danach, wie viele Kalorien in einem Kilo stecken', ends: ['am meisten', 'am wenigsten'],
     things: [
@@ -646,5 +658,17 @@ export const moreOrders2: OrderQuestion[] = [
     ],
     fact: 'Gefährlich ist der Sprengstoff nicht, weil so viel Energie darin steckt, sondern weil sie auf einen Schlag herauskommt.',
     source: en('TNT_equivalent'),
+  },
+  // 4,137, 1,000, 400 to 550 and 200 to 250 newtons on a square millimeter. also: https://en.wikipedia.org/wiki/Spider_silk
+  {
+    kind: 'order', id: 'order-threads', by: 'strength', text: 'Sortiere danach, wie viel ein Faden davon trägt, alle gleich dick', ends: ['am meisten', 'am wenigsten'],
+    things: [
+      { name: 'Kohlefaser', value: 420, shown: '420 Kilo' },
+      { name: 'Spinnenseide', value: 100, shown: '100 Kilo' },
+      { name: 'Einfacher Stahl', value: 45, shown: '45 Kilo' },
+      { name: 'Menschliches Haar', value: 22, shown: '22 Kilo' },
+    ],
+    fact: 'So viel trüge ein Spinnfaden, wenn er gut einen Millimeter dick wäre. Im Netz ist er viel dünner als ein Haar.',
+    source: en('Ultimate_tensile_strength'),
   },
 ];
