@@ -41,7 +41,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://en.wikipedia.org/wiki/Great_Fire_of_London (2 to 5 September) https://de.wikipedia.org/wiki/Antonio_Stradivari https://de.wikipedia.org/wiki/Der_Menschenfeind (4 June)
   {
     kind: 'year', id: 'clues-parmesan', year: 1666,
-    text: 'London brennt vier Tage lang, Paris lacht über ein neues Stück von Molière, und Stradivari klebt seinen Namen in eine Geige. Wann war das?',
+    text: 'In welchem Jahr brennt London vier Tage lang, lacht Paris über ein neues Stück von Molière und klebt Stradivari seinen Namen in eine Geige?',
     fact: 'Der Beamte Samuel Pepys vergrub vor dem Feuer schnell noch seinen Wein und seinen Parmesan im Garten.',
     source: 'https://www.pepysdiary.com/diary/1666/09/04/',
   },
@@ -69,7 +69,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/James_Cook (28 April) https://de.wikipedia.org/wiki/Ludwig_van_Beethoven (baptized 17 December)
   {
     kind: 'year', id: 'clues-eraser', year: 1770,
-    text: 'Kapitän Cook geht in Australien an Land, in Bonn wird Beethoven geboren, und in London verkauft jemand Radiergummis. Welches Jahr war das?',
+    text: 'Kapitän Cook ist in Australien, Beethoven liegt in der Wiege, und in London gibt es Radiergummis zu kaufen. Welches Jahr schreiben wir?',
     fact: 'Bis dahin nahm man zum Radieren altes Brot.',
     source: en('Eraser'),
   },
@@ -83,7 +83,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://en.wikipedia.org/wiki/Christmas_card https://de.wikipedia.org/wiki/Tivoli_(Kopenhagen) (15 August) https://de.wikipedia.org/wiki/Eine_Weihnachtsgeschichte
   {
     kind: 'year', id: 'clues-scrooge', year: 1843,
-    text: 'Der Geizhals Scrooge lernt das Schenken, die erste Weihnachtskarte wird gedruckt, und in Kopenhagen öffnet der Tivoli. Welches Jahr war das?',
+    text: 'Welches Jahr schenkt uns den Geizhals Scrooge, die erste Weihnachtskarte und den Tivoli in Kopenhagen?',
     fact: 'Auf der Weihnachtskarte trank ein kleines Kind Wein. Darüber regten sich einige Leute auf.',
     source: en('John_Callcott_Horsley'),
   },
@@ -135,7 +135,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Puyi (2 December) https://de.wikipedia.org/wiki/Ford_Modell_T
   {
     kind: 'year', id: 'clues-tiny-emperor', year: 1908,
-    text: 'China bekommt einen Kaiser, der erst zwei ist, Ford baut das Modell T, und der Marathon ist jetzt 42,195 Kilometer lang. Wann war das?',
+    text: 'China bekommt einen Kaiser, der erst zwei ist, Ford baut das Modell T, und ein Marathon ist erstmals 42,195 Kilometer lang. Wann war das?',
     fact: 'Die krumme Zahl kommt aus London: vom Schloss Windsor bis vor die Loge der Königsfamilie im Stadion.',
     source: de('Marathonlauf'),
   },
@@ -170,7 +170,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Elisabeth_II. (21 April) https://de.wikipedia.org/wiki/John_Logie_Baird (26 January)
   {
     kind: 'year', id: 'clues-vanished', year: 1926,
-    text: 'Agatha Christie ist spurlos verschwunden, die spätere Queen wird geboren, und ein Schotte führt einen Fernseher vor. Welches Jahr war das?',
+    text: 'Wo ist Agatha Christie? Im selben Jahr wird die spätere Queen geboren, und ein Schotte führt einen Fernseher vor. Welches Jahr war das?',
     fact: 'Nach elf Tagen fand man sie in einem Hotel. Angemeldet war sie mit dem Nachnamen der Geliebten ihres Mannes.',
     source: en('Disappearance_of_Agatha_Christie'),
   },
@@ -278,7 +278,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Grace_Kelly (18 April) https://www.bpb.de/themen/zeit-kulturgeschichte/jugendkulturen-in-deutschland/36159/bravo/ (26 August) https://en.wikipedia.org/wiki/Elvis_Presley (5 June, only in English)
   {
     kind: 'year', id: 'clues-first-contest', year: 1956,
-    text: 'Grace Kelly heiratet einen Fürsten, die erste „Bravo“ liegt am Kiosk, und sieben Länder singen um den Grand Prix. Welches Jahr war das?',
+    text: 'In welchem Jahr heiratet Grace Kelly einen Fürsten, liegt die erste „Bravo“ am Kiosk und singen sieben Länder um den Grand Prix?',
     fact: 'Wer beim ersten Grand Prix wie viele Punkte bekam, blieb geheim. Verraten wurde nur: Die Schweiz hat gewonnen.',
     source: de('Eurovision_Song_Contest_1956'),
   },
@@ -292,7 +292,7 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/Pelé https://de.wikipedia.org/wiki/Hula-Hoop
   {
     kind: 'year', id: 'clues-hips', year: 1958,
-    text: 'Ein 17-Jähriger namens Pelé wird Weltmeister, überall kreist der Hula-Hoop-Reifen, und in Brüssel steht das Atomium. Welches Jahr war das?',
+    text: 'Wann wird der 17-jährige Pelé Weltmeister, während überall Hula-Hoop-Reifen kreisen und in Brüssel das Atomium steht?',
     fact: 'Das Atomium war nur für sechs Monate gebaut. Es gefiel den Leuten so gut, dass man es stehen ließ.',
     source: en('Atomium'),
   },
@@ -306,14 +306,14 @@ export const moreClues1: YearQuestion[] = [
   // also: https://de.wikipedia.org/wiki/John_F._Kennedy https://de.wikipedia.org/wiki/The_Beatles (August)
   {
     kind: 'year', id: 'clues-barefoot', year: 1960,
-    text: 'Kennedy gewinnt die Wahl, die Beatles spielen in Hamburg, und in Rom läuft einer barfuß zum Olympiasieg im Marathon. Welches Jahr war das?',
+    text: 'In Rom läuft einer barfuß zum Olympiasieg im Marathon, in Hamburg spielen die Beatles, und Kennedy gewinnt die Wahl. Wann war das?',
     fact: 'Dem Äthiopier Abebe Bikila passten die Schuhe nicht. Vier Jahre später gewann er wieder, diesmal mit Schuhen.',
     source: de('Abebe_Bikila'),
   },
   // also: https://de.wikipedia.org/wiki/Berliner_Mauer (13 August) https://en.wikipedia.org/wiki/Breakfast_at_Tiffany's_(film) (5 October)
   {
     kind: 'year', id: 'clues-brother-and-sister', year: 1961,
-    text: 'Berlin wird durch eine Mauer geteilt, Barbie bekommt ihren Ken, und Audrey Hepburn frühstückt bei Tiffany. Welches Jahr war das?',
+    text: 'Welches Jahr bringt Berlin die Mauer, Barbie ihren Ken und Audrey Hepburn ein Frühstück bei Tiffany?',
     fact: 'Barbie und Ken heißen nach den Kindern der Erfinderin. Im echten Leben waren die beiden also Geschwister.',
     source: en('Ken_(doll)'),
   },
@@ -342,7 +342,7 @@ export const moreClues1: YearQuestion[] = [
   {
     kind: 'year', id: 'clues-knots', year: 1966,
     text: 'Captain Kirk fliegt durchs amerikanische Fernsehen, Indira Gandhi regiert Indien, und bei „Twister“ verknoten sich alle. Wann war das?',
-    fact: 'Eigentlich sollte „Twister“ „Pretzel“ heißen, also Brezel. Aber so hieß schon ein Spielzeughund.',
+    fact: 'Eigentlich sollte das Spiel „Pretzel“ heißen, also Brezel. Aber so hieß schon ein Spielzeughund.',
     source: en('Twister_(game)'),
   },
   // also: https://de.wikipedia.org/wiki/Dagen_H (3 September) https://de.wikipedia.org/wiki/Das_Dschungelbuch_(1967) (18 October)
