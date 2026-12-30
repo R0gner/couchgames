@@ -25,7 +25,6 @@ function Ask({ session, view, you, move, onLook }: WithLook) {
       <div class="phone centered">
         <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
           <p class={`big-value ${said.length > 24 ? 'long' : ''}`}>{said}</p>
-          {view.worth !== null && <p>{text.close.sent(view.worth)}</p>}
           <p>{others ? text.waiting(others) : text.ready}</p>
           <div class={onLook && view.change ? 'pair' : ''}>
             {onLook && <Button kind="second" onClick={onLook}>{text.look}</Button>}
@@ -86,10 +85,9 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 /** For the kinds that do not say how far away: right, or nearly, or nothing */
 export const closeness = (kind: string, points: number, known: boolean): string => {
   if (points === 100 && known) return text.exact;
-  const least = { country: 60, word: 1, who: 1, order: 75, zoom: 1 }[kind];
+  const least = { country: 60, word: 1, who: 1, order: 75 }[kind];
   if (!least || points < least) return '';
-  // Right and late is right
-  return { country: text.neighbour, zoom: text.exact }[kind] ?? text.almost;
+  return kind === 'country' ? text.neighbour : text.almost;
 };
 
 export function Phone(props: Props) {

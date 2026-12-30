@@ -33,7 +33,7 @@ import { TIME } from '../shared';
 import { text } from '../texts/index';
 import { WordInput } from '../words/input';
 import { beginning, quoted } from '../words/texts/index';
-import { Near, Worth } from '../close/picture';
+import { Near } from '../close/picture';
 import { SoundAsk, useUnveil } from './choice';
 import { useNumber } from './inputs';
 import { viewsOf } from './kinds';
@@ -134,7 +134,6 @@ function Country({ start, onSend, onDraft }: Input) {
 
 const Choice = ({ q, start, onSend }: Input) => (
   <div class="own-choices">
-    {q.kind === 'zoom' && <Worth question={q} />}
     {q.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}
   </div>
 );
@@ -144,7 +143,7 @@ function InputOf(props: Input) {
   switch (q.kind) {
     case 'place': return <Spot {...props} />;
     case 'country': return <Country {...props} />;
-    case 'sound': case 'close': case 'zoom': case 'who': return <Choice {...props} />;
+    case 'sound': case 'close': case 'who': return <Choice {...props} />;
     case 'order': return <div class="own-order"><OrderInput options={q.options!} ends={q.ends!} start={start} onSend={onSend} onDraft={onDraft} /></div>;
     case 'draw': return <DrawInput question={q} start={start as Drawing | null} onSend={onSend} onDraft={onDraft} />;
     case 'seconds': return <SecondsInput question={q} onSend={onSend} />;
@@ -176,7 +175,6 @@ function Sent({ q, view, move }: Asked) {
     <div class="own-sent">
       <p>{text.sent}</p>
       <h2 class={said.length > 24 ? 'long' : ''}>{said}</h2>
-      {view.worth !== null && <p>{text.close.sent(view.worth)}</p>}
       {view.change && <Button kind="second" onClick={() => move({ t: 'edit' })}>{text.change}</Button>}
     </div>
   );
@@ -297,7 +295,7 @@ function Solution(props: Asked & { room: number }) {
   const { q, picture } = props;
   // Came back in the middle: do not play what is over
   const late = useRef(picture.step > 0), all = everybody(props, late.current), amount = all.length, given = { all, q, picture };
-  const line = !['word', 'who', 'sound', 'close', 'zoom', 'order', 'draw', 'place', 'country'].includes(q.kind);
+  const line = !['word', 'who', 'sound', 'close', 'order', 'draw', 'place', 'country'].includes(q.kind);
   useEffect(() => {
     if (late.current || !line) return;
     const timers = Array.from({ length: amount }, (_, i) => window.setTimeout(() => play('guess'), TIME.beforeGuesses + i * TIME.perGuess));
@@ -307,7 +305,7 @@ function Solution(props: Asked & { room: number }) {
   switch (q.kind) {
     case 'word': return <Words {...given} room={props.room} />;
     case 'who': return q.options ? <Choices {...given} /> : <Words {...given} room={props.room} />;
-    case 'sound': case 'close': case 'zoom': return <Choices {...given} />;
+    case 'sound': case 'close': return <Choices {...given} />;
     case 'order': return (
       <OrderSolved options={q.options!} ends={q.ends!} answer={picture.answer && { value: picture.answer.value as string, shown: picture.answer.shown! }}
         guesses={all.map(({ seat, value }) => ({ seat, value: value as string }))} mine={props.view.mine as string | null} />

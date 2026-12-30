@@ -83,7 +83,6 @@ const views: Partial<Record<Question['kind'], KindViews>> = {
   country: { Input: CountryAnswer, Ask: CountryAsk, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
   sound: { Input: ChoiceInput, Ask: SoundAsk, Reveal: ChoiceReveal, say: (g) => g as string, answer: (a) => a.value as string },
   close: { Input: PictureInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
-  zoom: { Input: PictureInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
   who: {
     Input: (props) => (props.question.options ? <PictureInput {...props} />
       : <WordInput text={props.question.text} picture={<Photo question={props.question} />} onLook={props.onLook} value={props.start as string | null} onSend={props.onSend} onDraft={props.onDraft} time={props.time} />),

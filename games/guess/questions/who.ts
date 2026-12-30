@@ -1,6 +1,6 @@
 import type { WhoQuestion } from '../types';
 
-/** Who is this? The same photos as in ages.ts, and others. Typed for those whom nearly everybody knows, otherwise four answers. */
+/** Who is this? The same photos as in ages.ts, and others. Typed whenever nearly everybody knows the face, otherwise four answers: see docs/questions.md. */
 export const people: WhoQuestion[] = [
   {
     kind: 'who', id: 'who-merkel', about: 'person-merkel', era: 2010, text: 'Wer ist das?', answer: 'Angela Merkel', also: ['Merkel', 'Angie'],
@@ -9,8 +9,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-merkel.webp', author: 'Raimond Spekking', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Angela_Merkel_2023.jpg' },
   },
   {
-    kind: 'who', id: 'who-hepburn', about: 'person-hepburn', era: 1961, text: 'Wer strahlt hier so?', answer: 'Audrey Hepburn',
-    options: ['Shirley MacLaine', 'Audrey Hepburn', 'Natalie Wood', 'Claudia Cardinale'],
+    kind: 'who', id: 'who-hepburn', about: 'person-hepburn', era: 1961, text: 'Wer strahlt hier so?', answer: 'Audrey Hepburn', also: ['Hepburn', 'Audrey'],
     fact: 'Gerade gelandet: Im September 1966 kommt sie mit 37 in Amsterdam an. In den Niederlanden trägt eine weiße Tulpe ihren Namen.',
     source: 'https://de.wikipedia.org/wiki/Audrey_Hepburn',
     picture: { file: 'age-hepburn.webp', author: 'Anefo', license: 'CC BY-SA 3.0 nl', origin: 'https://commons.wikimedia.org/wiki/File:Audrey_Hepburn_in_1966.jpg' },
@@ -46,8 +45,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-kohl.webp', author: 'Christian Lambiotte', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Helmut_Kohl_(1996).jpg' },
   },
   {
-    kind: 'who', id: 'who-schmidt', about: 'person-schmidt', era: 1977, text: 'Wer war dieser Politiker?', answer: 'Helmut Schmidt',
-    options: ['Walter Scheel', 'Helmut Schmidt', 'Hans-Dietrich Genscher', 'Karl Carstens'],
+    kind: 'who', id: 'who-schmidt', about: 'person-schmidt', era: 1977, text: 'Wer war dieser Politiker?', answer: 'Helmut Schmidt', also: ['Schmidt', 'Schmidt Schnauze'],
     fact: 'April 1977: Mit 58 ist er seit fast drei Jahren Kanzler. Im Bundestag durfte er nicht rauchen, da nahm er Schnupftabak.',
     source: 'https://de.wikipedia.org/wiki/Helmut_Schmidt',
     picture: { file: 'age-schmidt.webp', author: 'Hans Schafgans', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Bundeskanzler_Helmut_Schmidt.jpg' },
@@ -66,8 +64,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-klopp.webp', author: 'Mehdi Bolourian', license: 'CC BY 4.0', origin: 'https://commons.wikimedia.org/wiki/File:J%C3%BCrgen_Klopp,_Liverpool_vs._Chelsea,_UEFA_Super_Cup_2019-08-14_04.jpg' },
   },
   {
-    kind: 'who', id: 'who-adenauer', about: 'person-adenauer', era: 1955, text: 'Wer schaut hier so ernst?', answer: 'Konrad Adenauer',
-    options: ['Theodor Heuss', 'Konrad Adenauer', 'Ludwig Erhard', 'Kurt Schumacher'],
+    kind: 'who', id: 'who-adenauer', about: 'person-adenauer', era: 1955, text: 'Wer schaut hier so ernst?', answer: 'Konrad Adenauer', also: ['Adenauer', 'Der Alte'],
     fact: '1952: Mit 76 ist er der erste Bundeskanzler. Später lernte er in Italien Boccia und ließ sich im Garten eine Bahn bauen.',
     source: 'https://de.wikipedia.org/wiki/Konrad_Adenauer',
     picture: { file: 'age-adenauer.webp', author: 'Bundesarchiv, B 145 Bild-F005630-0005', license: 'CC BY-SA 3.0 de', origin: 'https://commons.wikimedia.org/wiki/File:Bundesarchiv_B_145_Bild-F005630-0005,_Konrad_Adenauer.jpg' },
@@ -79,15 +76,13 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-charles.webp', author: 'Daniel Torok / Weißes Haus', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:P20260428DT-3982_(Charles_III).jpg' },
   },
   {
-    kind: 'who', id: 'who-jagger', about: 'person-jagger', era: 1970, text: 'Welcher Rockstar ist das?', answer: 'Mick Jagger',
-    options: ['Keith Richards', 'Steven Tyler', 'Mick Jagger', 'Rod Stewart'],
+    kind: 'who', id: 'who-jagger', about: 'person-jagger', era: 1970, text: 'Welcher Rockstar ist das?', answer: 'Mick Jagger', also: ['Jagger', 'Mick'],
     fact: 'Im Hyde Park in London, Juli 2022: Drei Wochen später wurde er 79. In der Schule war er Kapitän beim Basketball.',
     source: 'https://de.wikipedia.org/wiki/Mick_Jagger',
     picture: { file: 'age-jagger.webp', author: 'Raph_PH', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:RStonesHydePark030722_(49_of_125)_(52193656268)_(cropped).jpg' },
   },
   {
-    kind: 'who', id: 'who-benedikt', about: 'person-benedikt', era: 2008, text: 'Welcher Papst ist das?', answer: 'Benedikt XVI.',
-    options: ['Johannes Paul II.', 'Benedikt XVI.', 'Franziskus', 'Leo XIV.'],
+    kind: 'who', id: 'who-benedikt', about: 'person-benedikt', era: 2008, text: 'Wer trägt hier Weiß und Gold?', answer: 'Papst Benedikt', also: ['Benedikt', 'Benedikt XVI.', 'Papst Benedikt XVI.', 'Benedikt der Sechzehnte', 'Benedikt 16', 'Ratzinger', 'Joseph Ratzinger', 'Papst Ratzinger'],
     fact: 'Rom, Juni 2010: Mit 83 ist er seit fünf Jahren Papst. Er und sein Bruder Georg wurden am selben Tag zu Priestern geweiht.',
     source: 'https://de.wikipedia.org/wiki/Benedikt_XVI.',
     picture: { file: 'age-benedikt.webp', author: 'Mark Bray', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Giao_hoang_Bien_Duc_XVI,_Benedictus_XVI,_Benedict_XVI.jpg' },
@@ -99,15 +94,13 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-franziskus.webp', author: 'Korea.net / Jeon Han', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Pope_Francis_Korea_Haemi_Castle_19.jpg' },
   },
   {
-    kind: 'who', id: 'who-mccartney', about: 'person-mccartney', era: 1966, text: 'Wer steht hier auf der Bühne?', answer: 'Paul McCartney',
-    options: ['Eric Clapton', 'David Gilmour', 'Paul McCartney', 'Ringo Starr'],
+    kind: 'who', id: 'who-mccartney', about: 'person-mccartney', era: 1966, text: 'Wer steht hier auf der Bühne?', answer: 'Paul McCartney', also: ['McCartney', 'Paul', 'Mc Cartney', 'Sir Paul McCartney'],
     fact: 'London, kurz vor Weihnachten 2024: Mit 82 gibt er noch große Konzerte. Er malt auch, bis 2020 schon Hunderte von Ölbildern.',
     source: 'https://de.wikipedia.org/wiki/Paul_McCartney',
     picture: { file: 'age-mccartney.webp', author: 'Raph_PH', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:McCartneyO2101224_p2_(23_of_191)_(cropped).jpg' },
   },
   {
-    kind: 'who', id: 'who-messner', about: 'person-messner', era: 1980, text: 'Welcher Abenteurer ist das?', answer: 'Reinhold Messner',
-    options: ['Rüdiger Nehberg', 'Peter Habeler', 'Reinhold Messner', 'Arved Fuchs'],
+    kind: 'who', id: 'who-messner', about: 'person-messner', era: 1980, text: 'Welcher Abenteurer ist das?', answer: 'Reinhold Messner', also: ['Messner', 'Reinhold'],
     fact: 'Im Februar 2024 bei „Hart aber fair“, mit 79. In Südtirol züchtet er Yaks, sein Restaurant heißt „Yak und Yeti“.',
     source: 'https://de.wikipedia.org/wiki/Reinhold_Messner',
     picture: { file: 'age-messner.webp', author: 'Superbass', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:2024-02-26-Reinhold_Messner-Hart_aber_fair-2532.jpg' },
@@ -125,8 +118,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-turner.webp', author: 'Philip Spittle', license: 'CC BY 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Tina_Turner_50th_Anniversary_Tour.jpg' },
   },
   {
-    kind: 'who', id: 'who-juergens', about: 'person-juergens', era: 1975, text: 'Welcher Sänger gibt hier ein Interview?', answer: 'Udo Jürgens',
-    options: ['Peter Kraus', 'Freddy Quinn', 'Peter Alexander', 'Udo Jürgens'],
+    kind: 'who', id: 'who-juergens', about: 'person-juergens', era: 1975, text: 'Welcher Sänger gibt hier ein Interview?', answer: 'Udo Jürgens', also: ['Jürgens', 'Udo'],
     fact: 'Wien, April 2012: Mit 77 kommt er zum Fernsehpreis Romy. 1966 gewann er als erster Österreicher den Grand Prix.',
     source: 'https://de.wikipedia.org/wiki/Udo_Jürgens',
     picture: { file: 'age-juergens.webp', author: 'Manfred Werner (Tsui)', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:ROMY_2012_41_Udo_J%C3%BCrgens.jpg' },
@@ -138,8 +130,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-lindenberg.webp', author: 'Raimond Spekking', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:Pressekonferenz_Aktion_Birlikte_-_Zusammenstehen-8395.jpg' },
   },
   {
-    kind: 'who', id: 'who-seeler', about: 'person-seeler', era: 1965, text: 'Welcher Fußballer ist das?', answer: 'Uwe Seeler',
-    options: ['Helmut Rahn', 'Uwe Seeler', 'Karl-Heinz Schnellinger', 'Hans Tilkowski'],
+    kind: 'who', id: 'who-seeler', about: 'person-seeler', era: 1965, text: 'Welcher Fußballer ist das?', answer: 'Uwe Seeler', also: ['Seeler', 'Uwe', 'Uns Uwe'],
     fact: 'Rotterdam, März 1966: Mit 29 kommt er mit der Nationalmannschaft an. Um 1970 hatte er nebenher sogar eine Tankstelle.',
     source: 'https://de.wikipedia.org/wiki/Uwe_Seeler',
     picture: { file: 'age-seeler.webp', author: 'Joop van Bilsen / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Uwe_Seeler_1966_(cropped).jpg' },
@@ -214,8 +205,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'who-chaplin.webp', author: 'Bain News Service', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Chas._(Charlie)_Chaplin_LCCN2014701081.jpg' },
   },
   {
-    kind: 'who', id: 'who-lena', about: 'person-lena', era: 2010, text: 'Welche Sängerin ist das?', answer: 'Lena Meyer-Landrut',
-    options: ['Yvonne Catterfeld', 'Lena Meyer-Landrut', 'Stefanie Heinzmann', 'Annett Louisan'],
+    kind: 'who', id: 'who-lena', about: 'person-lena', era: 2010, text: 'Welche Sängerin ist das?', answer: 'Lena Meyer-Landrut', also: ['Lena', 'Landrut', 'Meyer Landrut'],
     fact: 'Oslo, Mai 2010: Mit 19 hat sie eben den Eurovision Song Contest gewonnen. Bald danach sprach sie im Kino eine Schildkröte.',
     source: 'https://de.wikipedia.org/wiki/Lena_Meyer-Landrut',
     picture: { file: 'age-lena.webp', author: 'Daniel Kruczynski', license: 'CC BY-SA 2.0', origin: 'https://commons.wikimedia.org/wiki/File:Lena_Meyer-Landrut_at_PC_after_2010_Eurovision.jpg' },
@@ -235,8 +225,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-mccartney-jung.webp', author: 'Eric Koch / Anefo', license: 'CC0', origin: 'https://commons.wikimedia.org/wiki/File:Paul_McCartney_(cropped_and_edited).jpg' },
   },
   {
-    kind: 'who', id: 'who-lennon', about: 'person-lennon', era: 1966, text: 'Welcher Musiker schaut hier zur Seite?', answer: 'John Lennon',
-    options: ['Keith Richards', 'John Lennon', 'Eric Burdon', 'George Harrison'],
+    kind: 'who', id: 'who-lennon', about: 'person-lennon', era: 1966, text: 'Welcher Musiker schaut hier zur Seite?', answer: 'John Lennon', also: ['Lennon', 'John'],
     fact: 'New York, Februar 1964: Hier ist er 23. Den ersten Auftritt der Beatles im US-Fernsehen sahen 73 Millionen Menschen.',
     source: 'https://en.wikipedia.org/wiki/The_Beatles_on_The_Ed_Sullivan_Show',
     picture: { file: 'age-lennon.webp', author: 'Bernard Gotfryd', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:John_Lennon_at_the_Ed_Sullivan_Show_in_1964_(cropped).jpg' },
@@ -267,8 +256,7 @@ export const people: WhoQuestion[] = [
     picture: { file: 'age-kennedy.webp', author: 'Cecil Stoughton / Weißes Haus', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:John_F._Kennedy,_White_House_color_photo_portrait.jpg' },
   },
   {
-    kind: 'who', id: 'who-brandt', about: 'person-brandt', era: 1970, text: 'Wer war zu Besuch im Weißen Haus?', answer: 'Willy Brandt',
-    options: ['Walter Scheel', 'Willy Brandt', 'Franz Josef Strauß', 'Kurt Georg Kiesinger'],
+    kind: 'who', id: 'who-brandt', about: 'person-brandt', era: 1970, text: 'Wer war zu Besuch im Weißen Haus?', answer: 'Willy Brandt', also: ['Brandt', 'Willy'],
     fact: 'März 1961: Mit 47 besucht er Präsident Kennedy, als Bürgermeister von Berlin. Mit 13 stand schon ein Aufsatz von ihm in der Zeitung.',
     source: 'https://de.wikipedia.org/wiki/Willy_Brandt',
     picture: { file: 'age-brandt.webp', author: 'Marion S. Trikosko', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:John_F._Kennedy_meeting_with_Willy_Brandt,_March_13,_1961.jpg' },

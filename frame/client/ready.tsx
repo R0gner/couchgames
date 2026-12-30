@@ -29,9 +29,9 @@ function Several({ choice, value, onDone }: { choice: Choice; value: Value[]; on
     <div class="phone several">
       <h1>{last ? text.oneStays : choice.title}</h1>
       <div class="several-all">
-        {choice.options.map((o) => <button type="button" key={o.value} class={on.includes(o.value) ? 'on' : ''} aria-pressed={on.includes(o.value)} onClick={() => tap(o.value)}><Tick on={on.includes(o.value)} /><span>{o.name}</span></button>)}
-        <Button onClick={() => onDone(on)}>{text.done}</Button>
+        {choice.options.map((o) => <button type="button" key={o.value} class={on.includes(o.value) ? 'on' : ''} aria-pressed={on.includes(o.value)} onClick={() => tap(o.value)}><Tick on={on.includes(o.value)} />{o.picture && <img src={o.picture} alt="" />}<span>{o.name}</span></button>)}
       </div>
+      <Button onClick={() => onDone(on)}>{text.done}</Button>
     </div>
   );
 }

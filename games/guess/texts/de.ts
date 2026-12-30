@@ -11,7 +11,7 @@ export const text = {
   introPhone: 'Gleich kommt die erste Frage. Sie steht auf dem Fernseher und hier.',
   introNext: 'Verstanden, weiter',
   question: (n: number, of: number) => `Frage ${n} von ${of}`,
-  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', seconds: 'Jeder zählt für sich, auf dem eigenen Handy', amount: 'Schau genau hin, gleich ist das Bild weg', draw: 'Merk dir die Form, gleich ist sie weg', age: 'Tippe das Alter ins Handy', country: 'Tippe das Land auf der Karte im Handy an', sound: 'Tippe die Antwort im Handy an', word: 'Schreib das Ende ins Handy', order: 'Schieb die Karten im Handy in die richtige Reihenfolge', close: 'Tippe die Antwort im Handy an', zoom: 'Je früher du antwortest, desto mehr Punkte gibt es', who: 'Antworte auf dem Handy' } as Partial<Record<Question['kind'], string>>,
+  hint: { number: 'Tippe deine Schätzung ins Handy', year: 'Tippe das Jahr ins Handy', place: 'Tippe die Stelle auf der Karte im Handy an', seconds: 'Jeder zählt für sich, auf dem eigenen Handy', amount: 'Schau genau hin, gleich ist das Bild weg', draw: 'Merk dir die Form, gleich ist sie weg', age: 'Tippe das Alter ins Handy', country: 'Tippe das Land auf der Karte im Handy an', sound: 'Tippe die Antwort im Handy an', word: 'Schreib das Ende ins Handy', order: 'Schieb die Karten im Handy in die richtige Reihenfolge', close: 'Tippe die Antwort im Handy an', who: 'Antworte auf dem Handy' } as Partial<Record<Question['kind'], string>>,
   gone: { amount: 'Tippe deine Schätzung ins Handy', draw: 'Zeichne sie jetzt auf dem Handy' } as Partial<Record<Question['kind'], string>>,
   /** An outline, as long as it is there */
   outline: 'Merk dir den Umriss, gleich ist er weg',
@@ -47,12 +47,6 @@ export const text = {
     how: 'Schieb die Karten, oder tippe zwei an: Dann tauschen sie den Platz.',
     from: (first: string, last: string) => `Ganz oben: ${first}. Ganz unten: ${last}.`,
     sent: 'Deine Reihenfolge ist abgeschickt',
-  },
-  /** From very near, and slowly wider: what an answer is worth */
-  close: {
-    now: 'Jetzt gibt es noch',
-    points: (n: number) => `${n} Punkte`,
-    sent: (n: number) => `Wenn es stimmt: ${n} Punkte`,
   },
   flagColors: 'Die Farben der Flagge',
   skip: (who: string) => `Ohne ${who} weiter`,
@@ -94,7 +88,7 @@ export const text = {
   sorts: {
     number: 'Zahl', photo: 'Ort mit Foto', town: 'Ort auf der Karte', riddle: 'Ort als Rätsel', year: 'Jahr', country: 'Land', age: 'Alter',
     sound: 'Geräusch', word: 'Sprichwort', draw: 'Zeichnen', seconds: 'Sekunden', amount: 'Zählen',
-    then: 'Jahr mit Foto', clues: 'Jahr als Rätsel', music: 'Musik', anthem: 'Hymne', speech: 'Sprache', order: 'Sortieren', close: 'Ganz nah dran', zoom: 'Langsam weiter weg', who: 'Wer ist das?',
+    then: 'Jahr mit Foto', clues: 'Jahr als Rätsel', music: 'Musik', anthem: 'Hymne', speech: 'Sprache', order: 'Sortieren', close: 'Ganz nah dran', who: 'Wer ist das?',
   } as Record<Sort, string>,
   colors: { black: 'Schwarz', blue: 'Blau', gold: 'Gold', green: 'Grün', lightblue: 'Hellblau', orange: 'Orange', red: 'Rot', white: 'Weiß', yellow: 'Gelb' } as Record<FlagColor, string>,
   hostDecides: (name: string) => `${name} entscheidet, wie es weitergeht.`,

@@ -1,7 +1,7 @@
 /** A sound, and four answers to choose from */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { COLORS } from '../../../frame/client/parts';
-import { Near, Worth } from '../close/picture';
+import { Near } from '../close/picture';
 import { Figure } from '../../../frame/client/figures';
 import { playFile, soundReady } from '../../../frame/client/sound';
 import type { QuestionView, ScreenView } from '../rules';
@@ -57,9 +57,9 @@ export function SoundAsk({ question, again }: { question: QuestionView; again: n
 }
 
 const Tiles = ({ question }: { question: QuestionView }) => <div class="tiles">{question.options?.map((o) => <b key={o}>{o}</b>)}</div>;
-/** Something from very near, and what it might be. If it gets wider: what an answer is worth now. */
+/** Something from very near, and what it might be */
 export const CloseAsk = ({ question }: { question: QuestionView }) => (
-  <div class="close"><div><Near question={question} /></div><div class="close-side"><Tiles question={question} />{question.kind === 'zoom' && <Worth question={question} />}</div></div>
+  <div class="close"><div><Near question={question} /></div><Tiles question={question} /></div>
 );
 /** Everybody's guess, then slowly back to the whole picture, and only then which of them is right */
 export function CloseReveal(props: RevealProps) {
