@@ -1,0 +1,67 @@
+import { formatNumber } from '../../frame/texts/en';
+import type { text as german } from './de';
+
+export const text: typeof german = {
+  signIn: 'Sign in',
+  signedIn: 'Signed in',
+
+  title: 'No question twice',
+  why: 'Sign in and we will remember which questions you have had. On a new phone as well.',
+  google: 'Sign in with Google',
+  nobodyNeedsIt: 'You can play without it.',
+  aboutData: 'What is stored?',
+  back: 'Back',
+  goOn: 'Next',
+  done: 'Done',
+  moment: 'One moment …',
+
+  youAreIn: 'You are signed in',
+  remembered: (n) => (n === 1 ? '1 question is remembered.' : `${formatNumber(n)} questions are remembered.`),
+  newOnesFirst: 'When you play, the ones you have not had yet come first.',
+  signOut: 'Sign out',
+  remove: 'Delete everything',
+  sure: 'Really delete everything?',
+  sureMeans: 'Then we forget on all devices that you were signed in, and which questions you have had.',
+  yesRemove: 'Yes, delete',
+  no: 'No',
+  removed: 'Everything is deleted',
+  removedMeans: 'Only this device still remembers by itself which questions there were.',
+
+  cancelled: 'You are not signed in. That is fine, just go on playing.',
+  failed: 'Signing in did not work just now. Just go on playing, and try again later.',
+  notNow: 'That did not work just now. Please try again in a moment.',
+
+  otherLanguage: 'Deutsch',
+  toStart: 'To the start page',
+  page: (n, of) => `${n} of ${of}`,
+  data: (contact) => [
+    { title: 'What is stored', lines: [
+      'Which questions you have had, and on which day. When you were last here.',
+      'And a mark that we work out from the number of your Google account. We do not store the number itself.',
+      'No name, no email address.',
+    ] },
+    { title: 'What for', lines: [
+      'Only so that new questions come when you play.',
+      'There are no ads and no statistics, and we pass nothing on.',
+      'It is only stored if you sign in. That is up to you.',
+    ] },
+    { title: 'What Google learns', lines: [
+      'That you sign in here, and when.',
+      'Google does not learn from us what you play.',
+      'Your list is not at Google, but on our server at a company called Netcup.',
+    ] },
+    { title: 'For how long', lines: [
+      'Until you tap “Delete everything” under “Signed in”. Then it is gone at once.',
+      'If you have not been here for two years, we delete it ourselves.',
+      'It disappears from the backup copies a little later.',
+    ] },
+    { title: 'On your device', lines: [
+      'A cookie that keeps you signed in, and for a short time a second one while you sign in. There are no other cookies.',
+      'Without signing in everything stays on your device: your name, your figure and which questions there were.',
+    ] },
+    { title: 'Who is responsible', lines: [
+      contact,
+      'You can ask there what is stored about you. You can also complain to a data protection authority.',
+    ] },
+  ],
+};

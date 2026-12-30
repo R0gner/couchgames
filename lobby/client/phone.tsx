@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 /** The phone of somebody in the lobby: who they are, and the library */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useAwake } from '../../frame/client/awake';
 import { useBack } from '../../frame/client/back';
@@ -28,11 +29,13 @@ interface LobbyPhoneProps {
   onLanguage(): void;
   send(m: ClientMessage): void;
   onLeave(): void;
+  /** Something small beside whatever else is about this person: the way in to sign in. The lobby does not know what it says. */
+  account?: ComponentChildren;
   /** From the page of this game */
   opens?: string;
   onOpened(): void;
 }
-export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, opens, onOpened }: LobbyPhoneProps) {
+export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeave, account, opens, onOpened }: LobbyPhoneProps) {
   useAwake(true);
   const state = useLibrary(session), [at, go] = useState<'library' | 'myself' | 'figures' | 'name' | 'which'>(choose ? 'figures' : 'library');
   /** Tapped, and the server has not answered yet */
@@ -63,7 +66,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   if (at === 'which' && phoneless.length) return <WhichOne title={text.whichSeat} people={phoneless} onPick={(p) => { send({ t: 'same', person: p.id }); go('library'); }} other={text.back} onOther={() => go('myself')} />;
   const watches = session.watching.includes(me.id), away = session.phones[me.id] === AWAY;
   if (at === 'myself' || at === 'which') return (
-    <div class="phone centered">
+    <div class={`phone centered ${account ? 'myself' : ''}`}>
       <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={me.name}>
         <div class="pair"><Button kind="second" onClick={() => go('figures')}>{text.changeLook}</Button><Button kind="second" onClick={() => go('name')}>{text.changeName}</Button></div>
         <div class={phoneless.length ? 'pair small' : ''}>
@@ -74,6 +77,7 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
         {away || session.screens.some((s) => !s.far)
           ? <div class="pair small"><Button kind="second" onClick={() => send({ t: 'away', on: !away })}>{away ? text.iAmNear : text.iAmAway}</Button><Button kind="quiet" onClick={() => go('library')}>{text.back}</Button></div>
           : <Button kind="quiet" onClick={() => go('library')}>{text.back}</Button>}
+        {account}
       </Message>
     </div>
   );
