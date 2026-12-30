@@ -109,7 +109,7 @@ const world: Row[] = [
   ['nokia', 'Dieses Handy ging nie kaputt, und alle spielten darauf „Snake“. Es heißt wie eine kleine Stadt. Wo liegt sie?', 'Nokia, Finnland', 61.4667, 23.5,
     'Die Firma machte früher Papier und Gummistiefel. Ein Handy wurde in der Stadt nie gebaut.', en('Nokia,_Finland'), 'nokia-phone'],
   ['mont-saint-michel', 'Eine Abtei auf einem Felsen: Bei Ebbe steht sie im Watt, bei Flut kommt das Meer so schnell wie ein Pferd, sagt man. Wo?', 'Mont-Saint-Michel, Frankreich', 48.6358, -1.5106,
-    'Nach der Revolution war die Abtei ein Gefängnis. Victor Hugo machte sich für sie stark, und 1863 war Schluss damit.', 'Le_Mont-Saint-Michel'],
+    'Nach der Revolution war die Abtei ein Gefängnis. Victor Hugo machte sich für sie stark, und 1863 war Schluss damit.', 'Le_Mont-Saint-Michel', 'mont-saint-michel'],
   // The arches: Pont Saint-Bénézet
   ['avignon', 'Auf dieser Brücke tanzen im Lied alle im Kreis. In Wirklichkeit hört sie mitten im Fluss auf. In welcher Stadt?', 'Avignon, Frankreich', 43.9544, 4.8046,
     'Von 22 Bögen stehen noch vier. Getanzt wurde wohl auch nicht auf der Brücke, sondern darunter.', 'Sur_le_pont_d’Avignon'],
