@@ -46,10 +46,12 @@ round 3, 360 x 560: covered: "How old is she?" (h1.long) is covered by button "B
 | `two-targets` | Two things to tap lie on each other | 4 px are fine |
 | `covered` | Something lies on a text or a button | |
 | `small-target` | Something to tap is too narrow or too low | 44 px (`target`), 64 here |
-| `small-text` | Letters too small | 16 px on a phone, 20 here; 3 % of the height on a screen (`text`) |
+| `small-text` | Letters too small | 16 px on a phone, 20 here; 2.5 % of the height on a screen (`text`), `false` for none |
 | `contrast` | Letters too pale in front of what is behind them | 4.5 (`contrast`), 3 for large ones |
 | `unused-exception` | An exception that nothing needs any more | |
 
+- **2.5 % of the height** are 27 px of a picture with 1080 lines. That is between what the makers of such devices ask for: 26 px for [games on an Xbox](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101), 28 px for [apps on a Fire TV](https://developer.amazon.com/docs/fire-tv/design-and-user-experience-guidelines.html).
+- **How large letters have to be is up to the game.** A quiz for everybody has other letters than a roguelike with a shop full of things to compare. `text: false` in the options of a game's own `Surfaces` or `surface()` switches this one rule off, a smaller number moves the limit. Everything else is still looked at. Say why next to it, once for the whole game.
 - **On a screen all lengths are in pixels of a picture of 1280 x 720**, so a limit is the same at every size.
 - **Large** letters are 24 px or bold 18.66 px on a phone, 4.5 % or bold 3.5 % of the height on a screen.
 - **Contrast that cannot be known is not judged:** over a photo, a canvas or with an effect like a filter, a blend or something painted by `::before`. `unknown` lists these texts and why, so nobody takes silence for a yes.
@@ -73,7 +75,7 @@ await surfaces.look(page, { name: 'the answer' });
 surfaces.check();    // throws with everything that was found, and with exceptions that nothing has needed
 ```
 
-`at` is a selector for the very element that the finding names, not for one around it. `text` is its text or a pattern, instead of `at` or as well. `limit` is in what the finding measures, so anything worse is still found: set it close to what is really there. An exception for something that only some runs show gets `sometimes: true`. Leave that out in one test that always shows it, otherwise nobody notices when it is not needed any more. Never make `target`, `text` or `contrast` smaller for a whole page to get one element through.
+`at` is a selector for the very element that the finding names, not for one around it. `text` is its text or a pattern, instead of `at` or as well. `limit` is in what the finding measures, so anything worse is still found: set it close to what is really there. An exception for something that only some runs show gets `sometimes: true`. Leave that out in one test that always shows it, otherwise nobody notices when it is not needed any more. Never make `target`, `text` or `contrast` smaller to get one element through: that is an exception. Another limit is for a game that is meant to look like that everywhere.
 
 ## In this repository
 

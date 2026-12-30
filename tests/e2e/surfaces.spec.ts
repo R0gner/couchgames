@@ -35,7 +35,7 @@ const PLANTED: Planted[] = [
   { rule: 'small-target', name: 'a box with its label', says: /is \d+ x \d+ px, at least 44/, wrong: '<input type="checkbox" id="a"> <span>Sound</span>', fine: '<label style="display:inline-block;padding:12px"><input type="checkbox"> Sound</label>' },
   { rule: 'small-text', name: 'on a phone', says: /is written with 13 px, at least 16 are needed/, wrong: '<p style="font-size:13px">Tap here to go on</p>', fine: '<p style="font-size:16px">Tap here to go on</p>' },
   { rule: 'small-text', name: 'made smaller as a whole', says: /is written with 10 px/, wrong: '<p style="font-size:20px;transform:scale(.5);transform-origin:0 0">Tap here to go on</p>', fine: '<p style="font-size:10px;transform:scale(2);transform-origin:0 0;width:100px">Tap here</p>' },
-  { rule: 'small-text', name: 'from 4 metres', as: 'screen', says: /is written with 2.2% of the height, at least 3% are needed/, wrong: '<p style="font-size:16px">Who is it?</p>', fine: '<p style="font-size:22px">Who is it?</p>' },
+  { rule: 'small-text', name: 'from 4 metres', as: 'screen', says: /is written with 2.2% of the height, at least 2.5% are needed/, wrong: '<p style="font-size:16px">Who is it?</p>', fine: '<p style="font-size:18px">Who is it?</p>' },
   { rule: 'contrast', name: 'pale letters', says: /has a contrast of 2\.\d, at least 4.5 is needed/, wrong: '<p style="color:#aaa">Hardly to be read</p>', fine: '<p style="color:#666">To be read</p><p style="color:#8a8a8a;font-size:30px">Large</p>' },
   { rule: 'contrast', name: 'the opacity around it', says: /has a contrast of 1\.\d/, wrong: '<div style="background:#fff"><div style="opacity:.3"><p>Hardly to be read</p></div></div>', fine: '<div style="background:#fff"><div style="opacity:.8"><p>To be read</p></div></div>' },
   { rule: 'contrast', name: 'half of it over something dark', says: /has a contrast of/, wrong: '<div style="background:linear-gradient(#222,#222) 0 0/120px 60px no-repeat"><div style="position:absolute;width:120px;height:60px;background:#222"></div><p style="position:relative">Half of this is dark</p></div>', fine: '<div style="background:#fb7"><p style="background:#fff;border-radius:20px;width:140px;color:#2366ff">In round corners</p></div>' },
@@ -53,6 +53,15 @@ for (const { rule, name, as = 'phone', says, wrong, fine } of PLANTED) {
     expect(surfaceText((await lookAt(page, { as })).findings)).toBe('');
   });
 }
+
+test('a game decides for itself how large its letters are, and everything else is still looked at', async ({ page }) => {
+  await page.setViewportSize(SCREEN);
+  await show(page, '<p style="font-size:12px">A shop full of things</p><p style="font-size:12px;color:#aaa">Hardly to be read</p>');
+  const rules = async (text?: number | false): Promise<string[]> => Array.from(new Set((await lookAt(page, { as: 'screen', text })).findings.map((f) => f.rule))).sort();
+  expect(await rules()).toEqual(['contrast', 'small-text']);
+  expect(await rules(1.6)).toEqual(['contrast']);
+  expect(await rules(false)).toEqual(['contrast']);
+});
 
 test('an empty page is a broken check, and a canvas alone as well', async ({ page }) => {
   await show(page, '');
