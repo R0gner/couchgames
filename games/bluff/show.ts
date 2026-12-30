@@ -15,7 +15,7 @@ export const OPENINGS: readonly string[] = openings.map((lines) => lines.join(' 
 export const CHOOSING = choosing;
 /** Music, by the names in the list of recordings. The theme goes with the opening, and the pieces for thinking take turns from round to round, so none comes twice in a row. A game begins with another one each time. One more is one more name here. */
 export const THEMES = ['theme-swing', 'theme-sly'] as const;
-export const THINKING = ['think-rogue', 'think-oboe', 'think-bassoon', 'think-pluck', 'think-detective'] as const;
+export const THINKING = ['think-rogue', 'think-oboe', 'think-bassoon', 'think-pluck', 'think-detective', 'think-flute'] as const;
 
 /** Under these a device remembers which opening it has heard, like a question */
 export const OPENING_IDS: readonly string[] = OPENINGS.map((_, i) => `bluff-opening-${i + 1}`);

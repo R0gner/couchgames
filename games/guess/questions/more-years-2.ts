@@ -84,7 +84,7 @@ const rows: Row[] = [
   ['draisine', 'In welchem Jahr stellte Karl von Drais sein Laufrad vor, den Vorläufer vom Fahrrad?', 1817,
     'Pedale hatte es noch keine. Man stieß sich mit den Füßen ab.', wiki('Draisine_(Laufmaschine)')],
   ['silent-night', 'In welchem Jahr wurde bei Salzburg zum ersten Mal „Stille Nacht“ gesungen?', 1818,
-    'Das war an Heiligabend in Oberndorf. Heute steht dort eine kleine Kapelle.', wiki('Stille_Nacht,_heilige_Nacht')],
+    'Das war an Heiligabend in Oberndorf. Heute steht dort eine kleine Kapelle.', wiki('Stille_Nacht,_heilige_Nacht'), 'music-silent-night'],
   ['zugspitze', 'In welchem Jahr stand Josef Naus auf der Zugspitze, als Erster, den man beim Namen kennt?', 1820,
     'Er war Leutnant und sollte eigentlich das Land vermessen.', wiki('Zugspitze')],
   ['beethoven-ninth', 'In welchem Jahr wurde in Wien zum ersten Mal Beethovens Neunte gespielt?', 1824,
@@ -140,7 +140,7 @@ const rows: Row[] = [
   ['jeans', 'In welchem Jahr bekam Levi Strauss das Patent auf Hosen mit Nieten, die Jeans?', 1873,
     'Er kam aus Buttenheim in Oberfranken. Die ersten Nieten stammten von einem Pferdegeschirr.', wiki('Levi_Strauss'), 'levi-strauss'],
   ['carmen', 'In welchem Jahr wurde in Paris zum ersten Mal die Oper „Carmen“ gespielt?', 1875,
-    'Das Publikum war wenig begeistert. Den großen Erfolg hat Georges Bizet nicht mehr erlebt.', wiki('Carmen')],
+    'Das Publikum war wenig begeistert. Den großen Erfolg hat Georges Bizet nicht mehr erlebt.', wiki('Carmen'), 'music-carmen'],
   // The page proves the slogan of 1896, https://en.wikipedia.org/wiki/Heinz_Tomato_Ketchup the ketchup of 1876
   ['ketchup', 'In welchem Jahr kam in Amerika der Ketchup von Heinz heraus?', 1876,
     'Der Spruch mit den 57 Sorten kam erst zwanzig Jahre später dazu.', 'https://en.wikipedia.org/wiki/Heinz'],

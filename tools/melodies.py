@@ -2,11 +2,14 @@
 Our own recordings for "Schlaumeier": plays melodies that belong to nobody any more, from the notes written down here.
 
     python3 tools/melodies.py              all of them into games/guess/sounds/tune-<name>.mp3
-    python3 tools/melodies.py danube       only this one
+    python3 tools/melodies.py toccata      only this one
     python3 tools/melodies.py --check      listens to them and compares every note with what is written here
 
 Needs numpy and ffmpeg. What comes out is ours and free for everybody (CC0). Only for melodies whose composer, and whoever arranged
 them, has been dead for more than 70 years: playing a protected one anew does not make it free.
+
+Only for what a machine or an organ may play. Whoever hears a folk song, a waltz or a bell wants to hear people and real instruments: strings,
+trumpets and bells from here were tried and sounded cheap beside the recordings. Then a real recording, or no question.
 
 How notes are written, each bar between two |:
     c4:4 e4:8.   name, octave and length: a quarter of the middle C, then an eighth with a dot. 1 is a whole note.
@@ -58,70 +61,6 @@ TUNES = {
             'triangle': '''e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:4 e3:4 | e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:4 e3:4 |
                 d3:4 a2:4 d3:4 a2:4 | c3:4 g2:4 c3:4 g2:4 | e2:4 b2:4 e2:4 b2:4 | a2:4 e3:4 a2:2''',
         }),
-    # Mexican folk song. The chorus, in sixths.
-    'cucaracha': Tune(
-        beats=172, bar=3, pickup=1.5, source='https://en.wikipedia.org/wiki/La_Cucaracha', loud={'piano': 1.0, 'piano2': 0.5}, room=0.1,
-        voices={
-            'piano': '''e4+c5:8 e4+c5:8 e4+c5:8 | a4+f5:4 c5+a5:8 e4+c5:8 e4+c5:8 e4+c5:8 | a4+f5:4 c5+a5:2 |
-                a4+f5:8 a4+f5:8 g4+e5:8 g4+e5:8 f4+d5:8 f4+d5:8 | e4+c5:4. e4+c5:8 e4+c5:8 e4+c5:8 |
-                g4+e5:4 bb4+g5:8 e4+c5:8 e4+c5:8 e4+c5:8 | g4+e5:4 bb4+g5:2 | e5+c6:8 f5+d6:8 e5+c6:8 d5+bb5:8 c5+a5:8 bb4+g5:8 | a4+f5:2.''',
-            'piano2': '''r:4. | f2:4 a3+c4:4 a3+c4:4 | c3:4 a3+c4:4 a3+c4:4 | f2:4 a3+c4:4 a3+c4:4 | c3:4 g3+bb3:4 g3+bb3:4 |
-                c3:4 g3+bb3:4 g3+bb3:4 | g2:4 g3+bb3:4 g3+bb3:4 | c3:4 g3+bb3:4 g3+bb3:4 | f2:4 a3+c4:4 f2:4''',
-        }),
-    # Scottish folk tune, words by Robert Burns, 1788. The first two lines.
-    'auld-lang-syne': Tune(
-        beats=88, bar=4, pickup=1, slower=0.12, source='https://en.wikipedia.org/wiki/Auld_Lang_Syne', loud={'organ': 1.0, 'organ2': 0.4}, room=0.35,
-        voices={
-            'organ': 'c4:4 | f4:4. f4:8 f4:4 a4:4 | g4:4. f4:8 g4:4 a4:4 | f4:4. f4:8 a4:4 c5:4 | d5:2.',
-            'organ2': 'r:4 | f2+c3+a3:2 f2+c3+a3:2 | c3+g3+bb3:2 c3+g3+bb3:2 | f2+c3+a3:2 f2+eb3+a3:2 | bb2+f3+bb3:2.',
-        }),
-    # Mildred and Patty Hill (died 1916 and 1946), "Good Morning to All", 1893
-    'birthday': Tune(
-        beats=112, bar=3, pickup=1, slower=0.25, source='https://en.wikipedia.org/wiki/Happy_Birthday_to_You', loud={'piano': 1.0, 'piano2': 0.5}, room=0.15,
-        voices={
-            'piano': '''d4:8. d4:16 | e4:4 d4:4 g4:4 | f#4:2 d4:8. d4:16 | e4:4 d4:4 a4:4 | g4:2 d4:8. d4:16 | d5:4 b4:4 g4:4 |
-                f#4:4 e4:4 c5:8. c5:16 | b4:4 g4:4 a4:4 | g4:2''',
-            'piano2': '''r:4 | g2:4 b3+d4:4 b3+d4:4 | d3:4 a3+c4:4 a3+c4:4 | d3:4 a3+c4:4 a3+c4:4 | g2:4 b3+d4:4 b3+d4:4 | g2:4 b3+d4:4 b3+d4:4 |
-                c3:4 g3+c4:4 g3+c4:4 | d3:4 b3+d4:4 a3+c4:4 | g2+g3+b3+d4:2''',
-        }),
-    # Franz Xaver Gruber, 1818. As it is sung today, the first two lines.
-    'silent-night': Tune(
-        beats=72, bar=3, slower=0.15, source='https://en.wikipedia.org/wiki/Silent_Night', loud={'organ': 1.0, 'organ2': 0.45}, room=0.35,
-        voices={
-            'organ': '''f#4+a4:8. g4+b4:16 f#4+a4:8 d4+f#4:4 r:8 | f#4+a4:8. g4+b4:16 f#4+a4:8 d4+f#4:4 r:8 | g4+e5:8. f#4+d#5:16 g4+e5:8 e4+c#5:4 r:8 |
-                f#4+d5:8. e4+c#5:16 f#4+d5:8 f#4+a4:4 r:8''',
-            'organ2': 'd3+a3:4. d3+a3:4. | d3+a3:4. d3+a3:4. | a2+a3:4. a2+a3:4. | d3+a3:4. d3+a3:4.',
-        }),
-    # Johannes Brahms, op. 49 no. 4, 1868. The first two lines.
-    'lullaby': Tune(
-        beats=108, bar=3, pickup=1, slower=0.2, source='https://de.wikipedia.org/wiki/Guten_Abend,_gut%E2%80%99_Nacht', loud={'box': 1.0, 'box2': 0.35}, room=0.2, transpose=12,
-        voices={
-            'box': '''g4:8 g4:8 | bb4:4. g4:8 g4:4 | bb4:4 r:4 g4:8 bb4:8 | eb5:4 d5:4. c5:8 | c5:4 bb4:4 f4:8 g4:8 | ab4:4 f4:4 f4:8 g4:8 |
-                ab4:4 r:4 f4:8 ab4:8 | d5:8 c5:8 bb4:4 d5:4 | eb5:2''',
-            'box2': '''r:4 | eb3:4 g3:4 bb3:4 | eb3:4 g3:4 bb3:4 | eb3:4 bb3:4 g3:4 | eb3:4 g3:4 bb3:4 | bb2:4 f3:4 ab3:4 |
-                bb2:4 f3:4 ab3:4 | bb2:4 ab3:4 f3:4 | eb3:4 g3:4''',
-        }),
-    # Jacques Offenbach, "Orpheus in the Underworld", 1858. Compared in two editions of the tune, those of J. Chambers and of T. Traub.
-    'cancan': Tune(
-        beats=248, bar=4, slower=0.0, source='https://abcnotation.com/tunePage?a=terrytraub.org/abc/CanCan/0000', loud={'piano': 1.0, 'piano2': 0.55}, room=0.1,
-        voices={
-            'piano': '''g4+b4+g5:2 a5:8 c6:8 b5:8 a5:8 | b4+d6:4 b4+d6:4 d6:8 e6:8 b5:8 c6:8 | f#5+a5:4 f#5+a5:4 a5:8 c6:8 b5:8 a5:8 | g5:8 g6:8 f#6:8 e6:8 d6:8 c6:8 b5:8 a5:8 |
-                g4+b4+g5:2 a5:8 c6:8 b5:8 a5:8 | b4+d6:4 b4+d6:4 d6:8 e6:8 b5:8 c6:8 | f#5+a5:4 f#5+a5:4 a5:8 c6:8 b5:8 a5:8 | g5:8 d6:8 a5:8 b5:8 g4+b4+g5:2 |
-                g4+b4+g5:2 a5:8 c6:8 b5:8 a5:8 | b4+d6:4 b4+d6:4 d6:8 e6:8 b5:8 c6:8 | f#5+a5:4 f#5+a5:4 a5:8 c6:8 b5:8 a5:8 | g5:8 d6:8 a5:8 b5:8 g4+b4+g5:2''',
-            'piano2': '''g2+g3:4 b3+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 g2:4 b3+d4:4 | d3:4 c4+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 d3:4 c4+d4:4 |
-                g2+g3:4 b3+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 g2:4 b3+d4:4 | d3:4 c4+d4:4 d3:4 c4+d4:4 | g2:4 c4+d4:4 g2+g3:2 |
-                g2+g3:4 b3+d4:4 d3:4 c4+d4:4 | g2:4 b3+d4:4 g2:4 b3+d4:4 | d3:4 c4+d4:4 d3:4 c4+d4:4 | g2:4 c4+d4:4 g2+g3:2''',
-        }),
-    # Johann Strauss the son, op. 314, 1867. The first waltz, with an accompaniment of our own: bass note, chord, chord.
-    'danube': Tune(
-        beats=172, bar=3, pickup=1, slower=0.15, source='https://github.com/MutopiaProject/MutopiaProject/blob/master/ftp/StraussJJ/O314/blue_danube/blue_danube.ly',
-        loud={'piano': 1.0, 'piano2': 0.45}, room=0.25, transpose=2,
-        voices={
-            'piano': '''c4:4 | c4:4 e4:4 g4:4 | g4:2 e5+g5:4 | e5+g5:2 c5+e5:4 | c5+e5:2 c4:4 | c4:4 e4:4 g4:4 | g4:2 f5+g5:4 | f5+g5:2 b4+f5:4 |
-                b4+f5:2 b3:4 | b3:4 d4:4 a4:4 | a4:2 f5+a5:4 | f5+a5:2 b4+f5:4 | b4+f5:2''',
-            'piano2': '''r:4 | c3:2. | c3:4 g3+c4:4 g3+c4:4 | g2:4 g3+c4:4 g3+c4:4 | c3:4 g3+c4:4 g3+c4:4 | g2:4 g3+c4:4 g3+c4:4 | g2:4 f3+b3:4 f3+b3:4 |
-                d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4 f3+b3:4 | d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4 f3+b3:4 | d3:4 f3+b3:4 f3+b3:4 | g2:4 f3+b3:4''',
-        }),
     # Johann Sebastian Bach, BWV 565. The first three bars after the edition of the Bach-Gesellschaft, 1867, the fermatas as long as they are played.
     'toccata': Tune(
         beats=65, bar=3.125, source='https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780', loud={'pipes': 1.0, 'pedal': 0.9, 'pipes2': 0.5}, room=0.2, echo=0.6,
@@ -132,12 +71,6 @@ TUNES = {
                 r:32 c#3~e3~g3~bb3~c#4~e4:2. | d3+a3+d4:2''',
             'pedal': 'r:2. r:32 | r:2. r:32 | r:2. r:32 | d2:2. r:32 | d2:2',
             'pipes2': 'r:2. r:32 | r:2. r:32 | r:2. r:32 | r:2. r:32 | g3:16 e3:16 f#3:4.',
-        }),
-    # The chimes of Westminster, written in 1793 for a church in Cambridge. The full hour, and one stroke of the big bell.
-    'westminster': Tune(
-        beats=108, bar=5, source='https://de.wikipedia.org/wiki/Westminsterschlag', room=0.4,
-        voices={
-            'bell': '''e4:4 g#4:4 f#4:4 b3:2 | e4:4 f#4:4 g#4:4 e4:2 | g#4:4 e4:4 f#4:4 b3:2 | b3:4 f#4:4 g#4:4 e4:2 | e3:1 r:4''',
         }),
 }
 
@@ -205,50 +138,6 @@ def ramp(n: int, attack: float, release: float) -> np.ndarray:
     return out
 
 
-def partials(f: float, t: np.ndarray, parts, random) -> np.ndarray:
-    """Sine waves: (how many times as high, how loud, how many seconds until a third is left, 0: does not fade)"""
-    out = np.zeros_like(t)
-    for times, loud, fade in parts:
-        if f * times < RATE * 0.45:
-            out += loud * np.sin(2 * np.pi * f * times * t + random.uniform(0, 2 * np.pi)) * (np.exp(-t / fade) if fade else 1)
-    return out
-
-
-def box(f, seconds, random):
-    """A music box: a steel tongue that rings on, with a little tick when it is plucked"""
-    t = np.arange(int((seconds + 1.6) * RATE)) / RATE
-    fade = 1.1 * (880 / f) ** 0.5
-    out = partials(f, t, [(1, 1, fade), (2.0, 0.22, fade * 0.6), (3.01, 0.1, fade * 0.35), (6.27, 0.12, 0.09), (11.2, 0.05, 0.03)], random)
-    tick = random.normal(0, 1, len(t)) * np.exp(-t / 0.003) * 0.05
-    return (out + tick) * ramp(len(t), 0.001, 0.4)
-
-
-def piano(f, seconds, random):
-    """Like a piano: strings that are a bit stiff, two for each note, high partials fade first, the hammer is heard"""
-    t = np.arange(int((seconds + 0.35) * RATE)) / RATE
-    out, fade = np.zeros_like(t), 1.7 * (262 / f) ** 0.45
-    for detune in (-0.0004, 0.0005):
-        parts = []
-        for k in range(1, 15):
-            loud = np.exp(-0.42 * (k - 1) * (f / 330) ** 0.35) * (0.35 if k == 7 else 1) / k ** 0.35
-            parts.append((k * np.sqrt(1 + 0.0003 * k * k), loud, fade / (1 + 0.35 * (k - 1))))
-        out += partials(f * (1 + detune), t, parts, random)
-    hammer = np.convolve(random.normal(0, 1, len(t)) * np.exp(-t / 0.008), np.ones(24) / 24, 'same') * 0.35
-    let_go = np.where(t > seconds, np.exp(-(t - seconds) / 0.07), 1)
-    return (out * 0.5 + hammer) * let_go * ramp(len(t), 0.002, 0.03)
-
-
-def organ(f, seconds, random):
-    """A small organ, soft: flutes of eight, four and two feet"""
-    t = np.arange(int((seconds + 0.12) * RATE)) / RATE
-    out = np.zeros_like(t)
-    for pipe, loud in ((1, 1), (2, 0.4), (4, 0.16)):
-        for k, part in ((1, 1), (2, 0.16), (3, 0.2), (5, 0.05)):
-            if f * pipe * k < 9000:
-                out += loud * part * np.sin(2 * np.pi * f * pipe * k * (1 + random.uniform(-4e-4, 4e-4)) * t + random.uniform(0, 6.28))
-    return out * 0.7 * ramp(len(t), 0.035, 0.12)
-
-
 def pipes(f, seconds, random):
     """A big organ in a church: principals of eight, four and two feet, and the high ones that make it bright. Each pipe speaks with a little breath."""
     t = np.arange(int((seconds + 0.12) * RATE)) / RATE
@@ -268,14 +157,6 @@ def pedal(f, seconds, random):
     for times, loud in ((0.5, 0.8), (1, 1), (1.5, 0.3), (2, 0.6), (3, 0.35), (4, 0.3), (5, 0.12), (6, 0.12), (8, 0.06)):
         out += loud * np.sin(2 * np.pi * f * times * (1 + random.uniform(-4e-4, 4e-4)) * t + random.uniform(0, 6.28))
     return out * 0.7 * ramp(len(t), 0.05, 0.14)
-
-
-def bell(f, seconds, random):
-    """A bell in a tower: the partials of real bells, the deepest one an octave below the note"""
-    t = np.arange(int((seconds + 3.5) * RATE)) / RATE
-    parts = [(0.5, 0.45, 3.2), (1, 1, 2.2), (1.2, 0.34, 1.6), (1.5, 0.2, 1.3), (2, 0.55, 1.2), (2.5, 0.16, 0.6), (3.01, 0.2, 0.5), (4.1, 0.14, 0.3), (5.4, 0.08, 0.2)]
-    clapper = np.convolve(random.normal(0, 1, len(t)) * np.exp(-t / 0.01), np.ones(12) / 12, 'same') * 0.3
-    return (partials(f, t, parts, random) + clapper) * ramp(len(t), 0.002, 1.2)
 
 
 def odd(f, t, slope, highest=9000):
@@ -302,7 +183,7 @@ def triangle(f, seconds, random):
     return odd(f, np.arange(n) / RATE, 2) * 1.3 * ramp(n, 0.002, 0.012)
 
 
-INSTRUMENTS = {'box': box, 'piano': piano, 'organ': organ, 'pipes': pipes, 'pedal': pedal, 'bell': bell, 'square': square, 'triangle': triangle}
+INSTRUMENTS = {'pipes': pipes, 'pedal': pedal, 'square': square, 'triangle': triangle}
 MACHINES = ('square', 'triangle')      # those keep time to the millisecond, as they did
 EVEN = ('pipes', 'pedal')              # an organ is as loud as its stops, however hard somebody hits the keys
 
