@@ -13,4 +13,6 @@ dist-waves/
 dist-same/
 measured/
 dist-levels/
+# Speech and music, they may not be public: docs/bluff.md
+/sounds/
 .vite-shot/

@@ -23,6 +23,30 @@ For whoever has no TV in front of them (`views/own.tsx`, #33). It is made of wha
 - **Nothing scrolls.** The page measures itself and is drawn closer together until everything fits (`useRoom`): first without the figures, then with smaller distances, but never with letters below 20 px. With eight people on a small phone the solution shows one card after the other, and at the end only those that are about whoever holds the phone. While the others still choose, the button of the host needs room there: only the chosen card stays, with a button to change it.
 - On a computer the field has the cursor at once, Enter sends, and the arrows go through the cards.
 
+## Music and the presenter (a trial)
+
+The host may choose music, or music and a presenter who speaks German (#93). Usually it is off, and then nothing of it is fetched, drawn or drawn by lot. It is to be found out whether a whole round gets better by it or just more tiring.
+
+| | Music | Presenter |
+|---|---|---|
+| Opening | theme | welcome and the rules, each line appears where it is spoken. 19 seconds instead of 14, music alone keeps the 14. |
+| Writing | thinking, after the question was read | the question once, if it has words for it |
+| Choosing | goes on | one sentence, only in the first round |
+| Reveal | none | nothing |
+| End | theme once | nothing |
+
+- **The rules say what is heard, by name** (`ShowView` in `rules.ts`), only to the picture for all. `say` is only there for the first five seconds of a page, so whoever comes later hears nothing twice. `views/show.ts` plays it, `frame/client/sound.ts` does volume, loop, fades and the ducking of the music.
+- **Nothing waits for it.** When the page changes the voice is gone within half a second. What is missing or late is silent.
+- On a page that is TV and phone in one it is only heard by somebody who plays alone: several of them in one room would speak at the same time. All other phones fetch nothing.
+- **Aloud a sentence with a gap does not work.** `questions/aloud.ts` has other words for it, by the id of the question, and never says more than the sentence. With the presenter these questions come first among those that nobody has seen. A question without such words is played as always, only with music.
+- There are three openings. Devices remember them like questions, so the next game begins with other words.
+
+### The recordings
+
+They come from ElevenLabs and may be part of the game, but not be public, so **they are never committed here**. They are in the private repository `R0gner/couchgames-sounds`, and `publish.yml` puts it into `sounds/`. Git ignores this folder. Without it everything builds and plays, only silent. To hear them on your own machine: `git clone git@github.com:R0gner/couchgames-sounds.git sounds`, then build or start as always.
+
+A recording is called after a hash of the voice and the spoken text (`nameOf` in `show.ts`). So after a change of a text it is silent until it was recorded again: `make.py speak --texts <this repository>` over there takes the texts from `node tools/spoken.ts`, records only what is missing and removes what nobody says any more. Then commit and push there. The next build here has it.
+
 ## Points
 
 80 for finding the truth, 40 for everybody who believes the own answer (60 if only two play, there is only one who can), at most 100. Nothing for prepared answers. `balance.test.ts` plays it with the real rules, `BALANCE=1 npx vitest run games/bluff/balance.test.ts` prints this table: average points per round if everybody finds the truth that often and otherwise believes any other answer.

@@ -23,6 +23,16 @@ export const bluffLength = {
   ],
 };
 
+/** A trial (#93). The presenter only speaks German, so the other languages do not offer one. */
+export const bluffShow = {
+  title: 'Zum Ausprobieren: Musik und Moderator?',
+  options: [
+    { value: 'off', name: 'Ohne, wie immer', short: 'Ohne Musik', usual: true },
+    { value: 'music', name: 'Musik', short: 'Mit Musik' },
+    { value: 'presenter', name: 'Musik und Moderator', short: 'Mit Moderator' },
+  ],
+};
+
 export const guessLength = {
   title: 'Wie lange wollt ihr spielen?',
   options: [
