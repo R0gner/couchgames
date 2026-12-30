@@ -13,7 +13,7 @@ const pictures = import.meta.glob<string>('./library/pictures/*.svg', { query: '
  */
 const icons = import.meta.glob<string>('../others/*.{svg,png}', { query: '?inline', import: 'default', eager: true });
 const iconOf = (id: string): string => Object.entries(icons).find(([file]) => file.replace(/^.*\/|\.\w+$/g, '') === id)?.[1] ?? '';
-const COLORS: Readonly<Record<string, string>> = { guess: '#ff9d84', bluff: '#9fd8c0', painter: '#f4b6c8', rotbox: '#2f3441', morituri: '#2a1a13' };
+const COLORS: Readonly<Record<string, string>> = { guess: '#ff9d84', bluff: '#9fd8c0', painter: '#f4b6c8', recall: '#a9d6f5', rotbox: '#2f3441', morituri: '#2a1a13' };
 export const library: readonly LibraryGame[] = list.map(({ description, link }) => {
   const picture = pictures[`./library/pictures/${description.id}.svg`];
   return { description, icon: picture ?? iconOf(description.id), picture, color: COLORS[description.id] ?? '#cdb9ea', link };

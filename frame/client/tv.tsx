@@ -1,4 +1,5 @@
 import { Figure } from './figures';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Picture, nameOf } from '../../lobby/client/library/parts';
 import { library } from '../../lobby/client/state';
@@ -18,10 +19,11 @@ const address = () => `${location.host}${location.pathname}`.replace(/\/$/, '');
 export const Backdrop = () => <div class="backdrop" aria-hidden="true"><i /><i /><i /></div>;
 
 /** Whatever needs a mouse is an extra, and gone when there is nothing to click with */
-function Extras({ code, onLanguage }: { code?: string; onLanguage(): void }) {
+function Extras({ code, account, onLanguage }: { code?: string; account?: ComponentChildren; onLanguage(): void }) {
   const full = useFull(), cast = useCast(code);
   return (
     <div class="extras">
+      {account}
       <Button kind="quiet" onClick={onLanguage}>{text.otherLanguage}</Button>
       {cast && <Button kind="quiet" onClick={cast}>{text.cast}</Button>}
       {full && <Button kind="quiet" onClick={full}>{text.fullscreen}</Button>}
@@ -61,12 +63,12 @@ function Far({ code = '', onFar }: { /** From a link that somebody has sent */ c
 /** Where to go for whoever comes in the middle of a game */
 export const Late = ({ code, plate }: { code: string; plate?: boolean }) => <div class={`late ${plate ? 'plate' : ''}`}><span>{plate ? '' : `${text.joinLate}: `}{address()}</span><b>{code}</b></div>;
 
-export function StartTv({ busy, invited, onNew, onFar, onPhone, onLanguage }: { busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
+export function StartTv({ account, busy, invited, onNew, onFar, onPhone, onLanguage }: { account?: ComponentChildren; busy: boolean; /** The code of a link that was sent */ invited?: string; /** game: open on the shelf from the start */ onNew(game?: string): void; onFar(code: string, name?: string): void; onPhone(): void; onLanguage(): void }) {
   useDirections('.start', '.start-main .button');
   return (
     <div class="screen start">
       <Backdrop />
-      <Extras onLanguage={onLanguage} />
+      <Extras account={account} onLanguage={onLanguage} />
       <div class="start-main">
         <h1>{text.title}</h1>
         <p>{text.claim}</p>

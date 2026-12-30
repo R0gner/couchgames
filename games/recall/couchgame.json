@@ -1,0 +1,33 @@
+{
+  "contract": 1,
+  "id": "recall",
+  "name": {
+    "en": "From Memory",
+    "de": "Aus dem Kopf"
+  },
+  "about": {
+    "en": "The Nike logo, a stop sign: you know them all. But can you draw them?",
+    "de": "Das Logo von Nike, das Stoppschild: Kennt jeder. Aber wer kann es zeichnen?"
+  },
+  "icon": "icon.svg",
+  "players": {
+    "min": 1,
+    "max": 8
+  },
+  "modes": {
+    "couch": {
+      "inputs": [
+        "phone"
+      ]
+    },
+    "own": {
+      "inputs": [
+        "touch",
+        "keyboard"
+      ],
+      "perDevice": 1,
+      "mixed": true
+    }
+  },
+  "minutes": 15
+}

@@ -7,10 +7,10 @@ import { LanguageButton } from './language';
 import { Button, Message, TvIcon } from './parts';
 import { load, save } from './store';
 
-interface JoinProps { onLanguage(): void; code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void; /** A new round, only with phones */ onNew(name: string): void }
+interface JoinProps { onLanguage(): void; /** The small way in to sign in, if there is one */ account?: ComponentChildren; code: string; wrong: boolean; busy: boolean; onCode(code: string): void; onJoin(code: string, name: string): void; onTv(): void; /** A new round, only with phones */ onNew(name: string): void }
 
 /** First the code, unless it came with the QR code, then the name */
-export function Join({ onLanguage, code, wrong, busy, onCode, onJoin, onTv, onNew }: JoinProps) {
+export function Join({ onLanguage, account, code, wrong, busy, onCode, onJoin, onTv, onNew }: JoinProps) {
   const [typed, setTyped] = useState(''), [begins, setBegins] = useState(false);
   useBack(begins, () => setBegins(false));
   if (!code && begins) return <NameForm go={text.start} busy={busy} onName={onNew}><Button kind="quiet" onClick={() => setBegins(false)}>{text.back}</Button></NameForm>;
@@ -25,7 +25,7 @@ export function Join({ onLanguage, code, wrong, busy, onCode, onJoin, onTv, onNe
         <Button type="submit" disabled={!ready}>{text.next}</Button>
         {!wrong && <Button kind="second" onClick={() => setBegins(true)}>{text.withoutTv}</Button>}
         {!wrong && <Button kind="quiet" onClick={onTv}>{text.iAmTv}</Button>}
-        <LanguageButton onChange={onLanguage} />
+        <div class="aside"><LanguageButton onChange={onLanguage} />{account}</div>
       </form>
     );
   }
