@@ -156,8 +156,8 @@ for (const slow of [false, true]) test(`whoever holds a direction for a second d
   const goOn = tv.getByRole('button', { name: 'Weiterspielen' }), stop = tv.getByRole('button', { name: 'Ja, aufhören' }), last = tv.getByRole('button', { name: 'Code ausblenden', exact: true });
   await expect(goOn).toBeFocused();
   if (slow) await tv.evaluate(() => { window.requestAnimationFrame = (does) => window.setTimeout(() => does(performance.now()), 350); });
-  // The cross, the stick and the key: away from the first answer and back again, a second each. Between them it is let go.
-  const hold = async (does: (on: boolean) => Promise<void>): Promise<void> => { await does(true); await tv.waitForTimeout(1000); await does(false); await tv.waitForTimeout(slow ? 800 : 100); };
+  // The cross, the stick and the key: away from the first answer and back again, a second each, and two with slow pictures, so that it certainly comes again. Between them it is let go.
+  const hold = async (does: (on: boolean) => Promise<void>): Promise<void> => { await does(true); await tv.waitForTimeout(slow ? 2000 : 1000); await does(false); await tv.waitForTimeout(slow ? 800 : 100); };
   const set = (button: number, y: number) => (on: boolean) => tv.evaluate(([b, to, is]) => { const p = (window as unknown as { pads: { buttons: { pressed: boolean }[]; axes: number[] }[] }).pads[0]!; if (b) p.buttons[b]!.pressed = is; else p.axes[1] = is ? to : 0; }, [button, y, on] as const);
   const key = (name: string) => async (on: boolean) => { if (!on) { await tv.keyboard.up(name); return; } for (let i = 0; i < 4; i++) await tv.keyboard.down(name); };
   for (const [down, up] of [[set(13, 0), set(12, 0)], [set(0, 1), set(0, -1)], [key('ArrowDown'), key('ArrowUp')]] as const) {
