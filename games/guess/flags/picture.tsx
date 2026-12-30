@@ -17,7 +17,9 @@ interface Props {
 export const CountryPicture = ({ show, picture }: Props) => {
   const code = codes.get(picture);
   if (!code) return null;
-  if (show === 'flag') return <div class="country-picture"><img src={files[`./${code.toLowerCase()}.svg`]} alt="" /></div>;
+  // Not every country has its flag here, but every one has an outline
+  const flag = files[`./${code.toLowerCase()}.svg`];
+  if (show === 'flag' && flag) return <div class="country-picture"><img src={flag} alt="" /></div>;
   const { path, viewBox } = outline(code);
   return <div class="country-picture"><svg viewBox={viewBox} aria-hidden="true"><path d={path} /></svg></div>;
 };

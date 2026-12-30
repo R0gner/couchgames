@@ -7,7 +7,7 @@ import { TimeLeft } from '../../../frame/client/time';
 import { play } from '../../../frame/client/sound';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber, formatPoints, names, text as frame } from '../../../frame/texts/index';
-import type { ScreenView } from '../rules';
+import type { QuestionView, ScreenView } from '../rules';
 import { text } from '../texts/index';
 import { viewsOf } from './kinds';
 import { Fact } from './pictures';
@@ -129,6 +129,12 @@ export function useSounds({ phase, step, n, done }: ScreenView): void {
   useEffect(() => { if (phase === 'show' && step === 1) play('answer'); }, [phase, step, n]);
 }
 
+/** What to do now */
+const hintOf = ({ kind, visible, show }: QuestionView): string => {
+  if (visible === false) return text.gone[kind] ?? text.hint[kind] ?? '';
+  return (visible && show === 'outline' ? text.outline : text.hint[kind]) ?? '';
+};
+
 export function Screen({ session, view }: Props) {
   const { phase, step, n, done } = view, players = session.players;
   useSounds(view);
@@ -138,10 +144,10 @@ export function Screen({ session, view }: Props) {
   const q = view.question;
   if (!q) return null;
   const { Ask, Reveal } = viewsOf(q.kind), showing = phase === 'show';
-  const hint = q.visible === false ? text.gone[q.kind] ?? '' : text.hint[q.kind] ?? '';
+  const hint = hintOf(q);
   const someDone = done.length > 0;
   return (
-    <div class={`screen guess kind-${q.kind} ${showing ? 'showing' : 'asking'} step-${step}`}>
+    <div class={`screen guess kind-${q.kind} ${showing ? 'showing' : 'guessing'} step-${step}`}>
       <Backdrop />
       <header>
         <TimeLeft seconds={view.left} />

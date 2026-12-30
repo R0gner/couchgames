@@ -25,6 +25,8 @@ import { CountryInput, MapInput } from '../map/input';
 import { MapReveal } from '../map/reveal';
 import { kilometres } from '../map/texts/index';
 import type { PhoneView, QuestionView, ScreenView } from '../rules';
+import { OrderInput } from '../order/input';
+import { OrderSolved } from '../order/show';
 import { SecondsInput } from '../seconds/input';
 import { secondsText } from '../seconds/texts/index';
 import { TIME } from '../shared';
@@ -36,8 +38,9 @@ import { useNumber } from './inputs';
 import { viewsOf } from './kinds';
 import { scale } from './line';
 import { Photo, Scene } from './pictures';
-import { Skip, closeness } from './phone';
+import { closeness } from './phone';
 import { useSounds } from './screen';
+import { More, Skip } from './sure';
 
 type Props = OwnProps<PhoneView, ScreenView>;
 type Asked = Props & { q: QuestionView };
@@ -51,7 +54,7 @@ const whom = (list: readonly string[]): string => (list.length > 3 ? text.own.pe
 function pictureOf(q: QuestionView): { small: ComponentChildren; vector: boolean } | null {
   if (q.drawn) return { small: <Scene question={q} />, vector: true };
   if (q.kind === 'draw') return q.shape && q.visible ? { small: <DrawPicture shape={q.shape} />, vector: true } : null;
-  if (q.kind === 'country') return { small: <CountryPicture show={q.show ?? 'flag'} picture={q.picture ?? ''} />, vector: true };
+  if (q.kind === 'country') return q.show ? { small: <CountryPicture show={q.show} picture={q.picture ?? ''} />, vector: true } : null;
   return q.picture ? { small: <Photo question={q} />, vector: false } : null;
 }
 
@@ -63,7 +66,7 @@ function Listen({ q, again }: { q: QuestionView; again: number }) {
 
 /* ---- answering ---- */
 
-interface Input { q: QuestionView; start: Guess | null; onSend(value: Guess): void; onDraft(value: Guess | null): void }
+interface Input { q: QuestionView; start: Guess | null; onSend(value: Guess): void; onDraft(value: Guess | null): void; hint?: { most: number; onYes(): void } }
 
 /** Two rows of digits, so that the picture has room above them. On a computer the keys do the same. */
 function Numbers({ q, start, onSend, onDraft }: Input) {
@@ -124,8 +127,11 @@ function Country({ start, onSend, onDraft }: Input) {
   );
 }
 
-const Choice = ({ q, start, onSend }: Input) => (
-  <div class="own-choices">{q.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}</div>
+const Choice = ({ q, start, onSend, hint }: Input) => (
+  <div class="own-choices">
+    {q.options?.map((o) => <Button key={o} kind="second" class={o === start ? 'chosen' : ''} onClick={() => onSend(o)}>{o}</Button>)}
+    {hint && <More key={hint.most} {...hint} />}
+  </div>
 );
 
 function InputOf(props: Input) {
@@ -133,7 +139,8 @@ function InputOf(props: Input) {
   switch (q.kind) {
     case 'place': return <Spot {...props} />;
     case 'country': return <Country {...props} />;
-    case 'sound': return <Choice {...props} />;
+    case 'sound': case 'close': return <Choice {...props} />;
+    case 'order': return <div class="own-order"><OrderInput options={q.options!} ends={q.ends!} start={start} onSend={onSend} onDraft={onDraft} /></div>;
     case 'draw': return <DrawInput question={q} start={start as Drawing | null} onSend={onSend} onDraft={onDraft} />;
     case 'seconds': return <SecondsInput question={q} onSend={onSend} />;
     default: return <Numbers {...props} />;
@@ -276,7 +283,7 @@ function Solution(props: Asked & { room: number }) {
   const { q, picture } = props;
   // Came back in the middle: do not play what is over
   const late = useRef(picture.step > 0), all = everybody(props, late.current), amount = all.length, given = { all, q, picture };
-  const line = !['word', 'sound', 'draw', 'place', 'country'].includes(q.kind);
+  const line = !['word', 'sound', 'close', 'order', 'draw', 'place', 'country'].includes(q.kind);
   useEffect(() => {
     if (late.current || !line) return;
     const timers = Array.from({ length: amount }, (_, i) => window.setTimeout(() => play('guess'), TIME.beforeGuesses + i * TIME.perGuess));
@@ -285,7 +292,11 @@ function Solution(props: Asked & { room: number }) {
   }, [amount]);
   switch (q.kind) {
     case 'word': return <Words {...given} room={props.room} />;
-    case 'sound': return <Choices {...given} />;
+    case 'sound': case 'close': return <Choices {...given} />;
+    case 'order': return (
+      <OrderSolved options={q.options!} ends={q.ends!} answer={picture.answer && { value: picture.answer.value as string, shown: picture.answer.shown! }}
+        guesses={all.map(({ seat, value }) => ({ seat, value: value as string }))} mine={props.view.mine as string | null} />
+    );
     case 'draw': return <Drawings {...given} />;
     case 'place': case 'country': return <MapOf {...given} />;
     default: return <Line {...given} />;
@@ -312,7 +323,7 @@ function Mine({ session, view, you, move, q }: Asked) {
 const Fact = ({ picture, room }: { picture: ScreenView; room: number }) => (
   <>
     {room < LEAST_ROOM && picture.answer?.fact && <p class="own-fact">{picture.answer.fact}</p>}
-    {picture.credit && <small class="own-credit">{(picture.question?.kind === 'sound' ? text.recording : text.photo)(picture.credit.author, picture.credit.license)}</small>}
+    {picture.credit && <small class="own-credit">{(picture.question?.sound ? text.recording : text.photo)(picture.credit.author, picture.credit.license)}</small>}
   </>
 );
 
@@ -324,7 +335,8 @@ function Question(props: Asked) {
   const { page, room } = useRoom(`${view.n} ${showing ? `show ${scored}` : asking}`, '.own-body, header, footer');
   useArrows(page);
   const time = view.left === null ? null : <TimeLeft seconds={view.left} />, foot = <Foot {...props} />;
-  const input = { q, start: view.draft ?? view.mine, onSend: (value: Guess) => move({ t: 'guess', value }), onDraft: (value: Guess | null) => { if (view.limit) move({ t: 'draft', value }); } };
+  const hint = view.hint ? { most: view.hint, onYes: () => move({ t: 'hint' }) } : undefined;
+  const input = { q, hint, start: view.draft ?? view.mine, onSend: (value: Guess) => move({ t: 'guess', value }), onDraft: (value: Guess | null) => { if (view.limit) move({ t: 'draft', value }); } };
   if (asking && q.kind === 'word') {
     return (
       <div class="phone own-page kind-word own-typing">
@@ -332,18 +344,19 @@ function Question(props: Asked) {
       </div>
     );
   }
-  const alone = asking && ALONE.includes(q.kind), shown = pictureOf(q), sound = q.kind === 'sound' && !showing, seen = !alone && (sound || !!shown) && !(scored && room > 1) && !(!open && !showing && room > 2);
+  // Everybody has asked for as much of it as they need
+  const alone = asking && ALONE.includes(q.kind), shown = pictureOf(q.kind === 'close' && !showing ? view.question! : q), sound = !!q.sound && !showing, seen = !alone && (sound || !!shown) && !(scored && room > 1) && !(!open && !showing && room > 2);
   const body = (): ComponentChildren => {
     if (showing) return <Solution {...props} room={room} />;
     if (looking) return <p class="own-hint">{text.own.look[q.kind]}</p>;
     if (over) return <div class="own-sent"><h2>{text.timeOver}</h2><p>{text.allCounts}</p></div>;
     return asking ? <InputOf key={view.n} {...input} /> : <Sent {...props} />;
   };
-  const looks = [alone && 'alone', seen ? 'seen' : 'unseen', looking && 'looking', showing && 'solved', scored && 'scored', asking && 'answers'].filter(Boolean).join(' ');
+  const looks = [alone && 'alone', sound && 'listens', seen ? 'seen' : 'unseen', looking && 'looking', showing && 'solved', scored && 'scored', asking && 'answers'].filter(Boolean).join(' ');
   return (
     <div ref={page} class={`phone own-page guess-own kind-${q.kind} ${looks} room-${room}`}>
-      <header>{time}{!alone && <h1 class={q.text.length > 80 ? 'longest' : ''}>{q.text}</h1>}</header>
-      {seen && <div class="own-pic">{sound ? <Listen key={view.n} q={q} again={picture.again} /> : <Picture resetKey={`${view.n} ${q.visible ?? ''}`} left={view.left} vector={shown!.vector} label={text.look}>{shown!.small}</Picture>}</div>}
+      <header>{time}{!alone && <h1 class={q.text.length > 80 ? 'longest' : ''}>{q.text}</h1>}{asking && q.kind === 'order' && <p>{text.order.how}</p>}</header>
+      {seen && <div class="own-pic">{sound ? <Listen key={view.n} q={q} again={picture.again} /> : <Picture resetKey={`${view.n} ${q.visible ?? ''} ${view.hint ?? ''}`} left={view.left} vector={shown!.vector} label={text.look}>{shown!.small}</Picture>}</div>}
       <main class="own-body" key={showing ? 'show' : 'ask'}>{body()}</main>
       <footer>{showing ? scored && <><Fact picture={picture} room={room} /><Mine {...props} /></> : foot}</footer>
     </div>

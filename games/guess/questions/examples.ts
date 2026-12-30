@@ -1,4 +1,4 @@
-import type { AgeQuestion, AmountQuestion, CountryQuestion, DrawQuestion, NumberQuestion, PlaceQuestion, SecondsQuestion, SoundQuestion, WordQuestion, YearQuestion } from '../types';
+import type { AgeQuestion, AmountQuestion, CloseQuestion, CountryQuestion, DrawQuestion, NumberQuestion, OrderQuestion, PlaceQuestion, SecondsQuestion, SoundQuestion, WordQuestion, YearQuestion } from '../types';
 
 /** One of every kind, for tests. Never shown to players. */
 const picture = { file: 'example.webp', author: 'Niemand', license: 'CC0', origin: 'https://example.org/' };
@@ -35,6 +35,22 @@ export const word: WordQuestion = {
 };
 export const country: CountryQuestion = {
   kind: 'country', id: 'example-country', text: 'Welches Land hat diese Flagge?', show: 'flag', country: 'PE', name: 'Peru', fact: 'Hier wachsen über 3000 Sorten Kartoffeln.', source: 'https://example.org/',
+};
+const recording = { file: 'example.mp3', seconds: 12, author: 'Niemand', license: 'CC0', origin: 'https://example.org/' };
+export const anthem: CountryQuestion = {
+  kind: 'country', id: 'example-anthem', text: 'Von welchem Land ist diese Hymne?', show: 'anthem', country: 'PE', also: ['CL'], sound: recording, name: 'Peru', fact: 'Sie ist von 1821.', source: 'https://example.org/',
+};
+export const music: YearQuestion = {
+  kind: 'year', id: 'music-example', text: 'Wann hörte man das zum ersten Mal?', year: 1824, sound: recording, fact: 'Der Komponist war fast taub.', source: 'https://example.org/',
+};
+export const order: OrderQuestion = {
+  kind: 'order', id: 'example-order', text: 'Sortiere diese Tiere nach ihrem Gewicht', by: 'weight', ends: ['am leichtesten', 'am schwersten'],
+  things: [{ name: 'Maus', value: 0.02, shown: '20 Gramm' }, { name: 'Katze', value: 4, shown: '4 Kilo' }, { name: 'Pferd', value: 500, shown: '500 Kilo' }, { name: 'Elefant', value: 5000, shown: '5 Tonnen' }],
+  fact: 'Der Elefant wiegt so viel wie 250.000 Mäuse.', source: 'https://example.org/',
+};
+export const close: CloseQuestion = {
+  kind: 'close', id: 'example-close', text: 'Was ist das?', picture: { ...picture, file: 'example' }, options: ['Erdbeere', 'Teppich', 'Waffel', 'Schwamm'], answer: 'Erdbeere',
+  fact: 'Außen sitzen rund 200 kleine Nüsse.', source: 'https://example.org/',
 };
 export const draw: DrawQuestion = { kind: 'draw', id: 'draw-star', text: 'Zeichne die Form', shape: 'star' };
 export const seconds: SecondsQuestion = { kind: 'seconds', id: 'example-seconds', text: 'Stoppe nach genau 7 Sekunden', answer: 7 };

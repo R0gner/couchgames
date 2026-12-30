@@ -1,6 +1,6 @@
 /** "Schätz mal" on one page (#33): a whole game with a phone alone, and every kind of question at its fullest with eight people */
 import { expect, type Page } from '@playwright/test';
-import { cases, credit } from './fullest';
+import { cases, credit, gone } from './fullest';
 import { atRest, bots, inGame, inside, listen, problems, shot, start, studio, without, looksRight, test, type View } from './helpers';
 
 /** Letters and buttons are for the check, how large a picture has to be is not */
@@ -35,13 +35,14 @@ for (const [width, height, name, english] of SIZES) {
       await atRest(me);
       let n = 1;
       for (const c of cases(english)) {
-        const q = { unit: '', ...c.q }, guesses = people.map((id, i) => ({ id, value: c.values[i] })), rest = people.slice(1), open = c.first ? { visible: false } : {}, hidden = c.first ? { ...q, drawn: undefined, shape: undefined, visible: false } : { ...q, ...open };
+        const q = { unit: '', ...c.q }, guesses = people.map((id, i) => ({ id, value: c.values[i] })), rest = people.slice(1), open = c.first ? { visible: false } : {}, hidden = c.first ? { ...gone(c.q), unit: '' } : { ...q, ...open };
         const picture = { phase: 'ask', step: 0, n, of: 20, question: hidden, done: [] as string[], waiting: people, ready: false, guesses: [] as object[], answer: null as object | null, credit: null as object | null, again: 0, total: Object.fromEntries(people.map((id, i) => [id, 1000 - i])), left: 45 as number | null };
-        const view = { phase: 'ask', step: 0, n, of: 20, question: hidden, mine: null as unknown, draft: null, limit: true, left: 45 as number | null, editing: false, waiting: people, change: false, hear: false, skip: false, next: false, result: null as object | null, total: 1000, rank: 1 };
+        const view = { phase: 'ask', step: 0, n, of: 20, question: hidden, mine: null as unknown, draft: null, limit: true, left: 45 as number | null, editing: false, waiting: people, change: false, hear: false, hint: c.name === 'close' ? 70 : null, skip: false, next: false, result: null as object | null, total: 1000, rank: 1 };
         if (c.first) { film.show({ ...picture, left: null, question: { ...q, visible: true } }, { ...view, left: null, question: { ...q, visible: true } }); await look(`${c.name}-0-look`); }
         const some = { done: rest.slice(0, 3), waiting: people.filter((id) => !rest.slice(0, 3).includes(id)) };
         film.show({ ...picture, ...some }, { ...view, waiting: some.waiting });
         await look(`${c.name}-1-ask`);
+        if (c.name === 'close') { await me.locator('.ask-sure').tap(); await look('close-1-sure'); }
         if (c.name === 'age') { film.show({ ...picture, ...some, left: 0 }, { ...view, left: 0 }); await look(`${c.name}-1-over`); }
         film.show({ ...picture, done: people.slice(0, 1), waiting: rest }, { ...view, mine: c.values[0], change: true, waiting: rest, skip: rest.length > 0 });
         await look(`${c.name}-2-sent`);
@@ -77,7 +78,7 @@ async function guess(page: View, tap: 'tap' | 'click', keyboard?: Page): Promise
   const kind = /kind-(\w+)/.exec((await page.locator('.own-page').getAttribute('class'))!)![1]!;
   switch (kind) {
     case 'word': await page.locator('form.word input').fill('ganz viel Kuchen'); break;
-    case 'sound': await page.locator('.own-choices button').first()[tap](); return kind;
+    case 'sound': case 'close': await page.locator('.own-choices button').first()[tap](); return kind;
     case 'seconds': await page.locator('.seconds button')[tap](); await page.waitForTimeout(900); await page.locator('.seconds button')[tap](); return kind;
     case 'draw': {
       const box = (await page.locator('.draw-paper').boundingBox())!, at = (x: number, y: number) => [box.x + box.width * x, box.y + box.height * y] as const;
@@ -89,7 +90,7 @@ async function guess(page: View, tap: 'tap' | 'click', keyboard?: Page): Promise
     }
     case 'place': case 'country': {
       const box = (await page.locator('.map-input').boundingBox())!;
-      await page.locator('.map-input')[tap]({ position: { x: box.width * 0.52, y: box.height * 0.3 } });
+      await page.locator('.map-input')[tap]({ position: { x: box.width * 0.52, y: box.height * 0.45 } });
       break;
     }
     default: {

@@ -19,6 +19,17 @@ export const LookButton = ({ onClick }: { onClick(): void }) => (
   </button>
 );
 
+/** What there is to look at, or to hear again, beside the button that sends */
+export function Corner({ onLook, onHear }: { onLook?: () => void; onHear?: () => void }) {
+  if (onLook) return <LookButton onClick={onLook} />;
+  return onHear ? (
+    <button type="button" class="look-button" onClick={onHear} aria-label={text.hear}>
+      <svg viewBox="0 0 44 34" aria-hidden="true"><path d="M4 12h8l11-9v28l-11-9H4Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round" /><path d="M30 10q5 7 0 14M36 5q9 12 0 24" fill="none" stroke="#d8372f" stroke-width="4" stroke-linecap="round" /></svg>
+      {text.sound}
+    </button>
+  ) : null;
+}
+
 function PhotoLook({ address }: { address: string | undefined }) {
   const [there, setThere] = useState(false);
   return <>{!there && <p>{text.loading}</p>}{address && <img src={address} alt="" draggable={false} onLoad={() => setThere(true)} />}</>;

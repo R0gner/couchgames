@@ -16,10 +16,13 @@ import { TIME } from '../shared';
 import { WordInput } from '../words/input';
 import { WordReveal } from '../words/reveal';
 import { quoted } from '../words/texts/index';
-import { ChoiceReveal, SoundAsk } from './choice';
+import { OrderInput } from '../order/input';
+import { rowsOf } from '../order/rules';
+import { OrderReveal } from '../order/show';
+import { ChoiceReveal, CloseAsk, CloseReveal, SoundAsk } from './choice';
 import { CountryPicture } from '../flags/picture';
 import { countryName } from '../map/countries';
-import { ChoiceInput, CountryAnswer, NumberInput, PlaceInput } from './inputs';
+import { ChoiceInput, CloseInput, CountryAnswer, NumberInput, PlaceInput } from './inputs';
 import { LineReveal } from './line';
 import { CountryReveals, PlaceReveal } from './place';
 import { SecondsInput } from '../seconds/input';
@@ -33,6 +36,10 @@ export interface InputProps {
   onDraft(value: Guess | null): void;
   /** Shows the picture of the question on the whole phone, if it has one. What was typed stays. */
   onLook?: () => void;
+  /** Host only: plays the sound of the question again */
+  onHear?: () => void;
+  /** Shows more of what this is about. With it nobody can get more points than most. */
+  hint?: { most: number; onYes(): void };
   /** The time that is left, for inputs that have to find a place for it themselves */
   time: ComponentChildren;
 }
@@ -57,14 +64,40 @@ const who = (view: ScreenView, players: Seat[]) => players.reduce<{ id: string; 
 }, []);
 const later = (i: number) => TIME.beforeGuesses + i * TIME.perGuess;
 
+/** What there is to see or to hear of a country. An outline is only there for some seconds. */
+function CountryAsk({ question, again }: { question: QuestionView; again: number }) {
+  if (question.sound) return <SoundAsk question={question} again={again} />;
+  return question.show ? <div class="country"><CountryPicture show={question.show} picture={question.picture ?? ''} /></div> : <PlaceAsk question={question} />;
+}
+const YearOrSound = ({ question, again }: { question: QuestionView; again: number }) => (question.sound ? <SoundAsk question={question} again={again} /> : <YearAsk question={question} />);
+/** The things in the order of the phones, not in any that would say something */
+const OrderAsk = ({ question }: { question: QuestionView }) => (
+  <div class="order-ask"><div class="tiles">{question.options?.map((o) => <b key={o}>{o}</b>)}</div><p>{text.order.from(...question.ends!)}</p></div>
+);
+
 const views: Partial<Record<Question['kind'], KindViews>> = {
   number: { Input: NumberInput, Ask: Wonder, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
   amount: { Input: NumberInput, Ask: Scene, Reveal: LineReveal, say: withUnit, answer: (a, q) => withUnit(a.value, q) },
-  year: { Input: NumberInput, Ask: YearAsk, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
+  year: { Input: NumberInput, Ask: YearOrSound, Reveal: LineReveal, say: (g) => String(g), answer: (a) => String(a.value) },
   seconds: { Input: ({ question, onSend }) => <SecondsInput question={question} onSend={onSend} />, Ask: Clock, Reveal: LineReveal, say: () => secondsText.sent, answer: (a) => text.seconds(a.value as number) },
   age: { Input: NumberInput, Ask: Photo, Reveal: LineReveal, say: (g) => text.age(g as number), answer: (a) => text.age(a.value as number) },
-  country: { Input: CountryAnswer, Ask: ({ question }) => <div class="country"><CountryPicture show={question.show ?? 'flag'} picture={question.picture ?? ''} /></div>, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
+  country: { Input: CountryAnswer, Ask: CountryAsk, Reveal: CountryReveals, say: (g) => countryName(g as string), answer: (a) => a.name ?? '' },
   sound: { Input: ChoiceInput, Ask: SoundAsk, Reveal: ChoiceReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  close: { Input: CloseInput, Ask: CloseAsk, Reveal: CloseReveal, say: (g) => g as string, answer: (a) => a.value as string },
+  order: {
+    Input: ({ question, start, onSend, onDraft }) => (
+      <div class="ask ask-order">
+        <div class="ask-top"><h1 class={question.text.length > 60 ? 'long' : ''}>{question.text}</h1><p>{text.order.how}</p></div>
+        <OrderInput options={question.options!} ends={question.ends!} start={start} onSend={onSend} onDraft={onDraft} />
+      </div>
+    ),
+    Ask: OrderAsk,
+    Reveal: ({ view, question, players }) => (
+      <OrderReveal options={question.options!} ends={question.ends!} answer={view.answer && { value: view.answer.value as string, shown: view.answer.shown! }}
+        guesses={players.flatMap((seat) => view.guesses.filter((g) => g.id === seat.id).map((g) => ({ seat, value: g.value as string })))} />
+    ),
+    say: () => text.order.sent, answer: (a, q) => rowsOf(a.value as string, q.options!).join(', '),
+  },
   draw: {
     Input: ({ question, start, onSend, onDraft }) => <DrawInput question={question} start={start as Drawing | null} onSend={onSend} onDraft={onDraft} />,
     Ask: ({ question }) => <DrawPicture shape={question.shape} />,

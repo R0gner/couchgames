@@ -37,8 +37,9 @@
 .guess { display: grid; }
 .guess > * { min-width: 0; min-height: 0; }
 .guess > .backdrop { position: absolute; }
-.asking, .showing { grid-template-rows: auto 1fr auto auto; padding: 2.2rem 4rem 1.6rem; grid-gap: 1.3rem; }
-.asking > *, .showing > * { position: relative; }
+/* Not "asking": that is how the lobby calls its own question, and /#test is a page of the lobby */
+.guessing, .showing { grid-template-rows: auto 1fr auto auto; padding: 2.2rem 4rem 1.6rem; grid-gap: 1.3rem; }
+.guessing > *, .showing > * { position: relative; }
 .guess header { text-align: center; }
 .count { display: inline-block; font-size: 1.8rem; font-weight: 800; background: rgba(255, 255, 255, .6); border-radius: 2rem; padding: .3rem 1.6rem; }
 .guess header h1 { font-size: 4.6rem; margin-top: 1rem; animation: rise .7s both; }
@@ -156,6 +157,11 @@ html.trial { font-size: 12.8px !important; }
 .trial-buttons .button { min-height: 58px; padding: 4px; font-size: 18px; border-radius: 20px; }
 .kind-seconds { --back: #c3b1f2; }
 .phone .ask h1.longest { font-size: 20px; line-height: 1.18; }
+.ask-number.tight { grid-gap: 6px; }
+.ask-number.tight h1.longest { line-height: 1.1; }
+.ask-number.tight .send { min-height: 64px; }
+.timed .ask-number.tight { grid-template-rows: auto 1fr 64px; }
+.timed .ask-number.tight output { height: 46px; margin-top: 4px; }
 .no-photo .place-side { grid-template-rows: 1fr; align-items: center; }
 .kind-age { --back: #ffb3c4; }
 .kind-sound { --back: #9fd8c0; }
@@ -167,7 +173,34 @@ html.trial { font-size: 12.8px !important; }
 .choices .button { min-height: 72px; font-size: 23px; }
 .choices .chosen { box-shadow: 0 0 0 5px var(--ink); }
 .with-hear { grid-template-rows: 1fr 64px; }
-@media (orientation: landscape) and (max-height: 480px) { .choices { grid-template-columns: 1fr 1fr; } }
+.kind-close { --back: #b8c4f5; }
+.ask-close { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.ask-close .choices { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-gap: 9px; }
+.ask-close .choices .button { min-height: 66px; padding: 4px 8px; font-size: 20px; line-height: 1.1; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: anywhere; word-break: break-word; }
+.ask-picture { position: relative; padding: 0; min-height: 90px; background: none; }
+.ask-picture .photo img { border: 4px solid #fff; border-radius: 20px; box-shadow: none; }
+.ask-sure.button { min-height: 64px; font-size: 20px; }
+.ask-top p { font-size: 20px; line-height: 1.15; margin-top: 5px; }
+@media (orientation: landscape) and (max-height: 480px) {
+  .choices { grid-template-columns: 1fr 1fr; }
+  .ask-close { grid-template-columns: 1fr 1.25fr; grid-template-rows: auto minmax(0, 1fr) auto; grid-gap: 8px 14px; }
+  .ask-close .ask-picture { grid-column: 1; grid-row: 2 / 4; }
+  .ask-close .choices { grid-column: 2; grid-row: 1 / 3; }
+  .ask-close .ask-sure, .ask-close .sure { grid-column: 2; grid-row: 3; }
+}
+
+.close { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 3rem; align-items: center; }
+.close > div:first-child { position: relative; height: 100%; }
+.close .tiles { grid-template-columns: 1fr; grid-gap: .8rem; }
+.close .tiles > * { padding: 1.1rem 1.4rem; }
+.close .tiles.large { width: auto; grid-auto-rows: 6.5rem; }
+.close .tiles.large > * { padding: .2rem 1.4rem; font-size: 2.3rem; line-height: 1.1; }
+.close .tiles.large span { min-height: 3.2rem; margin-top: 0; }
+.close .tiles.large i { width: 3.2rem; }
+.listen.alone { display: block; width: auto; text-align: center; }
+.listen.alone svg { display: block; width: 24rem; max-width: 100%; margin: 0 auto; }
+.place-photo .listen.alone { height: 100%; }
+.place-photo .listen.alone svg { height: 100%; }
 
 .listen { display: grid; grid-template-columns: 20rem 1fr; grid-gap: 5rem; align-items: center; width: 74rem; }
 .listen svg .wave { fill: none; stroke: #d8372f; stroke-width: 13; stroke-linecap: round; opacity: .3; }
@@ -204,4 +237,6 @@ html.trial { font-size: 12.8px !important; }
   .ask.with-look, .timed .ask.with-look { grid-template-columns: 224px 1fr; grid-template-rows: 1fr 64px 68px; }
   .with-look .ask-top { grid-column: 1; }
   .with-look .ask-map { grid-column: 2; grid-row: 1 / 4; }
+  .timed .ask.with-look { grid-template-rows: 1fr 64px 64px; row-gap: 6px; }
+  .timed .ask-place h1.longest { line-height: 1.06; }
 }

@@ -8,9 +8,11 @@ import { words as EN_THINGS } from '../../games/painter/questions/en/things';
 import { THINGS } from '../../games/painter/questions/things';
 
 // ---- "Schätz mal"
-export interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; drawn?: object; shape?: string }
+export interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; ends?: [string, string]; drawn?: object; shape?: string }
 /** The longest there may be (questions/limits.test.ts), and what the eight have answered */
-export interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }
+export interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string; shown?: string[] }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }
+/** CASE=order,close: only these, for whoever works on them */
+const ONLY = process.env.CASE?.split(',') ?? [];
 const long = (n: number, end: string, words: string): string => `${words.repeat(4).slice(0, n - end.length)}${end}`;
 const DE = 'In welchem Jahrhundert überquerte der Entdecker mit dem Heißluftballon die Alpen und landete dahinter ', EN = 'In which century did the famous explorer fly his hot air balloon across the mountains and land behind ';
 export const cases = (english: boolean): Case[] => {
@@ -26,10 +28,18 @@ export const cases = (english: boolean): Case[] => {
     { name: 'riddle', q: { kind: 'place', map: 'germany', text: ask(140) }, values: spots.map((_, i) => ({ lat: 48 + i * 0.8, lon: 8 + (i % 3) * 2 })), answer: { value: { lat: 51.2, lon: 6.95 }, name: 'Neandertal bei Düsseldorf', fact }, off: true },
     { name: 'country', q: { kind: 'country', text: ask(40), show: 'flag', picture: hash('NP') }, values: ['NP', 'IN', 'CN', 'PG', 'US', 'BT', 'GB', 'NP'], answer: { value: 'NP', name: 'Nepal', fact } },
     { name: 'sound', q: { kind: 'sound', text: ask(40), sound: hash('gefluegel.mp3'), options: english ? ['Ducks, geese and chickens', 'Sheep and goats', 'Frogs at the pond', 'Monkeys at the zoo'] : ['Enten, Gänse und Hühner', 'Schafe und Ziegen im Stall', 'Frösche am Teich', 'Affen im Zoo'] }, values: Array.from({ length: 8 }, (_, i) => (i === 3 ? 1 : 0)), answer: { value: 0, fact } },
+    { name: 'outline', q: { kind: 'country', text: ask(40), show: 'outline', picture: hash('CL') }, values: ['AR', 'CL', 'PE', 'NO', 'IT', 'BO', 'VN', 'CL'], answer: { value: 'CL', name: 'Chile', fact }, first: true },
+    { name: 'anthem', q: { kind: 'country', text: ask(60), sound: hash('gefluegel.mp3') }, values: ['CF', 'CF', 'PE', 'NO', 'IT', 'BO', 'VN', 'CL'], answer: { value: 'CF', name: english ? 'Central African Republic' : 'Zentralafrikanische Republik', fact } },
+    { name: 'music', q: { kind: 'year', text: ask(90), sound: hash('gefluegel.mp3') }, values: [1911, 1912, 1912, 1913, 1914, 1910, 1700, 1990], answer: { value: 1912, fact }, off: true },
+    { name: 'clues', q: { kind: 'year', text: ask(140) }, values: [1911, 1912, 1912, 1913, 1914, 1910, 1700, 1990], answer: { value: 1912, fact }, off: true },
+    { name: 'close', q: { kind: 'close', text: ask(40), picture: hash('eiffelturm.webp'), options: english ? ['Grandmother’s knitting', 'Butterfly wing', 'Ripe strawberries', 'Doormat'] : ['Schmetterlingsflügel', 'Omas Strickjacke', 'Reife Erdbeere', 'Fußmatte'] }, values: Array.from({ length: 8 }, (_, i) => (i % 3 ? 0 : 1)), answer: { value: 0, fact } },
+    { name: 'order', q: { kind: 'order', text: ask(70), options: ['Washington-Monument'.padEnd(24, 'i'), 'Kölner Dom', 'Freiheitsstatue mit Fuß', 'Eiffelturm'], ends: english ? ['the lowest one of all', 'the highest of all'] : ['am allerniedrigsten', 'am allerhöchsten'] }, values: ['0123', '2103', '2103', '2130', '0321', '3210', '2013', '1230'], answer: { value: '2103', shown: ['93 Meter', '157,4 Meter', '169,05 Meter', '330 Meter mit Antenne'.slice(0, 16)], fact } },
     { name: 'draw', q: { kind: 'draw', text: ask(40), shape: shapeList[0]! }, values: Array.from({ length: 8 }, () => square), answer: { value: shapeList[0], fact: '' }, first: true },
     { name: 'word', q: { kind: 'word', text: `${ask(46)} ...` }, values: Array.from({ length: 8 }, (_, i) => (i % 2 ? long(80, '.', english ? EN : DE) : long(18, '.', english ? EN : DE))), answer: { value: english ? 'than never to have loved at all' : 'aber dürfen hab ich mich nicht getraut', fact } },
-  ].map((c) => (c.q.options ? { ...c, values: c.values.map((v) => c.q.options![v as number]), answer: { ...c.answer, value: c.q.options[0] } } : c)) as Case[];
+  ].map((c) => (c.q.options && c.q.kind !== 'order' ? { ...c, values: c.values.map((v) => c.q.options![v as number]), answer: { ...c.answer, value: c.q.options[0] } } : c)).filter((c) => !ONLY.length || ONLY.includes(c.name)) as Case[];
 };
+/** What is left of the question when that which was there for some seconds is gone */
+export const gone = (q: Q): object => ({ ...q, drawn: undefined, shape: undefined, show: undefined, picture: undefined, visible: false });
 
 /** Under a picture or a sound */
 export const credit = (q: Q): object | null => ((q.picture && q.kind !== 'country') || q.sound ? { author: 'Work With Sounds / Museum of Municipal Engineering', license: 'CC BY-SA 3.0 nl' } : null);

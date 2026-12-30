@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import type { Context } from '../../frame/game';
 import { number, word, year } from './questions/examples';
 import { newest, questions } from './questions/index';
-import { LENGTHS, pick, sortOf, type Sort } from './pick';
+import { LENGTHS, PLAN, pick, sortOf, type Sort } from './pick';
 import { makersFor } from './rules';
 import { PERIODS, decadeOf, eraOf, periodOf, spreading } from './shares';
 import type { Question } from './types';
@@ -95,7 +95,7 @@ test('the newest ones only come first among those of the same time', () => {
 });
 
 test('only the kinds that were chosen come, and with few of them the rules give way', () => {
-  const ctx = context(), makers = makersFor(ctx), all = [...new Set(questions.map(sortOf)), 'draw', 'seconds', 'amount'] as Sort[];
+  const ctx = context(), makers = makersFor(ctx), all = ([...new Set(questions.map(sortOf)), 'draw', 'seconds', 'amount'] as Sort[]).filter((sort) => PLAN[sort].on);
   const game = (count: number, ...sorts: Sort[]) => pick(ctx, count, makers, questions, new Set(sorts));
   for (const count of LENGTHS) for (const sort of all) {
     const got = game(count, sort);

@@ -49,7 +49,8 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
     await page.locator('.trial-phone').getByRole('button', { name: 'Bild', exact: true }).tap();
     await expect(photo).toBeVisible();
 
-    await play('Land');
+    // A flag stays, an outline is gone when the map comes
+    do await play('Land'); while (!await page.locator('.trial-tv .country-picture img').count());
     const map = page.locator('.trial-phone .map-input');
     await expect(map).toBeVisible();
     await page.waitForTimeout(400);
@@ -67,8 +68,8 @@ for (const [width, height] of [[360, 560], [640, 360]] as const) {
     expect(await map.locator('canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL()) === part).toBe(true);
 
     // What is there for some seconds only is there for as long on the phone
-    for (const [kind, what, next] of [['Zählen', '.amount', '.keypad'], ['Zeichnen', '.draw-picture path', '.draw-paper']] as const) {
-      await play(kind);
+    for (const [kind, what, next] of [['Zählen', '.amount', '.keypad'], ['Zeichnen', '.draw-picture path', '.draw-paper'], ['Land', '.country-picture path', '.map-input']] as const) {
+      do await play(kind); while (kind === 'Land' && !await page.locator('.trial-tv .country-picture path').count());
       const here = page.locator('.trial-phone').getByRole('button', { name: 'Bild hier ansehen' });
       await expect(here).toBeVisible();
       await looksRight(page, `${kind}: look at the TV`);

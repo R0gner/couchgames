@@ -3,14 +3,17 @@ import type { Context } from '../../frame/game';
 import { distance } from './map/geo';
 import { content, newest } from './questions/index';
 import { spreading } from './shares';
-import type { Question } from './types';
+import type { Question, YearQuestion } from './types';
 
 /** Which language the questions are in for a group that speaks this one */
 export const asksIn = content.asksIn;
 
 export type KindName = Question['kind'];
-/** Like the kinds, but places are told apart by what they are asked with: a photo, the name of a town, a riddle */
-export type Sort = Exclude<KindName, 'place'> | 'photo' | 'town' | 'riddle';
+/**
+ * Like the kinds, but told apart by what they are asked with. Places: a photo, the name of a town, a riddle. Years: in words, a photo,
+ * three clues, music. A country that is heard is not one that is seen.
+ */
+export type Sort = Exclude<KindName, 'place'> | 'photo' | 'town' | 'riddle' | 'then' | 'clues' | 'music' | 'heard';
 
 interface Plan {
   /** false: does not come at all. This is the switch. */
@@ -27,6 +30,13 @@ export const PLAN: Readonly<Record<Sort, Plan>> = {
   town: { on: true },
   riddle: { on: true },
   year: { on: true },
+  then: { on: true },
+  // To be tried out first at /#test
+  clues: { on: false },
+  music: { on: false },
+  heard: { on: false },
+  order: { on: false },
+  close: { on: false },
   country: { on: true },
   age: { on: true },
   sound: { on: true },
@@ -36,13 +46,13 @@ export const PLAN: Readonly<Record<Sort, Plan>> = {
   amount: { on: true, most: 1, inside: true },
 };
 /** What the game is mostly about, evenly. Those in one list take turns. One of them begins. */
-const MAIN: readonly (readonly Sort[])[] = [['number'], ['photo', 'town', 'riddle'], ['year']];
+const MAIN: readonly (readonly Sort[])[] = [['number'], ['photo', 'town', 'riddle'], ['year', 'then']];
 const MAIN_SHARE = 0.6;
 const EXTRA: readonly Sort[] = ['country', 'age', 'sound', 'word'];
 /** Good now and then only: in this share of the games there is one of them, never two of one line */
 const SELDOM: readonly { sorts: readonly Sort[]; share: number }[] = [{ sorts: ['draw'], share: 0.5 }, { sorts: ['amount', 'seconds'], share: 0.25 }];
 /** Kinds with questions that belong to a time. Chosen in this order: of the first ones there are the fewest, and the years can make up for what was not in them. */
-const TIMED: readonly Sort[] = ['age', 'word', 'number', 'year'];
+const TIMED: readonly Sort[] = ['age', 'word', 'number', 'then', 'year'];
 declare const __BUILD__: string;
 /** The browser tests want to see everything in one game */
 const EVERYTHING = __BUILD__ === 'e2e';
@@ -55,10 +65,20 @@ export const USUAL = 15;
 export type Maker = (ctx: Context, n: number) => Question;
 export type Makers = Partial<Record<Sort, Maker>>;
 
+const yearSort = (q: YearQuestion): Sort => {
+  if (q.sound) return 'music';
+  if (q.picture) return 'then';
+  return q.id.startsWith('clues-') ? 'clues' : 'year';
+};
 export const sortOf = (q: Question): Sort => {
-  if (q.kind !== 'place') return q.kind;
-  if (q.picture) return 'photo';
-  return q.id.startsWith('riddle-') ? 'riddle' : 'town';
+  switch (q.kind) {
+    case 'year': return yearSort(q);
+    case 'country': return q.sound ? 'heard' : 'country';
+    case 'place':
+      if (q.picture) return 'photo';
+      return q.id.startsWith('riddle-') ? 'riddle' : 'town';
+    default: return q.kind;
+  }
 };
 
 /** Closer together than this, in km, and the one gives the other away: Bremen and its town musicians */

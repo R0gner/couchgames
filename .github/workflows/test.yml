@@ -47,15 +47,16 @@ jobs:
           - { part: bluff, only: '--project=games bluff.spec restart.spec' }
           - { part: time, only: '--project=games time.spec trial.spec' }
           - { part: library, only: '--project=games library.spec' }
-          - { part: lobby, only: '--project=games lobby.spec devices.spec' }
+          - { part: lobby, only: '--project=games lobby.spec devices.spec phone-full.spec' }
           - { part: frames, only: '--project=games frames.spec rounds.spec' }
           - { part: own, only: '--project=games own.spec' }
-          - { part: own-guess-1, only: '--project=games own-guess.spec --grep "eight people"' }
-          - { part: own-guess-2, only: '--project=games own-guess.spec --grep-invert "eight people"' }
+          - { part: own-guess-1, only: '--project=games own-guess.spec --grep "eight people, (upright|lying|laptop)"' }
+          - { part: own-guess-2, only: '--project=games own-guess.spec --grep "eight people, (tall|wide|English)"' }
+          - { part: own-guess-3, only: '--project=games own-guess.spec --grep-invert "eight people"' }
           - { part: own-painter, only: '--project=games own-painter.spec' }
           - { part: tv, only: '--project=games tv.spec painter.spec ready.spec surfaces.spec' }
           - { part: tv-full, only: '--project=games tv-full.spec' }
-          - { part: others, only: '--grep-invert "(tv|tv-full|painter|ready|surfaces|own|own-guess|own-painter|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
+          - { part: others, only: '--grep-invert "(tv|tv-full|phone-full|painter|ready|surfaces|own|own-guess|own-painter|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

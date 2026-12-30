@@ -13,6 +13,8 @@ test('every kind of question can be tried alone on a phone, without a server', a
     await page.waitForTimeout(process.env.SHOTS ? 900 : 50);
     await shot(page, `trial-${i}`);
     const text = await page.locator('.trial-tv h1').textContent();
+    // Pictures fill what is left between the question and the people
+    expect(await page.locator('.trial-tv main').evaluate((e) => Math.min(e.clientWidth, e.clientHeight)), name).toBeGreaterThan(200);
     await page.getByRole('button', { name: 'Nächste', exact: true }).tap();
     // Another one of the same kind, except where the text is always the same
     expect(text).toBeTruthy();
