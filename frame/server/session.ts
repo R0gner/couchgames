@@ -210,7 +210,7 @@ export class Session {
   get lookedAt(): boolean { return this.around(...this.screens.all).some((s) => !s.far); }
 
   /** far: away from the others. Where the screen for all is gone it takes its place, where there never was one (only phones) it does not. name: of somebody who plays on it alone. */
-  watch(link: Link, now: number, far = false, secret?: unknown, name?: unknown): void {
+  watch(link: Link, now: number, far = false, secret?: unknown, name?: unknown, look?: unknown): void {
     const old = this.screens.open(link, secret, far && (this.lookedAt || !!cleanName(name) || (this.members.length > 0 && !this.screens.all.some((s) => !s.far))), (id) => this.members.some((m) => m.held.some((h) => h.screen === id)));
     if (old) { this.send(old, { t: 'error', code: 'elsewhere' }); this.last.delete(old); }
     this.pass(now);
@@ -219,6 +219,7 @@ export class Session {
     if (cleanName(name) && this.sit(screen, { t: 'sit', with: 'keyboard' })) {
       const m = this.members.find((x) => this.sitsAt(x, screen))!;
       this.personal(m, { t: 'name', name: cleanName(name) }, true);
+      if (isFigure(look)) this.personal(m, { t: 'look', look }, true);
       this.acted = this.now;
     }
     this.send(link, { t: 'joined', code: this.code, token: null });

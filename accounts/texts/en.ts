@@ -1,13 +1,12 @@
-import { formatNumber } from '../../frame/texts/en';
 import type { text as german } from './de';
 
 export const text: typeof german = {
   signIn: 'Sign in',
-  signedIn: 'Signed in',
+  mine: 'My account',
   privacy: 'Privacy',
 
-  title: 'No question twice',
-  why: 'Sign in and we will remember which questions you have had. On a new phone as well.',
+  title: 'Your Couchgames account',
+  why: 'Sign in and we will remember your name, your figure and what you have played. On a new phone as well.',
   google: 'Sign in with Google',
   nobodyNeedsIt: 'You can play without it.',
   aboutData: 'What is stored?',
@@ -17,16 +16,18 @@ export const text: typeof german = {
   moment: 'One moment …',
 
   youAreIn: 'You are signed in',
-  remembered: (n) => (n === 1 ? '1 question is remembered.' : `${formatNumber(n)} questions are remembered.`),
-  newOnesFirst: 'When you play, the ones you have not had yet come first.',
+  changeName: 'Change name',
+  changeLook: 'Change figure',
+  save: 'Save',
+  later: 'Later',
   signOut: 'Sign out',
-  remove: 'Delete everything',
-  sure: 'Really delete everything?',
-  sureMeans: 'Then you are signed out on all devices, and we forget which questions you have had.',
+  remove: 'Delete account',
+  sure: 'Really delete your account?',
+  sureMeans: 'Then you are signed out on all devices, and we forget everything we have remembered for you.',
   yesRemove: 'Yes, delete',
   no: 'No',
-  removed: 'Everything is deleted',
-  removedMeans: 'Only your devices still remember by themselves which questions there were.',
+  removed: 'Your account is deleted',
+  removedMeans: 'Only your devices still remember by themselves who you are and what you have played.',
 
   cancelled: 'You are not signed in. That is fine, just go on playing.',
   failed: 'Signing in did not work just now. Just go on playing, and try again later.',
@@ -37,19 +38,19 @@ export const text: typeof german = {
   page: (n, of) => `${n} of ${of}`,
   data: (contact) => [
     { title: 'What is stored', lines: [
-      'Which questions you have had, and on which day. When you were last here.',
-      'And a mark that we work out from the number of your Google account. We do not store the number itself.',
-      'No name, no email address, no internet address.',
+      'The name and the figure that you choose here. Which questions you have had, and on which day. When you were last here.',
+      'And a mark that we work out from the number of your Google account, not the number itself.',
+      'No name and no email address from Google, and no internet address either.',
     ] },
     { title: 'What for', lines: [
-      'Only so that new questions come when you play.',
+      'So that you have your name and your figure on every device, and new questions come when you play.',
       'There are no ads and no statistics, and we sell nothing.',
       'It is only stored if you sign in and so agree to it (Article 6(1)(a) GDPR).',
     ] },
     { title: 'What Google learns', lines: [
       'That you sign in here, and when.',
       'Google does not learn from us what you play.',
-      'Google does not get your list.',
+      'Google does not get what we store.',
     ] },
     { title: 'Where it is', lines: [
       'On our server in Germany, at a company called Netcup.',
@@ -57,7 +58,7 @@ export const text: typeof german = {
       'At Microsoft it is encrypted, and nobody can read it there.',
     ] },
     { title: 'For how long', lines: [
-      'Until you tap “Delete everything” under “Signed in”. Then it is gone at once.',
+      'Until you tap “Delete account” in your account. Then it is gone at once.',
       'If you have not been here for two years, we delete it ourselves.',
       'It is gone from the backup copies after three months at the latest.',
     ] },
@@ -67,7 +68,7 @@ export const text: typeof german = {
       'Our server only knows it until 45 minutes after the game.',
     ] },
     { title: 'Your rights', lines: [
-      'You can take back your consent at any time: tap “Delete everything”.',
+      'You can take back your consent at any time: tap “Delete account”.',
       'You can ask what is stored about you, get a copy of it, and have mistakes corrected.',
       'You can complain to a data protection authority.',
     ] },

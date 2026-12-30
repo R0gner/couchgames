@@ -8,8 +8,8 @@ import { Connection } from '../../frame/client/connection';
 import { Figure, type FigureId } from '../../frame/client/figures';
 import { Button, Message } from '../../frame/client/parts';
 import { NameForm } from '../../frame/client/join';
-import { Choose } from '../../frame/client/phone';
-import { save } from '../../frame/client/store';
+import { Choose } from '../../frame/client/choose';
+import { iAm, myself } from '../../frame/client/myself';
 import { Curtain } from '../../frame/client/visit';
 import type { ClientMessage, LobbyView } from '../../frame/protocol';
 import { text } from '../../frame/texts/index';
@@ -51,7 +51,18 @@ export function LobbyPhone({ session, choose, onChosen, onLanguage, send, onLeav
   const chooses = at === 'figures' || taken, believed = session.choosing.includes(session.you!);
   useEffect(() => { if (chooses !== believed) send({ t: 'choosing', on: chooses }); }, [chooses, believed]);
   if (!me) return null;
-  if (at === 'figures') return <Choose session={session} me={me} onChoose={(look) => { save('look', look); send({ t: 'look', look }); setWanted(look); go('library'); onChosen(); }} />;
+  const others = session.players.filter((p) => p.id !== me.id).map((p) => p.look);
+  if (at === 'figures') return (
+    <Choose mine={me.look} color={me.color} taken={others} onChoose={(look) => {
+      // Somebody else has theirs today: another one for this round, and the next time it is theirs again
+      const { look: usual } = myself();
+      if (!usual || !others.includes(usual)) iAm({ look });
+      send({ t: 'look', look });
+      setWanted(look);
+      go('library');
+      onChosen();
+    }} />
+  );
   // Somebody else was quicker
   if (taken) return (
     <div class="phone centered"><Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.lookTaken}><Button onClick={() => setWanted(null)}>{text.next}</Button></Message></div>

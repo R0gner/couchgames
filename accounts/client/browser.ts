@@ -1,6 +1,8 @@
 /** The account of this browser, with everything around it that is real */
 import { useEffect, useState } from 'preact/hooks';
 import { known, replace } from '../../frame/client/known';
+import { accountSays, myself, onMyself } from '../../frame/client/myself';
+import { forget, load, save } from '../../frame/client/store';
 import type { Me } from '../protocol';
 import { Account, type World } from './account';
 
@@ -19,7 +21,14 @@ const ask: World['ask'] = async <T>(path: string, body?: object, last?: boolean)
     return await res.json() as T;
   } finally { clearTimeout(timer); }
 };
-export const account = new Account({ ask, known, replace, now: Date.now });
+const UNSAID = 'unsaid';
+const unsaid = (is?: boolean): boolean => {
+  if (is === undefined) return load<boolean>(UNSAID) === true;
+  if (is) save(UNSAID, true); else if (load<boolean>(UNSAID)) forget(UNSAID);
+  return is;
+};
+export const account = new Account({ ask, known, replace, who: myself, become: accountSays, unsaid, now: Date.now });
+onMyself((here) => { if (here) account.changedWho(); });
 
 /** For as long as the page of the lobby is open */
 export function useAccount(): Me {

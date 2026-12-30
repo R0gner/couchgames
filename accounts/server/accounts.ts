@@ -4,6 +4,7 @@
  */
 import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, RequestListener, ServerResponse } from 'node:http';
+import { NOT_SAID, whoFrom } from '../../frame/who';
 import { household, limited } from '../../sdk/net/limits';
 import { daysOf, listFrom, markOf, today } from '../list';
 import { SAYS_LIST, SAYS_SMALL, type Both, type Bring, type Done, type In, type Me, type Start } from '../protocol';
@@ -98,9 +99,9 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
   const stay = (res: ServerResponse, session: string): void => { res.appendHeader('set-cookie', cookie(SESSION, session, SESSION_DAYS * DAY_SECONDS)); };
 
   const me = ({ res, session, day }: Asked): Me => {
-    const list = session ? store.listOf(session, day) : null;
-    if (session && !list) clear(res, SESSION);
-    return { offer: offers(), in: !!list, count: list?.size ?? 0, contact };
+    const account = session ? store.accountOf(session, day) : null;
+    if (session && !account) clear(res, SESSION);
+    return { offer: offers(), in: !!account, who: account?.who ?? NOT_SAID, contact };
   };
 
   const start = ({ res, origin }: Asked): Start => {
@@ -126,16 +127,16 @@ export function accounts({ folder, build, client, keys: keyFile, contact, origin
     // Somebody else was signed in here before
     if (session) { try { store.signOut(session, day); } catch { /* theirs cannot be read, ours can */ } }
     stay(res, next);
-    return { in: true, count: store.listOf(next, day)!.size };
+    return { in: true, who: store.accountOf(next, day)!.who };
   };
 
   const list = ({ res, body, session, day }: Asked): Both => {
-    const { mark, days } = body as Partial<Bring>, more = listFrom(days ?? {}, day);
+    const { mark, days, who } = body as Partial<Bring>, more = listFrom(days ?? {}, day);
     if (typeof mark !== 'string' || !more) throw new No(400, 'form');
-    const both = store.bring(session, more, day);
-    if (!both) { if (session) clear(res, SESSION); return { in: false, count: 0 }; }
+    const both = store.bring(session, more, day, whoFrom(who));
+    if (!both) { if (session) clear(res, SESSION); return { in: false, who: NOT_SAID }; }
     if (both.renew) stay(res, session);
-    return { in: true, count: both.list.size, ...(mark === markOf(both.list) ? {} : { days: daysOf(both.list) }) };
+    return { in: true, who: both.who, ...(mark === markOf(both.list) ? {} : { days: daysOf(both.list) }) };
   };
 
   const out = ({ res, session, day }: Asked): Done => {

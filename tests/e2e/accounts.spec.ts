@@ -23,11 +23,14 @@ async function throughGoogle(page: Page, who: string): Promise<void> {
   await button(page, 'Über Google anmelden').click();
   await page.getByRole('link', { name: who }).click();
 }
-async function signIn(page: Page, who = 'Ada'): Promise<void> {
+/** called: what they are called in their account */
+async function signIn(page: Page, who = 'Ada', called = who): Promise<void> {
   await button(page, 'Anmelden').click();
   await throughGoogle(page, who);
-  await heading(page, 'Du bist angemeldet');
+  await heading(page, called);
+  await expect(page.getByText('Du bist angemeldet')).toBeVisible();
 }
+const whoIs = (page: Page): Promise<unknown[]> => page.evaluate(() => ['name', 'look'].map((k) => JSON.parse(localStorage.getItem(`couch.${k}`) ?? 'null') as unknown));
 
 test.beforeEach(() => { problems.length = 0; });
 // Some are made on purpose here, and the next file in the same worker has the same list
@@ -36,15 +39,25 @@ test.describe('with Google', () => {
   test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await accounts(page, true); await page.close(); });
   test.afterAll(async ({ browser }) => { const page = await browser.newPage(); await accounts(page, false); await page.close(); });
 
-  test('from the start page: the list of the phone reaches the laptop, signing out, and deleting for all', async ({ browser }) => {
+  test('from the start page: name, figure and what was played reach the laptop, signing out, and deleting for all', async ({ browser }) => {
     const { page, context } = await phone(browser, { aaa: 100, bbb: 20_000 });
     await seesAll(page, 'start', PHONES);
     await button(page, 'Anmelden').tap();
-    await heading(page, 'Keine Frage doppelt');
+    await heading(page, 'Dein Konto bei Couchgames');
     await seesAll(page, 'before', PHONES);
     await throughGoogle(page, 'Ada');
-    await heading(page, 'Du bist angemeldet');
-    await expect(page.getByText('2 Fragen sind gemerkt.')).toBeVisible();
+    // Nobody is in this account yet
+    await expect(page.getByText('Wie heißt du?')).toBeVisible();
+    await seesAll(page, 'name', PHONES);
+    await page.locator('#name').fill('Wilhelmina W');
+    await button(page, 'Weiter').tap();
+    await heading(page, 'Wer willst du sein?');
+    await seesAll(page, 'figure', PHONES);
+    await button(page, 'Eule').tap();
+    await heading(page, 'Wilhelmina W');
+    // It belongs to Couchgames: no word about what a single game remembers
+    await expect(page.getByText('Du bist angemeldet')).toBeVisible();
+    await expect(page.getByText(/Frage/)).toHaveCount(0);
     await seesAll(page, 'signed in', PHONES);
     // Nothing of the token is left anywhere
     expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe('/');
@@ -53,7 +66,7 @@ test.describe('with Google', () => {
     expect(cookies.map(({ name, httpOnly, secure, sameSite, path }) => ({ name, httpOnly, secure, sameSite, path }))).toEqual([{ name: '__Host-couch', httpOnly: true, secure: true, sameSite: 'Lax', path: '/' }]);
     expect(cookies[0]!.expires - Date.now() / 1000).toBeGreaterThan(366 * 86_400);
     await button(page, 'Weiter').tap();
-    await expect(button(page, 'Angemeldet')).toBeVisible();
+    await expect(button(page, 'Wilhelmina W')).toBeVisible();
     await seesAll(page, 'start signed in', PHONES);
 
     const laptop = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
@@ -64,13 +77,37 @@ test.describe('with Google', () => {
     await button(laptop, 'Anmelden').click();
     await seesAll(laptop, 'laptop before', [[1280, 720], [1920, 1080]]);
     await throughGoogle(laptop, 'Ada');
-    await heading(laptop, 'Du bist angemeldet');
+    await heading(laptop, 'Wilhelmina W');
     await seesAll(laptop, 'laptop signed in', [[1280, 720], [1920, 1080]]);
-    expect(await listOf(laptop)).toEqual({ aaa: 100, bbb: 20_000 });
+    await expect.poll(() => listOf(laptop)).toEqual({ aaa: 100, bbb: 20_000 });
+    // Changed there: this phone has it as soon as somebody looks at it again
+    await button(laptop, 'Name ändern').click();
+    await expect(laptop.locator('#name')).toHaveValue('Wilhelmina W');
+    await seesAll(laptop, 'laptop name', [[1280, 720], [1920, 1080]]);
+    await laptop.locator('#name').fill('Ada');
+    await button(laptop, 'Speichern').click();
+    await heading(laptop, 'Ada');
+    await button(laptop, 'Figur ändern').click();
+    await seesAll(laptop, 'laptop figure', [[1280, 720], [1920, 1080]]);
+    await button(laptop, 'Bär').click();
+    await heading(laptop, 'Ada');
+    await button(laptop, 'Weiter').click();
+    await expect(button(laptop, 'Ada')).toBeVisible();
+    await seesAll(laptop, 'laptop start signed in', [[1280, 720], [1920, 1080]]);
+    await page.reload();
+    await expect(button(page, 'Ada')).toBeVisible();
+    expect(await whoIs(page)).toEqual(['Ada', 'bear']);
+    await button(laptop, 'Ada').click();
     // Somebody else has nothing of it
     const { page: ben } = await phone(browser);
-    await signIn(ben, 'Ben');
-    expect(await listOf(ben)).toEqual({});
+    await button(ben, 'Anmelden').tap();
+    await throughGoogle(ben, 'Ben');
+    await button(ben, 'Später').tap();
+    await heading(ben, 'Du bist angemeldet');
+    await seesAll(ben, 'nobody yet', PHONES);
+    expect([await listOf(ben), await whoIs(ben)]).toEqual([{}, [null, null]]);
+    await button(ben, 'Weiter').tap();
+    await expect(button(ben, 'Mein Konto')).toBeVisible();
 
     // Signed out here, and only here
     await button(laptop, 'Abmelden').click();
@@ -78,14 +115,14 @@ test.describe('with Google', () => {
     await laptop.reload();
     await expect(button(laptop, 'Anmelden')).toBeVisible();
     await page.reload();
-    await button(page, 'Angemeldet').tap();
-    await button(page, 'Alles löschen').tap();
-    await heading(page, 'Wirklich alles löschen?');
+    await button(page, 'Ada').tap();
+    await button(page, 'Konto löschen').tap();
+    await heading(page, 'Konto wirklich löschen?');
     await seesAll(page, 'sure', PHONES);
     await button(page, 'Nein').tap();
-    await button(page, 'Alles löschen').tap();
+    await button(page, 'Konto löschen').tap();
     await button(page, 'Ja, löschen').tap();
-    await heading(page, 'Alles ist gelöscht');
+    await heading(page, 'Dein Konto ist gelöscht');
     await seesAll(page, 'removed', PHONES);
     await button(page, 'Weiter').tap();
     await expect(button(page, 'Anmelden')).toBeVisible();
@@ -104,9 +141,25 @@ test.describe('with Google', () => {
     await seesAll(page, 'about me', PHONES);
     await signIn(page);
     expect(page.url()).toMatch(new RegExp(`/#${code}$`));
+    // Changed in the account: the round they sit in knows it at once
+    await button(page, 'Name ändern').tap();
+    await page.locator('#name').fill('Eve');
+    await button(page, 'Speichern').tap();
+    await heading(page, 'Eve');
+    await button(page, 'Figur ändern').tap();
+    await button(page, 'Pinguin').tap();
+    await heading(page, 'Eve');
+    await seesAll(page, 'signed in at a seat', PHONES);
+    await expect(tv.locator('.lb-seat .figure-penguin')).toBeVisible();
+    await expect(tv.locator('.lb-seat')).toContainText('Eve');
     await button(page, 'Weiter').tap();
-    await heading(page, 'Was spielen wir, Ada?');
+    await heading(page, 'Was spielen wir, Eve?');
     await expect(tv.locator('.lb-seat')).toHaveCount(1);
+    await page.locator('.lb-ask').tap();
+    await button(page, 'Über mich').tap();
+    await expect(button(page, 'Mein Konto')).toBeVisible();
+    await seesAll(page, 'about me signed in', PHONES);
+    await button(page, 'Zurück').tap();
 
     // The game is in a frame and knows nothing about it
     await page.locator('.lb-tile', { hasText: 'Schlaumeier' }).tap();
@@ -116,10 +169,42 @@ test.describe('with Google', () => {
     expect(Object.keys((JSON.parse((await sent).postData()!) as { days: object }).days).length).toBeGreaterThan(0);
     // On another phone it is there
     const { page: other } = await phone(browser);
-    await signIn(other);
+    await signIn(other, 'Ada', 'Eve');
     await expect.poll(async () => Object.keys(await listOf(other)).length).toBeGreaterThan(0);
-    // Signed in there as well, so the page of the TV is left alone
-    await expect(tv.getByText('Angemeldet')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('signed in: with name and figure into the next round, and somebody else who has the figure changes it only for that one', async ({ browser }) => {
+    const { page } = await phone(browser);
+    await button(page, 'Anmelden').tap();
+    await throughGoogle(page, 'Cleo');
+    await page.locator('#name').fill('Cleo');
+    await button(page, 'Weiter').tap();
+    await button(page, 'Bär').tap();
+    await heading(page, 'Cleo');
+    await button(page, 'Weiter').tap();
+    const { tv, code } = await newTv(browser);
+    await page.goto(`/#${code}`);
+    await expect(page.locator('#name')).toHaveValue('Cleo');
+    await seesAll(page, 'joining', PHONES);
+    await button(page, 'Mitspielen').tap();
+    // Nothing to choose any more
+    await heading(page, 'Was spielen wir, Cleo?');
+    await expect(tv.locator('.lb-seat .figure-bear')).toBeVisible();
+
+    const next = await newTv(browser), { page: first } = await phone(browser);
+    await first.goto(`/#${next.code}`);
+    await first.locator('#name').fill('Bo');
+    await button(first, 'Mitspielen').tap();
+    await button(first, 'Bär').tap();
+    await expect(next.tv.locator('.lb-seat .figure-bear')).toBeVisible();
+    await page.goto('/');
+    await page.goto(`/#${next.code}`);
+    await button(page, 'Mitspielen').tap();
+    await heading(page, 'Wer willst du sein?');
+    await button(page, 'Frosch').tap();
+    await expect(next.tv.locator('.lb-seat .figure-frog')).toBeVisible();
+    expect(await whoIs(page)).toEqual(['Cleo', 'bear']);
     expect(problems).toEqual([]);
   });
 
@@ -163,7 +248,7 @@ test.describe('with Google', () => {
       if (n === 8) await expect(page.getByText('kontakt@example.org')).toBeVisible();
       await page.locator('.account-data .main').tap();
     }
-    await heading(page, 'Keine Frage doppelt');
+    await heading(page, 'Dein Konto bei Couchgames');
     await page.goto('/privacy.html');
     await heading(page, 'Was gespeichert wird');
     await button(page, 'English').tap();
@@ -181,7 +266,7 @@ test.describe('with Google', () => {
 });
 
 test('without the id of Google nothing about signing in is anywhere, and everything works', async ({ browser }) => {
-  const { page } = await phone(browser), none = async (p: Page) => { await expect(p.getByText(/Anmelden|Angemeldet/)).toHaveCount(0); };
+  const { page } = await phone(browser), none = async (p: Page) => { await expect(p.getByText(/Anmelden|Mein Konto/)).toHaveCount(0); };
   expect(await (await page.request.get('/account/me')).json()).toMatchObject({ offer: false, in: false });
   await expect(button(page, 'Weiter')).toBeVisible();
   await none(page);
