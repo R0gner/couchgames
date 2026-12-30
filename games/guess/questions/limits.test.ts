@@ -32,6 +32,8 @@ const licensed = (from: { author: string; license: string; origin: string }): vo
   expect(from.license).toMatch(LICENSES);
   expect(from.origin).toMatch(/^https:\/\//);
 };
+/** Longer than other music, so that they end where the music does: all four parts of the chimes, both lines of the carol */
+const LONG: Partial<Record<string, number>> = { 'music-westminster.mp3': 22.2, 'music-silent-night.mp3': 18.1 };
 /** A sound that belongs to a question of another kind. Those that are answered with four tiles have sounds.test.ts. */
 function checkRecording({ file, seconds, ...from }: Recording, longest = 15.2): void {
   expect(there('sounds', file), 'the file is missing').toBe(true);
@@ -113,7 +115,7 @@ function checkKind(q: WrittenQuestion): void {
       expect(q.id).toMatch(/^(sound|music)-/);
       fourOptions(q);
       licensed(q);
-      if (sortOf(q) === 'music') checkRecording({ file: q.file, seconds: q.seconds, author: q.author, license: q.license, origin: q.origin });
+      if (sortOf(q) === 'music') checkRecording({ file: q.file, seconds: q.seconds, author: q.author, license: q.license, origin: q.origin }, LONG[q.file]);
       return;
     case 'who':
       expect(q.id).toMatch(/^who-/);
