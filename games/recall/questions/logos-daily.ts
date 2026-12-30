@@ -7,7 +7,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Deutsche_Bahn_AG-Logo.svg', licence: 'own' },
   },
   {
-    id: 'logo-langnese', kind: 'logo', text: 'Das Herz von Langnese', paints: ['#ed0020'],
+    id: 'logo-langnese', kind: 'logo', text: 'Das Zeichen von Langnese', paints: ['#ed0020'],
     fact: { text: 'Dasselbe Herz klebt in vielen Ländern auf dem Eis, nur der Name daneben ist ein anderer, in Italien etwa Algida.', source: 'https://en.wikipedia.org/wiki/Heartbrand' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Heartbrand,_no_text.svg', licence: 'own' },
   },
@@ -17,11 +17,11 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:DHL_Logo.svg', licence: 'own' },
   },
   {
-    id: 'logo-hsv', kind: 'logo', text: 'Die Raute vom HSV', paints: ['#1f5cb4', '#231f20'],
+    id: 'logo-hsv', kind: 'logo', text: 'Das Wappen vom HSV', paints: ['#1f5cb4', '#231f20'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Hamburger_SV_logo.svg', licence: 'own' },
   },
   {
-    id: 'logo-tui', kind: 'logo', text: 'Das Lächeln von TUI', paints: ['#fb2424'],
+    id: 'logo-tui', kind: 'logo', text: 'Das Logo von TUI', paints: ['#fb2424'],
     fact: { text: 'TUI hieß früher Preussag und kam aus Bergwerken und Hütten, also gar nicht aus dem Urlaub.', source: 'https://de.wikipedia.org/wiki/Preussag' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:TUI-AG-Logo.svg', licence: 'own' },
   },
@@ -44,7 +44,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:FC_Schalke_04_Logo.svg', licence: 'own' },
   },
   {
-    id: 'logo-werder', kind: 'logo', text: 'Die Raute von Werder Bremen', paints: ['#008048'],
+    id: 'logo-werder', kind: 'logo', text: 'Das Wappen von Werder Bremen', paints: ['#008048'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:SV-Werder-Bremen-Logo.svg', licence: 'own' },
   },
   {
@@ -61,7 +61,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
     from: { page: 'https://commons.wikimedia.org/wiki/File:Sparkasse.svg', licence: 'public domain' },
   },
   {
-    id: 'logo-post', kind: 'logo', text: 'Das Posthorn der Deutschen Post', paints: ['#000000'],
+    id: 'logo-post', kind: 'logo', text: 'Das Zeichen der Deutschen Post', paints: ['#000000'],
     from: { page: 'https://commons.wikimedia.org/wiki/File:Posthorn-Deutschland.svg', licence: 'public domain' },
   },
 ];
