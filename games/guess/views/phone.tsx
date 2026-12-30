@@ -16,6 +16,9 @@ type Props = PhoneProps<PhoneView>;
 /** onLook: shows the picture of the question, if there is one */
 type WithLook = Props & { onLook?: () => void };
 
+/** Too much for one or two big lines, or a single word wider than a small phone ("Feuerwehrschlauch") */
+const isLong = (said: string) => said.length > 24 || /\S{13}/.test(said);
+
 function Ask({ session, view, you, move, onLook }: WithLook) {
   const q = view.question!, kind = viewsOf(q.kind), me = session.players.find((p) => p.id === you)!;
   if (view.mine !== null && !view.editing) {
@@ -24,7 +27,7 @@ function Ask({ session, view, you, move, onLook }: WithLook) {
     return (
       <div class="phone centered">
         <Message picture={<Figure look={me.look} color={me.color} mood="happy" />} title={text.sent}>
-          <p class={`big-value ${said.length > 24 ? 'long' : ''}`}>{said}</p>
+          <p class={`big-value ${isLong(said) ? 'long' : ''}`}>{said}</p>
           <p>{others ? text.waiting(others) : text.ready}</p>
           <div class={onLook && view.change ? 'pair' : ''}>
             {onLook && <Button kind="second" onClick={onLook}>{text.look}</Button>}
