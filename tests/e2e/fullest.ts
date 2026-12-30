@@ -9,7 +9,7 @@ import { hash } from '../../games/guess/shared';
 import { words as EN_THINGS } from '../../games/painter/questions/en/things';
 import { THINGS } from '../../games/painter/questions/things';
 
-// ---- "Schätz mal"
+// ---- "Schlaumeier"
 export interface Q { kind: string; text: string; unit?: string; picture?: string; map?: string; show?: string; sound?: string; options?: string[]; ends?: [string, string]; drawn?: object; shape?: string; crops?: object; wider?: string[]; at?: number; colors?: string[] }
 /** The longest there may be (questions/limits.test.ts), and what the eight have answered */
 export interface Case { name: string; q: Q; values: unknown[]; answer: { value: unknown; name?: string; fact?: string; shown?: string[] }; off?: boolean; /** Is shown for some seconds before */ first?: boolean }

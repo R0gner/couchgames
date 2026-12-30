@@ -1,6 +1,6 @@
 # A cookbook for questions
 
-For whoever writes new questions for "Schätz mal", people and agents. What a question looks like in the code is in `games/guess/types.ts`, how it gets its English words in `docs/translating.md`, what the game makes of it in `docs/guess.md`.
+For whoever writes new questions for "Schlaumeier", people and agents. What a question looks like in the code is in `games/guess/types.ts`, how it gets its English words in `docs/translating.md`, what the game makes of it in `docs/guess.md`.
 
 ## What makes a good one
 

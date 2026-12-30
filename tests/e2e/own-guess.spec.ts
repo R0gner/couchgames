@@ -1,4 +1,4 @@
-/** "Schätz mal" on one page (#33): a whole game with a phone alone, and every kind of question at its fullest with eight people */
+/** "Schlaumeier" on one page (#33): a whole game with a phone alone, and every kind of question at its fullest with eight people */
 import { expect, type Page } from '@playwright/test';
 import { cases, credit, gone } from './fullest';
 import { atRest, bots, inGame, inside, listen, problems, shot, start, studio, without, looksRight, test, type View } from './helpers';
@@ -24,7 +24,7 @@ for (const [width, height, name, english] of SIZES) {
       await expect(page.locator('.lb-crew svg.figure, .lb-crew .figure')).toHaveCount(alone ? 1 : 8);
       if (name === 'laptop') await page.setViewportSize({ width, height });
       if (english) { await page.evaluate(() => { localStorage.setItem('couch.language', JSON.stringify('en')); }); await page.reload(); }
-      await page.locator('.lb-tile', { hasText: english ? 'Take a Guess' : 'Schätz mal' }).tap();
+      await page.locator('.lb-tile', { hasText: english ? 'Know-It-Alls' : 'Schlaumeier' }).tap();
       await page.getByRole('button', { name: go }).tap();
       await inGame(page);
       const me = inside(page), look = async (what: string, wait = 130): Promise<void> => { await page.waitForTimeout(wait); await shot(page, `guess-${name}-${alone ? 1 : 8}-${what}`); await fits(me, what); };
@@ -116,7 +116,7 @@ test('a whole game: a phone and a laptop, without any TV', async ({ browser }) =
   await pc.locator('#name').fill('Cem');
   await pc.keyboard.press('Enter');
   await expect(page.locator('.lb-crew svg.figure, .lb-crew .figure')).toHaveCount(2);
-  await page.locator('.lb-tile', { hasText: 'Schätz mal' }).tap();
+  await page.locator('.lb-tile', { hasText: 'Schlaumeier' }).tap();
   await page.getByRole('button', { name: 'Los geht' }).tap();
   await inGame(page, pc);
   const ute = inside(page), cem = inside(pc);

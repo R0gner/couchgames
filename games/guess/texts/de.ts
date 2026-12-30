@@ -6,7 +6,7 @@ export const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.
 const years = (n: number) => (n === 1 ? '1 Jahr' : `${formatNumber(n)} Jahre`);
 
 export const text = {
-  name: 'Schätz mal',
+  name: 'Schlaumeier',
   intro: ['Hier erscheint eine Frage.', 'Du tippst deine Schätzung ins Handy.', 'Je näher du dran bist, desto mehr Punkte bekommst du.'],
   introPhone: 'Gleich kommt die erste Frage. Sie steht auf dem Fernseher und hier.',
   introNext: 'Verstanden, weiter',

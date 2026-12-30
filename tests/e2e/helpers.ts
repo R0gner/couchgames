@@ -101,9 +101,9 @@ export async function change(host: View, what: string | RegExp, to: string | Reg
   await expect(host.locator('.ready')).toBeVisible();
 }
 
-/** In the menu of "Schätz mal": the host starts a game of this length, usually without a time limit */
+/** In the menu of "Schlaumeier": the host starts a game of this length, usually without a time limit */
 export async function start(host: View, length = 'Kurz', before?: (page: View, what: string) => Promise<void>, limit = ''): Promise<void> {
-  await expect(host.getByRole('heading')).toHaveText('Schätz mal');
+  await expect(host.getByRole('heading')).toHaveText('Schlaumeier');
   if (before) await before(host, 'ready');
   await change(host, 'Fragen', length, () => before?.(host, 'length') ?? Promise.resolve());
   if (limit || before) await change(host, 'Zeit', limit || 'So viel', () => before?.(host, 'limit') ?? Promise.resolve());

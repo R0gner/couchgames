@@ -1,6 +1,6 @@
 # Wer flunkert?
 
-Everybody invents a wrong answer, and then everybody looks for the right one among them. 5, 8 or 12 rounds, with the same time limits as "Schätz mal" if the host wants one, for writing and for choosing each. Best from three people on; alone it is a quiz with prepared answers.
+Everybody invents a wrong answer, and then everybody looks for the right one among them. 5, 8 or 12 rounds, with the same time limits as "Schlaumeier" if the host wants one, for writing and for choosing each. Best from three people on; alone it is a quiz with prepared answers.
 
 ## One round
 
