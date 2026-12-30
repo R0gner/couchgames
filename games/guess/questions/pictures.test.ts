@@ -3,13 +3,14 @@ import { expect, test } from 'vitest';
 import { ages as firstAges } from './ages';
 import { moreAges, morePeople } from './more-people-a';
 import { morePlaces } from './more-places';
+import { moreThen } from './more-then-1';
 import { morePhotoYears } from './more-years-2';
 import { places as firstPlaces } from './places';
 import { people as firstPeople } from './who';
 import { years as firstYears } from './years';
 
 const places = [...firstPlaces, ...morePlaces];
-const years = [...firstYears, ...morePhotoYears];
+const years = [...firstYears, ...morePhotoYears, ...moreThen];
 const ages = [...firstAges, ...moreAges];
 const people = [...firstPeople, ...morePeople];
 const folder = new URL('../pictures/', import.meta.url);
