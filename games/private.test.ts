@@ -4,19 +4,20 @@ import { Session, type Link, type Member } from '../frame/server/session';
 import { games } from './index';
 
 /** Whatever a phone could send. What a game does not understand it ignores. */
-const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', { lat: 50, lon: 8 }];
+const VALUES: unknown[] = [450, 1955, 64, 'DE', 'Kuchen', '0123', { lat: 50, lon: 8 }, [[20, 20, 200, 30, 190, 210, 30, 200, 20, 20]]];
 /** What all games with questions have in common. The sentence with the answer is different for every question, and long. */
-interface Asking { phase: string; at: number; questions?: { fact?: string }[] }
+interface Asking { phase: string; at: number; questions?: { fact?: string; options?: readonly string[] }[] }
 const REVEALED = ['show', 'reveal'];
 
 test.each(Object.keys(games))('%s says no answer too early', (id) => {
   const early: string[] = [], game = games[id]!;
   let now = Date.UTC(2026, 11, 26), seed = 5, sent = 0, revealed = 0;
   const session = new Session('ABCD', games, now, () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; });
+  const asking = (): Asking | null => (session as unknown as { play: { state: Asking | null } }).play.state;
   const link = (): Link => ({
     send: (m) => {
       sent++;
-      const s = (session as unknown as { play: { state: Asking | null } }).play.state;
+      const s = asking();
       s?.questions?.forEach(({ fact }, n) => {
         if (!fact || !m.includes(JSON.stringify(fact))) return;
         if (n < s.at || (n === s.at && REVEALED.includes(s.phase))) revealed++; else early.push(fact);
@@ -27,7 +28,9 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
   const all = Array.from({ length: Math.max(3, game.players.min) }, (_, i) => session.join(link(), `N${i}`, `t${i}`, now) as Member);
   session.message(all[0]!, { t: 'start', game: id }, now);
   for (let round = 0; round < 60; round++) {
-    for (const m of all) for (const value of VALUES) session.message(m, { t: 'move', move: { t: 'guess', value } }, now);
+    // With one of its answers, if there are some to choose from: otherwise the game waits for ever
+    const choice = asking()?.questions?.[asking()!.at]?.options ?? [];
+    for (const m of all) for (const value of [...VALUES, ...choice.slice(0, 1)]) session.message(m, { t: 'move', move: { t: 'guess', value } }, now);
     for (const m of all) for (const move of [{ t: 'lie', text: 'Kuchen' }, { t: 'choose', id: 0 }, { t: 'choose', id: 1 }]) session.message(m, { t: 'move', move }, now);
     for (const m of all) for (const move of [{ t: 'paint', n: 1, seq: round + 1, from: 0, strokes: [{ c: 1, b: 1, p: [450, 64] }] }, { t: 'done' }, ...[1, 2, 3].map((nth) => ({ t: 'rate', n: 1, nth, value: 7 }))]) session.message(m, { t: 'move', move }, now);
     for (const t of ['skip', 'next']) session.message(all[0]!, { t: 'move', move: { t } }, now);
@@ -36,5 +39,5 @@ test.each(Object.keys(games))('%s says no answer too early', (id) => {
   expect(sent).toBeGreaterThan(20);
   expect(early).toEqual([]);
   // Only worth something if the answers came at all
-  if ((session as unknown as { play: { state: Asking } }).play.state.questions) expect(revealed).toBeGreaterThan(5);
+  if (asking()!.questions) expect(revealed).toBeGreaterThan(10);
 });
