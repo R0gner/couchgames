@@ -38,12 +38,12 @@ export const text: typeof german = {
   page: (n, of) => `${n} of ${of}`,
   data: (contact) => [
     { title: 'What is stored', lines: [
-      'The name and the figure that you choose here. Which questions you have had, and on which day. When you were last here.',
+      'Your name and figure here. Which questions you had on which day. When you were last here.',
       'And a mark that we work out from the number of your Google account, not the number itself.',
       'No name and no email address from Google, and no internet address either.',
     ] },
     { title: 'What for', lines: [
-      'So that you are you on every device, and new questions come when you play.',
+      'For your account, and so that new questions come.',
       'There are no ads and no statistics, and we sell nothing.',
       'It is only stored if you sign in and so agree to it (Article 6(1)(a) GDPR).',
     ] },

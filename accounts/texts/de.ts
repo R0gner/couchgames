@@ -41,12 +41,12 @@ export const text = {
   /** The page about the data, one thing on each page */
   data: (contact: string): readonly { title: string; lines: readonly string[] }[] => [
     { title: 'Was gespeichert wird', lines: [
-      'Der Name und die Figur, die du hier wählst. Welche Fragen du hattest und an welchem Tag. Wann du zuletzt da warst.',
+      'Dein Name und deine Figur hier. Welche Fragen du an welchem Tag hattest. Wann du zuletzt da warst.',
       'Und ein Kennzeichen, das wir aus der Nummer deines Google-Kontos berechnen, nicht die Nummer selbst.',
       'Von Google keinen Namen und keine E-Mail-Adresse, und auch keine Internet-Adresse.',
     ] },
     { title: 'Wofür', lines: [
-      'Damit du auf jedem Gerät du bist und beim Spielen neue Fragen kommen.',
+      'Für dein Konto, und damit neue Fragen kommen.',
       'Es gibt keine Werbung und keine Statistik, und wir verkaufen nichts.',
       'Gespeichert wird nur, wenn du dich anmeldest und damit einwilligst (Artikel 6 Absatz 1a DSGVO).',
     ] },
