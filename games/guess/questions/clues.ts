@@ -48,14 +48,14 @@ export const clues: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Walentina_Wladimirowna_Tereschkowa https://de.wikipedia.org/wiki/Please_Please_Me (the colds) https://en.wikipedia.org/wiki/Please_Please_Me (ten songs in one day)
   {
-    kind: 'year', id: 'clues-berliner', year: 1963,
+    kind: 'year', id: 'clues-berliner', about: 'band-beatles', year: 1963,
     text: 'Kennedy ist ein Berliner, die erste Frau fliegt ins All, und die Beatles machen ihre erste LP. Welches Jahr war das?',
     fact: 'Zehn Lieder für die Platte sangen die Beatles an einem einzigen Tag ein. Dabei waren sie auch noch erkältet.',
     source: wiki('Ich_bin_ein_Berliner'),
   },
   // also: https://de.wikipedia.org/wiki/Zauberwürfel https://de.wikipedia.org/wiki/Watergate-Affäre https://en.wikipedia.org/wiki/Rubik's_Cube (the fact)
   {
-    kind: 'year', id: 'clues-waterloo', year: 1974,
+    kind: 'year', id: 'clues-waterloo', about: 'band-abba', year: 1974,
     text: 'ABBA gewinnt mit „Waterloo“, ein Ungar bastelt einen bunten Würfel, und Präsident Nixon gibt auf. Welches Jahr war das?',
     fact: 'Ernő Rubik verdrehte seinen Würfel und brauchte dann ungefähr einen Monat, bis er wieder stimmte.',
     source: wiki('Waterloo_(Lied)'),
@@ -69,7 +69,7 @@ export const clues: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Harry_Potter_und_der_Stein_der_Weisen https://en.wikipedia.org/wiki/Teletubbies https://en.wikipedia.org/wiki/Sojourner_(rover) (the fact)
   {
-    kind: 'year', id: 'clues-little-car', year: 1997,
+    kind: 'year', id: 'clues-little-car', about: 'harry-potter', year: 1997,
     text: 'Auf dem Mars rollt ein kleines Auto, in England erscheint der erste Harry Potter, und die Teletubbies winken. In welchem Jahr fing das an?',
     fact: 'Das Auto auf dem Mars hatte es nicht eilig. Für einen Meter brauchte es mindestens 100 Sekunden.',
     source: wiki('Mars_Pathfinder'),
@@ -83,7 +83,7 @@ export const clues: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Gangnam_Style (and the fact) https://en.wikipedia.org/wiki/2012_Summer_Olympics_opening_ceremony
   {
-    kind: 'year', id: 'clues-big-jump', year: 2012,
+    kind: 'year', id: 'clues-big-jump', about: 'james-bond', year: 2012,
     text: 'Ein Mann springt aus der Stratosphäre, James Bond holt die Queen ab, und alle tanzen „Gangnam Style“. Welches Jahr war das?',
     fact: '„Gangnam Style“ war das erste Video bei YouTube, das eine Milliarde Mal angesehen wurde.',
     source: wiki('Felix_Baumgartner'),
