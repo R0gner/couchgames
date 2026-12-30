@@ -5,6 +5,7 @@
 import { COLORS } from '../../frame/colors';
 import type { Language } from '../../frame/content';
 import type { Game, PlayerId } from '../../frame/game';
+import { hash } from '../../frame/hash';
 import { FIGURES, isFigure, type FigureId } from '../../frame/look';
 import { cleanName } from '../../frame/protocol';
 import { isLanguage } from '../../frame/texts/language';
@@ -12,7 +13,7 @@ import type { Kind } from '../../server/keep';
 import type { Link } from '../../server/part';
 import { ROUND_POINTS, type Group, type Result, type Seat, type Start } from '../contract';
 import { Clock } from './clock';
-import { Play, type SavedPlay, type Situation } from './play';
+import { Play, dayOf, type SavedPlay, type Situation } from './play';
 import type { FromPage, ToPage } from './protocol';
 
 /** A game as the engine needs it */
@@ -20,15 +21,17 @@ export interface Rounds {
   game: Game;
   /** How many rounds a match has that was played to its end */
   rounds(state: unknown): number;
+  /** Ids that devices remember from evening to evening, by their hash. Everything else is forgotten with the room. */
+  known: ReadonlyMap<string, string>;
 }
 export type AllRounds = Readonly<Record<string, Rounds>>;
 
 interface Member { id: PlayerId; name: string; color: number; look: FigureId; goneAt: number }
 /**
  * screen: shows the picture for all. brought: what the lobby has told it last. seats: who of those there sits here, as far as they are
- * in the newest list. Nothing says that a device has only one of screen and seats.
+ * in the newest list. Nothing says that a device has only one of screen and seats. told: so much of what has come does it know.
  */
-interface Device { screen: boolean; brought: { group: Group; seats: readonly Seat[] }; seats: PlayerId[] }
+interface Device { screen: boolean; brought: { group: Group; seats: readonly Seat[] }; seats: PlayerId[]; told?: number }
 
 export interface SavedRoom {
   visit: string;
@@ -43,6 +46,7 @@ export interface SavedRoom {
   members: (Member & { here: boolean; key?: string | null })[];
   /** Of everybody who was ever here */
   keys?: Record<PlayerId, string>;
+  since?: Record<PlayerId, number>;
   screens: number;
   /** Points over all matches, also of those who have left */
   standing: Record<PlayerId, number>;
@@ -64,6 +68,8 @@ export class Room {
   private members: Member[] = [];
   /** Of everybody who ever sat here: an id belongs to the first key that came with it */
   private readonly keys = new Map<PlayerId, string>();
+  /** How much had come before they sat down: that they have not seen */
+  private readonly since = new Map<PlayerId, number>();
   private readonly devices = new Map<Link, Device>();
   private readonly last = new Map<Link, string>();
   private clock: Clock;
@@ -93,7 +99,7 @@ export class Room {
   save(): SavedRoom {
     return {
       visit: this.visit, game: this.game, language: this.language, now: this.now, acted: this.acted, emptyAt: this.connected ? this.now : this.emptyAt, revision: this.revision, host: this.host,
-      members: this.members.map((m) => ({ ...m, here: this.at(m.id), goneAt: this.at(m.id) ? this.now : m.goneAt })), keys: Object.fromEntries(this.keys),
+      members: this.members.map((m) => ({ ...m, here: this.at(m.id), goneAt: this.at(m.id) ? this.now : m.goneAt })), keys: Object.fromEntries(this.keys), since: Object.fromEntries(this.since),
       screens: this.screens, standing: this.standing, played: this.played, result: this.result, play: this.play.save(),
     };
   }
@@ -118,6 +124,7 @@ export class Room {
     room.awaited = { seats: saved.members.filter((m) => m.here).map((m) => m.id), screens: saved.screens };
     room.play = Play.restore(saved.play, { [saved.game]: all[saved.game]!.game }, random, sameRules, room.situation());
     if (room.play.over) room.result = saved.result;
+    for (const [id, n] of Object.entries(saved.since ?? {})) room.since.set(id, n);
     return room;
   }
 
@@ -129,13 +136,12 @@ export class Room {
   // ---- who is there
 
   /** A device brings what the lobby has told it. Null if it is in, otherwise why not: somebody claims a seat that belongs to somebody else. */
-  enter(link: Link, start: Start, seen: unknown, now: number): 'refused' | 'busy' | null {
+  enter(link: Link, start: Start, now: number): 'refused' | 'busy' | null {
     this.pass(now);
     const no = this.against(start.seats);
     if (no) return no;
     // `own`: somebody without the common screen in front of them needs both, the picture for all and their own view
     const screen = start.role !== 'phone';
-    if (screen) this.play.remember(seen);
     this.devices.set(link, { screen, brought: { group: start.group, seats: start.seats }, seats: [] });
     this.settle();
     // Only now: they may be the last one that everything is standing still for
@@ -171,6 +177,8 @@ export class Room {
     for (const device of this.devices.values()) {
       device.seats = device.brought.seats.filter((s) => this.members.some((m) => m.id === s.person) && (this.keys.get(s.person) ?? s.key) === s.key).map((s) => {
         this.keys.set(s.person, s.key);
+        // Whoever comes in the middle still sees the question that is there
+        if (!this.since.has(s.person)) this.since.set(s.person, Math.max(0, this.play.used.length - (this.play.id && !this.play.over ? 1 : 0)));
         return s.person;
       });
     }
@@ -221,6 +229,7 @@ export class Room {
     if (!device) return;
     const host = device.seats.includes(this.host);
     switch (message.t) {
+      case 'known': this.remember(message.days); return;
       case 'group':
         if (this.against(message.seats)) return;
         device.brought = { group: message.group, seats: message.seats };
@@ -229,7 +238,6 @@ export class Room {
       case 'start':
         if (!host || !this.play.start(this.game, message.option, this.situation())) return;
         this.result = null;
-        for (const [to, d] of this.devices) if (d.screen) this.send(to, { t: 'seen', ids: this.play.ids });
         break;
       case 'menu':
         if (!host || !this.play.id) return;
@@ -243,6 +251,28 @@ export class Room {
       default: return;
     }
     this.touch();
+  }
+
+  /** What a device has seen on other evenings. Whatever the game does not have (any more) is left out. */
+  private remember(days: unknown): void {
+    if (!days || typeof days !== 'object') return;
+    const { known } = this.rounds, today = dayOf(this.now);
+    this.play.remember(Object.entries(days).flatMap(([name, day]: [string, unknown]): [string, number][] => {
+      const id = known.get(name);
+      return id !== undefined && typeof day === 'number' && day >= 0 ? [[id, Math.min(today, Math.floor(day))]] : [];
+    }));
+    this.changed = true;
+  }
+
+  /** At once and not at the end: a TV is switched off whenever somebody likes. After a break a device gets what it has missed. */
+  private tell(link: Link, device: Device): void {
+    const { used } = this.play, { seats } = device.brought;
+    const from = device.told ?? (seats.length ? Math.min(...device.seats.map((id) => this.since.get(id) ?? used.length)) : 0);
+    // Nobody sits there yet
+    if (from === Infinity) return;
+    device.told = used.length;
+    const names = used.slice(from).map(hash).filter((name) => this.rounds.known.has(name));
+    if (names.length) this.send(link, { t: 'seen', day: dayOf(this.now), names });
   }
 
   private touch(): void {
@@ -300,6 +330,7 @@ export class Room {
     };
     const screen = this.screens ? play.screen(who) : null;
     for (const [link, device] of this.devices) {
+      this.tell(link, device);
       const seats = device.seats.filter((id) => this.members.some((m) => m.id === id));
       const text = JSON.stringify({
         t: 'state', session, result: this.result, screen: device.screen ? screen : null, phones: Object.fromEntries(seats.map((id) => [id, play.phone(id, who)])),

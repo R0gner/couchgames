@@ -38,7 +38,7 @@ export type Personal =
 
 export type ClientMessage =
   /** A TV that begins a new evening */
-  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; seen?: string[]; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean; /** A phone without any TV: whoever holds it sits there at once */ name?: string; look?: string }
+  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean; /** A phone without any TV: whoever holds it sits there at once */ name?: string; look?: string }
   /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
   | { t: 'watch'; code: string; far?: boolean; screen?: string; /** Somebody plays on this one alone, with its keyboard and mouse, and is called that */ name?: string; build: string }
   /** Before joining: who sits there without a phone? at: the screen whose code was scanned, AWAY, or left out for the screen for all. */
@@ -182,8 +182,6 @@ export type ServerMessage =
   /** named: they have said what they are called */
   | { t: 'who'; people: Unclaimed[]; /** There is a screen for all, so a phone may be near it or not */ screen: boolean }
   | { t: 'state'; session: LobbyView; view: unknown }
-  /** For the TV to keep: questions this household has seen */
-  | { t: 'seen'; ids: string[] }
   /** person: whose phone it was, left out if a screen has answered */
   | { t: 'pad'; person: PlayerId; pad: string }
   | { t: 'wire'; person?: PlayerId; wire: string }

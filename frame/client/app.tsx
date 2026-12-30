@@ -116,7 +116,6 @@ export function App() {
       },
       state: (s, v) => { setSession(s); setView(v); },
       who: (people, screen) => { setBusy(false); setLooked(screen); setUnclaimed(people); },
-      seen: (ids) => save('seen', ids),
       online: setOnline,
       error: (code, build) => {
         setBusy(false);
@@ -148,7 +147,7 @@ export function App() {
   usePads(onTv && !!session, entered, connection);
 
   /** game: open on the shelf from the start */
-  const begin = (game?: string): void => { wanted.current = game; connect({ t: 'create', screen: screenSecret(), seen: load<string[]>('seen') ?? [], language: device, old: /[?&]old\b/.test(location.search) }); };
+  const begin = (game?: string): void => { wanted.current = game; connect({ t: 'create', screen: screenSecret(), language: device, old: /[?&]old\b/.test(location.search) }); };
   useEffect(() => {
     const go = (): void => {
       const to = placeOf(location.hash);
@@ -231,7 +230,7 @@ export function App() {
         code={code} wrong={error === 'notFound'} busy={busy}
         onCode={(code) => { setAddress(`#${code}`); setPlace({ at: 'phone', code, typed: true }); ask(code, AWAY); }}
         onJoin={(code, name) => enter(code, name, mine?.id)}
-        onNew={(name) => { setFresh(true); connect({ t: 'create', name, look: load<string>('look') ?? undefined, seen: load<string[]>('seen') ?? [], language: device }); }}
+        onNew={(name) => { setFresh(true); connect({ t: 'create', name, look: load<string>('look') ?? undefined, language: device }); }}
         onTv={() => { setPhone(false); setAddress(''); setPlace({ at: 'start' }); }}
       />
       {lost}

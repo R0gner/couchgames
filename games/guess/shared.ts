@@ -26,11 +26,4 @@ export const TIME = {
 export const LIMITS: readonly number[] = [0, 90, 60, 30];
 
 /** Pictures are called after what they show, so nobody gets to see that name before the end */
-export function hash(name: string): string {
-  let a = 0x811c9dc5, b = 5381;
-  for (let i = 0; i < name.length; i++) {
-    a = Math.imul(a ^ name.charCodeAt(i), 0x01000193) >>> 0;
-    b = (Math.imul(b, 33) + name.charCodeAt(i)) >>> 0;
-  }
-  return a.toString(36) + b.toString(36);
-}
+export { hash } from '../../frame/hash';

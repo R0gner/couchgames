@@ -6,11 +6,11 @@ import { bar } from '../../../frame/client/bar';
 import { useGame } from '../../../frame/client/game';
 import { show } from '../../../frame/client/language';
 import { Line } from '../../../frame/client/line';
+import { known, pieces, remember } from '../../../frame/client/known';
 import { useMouse } from '../../../frame/client/mouse';
 import { Button, Cushion, Message } from '../../../frame/client/parts';
 import { reloadFor } from '../../../frame/client/reload';
 import { keepSound } from '../../../frame/client/sound';
-import { load, save } from '../../../frame/client/store';
 import type { Language } from '../../../frame/content';
 import { text as frame } from '../../../frame/texts/index';
 import { isLanguage } from '../../../frame/texts/language';
@@ -93,16 +93,23 @@ function Screen({ lobby, entry, state }: { lobby: Lobby; entry: GameEntry; state
 function Rounds({ lobby, entry }: { lobby: Lobby; entry: GameEntry }) {
   const [state, setState] = useState<State | null>(null), [online, setOnline] = useState(true), [error, setError] = useState<RoundsError | null>(null);
   const [, draw] = useState(0), line = useRef<Line<FromPage, ToPage> | null>(null), told = useRef('');
+  /** On this connection the server has not heard yet what this device has seen */
+  const brings = useRef(false);
   const { role } = lobby.start;
 
   useEffect(() => {
     const l = new Line<FromPage, ToPage>('/ws?rounds', {
-      hello: () => ({ t: 'enter', game: entry.id, start: { ...lobby.start, group: plain(lobby.group), seats: lobby.seats }, ...(role !== 'phone' ? { seen: load<string[]>('seen') ?? [] } : {}) }),
+      hello: () => { brings.current = true; return { t: 'enter', game: entry.id, start: { ...lobby.start, group: plain(lobby.group), seats: lobby.seats } }; },
       lost: () => setOnline(false),
       message: (m) => {
         switch (m.t) {
-          case 'state': setOnline(true); setState(m); return;
-          case 'seen': save('seen', m.ids); return;
+          case 'state':
+            setOnline(true);
+            setState(m);
+            if (brings.current) for (const days of pieces(known())) l.send({ t: 'known', days });
+            brings.current = false;
+            return;
+          case 'seen': remember(m.names, m.day); return;
           case 'error':
             l.close();
             if (m.code === 'version' && reloadFor(m.build)) { setOnline(false); return; }

@@ -2,6 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { COLORS } from '../frame/colors';
+import { hash } from '../frame/hash';
+import { known, pieces, remember } from '../frame/client/known';
 import { FIGURES } from '../frame/look';
 import { checkDescription, problemsOfResult, type Start } from '../sdk/contract';
 import type { ToPage } from '../sdk/rounds/protocol';
@@ -34,7 +36,7 @@ function play(id: string, restarts: readonly number[]) {
       const link = { send: (m: string) => { if (m.startsWith('{"t":"state"') && links.get(name) === link) last.set(name, m); } };
       links.set(name, link);
       const start: Start = { t: 'start', visit: room.visit, enter: 'menu', mode: 'couch', role: i ? 'phone' : 'screen', group: { revision: 1, host: 'p1', people }, seats: i ? [{ person: `p${i}`, key: `key-${name}-0123456789`, input: 'phone' }] : [], language: 'de', shared: 'de' };
-      expect(room.enter(link, start, [], now)).toBeNull();
+      expect(room.enter(link, start, now)).toBeNull();
     }
   };
   enter();
@@ -73,4 +75,44 @@ test.each(IDS)('%s: two matches in one visit, and a restart in between changes n
   const sum = (p: string) => without.results.reduce((n, r) => n + (r!.points[p] ?? 0), 0);
   expect(without.last.session.players.map((p) => p.points)).toEqual(['p1', 'p2', 'p3'].map(sum));
   expect(again.shown.findIndex((s, i) => s !== without.shown[i])).toBe(-1);
+});
+
+/** One match alone on a phone, without a TV, and what comes in it. The room is new, as on another evening. */
+function evening(id: string, now: number, random: () => number): string[] {
+  const came: string[] = [], people = [{ id: 'p1', name: 'Papa', color: COLORS[0]!, figure: FIGURES[0]!, picture: 'data:image/none', here: true }];
+  const room = new Room('visit-0123456789abcdef', rounds[id]!, 'de', now, random);
+  let last = null as unknown as State;
+  const link = { send: (text: string) => {
+    const m = JSON.parse(text) as ToPage;
+    if (m.t === 'state') last = m;
+    if (m.t === 'seen') { came.push(...m.names); remember(m.names, m.day); }
+  } };
+  expect(room.enter(link, { t: 'start', visit: room.visit, enter: 'menu', mode: 'own', role: 'own', group: { revision: 1, host: 'p1', people }, seats: [{ person: 'p1', key: 'key-of-papa-0123456789', input: 'touch' }], language: 'de', shared: 'de' }, now)).toBeNull();
+  for (const days of pieces(known(), 7)) room.message(link, { t: 'known', days }, now);
+  room.message(link, { t: 'start', option: { length: 15, limit: 30, kinds: ['number', 'year', 'place', 'word'] } }, now);
+  for (let step = 0; step < 9000 && !last.result; step++) room.tick((now += 250));
+  expect(last.result).not.toBeNull();
+  return came;
+}
+
+test('one game every evening, and in the next one everything is new', () => {
+  let seed = 5;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, all: string[] = [];
+  for (let day = 0; day < 20; day++) {
+    const came = evening('guess', Date.UTC(2026, 11, 26 + day), random);
+    expect(came).toHaveLength(15);
+    all.push(...came);
+  }
+  expect(new Set(all).size).toBe(300);
+  expect(Object.keys(known())).toHaveLength(300);
+});
+
+test('the names that devices remember are different for everything in every game, and all of them fit into the messages', () => {
+  const all = Object.values(rounds).flatMap((r) => Array.from(r.known.values()));
+  expect(all.length).toBeGreaterThan(1500);
+  expect(new Set(all.map(hash)).size).toBe(all.length);
+  for (const { known: names } of Object.values(rounds)) for (const [name, id] of names) expect(name).toBe(hash(id));
+  const days = pieces(Object.fromEntries(Array.from({ length: 5000 }, (_, i) => [`${'x'.repeat(13)}${i}`, 20_000])));
+  expect(days.map((d) => Object.keys(d).length)).toEqual([2000, 2000, 1000]);
+  for (const d of days) expect(JSON.stringify({ t: 'known', days: d }).length).toBeLessThan(65_536);
 });

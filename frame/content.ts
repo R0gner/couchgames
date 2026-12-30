@@ -19,6 +19,8 @@ const nameOf = (path: string): string => /([^/]+)\.ts$/.exec(path)![1]!;
 const folderOf = (path: string): string => path.split('/').slice(-2)[0]!;
 
 export interface Content<Q> {
+  /** Of everything there is, in every language */
+  readonly ids: readonly string[];
   /** What is played in this language: all of it, or everything in German as long as there is something left to translate */
   in(language: Language): readonly Q[];
   /** Which language that really is */
@@ -64,5 +66,6 @@ export function contentFrom<Q extends { id: string }, W>(originals: Files, other
 
   const ready = (language: Language): boolean => language === 'de' || !Object.keys(made[language].missing).length;
   const draft = (language: Language): readonly Q[] => (language === 'de' ? all : made[language].draft);
-  return { ready, draft, asksIn: (language) => (ready(language) ? language : 'de'), in: (language) => (ready(language) ? draft(language) : all), missing: (language) => made[language].missing, strays: (language) => made[language].strays };
+  const ids = Array.from(new Set(all.concat(...TRANSLATED.map((language) => made[language].draft)).map((q) => q.id)));
+  return { ids, ready, draft, asksIn: (language) => (ready(language) ? language : 'de'), in: (language) => (ready(language) ? draft(language) : all), missing: (language) => made[language].missing, strays: (language) => made[language].strays };
 }

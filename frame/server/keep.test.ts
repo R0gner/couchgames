@@ -56,7 +56,7 @@ test('everybody has their seat, their points and the game as it was', () => {
   expect((session.join(connect().link, 'Papa', 'x', wall) as Member).id).toBe('p3');
   session.message(m, { t: 'move', move: 'end' }, wall);
   session.message(m, { t: 'start', game: 'toy' }, wall);
-  expect(tv.got.filter((x) => x.t === 'seen').pop()).toEqual({ t: 'seen', ids: ['toy-1'] });
+  expect(session.save().play).toMatchObject({ seen: [['toy-1', expect.any(Number)]] });
   expect(tv.state().session.players[0]!.points).toBe(140);
 });
 
@@ -78,7 +78,7 @@ test('a file from before what is played was kept apart goes on as well', () => {
   const max = connect(), again = load().get('ABCD')!;
   again.resume(max.link, 'secret-max-ABCD', wall);
   expect(max.state()).toMatchObject({ view: 2, session: { game: 'toy', over: false, played: 1, players: [{ points: 70 }, { points: 30 }] } });
-  expect(again.save().play).toEqual(play);
+  expect(again.save().play).toEqual({ ...play, used: [] });
 });
 
 test('a game that was over is not missed', () => {
