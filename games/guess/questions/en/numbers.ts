@@ -6,7 +6,7 @@ export const words: WordsById<WordsOf['number']> = {
   'price-kaefer-1958': ['What did a Volkswagen Beetle 1200 cost in Germany in 1958?', 'German marks',
     'It took 38 seconds to get from 0 to 100, and at 112 kilometers an hour that was it.'],
   'price-isetta-1955': ['What did the little BMW Isetta bubble car cost when it came out in 1955?', 'German marks',
-    'More than 160,000 were sold by 1962. In Germany only one tiny car was more popular, the Goggomobil.'],
+    'You got in at the front: the whole nose was the door, and the steering wheel swung out with it.'],
   'price-golf-1974': ['What did the cheapest Volkswagen Golf cost in Germany in 1974?', 'German marks',
     'Radial tires were not included on the cheapest Golf. They were 240 marks extra.'],
   // An Opel that was hardly sold anywhere else
@@ -82,9 +82,9 @@ export const words: WordsById<WordsOf['number']> = {
   'kiel-canal': ['How long is the Kiel Canal, which links the North Sea and the Baltic Sea?', 'kilometers',
     'No other canal for seagoing ships is as busy as this one.'],
   'autobahn-2025': ['How long were all the autobahns in Germany put together, at the start of 2025?', 'kilometers',
-    'One of the first stretches opened in 1932, between Cologne and Bonn.'],
+    'One of the first, from Cologne to Bonn, was opened in 1932 by Cologne’s mayor. He later became chancellor.'],
   'towns-2026': ['How many places in Germany could call themselves a town or a city in 2026?', 'towns and cities',
-    'Another 8,686 places are not allowed to call themselves a town.'],
+    'The smallest is Arnis, in the far north. Not even 300 people live there, but it is a real town.'],
   'heidelberg-barrel': ['How much wine could the giant barrel in Heidelberg Castle hold in 1751?', 'liters',
     'It was only filled three times, because it always leaked.'],
   'airlift-flights': ['How many flights were there in the Berlin Airlift of 1948 and 1949?', 'flights',
@@ -92,11 +92,11 @@ export const words: WordsById<WordsOf['number']> = {
   'forest-share': ['What percentage of Germany is forest?', 'percent',
     'The most common tree is the pine, just ahead of the spruce.'],
   'water-share': ['What percentage of the Earth is covered by water?', 'percent',
-    'On average, 3.5 percent of it is salt.'],
+    'It is not that much, though: all the water on Earth would make a ball not even 1400 kilometers across.'],
   'moon-distance': ['How far away is the Moon from the Earth, on average?', 'kilometers',
     'Every year it moves almost four centimeters further away from us.'],
   'moon-rocks': ['How much moon rock did all the Apollo flights together bring back to Earth?', 'kilograms',
-    'It took six landings on the Moon to collect it.'],
+    'In 2002 thieves in the USA stole a whole safe full of moon samples. Luckily they were found again.'],
   'tallest-tree': ['How tall is the tallest tree in the world, a redwood in California?', 'meters',
     'Exactly where it stands is a secret, so that nobody tramples it to death.'],
 
@@ -122,7 +122,7 @@ export const words: WordsById<WordsOf['number']> = {
   'shrew-heart': ['How many times a minute does the heart of the tiny Etruscan shrew beat?', 'beats',
     'The heart of a blue whale at rest beats only six times.'],
   'whale-weight': ['How heavy was the longest blue whale ever measured?', 'metric tons',
-    'It was more than 33 meters long.'],
+    'Its heart alone weighs 600 to 1000 kilograms, as much as a small car.'],
 
   // People, body, records
   'hair-year': ['How much does the hair on your head grow in a year?', 'centimeters',
@@ -138,7 +138,7 @@ export const words: WordsById<WordsOf['number']> = {
   'oldest-woman': ['How old did the oldest person ever, Jeanne Calment from France, live to be?', 'years',
     'As a girl she met Vincent van Gogh. She thought he was ugly.'],
   'pumpkin-2021': ['How heavy was the heaviest pumpkin in the world in 2021?', 'kilograms',
-    'It grew in Italy, in Tuscany.'],
+    'To a botanist, a pumpkin is a berry, just one with a very hard shell.'],
 
   // Food and home
   'wiesn-chickens-2019': ['How many roast chickens were eaten at the Oktoberfest in 2019?', 'chickens',
@@ -148,11 +148,11 @@ export const words: WordsById<WordsOf['number']> = {
   'currywurst-2013': ['How many million currywurst sausages were eaten in Germany in 2013?', 'million',
     'Volkswagen makes its own: 6.3 million came from the car maker’s butcher shop in 2014.'],
   'surprise-egg': ['How much chocolate is there in a normal Kinder Surprise egg?', 'grams',
-    'The eggs have been sold in Germany since 1974.'],
+    'They are banned in the USA: since 1938, nothing you cannot eat may be hidden inside candy.'],
   'nutella-nuts': ['What percentage of Nutella is hazelnuts?', 'percent',
     'The biggest part is sugar. Germans have been spreading it on their bread since 1965.'],
   'water-day-2022': ['How much tap water did each person in Germany use per day in 2022, on average?', 'liters',
-    'That is almost a whole bathtub full.'],
+    'Only a little of it is for drinking and cooking. Most of it goes into washing, cleaning and flushing the toilet.'],
 
   // Sports
   // Goals in the German league
@@ -161,9 +161,9 @@ export const words: WordsById<WordsOf['number']> = {
   'graf-weeks': ['How many weeks was Steffi Graf number 1 in the tennis world?', 'weeks',
     'For 186 of them she was on top without a single break.'],
   'dortmund-seats': ['How many people fit into the soccer stadium in Dortmund, Germany?', 'people',
-    'It is the biggest soccer stadium in Germany.'],
+    'Almost 25,000 of them stand on one side, the Yellow Wall. No standing section in Europe is bigger.'],
   'tour-1926': ['How long was the longest Tour de France, in 1926?', 'kilometers',
-    'These days it is only about 3,500 kilometers.'],
+    'In only 17 stages, that is 338 kilometers at a time on average. Of 126 riders, 41 made it to the end.'],
 
   // Technology, television, music
   'ice-record-1988': ['How fast did Germany’s new high-speed train go when it set the world record in 1988?', 'kilometers per hour',
@@ -177,5 +177,5 @@ export const words: WordsById<WordsOf['number']> = {
   // A German television series
   'lindenstrasse': null,
   'mozart-works': ['How many works by Mozart are there in the famous Köchel catalogue?', 'works',
-    '“Eine kleine Nachtmusik”, a little night music, is number 525.'],
+    'Köchel, the man who made the list, was a lawyer. He collected plants and minerals too.'],
 };

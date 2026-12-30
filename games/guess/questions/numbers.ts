@@ -11,7 +11,7 @@ const rows: Row[] = [
   ['price-kaefer-1958', 'Was kostete ein VW Käfer 1200 Export im Jahr 1958?', 4600, 'D-Mark',
     'Von 0 auf 100 brauchte er 38 Sekunden, und bei 112 Stundenkilometern war Schluss.', 'https://www.autobild.de/klassik/artikel/vw-1200-export-1160931.html'],
   ['price-isetta-1955', 'Was kostete die BMW Isetta, als sie 1955 auf den Markt kam?', 2580, 'D-Mark',
-    'Bis 1962 wurden mehr als 160.000 Stück verkauft. Nur das Goggomobil war noch beliebter.', wiki('BMW_Isetta')],
+    'Eingestiegen ist man vorne: Die ganze Front war die Tür, und das Lenkrad schwang beim Öffnen mit.', wiki('BMW_Isetta')],
   ['price-golf-1974', 'Was kostete 1974 der billigste VW Golf?', 7995, 'D-Mark',
     'Gürtelreifen gab es beim billigsten Golf nur gegen Aufpreis: 240 Mark extra.', wiki('VW_Golf_I')],
   ['price-kadett-1962', 'Was kostete 1962 der billigste Opel Kadett?', 5075, 'D-Mark',
@@ -87,9 +87,9 @@ const rows: Row[] = [
   ['kiel-canal', 'Wie lang ist der Nord-Ostsee-Kanal?', 98, 'Kilometer',
     'Auf keinem anderen Kanal für Seeschiffe sind so viele Schiffe unterwegs.', wiki('Nord-Ostsee-Kanal')],
   ['autobahn-2025', 'Wie lang waren alle deutschen Autobahnen zusammen, Anfang 2025?', 13223, 'Kilometer',
-    'Eine der ersten Strecken wurde 1932 eröffnet, zwischen Köln und Bonn.', wiki('Autobahn_(Deutschland)')],
+    'Eine der ersten, von Köln nach Bonn, eröffnete 1932 der Bürgermeister von Köln: Konrad Adenauer.', wiki('Bundesautobahn_555')], // The number: https://de.wikipedia.org/wiki/Autobahn_(Deutschland)
   ['towns-2026', 'Wie viele Städte gab es 2026 in Deutschland?', 2057, 'Städte',
-    'Dazu kamen 8686 Gemeinden, die sich nicht Stadt nennen dürfen.', wiki('Gemeinde_(Deutschland)')],
+    'Die kleinste ist Arnis an der Schlei. Dort wohnen keine 300 Leute, trotzdem ist es eine richtige Stadt.', wiki('Gemeinde_(Deutschland)')],
   ['heidelberg-barrel', 'Wie viel passte 1751 in das Große Fass im Heidelberger Schloss?', 221726, 'Liter',
     'Es wurde nur dreimal gefüllt, weil es nie dicht war.', wiki('Heidelberger_Fass')],
   ['airlift-flights', 'Wie viele Flüge gab es bei der Berliner Luftbrücke 1948 und 1949?', 277569, 'Flüge',
@@ -97,11 +97,11 @@ const rows: Row[] = [
   ['forest-share', 'Wie viel Prozent von Deutschland sind Wald?', 32, 'Prozent',
     'Der häufigste Baum ist die Kiefer, knapp vor der Fichte.', wiki('Wald_in_Deutschland'), 30],
   ['water-share', 'Wie viel Prozent der Erde sind mit Wasser bedeckt?', 71, 'Prozent',
-    'Im Durchschnitt sind darin 3,5 Prozent Salz.', wiki('Erde'), 40],
+    'Trotzdem ist es nicht viel: Alles Wasser der Erde zusammen gäbe eine Kugel von nicht einmal 1400 Kilometern Breite.', 'https://www.usgs.gov/special-topics/water-science-school/science/how-much-water-there-earth', 40],
   ['moon-distance', 'Wie weit ist der Mond im Durchschnitt von der Erde entfernt?', 384400, 'Kilometer',
     'Jedes Jahr rückt er knapp vier Zentimeter weiter von uns weg.', wiki('Mond')],
   ['moon-rocks', 'Wie viel Mondgestein brachten alle Apollo-Flüge zusammen zur Erde?', 382, 'Kilogramm',
-    'Dafür landeten sechsmal Menschen auf dem Mond.', wiki('Apollo-Programm')],
+    '2002 wurde in den USA ein ganzer Safe mit Mondproben gestohlen. Zum Glück fand man sie wieder.', wiki('Mondgestein')],
   ['tallest-tree', 'Wie hoch ist der höchste Baum der Welt, ein Mammutbaum in Kalifornien?', 116, 'Meter',
     'Wo genau er steht, wird nicht verraten, damit ihn niemand kaputt tritt.', wiki('Hyperion_(Baum)')],
 
@@ -127,7 +127,7 @@ const rows: Row[] = [
   ['shrew-heart', 'Wie oft schlägt das Herz der winzigen Etruskerspitzmaus in einer Minute?', 1000, 'Schläge',
     'Beim Blauwal sind es in Ruhe nur sechs.', wiki('Herz')],
   ['whale-weight', 'Wie schwer war der längste Blauwal, der je vermessen wurde?', 190, 'Tonnen',
-    'Er war über 33 Meter lang.', wiki('Blauwal')],
+    'Allein sein Herz wiegt 600 bis 1000 Kilo, so viel wie ein kleines Auto.', wiki('Blauwal')],
 
   // People, body, records
   ['hair-year', 'Wie viel wachsen die Haare auf dem Kopf in einem Jahr?', 15, 'Zentimeter',
@@ -143,7 +143,7 @@ const rows: Row[] = [
   ['oldest-woman', 'Wie alt wurde der älteste Mensch der Welt, die Französin Jeanne Calment?', 122, 'Jahre',
     'Als Mädchen traf sie Vincent van Gogh. Sie fand ihn hässlich.', wiki('Jeanne_Calment')],
   ['pumpkin-2021', 'Wie schwer war der schwerste Kürbis der Welt im Jahr 2021?', 1226, 'Kilogramm',
-    'Er wuchs in Italien, in der Toskana.', wiki('Kürbis')],
+    'Für Botaniker ist ein Kürbis eine Beere. Sie nennen so etwas mit harter Schale Panzerbeere.', wiki('Kürbis')],
 
   // Food and home
   ['wiesn-chickens-2019', 'Wie viele Brathendl wurden 2019 auf dem Oktoberfest gegessen?', 434998, 'Hendl',
@@ -153,23 +153,23 @@ const rows: Row[] = [
   ['currywurst-2013', 'Wie viele Millionen Currywürste wurden 2013 in Deutschland gegessen?', 800, 'Millionen',
     'Volkswagen macht eigene: 6,3 Millionen Stück kamen 2014 aus der VW-Fleischerei.', wiki('Currywurst')],
   ['surprise-egg', 'Wie viel Schokolade ist an einem normalen Überraschungsei?', 20, 'Gramm',
-    'In Deutschland gibt es die Eier seit 1974.', wiki('Überraschungsei')],
+    'In den USA sind die Eier verboten: Seit 1938 darf in Süßigkeiten nichts stecken, was man nicht essen kann.', 'https://en.wikipedia.org/wiki/Kinder_Surprise'],
   ['nutella-nuts', 'Wie viel Prozent von Nutella sind Haselnüsse?', 13, 'Prozent',
     'Am meisten ist Zucker darin. In Deutschland gibt es Nutella seit 1965.', wiki('Nutella'), 30],
   ['water-day-2022', 'Wie viel Trinkwasser brauchte 2022 jeder in Deutschland am Tag, im Durchschnitt?', 126, 'Liter',
-    'Das ist fast eine ganze Badewanne voll.', 'https://www.umweltbundesamt.de/daten/private-haushalte-konsum/wohnen/wassernutzung-privater-haushalte'],
+    'Getrunken und gekocht wird nur mit einem kleinen Rest. Das meiste geht fürs Waschen, Putzen und das Klo drauf.', 'https://www.umweltbundesamt.de/daten/private-haushalte-konsum/wohnen/wassernutzung-privater-haushalte'],
 
   // Sports
   ['goals-mueller', 'Wie viele Tore schoss Gerd Müller in der Bundesliga?', 365, 'Tore',
-    'Dafür brauchte er nur 427 Spiele.', wiki('Gerd_Müller')],
+    'Sein Trainer Čajkovski nannte ihn „kleines, dickes Müller“.', wiki('Zlatko_Čajkovski')], // The number: https://de.wikipedia.org/wiki/Gerd_M%C3%BCller
   ['goals-seeler', 'Wie viele Tore schoss Uwe Seeler in der Liga für den Hamburger SV?', 404, 'Tore',
     'Sein kurioses Tor bei der WM 1970 gegen England erzielte er mit dem Hinterkopf.', wiki('Uwe_Seeler')],
   ['graf-weeks', 'Wie viele Wochen war Steffi Graf die Nummer 1 der Tennis-Welt?', 377, 'Wochen',
     '186 davon waren es ohne eine einzige Pause.', wiki('Steffi_Graf')],
   ['dortmund-seats', 'Wie viele Zuschauer passen in das Stadion von Borussia Dortmund?', 81365, 'Zuschauer',
-    'Es ist das größte Fußballstadion in Deutschland.', wiki('Westfalenstadion')],
+    'Fast 25.000 davon stehen auf der Südtribüne. Eine größere Stehtribüne gibt es in Europa nicht.', wiki('Westfalenstadion')],
   ['tour-1926', 'Wie lang war die längste Tour de France, im Jahr 1926?', 5745, 'Kilometer',
-    'Heute sind es nur noch rund 3500 Kilometer.', wiki('Tour_de_France')],
+    'Und das in nur 17 Etappen, im Schnitt 338 Kilometer am Stück. Von 126 Fahrern kamen 41 ins Ziel.', wiki('Tour_de_France_1926')],
 
   // Technology, television, music
   ['ice-record-1988', 'Wie schnell fuhr der Versuchs-ICE bei seinem Weltrekord 1988?', 407, 'Kilometer pro Stunde',
@@ -181,9 +181,9 @@ const rows: Row[] = [
   ['dinner-tiger', 'Wie oft stolpert der Butler in „Dinner for One“ über den Tigerkopf?', 11, 'Mal',
     'Einmal läuft er daran vorbei und wundert sich selbst darüber.', wiki('Dinner_for_One')],
   ['lindenstrasse', 'Wie viele Folgen der „Lindenstraße“ gab es, von 1985 bis 2020?', 1758, 'Folgen',
-    'Die erste hieß „Herzlich willkommen“ und lief am 8. Dezember 1985.', wiki('Lindenstraße')],
+    'Die Straße lag in München, gedreht wurde aber in Köln.', wiki('Lindenstraße')],
   ['mozart-works', 'Wie viele Werke von Mozart zählt das Köchelverzeichnis?', 626, 'Werke',
-    '„Eine kleine Nachtmusik“ hat die Nummer 525.', wiki('Köchelverzeichnis')],
+    'Köchel, der sie gezählt hat, war Jurist. In seiner Freizeit sammelte er auch Pflanzen und Steine.', wiki('Ludwig_von_Köchel')], // The number: https://de.wikipedia.org/wiki/K%C3%B6chelverzeichnis
 ];
 
 /** The year of those that belong to one: when it was paid, built or won, or when somebody was on everybody's lips. What is true today or always is not here. */
