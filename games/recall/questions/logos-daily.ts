@@ -8,10 +8,12 @@ export const LOGOS_DAILY: readonly Sign[] = [
   },
   {
     id: 'logo-langnese', kind: 'logo', text: 'Das Herz von Langnese', paints: ['#ed0020'],
+    fact: { text: 'Dasselbe Herz klebt in vielen Ländern auf dem Eis, nur der Name daneben ist ein anderer, in Italien etwa Algida.', source: 'https://en.wikipedia.org/wiki/Heartbrand' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Heartbrand,_no_text.svg', licence: 'own' },
   },
   {
     id: 'logo-dhl', kind: 'logo', text: 'Das Logo von DHL', paints: ['#ffcc00', '#d40511'],
+    fact: { text: 'DHL sind die Anfangsbuchstaben der drei Gründer aus San Francisco: Dalsey, Hillblom und Lynn.', source: 'https://de.wikipedia.org/wiki/DHL' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:DHL_Logo.svg', licence: 'own' },
   },
   {
@@ -20,6 +22,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
   },
   {
     id: 'logo-tui', kind: 'logo', text: 'Das Lächeln von TUI', paints: ['#fb2424'],
+    fact: { text: 'TUI hieß früher Preussag und kam aus Bergwerken und Hütten, also gar nicht aus dem Urlaub.', source: 'https://de.wikipedia.org/wiki/Preussag' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:TUI-AG-Logo.svg', licence: 'own' },
   },
   {
@@ -28,6 +31,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
   },
   {
     id: 'logo-bosch', kind: 'logo', text: 'Das Zeichen von Bosch', paints: ['#000000'],
+    fact: { text: 'Das Zeichen von Bosch ist ein Anker, aber keiner vom Schiff, sondern so einer, wie er sich im Dynamo dreht.', source: 'https://de.wikipedia.org/wiki/Robert_Bosch_GmbH' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:Bosch-logo.svg', licence: 'own' },
   },
   {
@@ -36,6 +40,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
   },
   {
     id: 'logo-schalke', kind: 'logo', text: 'Das Wappen von Schalke 04', paints: ['#004b9c'],
+    fact: { text: 'Das G um die 04 steht für Gelsenkirchen und sieht zugleich aus wie der Hammer eines Bergmanns.', source: 'https://de.wikipedia.org/wiki/FC_Schalke_04' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:FC_Schalke_04_Logo.svg', licence: 'own' },
   },
   {
@@ -48,6 +53,7 @@ export const LOGOS_DAILY: readonly Sign[] = [
   },
   {
     id: 'logo-hm', kind: 'logo', text: 'Das Logo von H&M', paints: ['#cd071e'],
+    fact: { text: 'Hennes heißt auf Schwedisch „ihres“, denn es gab nur Damenmode. Das M kam von einem Laden für Jagdkleidung.', source: 'https://de.wikipedia.org/wiki/H%26M' },
     from: { page: 'https://commons.wikimedia.org/wiki/File:H&M-Logo.svg', licence: 'own' },
   },
 ];
