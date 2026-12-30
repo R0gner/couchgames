@@ -83,7 +83,7 @@ The server writes its sessions down when it stops and every five seconds while s
 
 ## Publishing
 
-`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs".
+`publish.yml` runs for every push to `main`: the tests run first, and only once they are green there is a build that the home server can fetch. After a test that failed by chance: "Re-run failed jobs". The build also fetches the speech and music that may not be public (`docs/bluff.md`); if that fails it goes on without them.
 
 ## Before the start
 

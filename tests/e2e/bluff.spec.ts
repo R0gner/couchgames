@@ -172,3 +172,33 @@ test('with a time limit everybody sees it, and what is typed by then counts', as
   others.forEach((o) => o.close());
   expect(problems).toEqual([]);
 });
+
+/** The recordings are not in this repository, so here it is mostly silent. It has to be the same game then. */
+test('the trial with music and presenter: the menu fits, the opening is there, and phones fetch nothing of it', async ({ browser }) => {
+  const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Ute', 640, 320)] as const;
+  const fetched: string[] = [];
+  for (const p of phones) p.on('request', (r) => { if (r.url().endsWith('.mp3')) fetched.push(r.url()); });
+  const [tv, max, ute] = await enter('Wer flunkert', phones[0], screen, ...phones);
+  await expect(max.locator('.ready-choices button')).toHaveCount(3);
+  await expect(max.locator('.ready-choices button').last()).toContainText('Ohne Musik');
+  for (const [width, height, name] of [[640, 320, 'flat'], [360, 560, 'high']] as const) {
+    await max.setViewportSize({ width, height });
+    await max.waitForTimeout(150);
+    await looksRight(max, `menu with the trial, ${name}`);
+    await shot(max, `bluff-show-menu-${name}`);
+    await max.locator('.ready-choices button').last().tap();
+    await looksRight(max, `music and presenter, ${name}`);
+    await shot(max, `bluff-show-choice-${name}`);
+    await max.getByRole('button', { name: 'Musik und Moderator' }).tap();
+  }
+  await expect(max.locator('.ready-choices button').last()).toContainText('Mit Moderator');
+  await begin(max, /5 Runden/);
+  await tv.waitForTimeout(1000);
+  await shot(tv, 'bluff-show-intro');
+  await max.getByRole('button', { name: 'Verstanden' }).tap();
+  for (const p of [max, ute]) await write(p, p === max ? 'ein alter Hut' : 'drei nasse Hüte');
+  for (const p of [max, ute]) await p.locator(card).first().tap();
+  await expect(tv.locator('.stage-points')).toBeVisible({ timeout: 25_000 });
+  expect(fetched).toEqual([]);
+  expect(problems).toEqual([]);
+});
