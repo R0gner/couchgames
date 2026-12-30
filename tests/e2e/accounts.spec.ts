@@ -59,6 +59,8 @@ test.describe('with Google', () => {
     const laptop = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
     await laptop.goto('/');
     await seesAll(laptop, 'laptop start', [[1280, 720], [1920, 1080]]);
+    // Google wants the way to it on the start page
+    await expect(laptop.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', '/privacy.html');
     await button(laptop, 'Anmelden').click();
     await seesAll(laptop, 'laptop before', [[1280, 720], [1920, 1080]]);
     await throughGoogle(laptop, 'Ada');
@@ -97,7 +99,7 @@ test.describe('with Google', () => {
     await page.locator('#name').fill('Ada');
     await button(page, 'Mitspielen').tap();
     await page.locator('.figures .mine').tap();
-    await page.locator('.lb-crew').tap();
+    await page.locator('.lb-ask').tap();
     await button(page, 'Über mich').tap();
     await seesAll(page, 'about me', PHONES);
     await signIn(page);
@@ -189,7 +191,7 @@ test('without the id of Google nothing about signing in is anywhere, and everyth
   await page.locator('#name').fill('Ada');
   await button(page, 'Mitspielen').tap();
   await page.locator('.figures .mine').tap();
-  await page.locator('.lb-crew').tap();
+  await page.locator('.lb-ask').tap();
   await button(page, 'Über mich').tap();
   await heading(page, 'Ada');
   await none(page);
@@ -197,7 +199,7 @@ test('without the id of Google nothing about signing in is anywhere, and everyth
   await page.route('**/account/**', (r) => r.fulfill({ status: 502, body: '' }));
   await page.goto('/');
   await expect.poll(() => problems.filter((p) => /502/.test(p)).length).toBe(1);
-  await expect(page.locator('.lb-crew')).toBeVisible();
+  await expect(page.locator('.lb-ask')).toBeVisible();
   await none(page);
   expect(problems.filter((p) => !/502/.test(p))).toEqual([]);
 });
