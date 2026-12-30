@@ -105,7 +105,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Wilhelm_Conrad_Röntgen (22 December) https://de.wikipedia.org/wiki/Brüder_Lumière (28 December)
   {
-    kind: 'year', id: 'clues-see-through', year: 1895,
+    kind: 'year', id: 'clues-see-through', about: 'first-xray', year: 1895,
     text: 'Röntgen sieht seiner Frau durch die Hand, die Brüder Lumière zeigen Filme, und ein Sportlehrer erfindet Volleyball. Welches Jahr war das?',
     fact: 'Volleyball hieß zuerst „Mintonette“. Gedacht war es für Leute, denen Basketball zu anstrengend war.',
     source: en('Volleyball'),
@@ -129,7 +129,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Die_wunderbare_Reise_des_kleinen_Nils_Holgersson_mit_den_Wildgänsen https://en.wikipedia.org/wiki/Kellogg's (19 February)
   {
-    kind: 'year', id: 'clues-false-captain', year: 1906,
+    kind: 'year', id: 'clues-false-captain', about: 'false-captain', year: 1906,
     text: 'Ein falscher Hauptmann verhaftet einen Bürgermeister, Nils Holgersson fliegt davon, und Kellogg verkauft Cornflakes. Wann war das?',
     fact: 'Vier Jahre sollte der Hauptmann von Köpenick sitzen. Schon nach zwei Jahren begnadigte ihn der Kaiser.',
     source: de('Hauptmann_von_Köpenick'),
@@ -171,7 +171,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Elisabeth_II. (21 April) https://de.wikipedia.org/wiki/John_Logie_Baird (26 January)
   {
-    kind: 'year', id: 'clues-vanished', year: 1926,
+    kind: 'year', id: 'clues-vanished', about: 'person-christie', year: 1926,
     text: 'Wo ist Agatha Christie? Im selben Jahr wird die spätere Queen geboren, und ein Schotte führt einen Fernseher vor. Welches Jahr war das?',
     fact: 'Nach elf Tagen fand man sie in einem Hotel. Angemeldet war sie mit dem Nachnamen der Geliebten ihres Mannes.',
     source: en('Disappearance_of_Agatha_Christie'),
@@ -185,7 +185,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Salzmarsch https://de.wikipedia.org/wiki/Der_blaue_Engel https://en.wikipedia.org/wiki/Clarence_Birdseye (the Inuit in Labrador)
   {
-    kind: 'year', id: 'clues-frozen-peas', year: 1930,
+    kind: 'year', id: 'clues-frozen-peas', about: 'person-gandhi', year: 1930,
     text: 'Gandhi wandert zum Meer und holt Salz, Marlene Dietrich ist der „Blaue Engel“, und Amerika kauft Gemüse aus der Tiefkühltruhe. Wann war das?',
     fact: 'Gelernt hatte es der Erfinder in Kanada bei den Inuit. Ihr Fisch gefror bei minus 40 Grad sofort und blieb frisch.',
     source: de('Clarence_Birdseye'),
@@ -293,7 +293,7 @@ export const moreClues1: YearQuestion[] = [
   },
   // also: https://de.wikipedia.org/wiki/Pelé https://de.wikipedia.org/wiki/Hula-Hoop
   {
-    kind: 'year', id: 'clues-hips', year: 1958,
+    kind: 'year', id: 'clues-hips', about: 'hula-hoop', year: 1958,
     text: 'Wann wird der 17-jährige Pelé Weltmeister, während überall Hula-Hoop-Reifen kreisen und in Brüssel das Atomium steht?',
     fact: 'Das Atomium war nur für sechs Monate gebaut. Es gefiel den Leuten so gut, dass man es stehen ließ.',
     source: en('Atomium'),

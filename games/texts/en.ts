@@ -25,10 +25,10 @@ export const bluffLength = {
 };
 
 export const bluffShow = {
-  title: 'To try out: with music?',
+  title: 'With music?',
   options: [
-    { value: 'off', name: 'Without, as always', short: 'No music', usual: true },
-    { value: 'music', name: 'Music', short: 'With music' },
+    { value: 'music', name: 'With music', usual: true },
+    { value: 'off', name: 'Without', short: 'No music' },
   ],
 };
 

@@ -4,14 +4,18 @@ import type { Choice } from '../../games/views';
 export type Value = string | number;
 /** What was chosen under every key: one value, or a list where several can be on */
 export type Picked = Record<string, Value | Value[]>;
-/** As the phone keeps it. offered: what there was to choose from at that time, where several can be on. Phones that have not kept that had nothing new to find. */
-export type Kept = Picked & { offered?: Record<string, Value[]> };
+/**
+ * As the phone keeps it: only what somebody has chosen, older ones have kept all of it. offered: what there was to choose from at that time,
+ * where several can be on. Phones that have not kept that had nothing new to find. usual: what was the usual one then, where only one can be.
+ */
+export type Kept = Partial<Picked> & { offered?: Record<string, Value[]>; usual?: Record<string, Value> };
 
+const usualOf = (c: Choice): Value => (c.options.find((o) => o.usual) ?? c.options[0]!).value;
 export const allOf = (c: Choice): Value[] => c.options.map((o) => o.value);
 
 /**
  * What was chosen the last time on this phone, as far as it still exists. What has come since then is on as well, unless only a few were:
- * nobody has switched it off, and nobody would find out that it is there.
+ * nobody has switched it off, and nobody would find out that it is there. Whoever had the usual one gets what is usual now.
  */
 export function chosen(c: Choice, kept: Kept): Value | Value[] {
   const was = kept[c.key];
@@ -24,8 +28,12 @@ export function chosen(c: Choice, kept: Kept): Value | Value[] {
     }).map((o) => o.value);
     return list.length ? list : allOf(c);
   }
-  return (c.options.find((o) => o.value === was) ?? c.options.find((o) => o.usual) ?? c.options[0]!).value;
+  const then = kept.usual?.[c.key] ?? c.formerly;
+  return was !== then && c.options.some((o) => o.value === was) ? was as Value : usualOf(c);
 }
 
-export const keep = (choices: readonly Choice[], picked: Picked): Kept =>
-  ({ ...picked, offered: Object.fromEntries(choices.filter((c) => c.several).map((c) => [c.key, allOf(c)])) }) as Kept;
+/** This one was chosen. All others stay as they were kept: nobody has decided anything about them. */
+export const keep = (c: Choice, value: Value | Value[], kept: Kept): Kept => ({
+  ...kept, [c.key]: value,
+  ...(c.several ? { offered: { ...kept.offered, [c.key]: allOf(c) } } : { usual: { ...kept.usual, [c.key]: usualOf(c) } }),
+}) as Kept;

@@ -37,6 +37,8 @@ export interface Choice {
   key: string;
   title: string;
   options: readonly Option[];
+  /** What was usual before phones remembered that as well (frame/client/chosen.ts). Only where it is a different one now. */
+  formerly?: string | number;
   /** Several can be on, at least one, all of them usually. The game gets a list. This says how many of how many are on. */
   several?(on: number, of: number): string;
 }
@@ -63,6 +65,9 @@ const named = (id: keyof typeof gameTexts, rest: Omit<GameEntry, 'id' | 'name' |
 /** There were ten kinds to choose from once, and phones remember which of them were off */
 const KINDS_BEFORE: Readonly<Record<string, readonly string[]>> = { numbers: ['number', 'year', 'order'], places: ['place', 'country'], sounds: ['sound'], people: ['age'], words: ['word'], extras: ['draw', 'amount'] };
 
+/** The same choice with another usual one */
+const usually = <C extends { options: readonly Option[] }>(choice: C, value: Option['value']): C => ({ ...choice, options: choice.options.map((o) => ({ ...o, usual: o.value === value })) });
+
 /** Our own games. What the lobby shows is in lobby/list.ts. */
 export const entries: readonly GameEntry[] = [
   named('guess', {
@@ -70,7 +75,7 @@ export const entries: readonly GameEntry[] = [
     load: () => import('./guess/views/index').then((m) => m.views as unknown as GameViews),
   }, () => [{ key: 'length', ...guessLength }, { key: 'limit', ...timeLimit }, { key: 'kinds', ...guessKinds, options: guessKinds.options.map((o) => ({ ...o, picture: pictureOf(o.value), before: KINDS_BEFORE[o.value] ?? [] })) }]),
   named('bluff', { load: () => import('./bluff/views/index').then((m) => m.views as unknown as GameViews) },
-    () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...timeLimit }, { key: 'show', ...bluffShow }]),
+    () => [{ key: 'length', ...bluffLength }, { key: 'limit', ...usually(timeLimit, 60), formerly: 0 }, { key: 'show', ...bluffShow, formerly: 'off' }]),
   named('painter', { min: 3, load: () => import('./painter/views/index').then((m) => m.views as unknown as GameViews) },
     () => [{ key: 'rounds', ...painterRounds }, { key: 'limit', ...painterLimit }]),
   named('recall', { load: () => import('./recall/views/index').then((m) => m.views as unknown as GameViews) },

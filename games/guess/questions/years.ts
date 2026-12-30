@@ -45,7 +45,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1902-ubahn.webp', author: 'Unbekannt', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:U-Bahn_Berlin_Kottbusser_Tor_Hochbahnhof_1902.jpg' },
   },
   {
-    kind: 'year', id: 'year-1903-wright', text: 'Die Brüder Wright fliegen zum ersten Mal mit Motor. In welchem Jahr war das?', year: 1903,
+    kind: 'year', id: 'year-1903-wright', about: 'first-flight', text: 'Die Brüder Wright fliegen zum ersten Mal mit Motor. In welchem Jahr war das?', year: 1903,
     fact: 'Der Flug dauerte 12 Sekunden und ging 37 Meter weit. Das ist kürzer als ein heutiger Jumbojet.',
     source: 'https://de.wikipedia.org/wiki/Br%C3%BCder_Wright',
     picture: { file: '1903-wright.webp', author: 'John T. Daniels', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:First_flight2.jpg' },
@@ -201,7 +201,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1985-studentenbude.webp', author: 'Fortepan / Semmelweis Egyetem Levéltára', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:T%C3%B6m%C5%91_utca_35._SOTE_(ma_Semmelweis_Egyetem)_Balassa_J%C3%A1nos_koll%C3%A9gium_szob%C3%A1ja._Fortepan_74588.jpg' },
   },
   {
-    kind: 'year', id: 'year-1987-gipfel', text: 'Gorbatschow und Reagan unterschreiben. In welchem Jahr war das?', year: 1987,
+    kind: 'year', id: 'year-1987-gipfel', about: 'person-gorbatschow', text: 'Gorbatschow und Reagan unterschreiben. In welchem Jahr war das?', year: 1987,
     fact: 'Danach mussten beide Seiten alle ihre Raketen mittlerer Reichweite an Land verschrotten.',
     source: 'https://de.wikipedia.org/wiki/INF-Vertrag',
     picture: { file: '1987-gipfel.webp', author: 'White House Photographic Office', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:Reagan_and_Gorbachev_signing.jpg' },
@@ -219,7 +219,7 @@ export const years: YearQuestion[] = [
     picture: { file: '1989-mauer.webp', author: 'F. Lee Corkran / US-Verteidigungsministerium', license: 'Public domain', origin: 'https://commons.wikimedia.org/wiki/File:BrandenburgerTorDezember1989.jpg' },
   },
   {
-    kind: 'year', id: 'year-1989-schule', text: 'Eine Schulklasse in Budapest. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
+    kind: 'year', id: 'year-1989-schule', about: 'border-picnic', text: 'Eine Schulklasse in Budapest. In welchem Jahr wurde dieses Foto gemacht?', year: 1989,
     fact: 'Im selben Sommer flohen Hunderte aus der DDR bei einem Picknick über die ungarische Grenze.',
     source: 'https://de.wikipedia.org/wiki/Paneuropäisches_Picknick',
     picture: { file: '1989-schule.webp', author: 'Fortepan / tm', license: 'CC BY-SA 3.0', origin: 'https://commons.wikimedia.org/wiki/File:Vill%C3%A1nyi_%C3%BAt_5-7._Kaffka_Margit_Gimn%C3%A1zium_(ma_Szent_Margit_Gimn%C3%A1zium)._Fortepan_2027.jpg' },
@@ -255,7 +255,7 @@ export const years: YearQuestion[] = [
     picture: { file: '2014-finale.webp', author: 'Danilo Borges / copa2014.gov.br', license: 'CC BY 3.0 br', origin: 'https://commons.wikimedia.org/wiki/File:Germany_and_Argentina_face_off_in_the_final_of_the_World_Cup_2014_-2014-07-13_(6).jpg' },
   },
   {
-    kind: 'year', id: 'year-2020-nudeln', text: 'Im Supermarkt sind die Nudeln fast ausverkauft. In welchem Jahr war das?', year: 2020,
+    kind: 'year', id: 'year-2020-nudeln', about: 'covid-shopping', text: 'Im Supermarkt sind die Nudeln fast ausverkauft. In welchem Jahr war das?', year: 2020,
     fact: 'In Deutschland wurde damals am liebsten Toilettenpapier gehamstert.',
     source: 'https://de.wikipedia.org/wiki/Hamsterkauf',
     picture: { file: '2020-nudeln.webp', author: 'Spar-Tanius', license: 'CC BY-SA 4.0', origin: 'https://commons.wikimedia.org/wiki/File:20200321_COVID19_nofood_germany_noodles_hamsterkaufland_nudeln.jpg' },

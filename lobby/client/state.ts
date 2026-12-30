@@ -27,9 +27,9 @@ export const joinLink = (code: string, at?: string): string => `${location.origi
 export const isFar = ({ screens, screen }: LobbyView): boolean => screens.some((s) => s.id === screen && s.far);
 
 export function useLibrary(session: LobbyView): State {
-  const { players, host, screens, held, phones, watching, gone, focus, last, back, wishes, modes, code, screen } = session;
+  const { players, host, screens, held, phones, watching, gone, resting, focus, last, back, wishes, modes, code, screen } = session;
   // The server sends everything anew after every change, but most of it stays the same
-  const who = JSON.stringify([players, host, screens, held, phones, watching, gone]);
+  const who = JSON.stringify([players, host, screens, held, phones, watching, gone, resting]);
   const company = useMemo(() => companyOf(session), [who]);
   return { games: library, company, focus, last, back, wishes, modes, phonePads: RULES.phonePads, code, address: address(), link: joinLink(code, isFar(session) ? screen! : undefined), awayLink: joinLink(code, AWAY) };
 }
@@ -43,6 +43,8 @@ export function messageOf(want: Want, from: 'screen' | 'phone'): ClientMessage |
     case 'mode': return { t: 'mode', game: want.game, mode: want.mode };
     case 'host': return { t: 'host', person: want.person };
     case 'free': return { t: 'free', person: want.person };
+    case 'resting': return { t: 'resting', person: want.person, on: want.on };
+    case 'rest': return own(want.person, { t: 'rest', on: want.on });
     case 'join': return want.with === 'keyboard' ? { t: 'sit', with: 'keyboard' } : { t: 'sit', with: 'controller', pad: want.pad };
     case 'wish': return own(want.person, { t: 'wish', game: want.game });
     case 'look': return own(want.person, { t: 'look', look: want.figure });

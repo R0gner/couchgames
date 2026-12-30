@@ -1,6 +1,6 @@
 /** The real lobby as a library: what somebody does on one device arrives on all others, and it fits everywhere (#27, #32). */
 import { expect, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, onShelf, phoneContext, problems, shot, looksRight, test } from './helpers';
+import { choose, join, listen, newTv, phoneContext, problems, shot, looksRight, test } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `lobby-${what}`); await looksRight(page, what); };
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -30,7 +30,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await expect(wishes(max, 'bluff')).toHaveCount(1);
     await fine(ute, `wish-${width}`);
     // What the host opens is open on the TV, and the other way round
-    await (await onShelf(max, max.locator('.lb-tile[data-game=painter]'))).tap();
+    await max.locator('[data-game=painter]').tap();
     await expect(tv.locator('.lb-panel')).toHaveAttribute('data-open', 'painter');
     await expect(max.getByText('Eine Person fehlt noch')).toBeVisible();
     await fine(tv, 'tv-few');
@@ -42,11 +42,12 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await heading(max, 'Was spielen wir, Maximiliane1?');
 
     // Somebody else chooses from now on
-    await max.locator('.lb-crew').tap();
+    await max.locator('.lb-ask').tap();
     await fine(max, `invite-${width}`);
-    await max.getByRole('button', { name: 'Jemand anders soll aussuchen' }).tap();
-    await max.locator('.lb-people button').tap();
-    await max.getByRole('button', { name: 'Ja, Ute' }).tap();
+    await max.getByRole('button', { name: 'Zurück' }).tap();
+    await max.locator('.lb-there').tap();
+    await max.locator('.lb-card', { hasText: 'Ute' }).tap();
+    await max.getByRole('button', { name: 'Ute soll aussuchen' }).tap();
     await heading(max, 'Worauf hast du Lust?');
     await heading(ute, 'Was spielen wir, Ute?');
     // The first one here is still the first on the sofa
@@ -54,7 +55,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
     await fine(tv, 'tv-handed-over');
     // And back, at the TV with the mouse
     await tv.locator('.lb-seat').first().click();
-    await tv.getByRole('button', { name: 'Ja, Maximiliane1' }).click();
+    await tv.getByRole('button', { name: 'Maximiliane1 soll aussuchen' }).click();
     await heading(max, 'Was spielen wir, Maximiliane1?');
 
     await choose(max, 'Wer flunkert');
@@ -64,7 +65,7 @@ for (const [width, height] of [[360, 560], [740, 360]] as const) {
 
   test(`about me: figure, name and language on ${width} x ${height}`, async ({ browser }) => {
     const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max', width, height), ute = await join(browser, code, 'Ute', width, height);
-    await max.locator('.lb-crew').tap();
+    await max.locator('.lb-ask').tap();
     await max.getByRole('button', { name: 'Über mich' }).tap();
     await heading(max, 'Max');
     await fine(max, `myself-${width}`);
@@ -145,7 +146,7 @@ test('a TV whose screen may go dark says so, and nothing is in its way', async (
 
 test('without a TV everything is on the phones, and it comes back by itself', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max');
-  await max.locator('.lb-crew').tap();
+  await max.locator('.lb-ask').tap();
   await max.getByRole('button', { name: 'Über mich' }).tap();
   // Only somebody with a TV in the room can be away from it
   const near = max.getByRole('button', { name: 'Ich bin woanders' });
@@ -156,7 +157,7 @@ test('without a TV everything is on the phones, and it comes back by itself', as
   await expect(max.getByRole('heading', { name: 'Passt zu euch' })).toBeVisible();
   await expect(max.getByRole('heading', { name: /Bildschirm/ })).toHaveCount(0);
   await fine(max, 'no-tv');
-  await max.locator('.lb-crew').tap();
+  await max.locator('.lb-ask').tap();
   await max.getByRole('button', { name: 'Über mich' }).tap();
   const page = listen(await (await browser.newContext()).newPage());
   await page.goto(`/#tv-${code}`);
