@@ -34,8 +34,6 @@ export const words: WordsById<WordsOf['country']> = {
   'anthem-fi': ['Estonia has the same tune. It was composed by Fredrik Pacius, a German who had emigrated to this country.'],
   'anthem-ru': ['The Soviet Union already had the same tune. The same poet wrote words for it three times, the last time in 2000.'],
   'anthem-kr': ['The words used to be sung to a tune from Scotland: “Auld Lang Syne”, the song of farewell.'],
-  'anthem-gr': ['Cyprus has the same anthem. It is also heard at the end of all Olympic Games. This recording is from 1919.'],
-  'anthem-nl': ['No anthem of today is older: it has been around for more than 450 years. This recording is from 1899.'],
   'anthem-cz': ['The song is from a funny play of 1834. It asks: where is my home? This recording is from 1908.'],
   'anthem-se': ['In 2000 it was to become the anthem officially. Parliament said no: it had been that for a long time.'],
   'anthem-ie': ['The composer first played it on a melodeon, a small accordion. The words were in English, today they are mostly sung in Irish.'],
