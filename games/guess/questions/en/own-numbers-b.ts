@@ -2,9 +2,9 @@
 import type { NumberQuestion } from '../../types';
 
 export const ownNumbersB: NumberQuestion[] = [
-  { kind: 'number', id: 'number-en-hamburger', era: 1948, text: 'What did a hamburger cost at McDonald’s in 1948?', answer: 15, unit: 'cents', scale: 'ratio',
-    fact: 'It was still run by the two McDonald brothers. The menu was short: hamburgers, shakes and fries.',
-    source: 'https://corporate.mcdonalds.com/corpmcd/our-company/who-we-are/our-history.html' },
+  { kind: 'number', id: 'number-en-hamburger', era: 1948, about: 'first-mcdonalds', text: 'What did a hamburger cost at McDonald’s in 1948?', answer: 15, unit: 'cents', scale: 'ratio',
+    fact: 'It was still run by the two McDonald brothers. There were no fries yet, only potato chips.',
+    source: 'https://corporate.mcdonalds.com/corpmcd/our-company/who-we-are/our-history.html' }, // The chips: https://en.wikipedia.org/wiki/History_of_McDonald's
   // Dictionaries have less, 11 %
   { kind: 'number', id: 'number-en-letter-e', text: 'Out of a thousand letters in an English text, how many are an E?', answer: 127, unit: 'letters', scale: 'ratio',
     fact: 'The letter Q only comes up once or twice.', source: 'https://en.wikipedia.org/wiki/Letter_frequency' },
