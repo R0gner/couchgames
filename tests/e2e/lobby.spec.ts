@@ -1,6 +1,6 @@
 /** The real lobby as a library: what somebody does on one device arrives on all others, and it fits everywhere (#27, #32). */
 import { expect, type Page } from '@playwright/test';
-import { choose, join, listen, newTv, phoneContext, problems, shot, looksRight, test } from './helpers';
+import { choose, join, listen, newTv, phoneContext, problems, shot, looksRight, test, beginByKey } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `lobby-${what}`); await looksRight(page, what); };
 const heading = (page: Page, name: string) => expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -121,7 +121,7 @@ test('everything on the TV by keyboard alone: look, hand over, the settings, sta
   await tv.keyboard.press('Enter');
   await expect(tv.getByRole('dialog')).toHaveCount(0);
   await walk('ArrowLeft', '[data-game=bluff]');
-  await tv.keyboard.press('Enter');
+  await beginByKey(tv);
   await expect(tv.locator('iframe.visit')).toBeVisible();
   await expect(max.locator('iframe.visit')).toBeVisible();
 });

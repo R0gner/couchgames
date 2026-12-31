@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
+import { ForAll } from '../../../frame/client/hold';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
@@ -105,7 +106,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{props.session.players.length < 3 && <p>{text.better}</p>}{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{props.session.players.length < 3 && <p>{text.better}</p>}{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
     case 'write':
     case 'choose': return <Ask {...props} />;
     case 'reveal': return view.result ? <Result {...props} /> : <LookAtTv title={text.lookNow} />;

@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
 import { Figure } from '../../../frame/client/figures';
+import { ForAll } from '../../../frame/client/hold';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { formatPoints, names } from '../../../frame/texts/index';
@@ -69,7 +70,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
     case 'draw': return <Draw {...props} />;
     case 'show': return view.step === 3 ? <Result key={view.n} {...props} /> : <LookAtTv title={text.lookNow} />;
     case 'end': return <End {...props} />;

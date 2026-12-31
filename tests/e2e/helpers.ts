@@ -213,10 +213,17 @@ export async function looksRight(at: View | Page, what = ''): Promise<void> {
   expect.soft(surfaceText(findings)).toBe('');
 }
 
+/** The same with the keyboard of this page */
+export async function beginByKey(page: Page): Promise<void> {
+  await page.keyboard.down('Enter');
+  await page.locator('iframe.visit').waitFor({ timeout: 15_000 });
+  await page.keyboard.up('Enter');
+}
+
 /** A page with controllers that are only pretended: press() holds a button until the page has seen it */
 interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
 const BUTTON = { choose: 0, back: 1, wish: 3, other: 9, up: 12, down: 13, left: 14, right: 15 };
-export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void> }
+export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Holds the large button until everybody is in the game, or for so many milliseconds */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void> }
 export async function withPads(browser: Browser, count: number): Promise<WithPads> {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await page.addInitScript((n) => {
@@ -227,7 +234,8 @@ export async function withPads(browser: Browser, count: number): Promise<WithPad
   const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
   /** The lobby and the game in its frame both see the same controllers */
   const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const)));
-  return { page, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
+  const begin = async (pad = 0, ms?: number): Promise<void> => { await frames(); await hold('choose', pad, true); await (ms ? page.waitForTimeout(ms) : page.locator('iframe.visit').waitFor({ timeout: 15_000 })); await hold('choose', pad, false); await frames(); };
+  return { page, begin, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
 }
 
 /** Only where everything comes to rest is looked at */

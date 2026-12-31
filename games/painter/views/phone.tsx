@@ -2,6 +2,7 @@ import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
 import { Figure } from '../../../frame/client/figures';
+import { ForAll } from '../../../frame/client/hold';
 import { Button, COLORS, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
@@ -177,7 +178,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Button onClick={() => move({ t: 'next' })}>{text.introNext}</Button>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
     case 'paint': return <Paint {...props} />;
     case 'rate': return <Rate key={`${view.n}-${view.nth}`} {...props} />;
     case 'show': return view.step === 1 ? <Result key={view.n} {...props} /> : <LookAtTv title={text.lookNow} />;

@@ -17,7 +17,7 @@ test.beforeEach(() => { problems.length = 0; });
 test.afterEach(() => { expect(problems).toEqual([]); });
 
 test('with controllers: a seat, a figure, a name, a phone, and then the game fits', async ({ browser }) => {
-  const { page: tv, press, code } = await newTvWithPads(browser, 2);
+  const { page: tv, press, begin, code } = await newTvWithPads(browser, 2);
   await expect(tv.getByText('Mit Controller oder Tastatur')).toBeVisible();
   await fine(tv, 'nobody');
   // Any button is enough, also one that does nothing else
@@ -89,7 +89,7 @@ test('with controllers: a seat, a figure, a name, a phone, and then the game fit
   await fine(tv, 'with-phones');
   await press('back', 0);
   await until(has(tv, '.lb-box', 'Wer flunkert'), () => press('right', 0));
-  await press('choose', 0);
+  await begin();
   for (const page of [tv, phone, second]) await expect(page.locator('iframe.visit')).toBeVisible();
 });
 
@@ -316,7 +316,7 @@ test.describe('an evening with five controllers', () => {
   test.afterAll(async ({ request }) => { await publish(request, 'e2e'); });
 
   test('one sits out, four play, everybody is back with their phones, and one with a phone is taken out', async ({ browser }) => {
-    const { page: tv, press, plug, code } = await newTvWithPads(browser, 6), pads = [0, 1, 2, 3, 4], people = async (n: number) => { await expect(tv.locator('.visit')).toHaveCount(1); await expect(inside(tv).locator('.people img')).toHaveCount(n); };
+    const { page: tv, press, begin, plug, code } = await newTvWithPads(browser, 6), pads = [0, 1, 2, 3, 4], people = async (n: number) => { await expect(tv.locator('.visit')).toHaveCount(1); await expect(inside(tv).locator('.people img')).toHaveCount(n); };
     await plug(5, false);
     for (const pad of pads) { await press('choose', pad); await expect(seats(tv)).toHaveCount(pad + 1); await press('choose', pad); }
     await expect(choosing(tv)).toHaveCount(0);
@@ -347,7 +347,7 @@ test.describe('an evening with five controllers', () => {
 
     // Four are in the game, and the fifth one can press what they like
     await tv.locator('.lb-box[data-game=mygame]').click();
-    await press('choose');
+    await begin();
     await inGame(tv);
     await people(4);
     for (const what of ['choose', 'other', 'wish'] as const) await press(what, 2);

@@ -79,6 +79,8 @@ export const connected = (): (RawPad | null)[] => {
   // Forbidden in some frames, and then it throws
   try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; }
 };
+/** Whether the button that chooses is down on this controller at the moment */
+export const isChoosing = (pads: readonly (RawPad | null)[], pad: number): boolean => { const raw = pads.find((p) => p?.index === pad), p = raw && asStandard(raw); return !!p && !!p.buttons[buttonsOf(p).choose]?.pressed; };
 export const nameOfPad = (index: number): string => connected()[index]?.id ?? '';
 
 /** Phones that are controllers in the game on this screen, by their owner. They count where somebody has to answer a question that lies over the game. */
