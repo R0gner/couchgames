@@ -574,3 +574,153 @@ test('while somebody plays with a phone the evening is being played, a phone tha
   session.relay(a.member, { t: 'pad', pad: '8,0,50,0,0,0' });
   expect(session.playing).toBe(true);
 });
+
+describe('the page of a screen is loaded again', () => {
+  const page = (n: number): string => String(n).repeat(32), XBOX = 'Xbox', PRO = 'Pro Controller', SONY = 'DualSense';
+  /** Everybody has a seat with the controller of this kind, in this order */
+  const round = (kinds: readonly string[], game = 'mixed') => {
+    const e = evening(), open = (n: number) => {
+      const c = e.connect(), say = (m: Said) => e.session.onScreen(c.link, m);
+      e.session.watch(c.link, 0, false, SECRET, undefined, undefined, page(n));
+      return { ...c, say, plug: (...names: (string | null)[]) => { const all = names.flatMap((name, pad) => (name === null ? [] : { name, pad })); say({ t: 'pads', pads: all.map((p) => p.pad), names: all.map((p) => p.name) }); }, press: (pad: number) => say({ t: 'sit', with: 'controller', pad }), asks: () => c.state().asks };
+    };
+    const tv = open(1);
+    tv.plug(...kinds);
+    kinds.forEach((_, pad) => tv.press(pad));
+    if (game) tv.say({ t: 'start', game });
+    return { ...e, tv, again: (n = 2) => { e.gone(tv.link); return open(n); } };
+  };
+  const pads = (of: { visit(): LobbyView['visit'] }): (number | null | undefined)[] => of.visit()!.seats.map((s) => s.pad);
+
+  test('of different kinds: everybody has their own at once, and is asked nothing', () => {
+    const { again } = round([XBOX, PRO, SONY]), tv = again();
+    expect(tv.asks()).toEqual([]);
+    // As long as nobody knows nobody plays with that of somebody else
+    expect(pads(tv).every((p) => p! >= 32)).toBe(true);
+    tv.plug(SONY, XBOX, PRO);
+    expect(pads(tv)).toEqual([1, 2, 0]);
+    expect(tv.state().players.map((p) => p.here)).toEqual([true, true, true]);
+    expect(tv.asks()).toEqual([]);
+  });
+  test('a browser that shows one controller after the other', () => {
+    const { again } = round([XBOX, PRO]), tv = again();
+    tv.plug(PRO);
+    expect(pads(tv)).toEqual([32, 0]);
+    tv.plug(PRO, XBOX);
+    expect(pads(tv)).toEqual([1, 0]);
+  });
+  test('two of the same kind are asked one after the other, the last one gets what is left, and the third one notices nothing', () => {
+    const { again } = round([PRO, XBOX, PRO]), tv = again();
+    expect(tv.asks()).toEqual(['p1', 'p3']);
+    tv.plug(PRO, PRO, XBOX);
+    expect(tv.asks()).toEqual(['p1', 'p3']);
+    expect(pads(tv)[1]).toBe(2);
+    // Whose it is is known already
+    tv.press(2);
+    expect(tv.asks()).toEqual(['p1', 'p3']);
+    tv.press(1);
+    expect(tv.asks()).toEqual([]);
+    expect(pads(tv)).toEqual([1, 2, 0]);
+  });
+  test('three of the same kind, and one that nobody plays with', () => {
+    const { again } = round([PRO, PRO, PRO]), tv = again();
+    tv.plug(PRO, PRO, PRO, PRO);
+    tv.press(3); tv.press(3); tv.press(0);
+    expect(tv.asks()).toEqual(['p3']);
+    tv.press(2);
+    expect(tv.asks()).toEqual([]);
+    expect(pads(tv)).toEqual([3, 0, 2]);
+    expect(tv.state().players).toHaveLength(3);
+  });
+  test('another one like that of somebody is there now: only they are asked', () => {
+    const { again } = round([XBOX, PRO]), tv = again();
+    tv.plug(XBOX, PRO, PRO);
+    expect(tv.asks()).toEqual(['p2']);
+    tv.press(2);
+    expect(pads(tv)).toEqual([0, 2]);
+  });
+  test('whoever is the only one is never asked, and gets whichever they press', () => {
+    const { again } = round([PRO]), tv = again();
+    tv.plug(PRO, PRO);
+    expect(tv.asks()).toEqual([]);
+    tv.press(1);
+    expect(pads(tv)).toEqual([1]);
+    expect(tv.state().players).toHaveLength(1);
+  });
+  test('whoever is not there is left out, and gets theirs once they press', () => {
+    const { again, pass } = round([PRO, PRO, PRO]), tv = again();
+    tv.plug(PRO, PRO, PRO);
+    tv.say({ t: 'skip' });
+    expect(tv.asks()).toEqual(['p2', 'p3']);
+    tv.press(0); tv.press(1);
+    expect(tv.asks()).toEqual([]);
+    pass(7000);
+    expect(tv.state().players.map((p) => p.here)).toEqual([false, true, true]);
+    tv.press(2);
+    expect(pads(tv)).toEqual([2, 0, 1]);
+    expect(tv.state().players).toHaveLength(3);
+  });
+  test('loaded once more while they are asked', () => {
+    const { again, gone } = round([PRO, PRO]), tv = again();
+    gone(tv.link);
+    const next = again(3);
+    expect(next.asks()).toEqual(['p1', 'p2']);
+    next.press(1); next.press(0);
+    expect(pads(next)).toEqual([1, 0]);
+  });
+  test('only the line was gone: the same page, and nobody has to do anything', () => {
+    const { again } = round([PRO, PRO]), tv = again(1);
+    expect(tv.asks()).toEqual([]);
+    tv.plug(PRO, PRO);
+    expect(pads(tv)).toEqual([0, 1]);
+  });
+  test('whoever has a phone or the keyboard, or sits out, is not asked', () => {
+    const { tv, again, join } = round([PRO, PRO, PRO], '');
+    tv.say({ t: 'sit', with: 'keyboard' });
+    tv.say({ t: 'for', person: 'p3', say: { t: 'rest', on: true } });
+    join('Eva');
+    const next = again();
+    expect(next.asks()).toEqual(['p1', 'p2']);
+    next.plug(PRO, PRO, PRO);
+    next.press(0); next.press(1);
+    expect(next.asks()).toEqual([]);
+    next.press(2);
+    expect(next.state().players).toHaveLength(5);
+    expect(next.state().held.p3).toEqual([{ with: 'controller', screen: 's1', pad: 2, name: PRO }]);
+  });
+  test('everybody says it anew because somebody wants it, also with the ones that are known', () => {
+    const { tv } = round([XBOX, PRO]);
+    tv.say({ t: 'sort' });
+    expect(tv.asks()).toEqual(['p1', 'p2']);
+    tv.press(1);
+    expect(tv.asks()).toEqual(['p2']);
+    tv.press(0);
+    expect(pads(tv)).toEqual([1, 0]);
+  });
+  test('it goes on over a restart of the server, and with what an older one has written down', () => {
+    const { again, session } = round([PRO, PRO]), over = (change: (saved: ReturnType<Session['save']>) => void = () => undefined) => {
+      const saved = JSON.parse(JSON.stringify(session.save())) as ReturnType<Session['save']>;
+      change(saved);
+      return Session.restore(saved, games, 0, Math.random, 1000, true, frames, all);
+    };
+    const old = evening(over((saved) => { for (const d of saved.devices!) { delete d.page; delete d.asks; } for (const m of saved.members) for (const h of m.held!) delete (h as { name?: string }).name; }));
+    const c = old.connect();
+    old.session.watch(c.link, 0, false, SECRET, undefined, undefined, page(5));
+    expect(c.state().asks).toEqual(['p1', 'p2']);
+    again();
+    const now = evening(over()), d = now.connect();
+    now.session.watch(d.link, 0, false, SECRET, undefined, undefined, page(2));
+    expect(d.state().asks).toEqual(['p1', 'p2']);
+  });
+});
+
+test('a round of an hour with real controllers only is being played, and one that was left alone is not', () => {
+  const { watch, session, pass } = evening(), tv = watch();
+  tv.sit(0); tv.sit(1);
+  tv.say({ t: 'start', game: 'pads' });
+  for (let i = 0; i < 6; i++) { pass(10 * 60_000); expect(session.playing).toBe(true); tv.say({ t: 'acted' }); }
+  pass(19 * 60_000);
+  expect(session.playing).toBe(true);
+  pass(2 * 60_000);
+  expect(session.playing).toBe(false);
+});

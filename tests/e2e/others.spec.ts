@@ -1,6 +1,6 @@
 /** A game from another address, the template of the SDK: in the library, in its frame, back again, and from its own page into the lobby (#27, #29) */
 import { expect, type Page } from '@playwright/test';
-import { inGame, inside, join, listen, phoneContext, problems, shot, withPads, looksRight, test } from './helpers';
+import { inGame, inside, join, listen, phoneContext, problems, shot, withPads, looksRight, test, theirs } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await publish(page, 'e2e-others'); await page.close(); });
@@ -26,6 +26,8 @@ test('two with controllers begin it from its link, play, load the page again, an
   await shot(tv, 'others-library');
   // Loading again is the same round, not another one
   await tv.reload();
+  // Two of the same kind
+  await theirs({ page: tv, press }, 0);
   await expect(tv.locator('.lb-code')).toHaveText(code);
   await open(tv);
 
@@ -47,6 +49,7 @@ test('two with controllers begin it from its link, play, load the page again, an
   await shot(tv, 'others-game');
   await tv.reload();
   await inGame(tv);
+  await theirs({ page: tv, press }, 0);
   await expect(game.getByRole('heading', { name: 'Münzen' })).toBeVisible();
   // The way back: the game says so, the lobby asks, all of it by controller
   await press('back');
@@ -123,6 +126,7 @@ test('the code over a game can be hidden and brought back: by key, by click and 
   await expect(tv.locator('iframe')).toBeFocused();
   await tv.reload();
   await inGame(tv);
+  await theirs({ page: tv, press }, 0);
   await expect(first).toBeFocused();
   await expect(late).toHaveCount(0);
   await press('back');

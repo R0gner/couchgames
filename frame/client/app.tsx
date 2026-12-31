@@ -25,6 +25,7 @@ import { Phone } from './phone';
 import { reloadFor } from './reload';
 import { usePads } from './pads';
 import { allowSound } from './sound';
+import { Sorting } from './sorting';
 import { iAmOnly, myself } from './myself';
 import { forget, load, save, screenSecret, type SavedSeat } from './store';
 import { Backdrop, StartTv, Tv } from './tv';
@@ -79,6 +80,15 @@ export function App() {
   const [entered, setEntered] = useState(0);
   const [device, setDevice] = useState(deviceLanguage);
   const connection = useRef<Connection | null>(null);
+  /** The version of the server, if that is newer than this page */
+  const [newer, setNewer] = useState<string | null>(null);
+  /** The two cannot talk to each other any more. What runs in its frame does not need them to. */
+  const [apartNow, setApart] = useState(false);
+  /** In a game, and whether it is on this device */
+  const inside = useRef({ any: false, here: false });
+  inside.current = { any: !!session?.visit, here: !!session?.visit?.shown };
+  // Nobody loses a round because of a new version. Once they are back in the lobby it is loaded.
+  useEffect(() => { if (newer !== null && !apartNow && !session?.visit) reloadFor(newer, () => !inside.current.any); }, [newer, apartNow, !session?.visit]);
   /** Only this page knows whether somebody is signed in. The lobby and the games are not told. */
   const me = useAccount(), named = useNamed(me), [said, setSaid] = useState(whatWasSaid), [atAccount, openAccount] = useState(!!said), cameIn = useRef(said === 'in' && place.at !== 'start');
   /** From the page of a game: it is looked at as soon as this device is in a round */
@@ -141,8 +151,10 @@ export function App() {
         if (!screen && !isPhone()) setPlace((p) => (p.at === 'phone' && p.typed ? { ...p, apart: true } : p));
       },
       online: setOnline,
+      newer: setNewer,
       error: (code, build) => {
         setBusy(false);
+        if (code === 'version' && inside.current.here) { setNewer(build ?? ''); setApart(true); return; }
         if (code === 'version' && reloadFor(build)) { setOnline(false); return; }
         // Only the button brings them back, and not a page that is loaded again
         if (code === 'removed') { forget('seat'); setSession(null); setAddress(''); }
@@ -268,17 +280,18 @@ export function App() {
   const entry = (Kind: typeof AccountEntry) => isShown(me) && <Kind me={me} onOpen={() => openAccount(true)} />;
 
   const lost = !online && <div class="offline" role="status">{text.reconnecting}</div>;
-  const c = connection.current;
+  const c = connection.current, old = apartNow ? () => { if (!reloadFor(newer ?? undefined)) location.reload(); } : undefined;
   if (onTv) {
     if (place.at === 'start' && place.play) return <><div class="screen"><Backdrop /></div>{lost}</>;
     if (place.at === 'start') return <StartTv account={entry(AccountStart)} busy={busy} onLanguage={changeLanguage} onNew={begin} onJoin={() => setPhone(true)} />;
-    if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
+    if (session?.visit && c) return session.visit.shown ? <Visit key={visitKey(session.visit)} session={session} kind={isFar(session) ? 'far' : 'tv'} send={(m) => c.send(m)} onGone={reset} old={old} /> : <><ScreenOutside session={session} send={(m) => c.send(m)} />{lost}</>;
+    if (session?.asks.length && c) return <><Sorting session={session} send={(m) => c.send(m)} />{lost}</>;
     if (session?.framed.length && c) return <><LobbyTv session={session} sleepy={sleepy} onLanguage={changeLanguage} onLeave={leaveRound}
       account={isShown(me) ? { name: accountWords(me), does: () => openAccount(true) } : undefined} usual={me.in ? myself() : undefined} send={(m) => c.send(m)} />{lost}</>;
     return <>{session && <Tv onLanguage={changeLanguage} sleepy={sleepy} session={session} view={view} />}{lost}</>;
   }
   if (session?.you && c) {
-    if (session.visit?.shown) return <Visit key={visitKey(session.visit)} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} />;
+    if (session.visit?.shown) return <Visit key={visitKey(session.visit)} session={session} kind="phone" send={(m) => c.send(m)} onGone={reset} old={old} />;
     const all = {
       session, choose: fresh, onChosen: () => setFresh(false), onLanguage: changeLanguage, send: (m: ClientMessage) => c.send(m),
       onLeave: leaveRound,

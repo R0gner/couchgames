@@ -9,11 +9,11 @@ import { CHOICES, fit, modeFor, type Choice } from '../../lobby/fits';
 import { problemsOfResult, type Description, type Result } from '../../sdk/contract';
 import { ROUND_POINTS, type PlayerId } from '../game';
 import { FIGURES, isFigure, type FigureId } from '../look';
-import { CODE_LENGTH, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type Hold, type LobbyView, type Personal, type ServerMessage, type VisitSeat } from '../protocol';
+import { CODE_LENGTH, LOST, MAX_PLAYERS, cleanName, normalizeCode, type ClientMessage, type Hold, type LobbyView, type Personal, type ServerMessage, type VisitSeat } from '../protocol';
 import { isPacket, isWire, rests } from '../remote';
 import { textsIn } from '../texts/index';
 import { isLanguage } from '../texts/language';
-import { Screens, isPad, type SavedScreen, type Screen } from './screens';
+import { Screens, isPad, isPage, type SavedScreen, type Screen } from './screens';
 import { Visit, type SavedVisit } from './visit';
 
 export type { Link };
@@ -104,7 +104,11 @@ const PLAYING_MS = 20 * 60_000;
 const IDLE_MS = 12 * 3600_000;
 
 const isChoice = (v: unknown): v is Choice => CHOICES.includes(v as Choice);
+/** What the browser calls a controller. A name that is longer is cut the same way every time. */
+const padName = (v: unknown): string => (typeof v === 'string' ? v.slice(0, 100) : '');
 const whole = (v: unknown, least: number, most = Number.MAX_SAFE_INTEGER): v is number => Number.isSafeInteger(v) && (v as number) >= least && (v as number) <= most;
+/** Who gets a controller first that belongs to nobody */
+const latest = (a: Member, b: Member): number => Number(a.resting) - Number(b.resting) || b.goneAt - a.goneAt;
 const check = (right: boolean): void => { if (!right) throw new Error('not a session'); };
 
 export class Session {
@@ -170,7 +174,7 @@ export class Session {
     s.speak(saved.language);
     s.screens.restore(saved.devices, saved.now, gone);
     for (const m of saved.members) {
-      const held = (Array.isArray(m.held) ? m.held : []).filter((h) => !!h && s.screens.get(h.screen) && (h.with === 'keyboard' || (h.with === 'controller' && isPad(h.pad))));
+      const held = (Array.isArray(m.held) ? m.held : []).filter((h) => !!h && s.screens.get(h.screen) && (h.with === 'keyboard' || (h.with === 'controller' && isPad(h.pad)))).map((h) => (h.with === 'controller' && h.name !== undefined ? { ...h, name: padName(h.name) } : h));
       check(!!m && typeof m === 'object' && /^p\d+$/.test(m.id) && Number(m.id.slice(1)) < saved.nextId && typeof m.token === 'string' && (m.token.length > 0 || held.length > 0));
       check(whole(m.color, 0, MAX_PLAYERS - 1) && whole(m.points, 0) && Number.isFinite(m.goneAt) && cleanName(m.name) !== '');
       check(!s.members.some((o) => o.id === m.id || (m.token && o.token === m.token) || o.color === m.color));
@@ -210,12 +214,13 @@ export class Session {
   get lookedAt(): boolean { return this.around(...this.screens.all).some((s) => !s.far); }
 
   /** far: away from the others. Where the screen for all is gone it takes its place, where there never was one (only phones) it does not. name: of somebody who plays on it alone. */
-  watch(link: Link, now: number, far = false, secret?: unknown, name?: unknown, look?: unknown): void {
+  watch(link: Link, now: number, far = false, secret?: unknown, name?: unknown, look?: unknown, page?: unknown): void {
     const old = this.screens.open(link, secret, far && (this.lookedAt || !!cleanName(name) || (this.members.length > 0 && !this.screens.all.some((s) => !s.far))), (id) => this.members.some((m) => m.held.some((h) => h.screen === id)));
     if (old) { this.send(old, { t: 'error', code: 'elsewhere' }); this.last.delete(old); }
     this.pass(now);
-    this.notice();
     const screen = this.screens.of(link)!;
+    if (isPage(page) && page !== screen.page) { screen.page = page; this.mix(screen); }
+    this.notice();
     if (cleanName(name) && this.sit(screen, { t: 'sit', with: 'keyboard' })) {
       this.isCalled(this.members.find((x) => this.sitsAt(x, screen))!, name, look);
       this.acted = this.now;
@@ -244,10 +249,30 @@ export class Session {
       case 'language': this.speak(msg.language); this.update(); return;
       case 'pads':
         if (!Array.isArray(msg.pads)) return;
-        screen.pads = msg.pads.filter(isPad).slice(0, 16);
+        {
+          const names = Array.isArray(msg.names) ? msg.names : [], all = msg.pads.map((pad, i) => ({ pad, name: padName(names[i]) })).filter(({ pad }) => isPad(pad) && pad < LOST).slice(0, 16);
+          screen.pads = all.map(({ pad }) => pad);
+          screen.names = all.map(({ name }) => name);
+        }
+        this.recognise(screen);
         this.notice();
         this.update();
         return;
+      case 'sort':
+        this.mix(screen, true);
+        this.notice();
+        this.touch();
+        return;
+      case 'skip': {
+        const [m] = this.asksAt(screen), hold = m && this.padAt(m, screen);
+        if (!hold) return;
+        // Then it is not theirs only because it is called the same
+        delete hold.name;
+        screen.asks = screen.asks!.filter((id) => id !== m.id);
+        this.touch();
+        return;
+      }
+      case 'acted': this.acted = this.now; this.changed = true; return;
       case 'sit': {
         const next = `p${this.nextId}`;
         if (!this.sit(screen, msg)) return;
@@ -296,7 +321,12 @@ export class Session {
     }
     const { pad } = msg;
     if (msg.with !== 'controller' || !isPad(pad) || this.members.some((m) => m.held.some((h) => h.with === 'controller' && h.screen === screen.id && h.pad === pad))) return false;
-    if (!screen.pads.includes(pad)) screen.pads.push(pad);
+    if (pad >= LOST) return false;
+    if (!screen.pads.includes(pad)) { screen.pads.push(pad); screen.names.push(''); }
+    const [asked] = this.asksAt(screen);
+    // After loading the page again whoever is the only one, or was not there when they were asked
+    const [lost] = this.padsAt(screen).filter(({ hold }) => hold.pad >= LOST).map(({ m }) => m).sort(latest);
+    if (asked ?? lost) { this.isTheirs((asked ?? lost)!, screen, pad); return true; }
     // Unplugged and plugged in again it often has another number
     return this.takeOver((h) => (h.with === 'controller' && (h.screen === screen.id ? !screen.pads.includes(h.pad) : this.isGone(h.screen, screen)) ? { ...h, screen: screen.id, pad } : null))
       || this.sitDown({ with: 'controller', screen: screen.id, pad });
@@ -305,18 +335,85 @@ export class Session {
   private isGone(id: string, now: Screen): boolean { const s = this.screens.get(id); return !now.far && !!s && !s.link && !s.far; }
   /** Whoever has lost theirs last gets the new one, and before anybody else those who play */
   private takeOver(to: (h: Hold) => Hold | null): boolean {
-    const lost = this.members.filter((m) => !m.held.some((h) => this.screens.has(h)) && m.held.some(to)).sort((a, b) => Number(a.resting) - Number(b.resting) || b.goneAt - a.goneAt)[0];
+    const lost = this.members.filter((m) => !m.held.some((h) => this.screens.has(h)) && m.held.some(to)).sort(latest)[0];
     if (!lost) return false;
-    lost.held = lost.held.map((h) => to(h) ?? h);
+    lost.held = lost.held.map((h) => { const now = to(h); return now ? this.called(now) : h; });
     if (!lost.resting) this.visit?.enter(lost.id);
     this.changed = true;
     this.notice();
     return true;
   }
+  // ---- which controller is whose
+
+  /** With what the browser calls it */
+  private called(hold: Hold): Hold {
+    if (hold.with !== 'controller') return hold;
+    const screen = this.screens.get(hold.screen), { name: _, ...plain } = hold, name = screen?.names[screen.pads.indexOf(hold.pad)];
+    return name ? { ...plain, name } : plain;
+  }
+  private padAt(m: Member, screen: Screen): Extract<Hold, { with: 'controller' }> | undefined {
+    return m.held.find((h): h is Extract<Hold, { with: 'controller' }> => h.with === 'controller' && h.screen === screen.id);
+  }
+  /** Everybody with a controller at this screen */
+  private padsAt(screen: Screen): { m: Member; hold: Extract<Hold, { with: 'controller' }> }[] {
+    return this.members.flatMap((m) => { const hold = this.padAt(m, screen); return hold ? { m, hold } : []; });
+  }
+  private asksAt(screen: Screen): Member[] {
+    return (screen.asks ?? []).flatMap((id) => this.members.filter((m) => m.id === id && !m.resting && (this.padAt(m, screen)?.pad ?? 0) >= LOST));
+  }
+  /**
+   * The page was loaded again, so the numbers of its controllers may be other ones than before, and nobody has theirs until it is known.
+   * Whoever has the only one of its kind is recognised by it. The others are asked one after the other, unless there is only one of them.
+   * again: somebody wants that everybody is asked.
+   */
+  private mix(screen: Screen, again = false): void {
+    const all = this.padsAt(screen);
+    // Whoever had lost theirs before is not waited for
+    const there = all.filter(({ m, hold }) => !m.resting && (again || m.on || m.goneAt >= screen.goneAt || hold.pad >= LOST));
+    all.forEach(({ hold }, i) => { hold.pad = LOST + i; });
+    const alone = (name?: string): boolean => !!name && all.filter(({ hold }) => hold.name === name).length === 1;
+    screen.asks = again ? there.map(({ m }) => m.id) : all.length < 2 ? [] : there.filter(({ hold }) => !alone(hold.name)).map(({ m }) => m.id);
+    this.changed = true;
+  }
+  /** Controllers that belong to nobody at the moment */
+  private freeAt(screen: Screen): { pad: number; name: string }[] {
+    const taken = this.padsAt(screen).map(({ hold }) => hold.pad);
+    return screen.pads.map((pad, i) => ({ pad, name: screen.names[i] ?? '' })).filter(({ pad }) => !taken.includes(pad));
+  }
+  /** What is plugged in has changed. Whoever has lost theirs because the page was loaded again gets it back if only one can be meant. */
+  private recognise(screen: Screen): void {
+    const all = this.padsAt(screen), asked = this.asksAt(screen);
+    for (const { m, hold } of all) {
+      if (hold.pad < LOST) {
+        const name = screen.names[screen.pads.indexOf(hold.pad)];
+        if (name) hold.name = name;
+        continue;
+      }
+      if (asked.includes(m) || !hold.name) continue;
+      const same = this.freeAt(screen).filter(({ name }) => name === hold.name);
+      if (same.length === 1 && all.filter((x) => x.hold.pad >= LOST && x.hold.name === hold.name).length === 1) { hold.pad = same[0]!.pad; this.changed = true; }
+      // One of theirs and another one like it: only they know. Whoever is the only one with a controller just presses.
+      else if (same.length > 1 && all.length > 1 && !m.resting) screen.asks = [...(screen.asks ?? []), m.id];
+    }
+  }
+  /** Whoever is asked has pressed this one. The last one gets what is left, if that is certain. */
+  private isTheirs(m: Member, screen: Screen, pad: number): void {
+    const give = (to: Member, number: number): void => {
+      to.held = to.held.map((h) => (h.with === 'controller' && h.screen === screen.id ? this.called({ ...h, pad: number }) : h));
+      screen.asks = (screen.asks ?? []).filter((id) => id !== to.id);
+      if (!to.resting) this.visit?.enter(to.id);
+    };
+    const kind = this.padAt(m, screen)!.name;
+    give(m, pad);
+    const [last, ...more] = this.asksAt(screen), free = this.freeAt(screen), hold = last && this.padAt(last, screen)!;
+    if (last && !more.length && free.length === 1 && hold!.name && hold!.name === kind && free[0]!.name === kind) give(last, free[0]!.pad);
+    this.changed = true;
+    this.notice();
+  }
   private sitDown(hold: Hold): boolean {
     const m = this.add('');
     if (!m) return false;
-    m.held.push(hold);
+    m.held.push(this.called(hold));
     m.name = this.unique(textsIn[this.language].text.figures[m.look]);
     this.visit?.enter(m.id);
     this.notice();
@@ -545,6 +642,7 @@ export class Session {
         if (!this.play.id) return;
         this.play.move(m.id, msg.move, this.situation());
         break;
+      case 'acted': this.acted = this.now; this.changed = true; return;
       case 'choosing':
         // The page says that by itself, so nobody has done anything
         if (this.personal(m, msg, false)) { this.changed = true; this.update(); }
@@ -735,14 +833,14 @@ export class Session {
     if (!visit && this.visit) this.end();
     const { focus, last, wishes, modes = {} } = this.shelf;
     const session: LobbyView = {
-      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), unnamed: this.members.filter((m) => !m.named).map((m) => m.id), focus, last, wishes, modes,
+      code: this.code, host: who.host, game: play.id, over: play.over, played: this.played, renewed: play.renewed, you: null, framed: this.framed.slice(), visit: null, screen: null, asks: [], ...this.hands(), choosing: this.members.filter((m) => m.choosing).map((m) => m.id), unnamed: this.members.filter((m) => !m.named).map((m) => m.id), focus, last, wishes, modes,
       language: this.language, otherwise: Object.values(this.games).filter((g) => g.asksIn(this.language) !== this.language).map((g) => g.id),
       players: this.members.map((m) => ({ id: m.id, name: m.name, color: m.color, look: m.look, here: this.here(m), points: m.points })),
     };
     const tell = (link: Link, you: PlayerId | null, screen: Screen | null, view: unknown) => {
       const seats = visit ? this.seatsAt(screen?.id ?? phoneOf(you!)) : [];
       const shown = seats.length > 0 || (!!visit && !!screen && this.shows(screen));
-      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, visit: visit && { ...visit, seats, shown, own: this.visit!.ownAt(screen?.id ?? phoneOf(you!)), pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
+      const text = JSON.stringify({ t: 'state', session: { ...session, you, screen: screen?.id ?? null, asks: screen ? this.asksAt(screen).map((m) => m.id) : [], visit: visit && { ...visit, seats, shown, own: this.visit!.ownAt(screen?.id ?? phoneOf(you!)), pad: !!you && !!this.visit?.useOf(you)?.phone } }, view } satisfies ServerMessage);
       if (this.last.get(link) === text) return;
       this.last.set(link, text);
       this.changed = true;

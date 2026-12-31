@@ -154,9 +154,12 @@ test('reload, a lost line, a restart and a new version in the middle of a game: 
   for (const page of [tv, max, ute]) expect(await page.evaluate(() => (window as unknown as { old?: boolean }).old)).toBe(true);
   await joinLate(browser, code, 'Eva');
   await expect(inside(tv).locator('[data-player]')).toHaveCount(3);
+  for (const page of [tv, max, ute]) await inside(page).evaluate(() => { (window as unknown as { old: boolean }).old = true; });
   expect((await max.request.post('/restart?version=e2e-4', { timeout: 120_000 })).ok()).toBe(true);
-  for (const page of [tv, max, ute]) await expect.poll(() => page.evaluate(() => !(window as unknown as { old?: boolean }).old).catch(() => false), { timeout: 20_000 }).toBe(true);
+  // The questions and their server belong together, so the game loads itself again. The page around it waits until they are back in the lobby.
+  for (const page of [tv, max, ute]) await expect.poll(() => inside(page).evaluate(() => !(window as unknown as { old?: boolean }).old).catch(() => false), { timeout: 20_000 }).toBe(true);
   await inGame(tv, max, ute);
+  for (const page of [tv, max, ute]) expect(await page.evaluate(() => (window as unknown as { old?: boolean }).old)).toBe(true);
   await expect(inside(tv).locator('[data-player=Max]')).toHaveClass(/done/);
   await expect(inside(max).getByText('Ein alter Hut')).toBeVisible();
   // Other rules: the group is still together, in the menu of the game

@@ -5,7 +5,7 @@ import { Owners, WrongCodes } from '../../server/limits';
 import type { House, Line, Link, Part } from '../../server/part';
 import type { Description } from '../../sdk/contract';
 import type { Games } from '../../sdk/rounds/play';
-import { CODE_ALPHABET, CODE_LENGTH, normalizeCode, type ClientMessage, type ErrorCode, type ServerMessage } from '../protocol';
+import { CODE_ALPHABET, CODE_LENGTH, SPEAKS, normalizeCode, type ClientMessage, type ErrorCode, type ServerMessage } from '../protocol';
 import { Session, sessionsOf, type Member } from './session';
 
 /** frames: the games that are played in a frame, by id. all: every game that stands in the library. */
@@ -31,7 +31,10 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
 
     const enter = (msg: ClientMessage, now: number): void => {
       if (!('build' in msg)) return;
-      if (msg.build !== house.build) { fail('version'); return; }
+      if (msg.build !== house.build) {
+        if (msg.speaks !== SPEAKS) { fail('version'); return; }
+        link.send(JSON.stringify({ t: 'newer', build: house.build } satisfies ServerMessage));
+      }
       switch (msg.t) {
         case 'create': {
           if (!owners.room(address) || sessions.size >= house.most) { fail('busy'); return; }
@@ -41,7 +44,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           sessions.set(code, session);
           owners.add(address, session);
           session.speak(msg.language);
-          if (msg.name) member = seated(session.join(link, msg.name, newToken(), now, msg.look, msg.language)); else session.watch(link, now, false, msg.screen);
+          if (msg.name) member = seated(session.join(link, msg.name, newToken(), now, msg.look, msg.language)); else session.watch(link, now, false, msg.screen, undefined, undefined, msg.page);
           return;
         }
         case 'resume': {
@@ -54,7 +57,7 @@ export function lobbyPart(games: Games, frames: readonly string[], all: readonly
           const code = normalizeCode(String(msg.code)), target = sessions.get(code);
           if (!target) { wrong.add(address, code, now); fail('notFound'); if (++misses > 15) close(); return; } // makes guessing codes pointless
           if (msg.t === 'who') { link.send(JSON.stringify({ t: 'who', people: target.phoneless(msg.at).map(({ id, name, color, look, named }) => ({ id, name, color, look, named })), screen: target.lookedAt } satisfies ServerMessage)); return; }
-          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name, msg.look); return; }
+          if (msg.t === 'watch') { session = target; target.watch(link, now, msg.far === true, msg.screen, msg.name, msg.look, msg.page); return; }
           const joined = target.join(link, msg.name, newToken(), now, msg.look, msg.language, msg.seat, msg.at);
           if (joined === 'full') { fail('full'); return; }
           session = target;

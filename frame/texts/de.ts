@@ -97,6 +97,15 @@ export const text = {
   onlyUs: 'Nur wir hier',
   stopForAll: 'Für alle aufhören?',
   yesStop: 'Ja, aufhören',
+  newer: 'Es gibt eine neue Version. Sie kommt nach dieser Runde. Jetzt laden',
+  /** Which controller is whose */
+  sort: {
+    open: 'Controller neu zuordnen',
+    who: (name: string) => `${name}, welcher ist deiner?`,
+    press: 'Drück eine Taste auf deinem Controller.',
+    notHere: (name: string) => `${name} ist nicht da`,
+    again: 'Noch mal von vorn',
+  },
   pictureOff: 'Dieses Bild ausmachen?',
   othersPlay: (game: string) => `Die anderen spielen gerade ${game}.`,
   playToo: 'Mitspielen',

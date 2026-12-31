@@ -16,7 +16,9 @@ import { Connection } from './connection';
 import { GameFrame } from './gameframe';
 import { address } from './join';
 import { CodeCard, QuietCode, useCode } from './latecode';
+import { useActing } from './acting';
 import { sit } from './pads';
+import { Sorting, useLetGo } from './sorting';
 import { PadTaker } from './padtake';
 import { Button, Message } from './parts';
 import { pictureOf } from './picture';
@@ -27,7 +29,7 @@ import './visit.css';
 
 /** tv: a screen for all. far: one that somebody has for themselves. */
 export type Kind = 'phone' | 'tv' | 'far';
-interface VisitProps { session: LobbyView; kind: Kind; send(m: ClientMessage): void; /** Only this screen goes */ onGone(): void }
+interface VisitProps { session: LobbyView; kind: Kind; send(m: ClientMessage): void; /** Only this screen goes */ onGone(): void; /** The page is too old to go on with the server: loads it again. The game itself still runs. */ old?(): void }
 
 export const nameOf = (game: string): string => { const found = list.find((g) => g.description.id === game); return found ? pick(found.description.name, language()) : ''; };
 
@@ -42,7 +44,7 @@ const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' || vi
 
 /** Somebody comes in the middle of the game, with a controller that belongs to nobody yet */
 function useNewcomers(session: LobbyView, send: (m: ClientMessage) => void): void {
-  const { screen, visit, held } = session, takes = !!screen && !!list.find((g) => g.description.id === visit!.game)?.description.modes[visit!.mode]?.inputs.includes('controller');
+  const { screen, visit, held } = session, takes = !!screen && !session.asks.length && !!list.find((g) => g.description.id === visit!.game)?.description.modes[visit!.mode]?.inputs.includes('controller');
   const taken = useRef<number[]>([]);
   // Whoever was gone when it began has their controller, but no place in the game yet. Whoever sits out does not come in by a button.
   taken.current = Object.entries(held).filter(([who]) => visit!.people.includes(who) || session.resting.includes(who)).flatMap(([, h]) => h).flatMap((h) => (h.with === 'controller' && h.screen === screen ? h.pad : []));
@@ -74,7 +76,7 @@ function SoundOffer() {
   return silent > 2 && silent < 60 ? <button type="button" class="sound-offer" onClick={() => { allowSound(); setSilent(0); }}>{text.soundOffer}</button> : null;
 }
 
-export function Visit({ session, kind, send, onGone }: VisitProps) {
+export function Visit({ session, kind, send, onGone, old }: VisitProps) {
   const visit = session.visit!, now = useRef(session), frame = useRef<HTMLIFrameElement>(null), talk = useRef<GameFrame | null>(null);
   const [ready, setReady] = useState(false), [stuck, setStuck] = useState(false), [asking, setAsking] = useState(false), [turn, setTurn] = useState(0);
   now.current = session;
@@ -87,19 +89,26 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     ...Object.entries(session.held).filter(([, h]) => h.some((x) => x.screen === session.screen)).map(([id]) => id),
     ...Object.entries(session.phones).filter(([, s]) => s === session.screen).map(([id]) => id),
   ]);
+  const pads = Object.values(session.held).filter((h) => h.some((x) => x.with === 'controller' && x.screen === session.screen)).length;
   const alone = kind === 'far' && mine.length === 1 && atHere.size === 1;
   // On a device of their own, or alone at a laptop, nobody comes in by looking at this screen
   const shows = !phone && !visit.own && !alone, { hidden, toggle } = useCode(shows), flip = useRef(toggle);
   flip.current = toggle;
   useNewcomers(session, send);
 
+  const act = useActing(send);
+
   const out = (everybody: boolean): void => {
+    if (old) { old(); return; }
     if (kind === 'far' && !single) { onGone(); return; }
     setAsking(false);
     send({ t: 'out', visit: visit.id, everybody: everybody || !single });
   };
   /** A match is running. The game says so, until then it may be. */
-  const running = useRef(true);
+  const running = useRef(true), renew = useRef(old);
+  renew.current = old;
+  // Nothing is lost between two matches
+  useEffect(() => { if (old && !running.current) old(); }, [!!old]);
   const leave = useRef<(who?: Leaving) => void>(() => undefined);
   // Nobody is asked twice: what a game has asked in the middle of a match it says with `who`
   leave.current = (who) => {
@@ -113,8 +122,8 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
    * Keys belong to the game, unless something lies over it. A page from another address may only choose what has the focus in it
    * while the frame has it, so the frame gets it before the game is told anything, and not after the next picture.
    */
-  const covered = useRef(false);
-  const hold = (): void => { if (!covered.current) frame.current?.focus({ preventScroll: true }); };
+  const covered = useRef(false), asked = useRef(false);
+  const hold = (): void => { if (!asked.current) frame.current?.focus({ preventScroll: true }); };
 
   // Before the browser does anything else: a game says hello only once, and may be there very quickly
   useLayoutEffect(() => {
@@ -123,7 +132,7 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       return { t: 'start', visit: v.id, enter: 'menu', mode: v.mode, role: roleOf(s), group: groupOf(s), seats: seatsOf(s), language: roleOf(s) === 'screen' ? v.shared : language(), shared: v.shared };
     };
     const t = new GameFrame(() => frame.current?.contentWindow ?? null, new URL(pageOf(visit.game), location.href).origin, {
-      start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who), playing: (on) => { running.current = on; },
+      start: () => { hold(); return start(); }, ready: setReady, stuck: setStuck, leave: (who) => leave.current(who), playing: (on) => { running.current = on; if (!on) renew.current?.(); },
       result: ({ match, together, rounds, points, winners }) => send({ t: 'result', visit: visit.id, result: { match, together, rounds, points, winners } }),
       code: () => flip.current(),
     });
@@ -138,6 +147,8 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     if (kind === 'phone') return;
     const t = new PadTaker((person, state) => {
       setRemote(person, state);
+      // On the direct way the server does not see it
+      if (state.buttons || state.axes.some((a) => a)) act();
       // What is pressed for a question of the lobby is not for the game
       talk.current?.pad(person, covered.current ? REST : state);
     }, (person, wire) => send({ t: 'wire', person, wire }));
@@ -151,13 +162,15 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
     return () => people.forEach((p) => setRemote(p, null));
   }, [remote]);
 
-  const over = asking || stuck;
-  useButtons(asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
+  const sorting = useLetGo(session.asks.length > 0), over = asking || stuck || sorting;
+  useButtons(sorting ? null : asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
   useEffect(() => {
-    talk.current?.pause(asking);
+    talk.current?.pause(asking || sorting);
     covered.current = over;
+    // Whose controller it is, is asked without the keys: the game draws its menu anew meanwhile, and chooses something in it
+    asked.current = asking || stuck;
     if (ready) hold();
-  }, [asking, ready, over]);
+  }, [asking, sorting, ready, over]);
 
   return (
     <>
@@ -165,19 +178,22 @@ export function Visit({ session, kind, send, onGone }: VisitProps) {
       {!ready && !over && <Curtain tv={!phone} game={visit.game} />}
       {shows && !hidden && <QuietCode code={session.code} onHide={() => { toggle(); hold(); }} />}
       {!phone && ready && <SoundOffer />}
-      {stuck && !asking && (
+      {old && !over && <button type="button" class="newer" onClick={old}>{text.newer}</button>}
+      {sorting && <Sorting session={session} send={send} />}
+      {stuck && !asking && !sorting && (
         <Curtain tv={!phone} game={visit.game}>
           <p>{text.slow}</p>
           <Button onClick={() => { talk.current?.again(); setTurn((n) => n + 1); }}>{text.tryAgain}</Button>
           <Button kind="second" onClick={() => leave.current()}>{text.otherGames}</Button>
         </Curtain>
       )}
-      {asking && (
+      {asking && !sorting && (
         <div class={`asking ${phone ? 'phone centered' : 'screen with-code'}`}>
           <Message title={kind === 'far' && !single ? text.pictureOff : decides ? text.whoStops : single ? text.stop : text.stopForAll}>
             <Button onClick={() => setAsking(false)}>{text.goOn}</Button>
             {decides && <Button kind="second" onClick={() => out(true)}>{text.everybody}</Button>}
             <Button kind="second" onClick={() => out(!single)}>{decides ? (mine.length > 1 ? text.onlyUs : text.onlyMe) : single ? text.otherGames : text.yesStop}</Button>
+            {!phone && pads > 0 && <Button kind="second" onClick={() => { setAsking(false); send({ t: 'sort' }); }}>{text.sort.open}</Button>}
           </Message>
           {!phone && <CodeCard code={session.code} address={address()} link={joinLink(session.code, isFar(session) ? session.screen! : undefined)} hidden={hidden} byKey={!elsewhere.includes(visit.game)} onToggle={shows ? toggle : undefined} />}
         </div>

@@ -1,6 +1,6 @@
 /** People and devices (#27): several at one screen with controllers and the keyboard, and their phones next to it. */
 import { expect, type APIRequestContext, type Page } from '@playwright/test';
-import { choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, type WithPads, fromAfar } from './helpers';
+import { choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, withPads, looksRight, test, theirs, type WithPads, fromAfar } from './helpers';
 
 const fine = async (page: Page, what: string): Promise<void> => { await shot(page, `devices-${what}`); await looksRight(page, what); };
 const seats = (page: Page) => page.locator('.lb-seat'), choosing = (page: Page) => page.locator('.lb-seat.choosing');
@@ -156,6 +156,8 @@ test('pulled out, a reload, and back with another number: it is the same seat', 
   await expect(seats(tv)).toHaveCount(2);
   const names = await tv.locator('.lb-name > span').allTextContents();
   await tv.reload();
+  // All three are of the same kind, so nobody can know which of them belongs to whom
+  await theirs({ page: tv, press }, 0, 1);
   await expect(seats(tv)).toHaveCount(2);
   await expect(tv.locator('.lb-name > span')).toHaveText(names);
   await plug(0, false);
@@ -356,6 +358,8 @@ test.describe('an evening with five controllers', () => {
     await people(4);
     await tv.reload();
     await inGame(tv);
+    // Whoever sits out is not asked, and the sixth controller is there again: nobody knows whose the last one is
+    await theirs({ page: tv, press }, 0, 1, 3, 4);
     await people(4);
     const lobby = async () => { await press('back'); await expect(tv.getByRole('heading', { name: 'Für alle aufhören?' })).toBeVisible(); await press('down'); await press('choose'); await expect(tv.locator('iframe')).toHaveCount(0); };
     await lobby();
@@ -363,6 +367,9 @@ test.describe('an evening with five controllers', () => {
 
     // Sat upon: it only asks, and keeps nobody from going on
     await expect(resting).toHaveCount(1);
+    // The page was loaded again, so the first press only says whose it is
+    await press('choose', 2);
+    await expect(tv.getByRole('dialog')).toHaveCount(0);
     await press('choose', 2);
     await expect(tv.getByRole('heading', { name: 'macht gerade Pause' })).toBeVisible();
     await fine(tv, 'evening-back');

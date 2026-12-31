@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { House, Line } from '../../server/part';
-import type { ClientMessage, ServerMessage } from '../protocol';
+import { SPEAKS, type ClientMessage, type ServerMessage } from '../protocol';
 import { lobbyPart } from './lobby';
 
 let now = 0;
@@ -81,4 +81,19 @@ test('who only offers seats that match where the device says it is', () => {
   expect(ask()).toMatchObject({ screen: true, people: [{ id: 'p1' }] });
   expect(ask('away')).toMatchObject({ screen: true, people: [] });
   expect(ask('s2')).toMatchObject({ screen: true, people: [{ id: 'p2' }] });
+});
+
+test('a page of another version goes on as long as both speak the same, and is told that it is old', () => {
+  const { device } = engine(), tv = device('home');
+  tv.say({ t: 'create', build: 'a', speaks: SPEAKS });
+  expect(tv.got[0]).toEqual({ t: 'newer', build: 'b' });
+  expect(tv.got[1]).toMatchObject({ t: 'joined' });
+  for (const speaks of [undefined, SPEAKS + 1]) {
+    const other = device('home');
+    other.say({ t: 'create', build: 'a', speaks });
+    expect(other.got).toEqual([{ t: 'error', code: 'version', build: 'b' }]);
+  }
+  const same = device('home');
+  same.say({ t: 'create' });
+  expect(same.got[0]).toMatchObject({ t: 'joined' });
 });

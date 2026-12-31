@@ -8,6 +8,12 @@ import type { FigureId } from './look';
 /** No O, Q or I: they are taken for something else when they are read from the TV */
 export const CODE_LENGTH = 4, CODE_ALPHABET = 'ABCDEFGHJKLMNPRSTUVWXYZ';
 export const normalizeCode = (s: string) => Array.from(s.toUpperCase()).filter((c) => CODE_ALPHABET.includes(c)).join('').slice(0, CODE_LENGTH);
+/**
+ * A page that is older than the server goes on with it as long as both have the same number here, and loads itself again once nobody
+ * plays. So it only goes up when an older page would no longer understand the server, or the other way round: a new message or a new
+ * field that may be missing does not raise it.
+ */
+export const SPEAKS = 1;
 export const MAX_PLAYERS = 8, NAME_LENGTH = 12;
 
 export const cleanName = (name: unknown): string =>
@@ -39,16 +45,21 @@ export type Personal =
   /** Whether their phone shows the figures to choose from, and nothing else can be done with it */
   | { t: 'choosing'; on: boolean };
 
+/** What every page says first. speaks: SPEAKS of its version, left out by pages from before January 2027. */
+interface From { build: string; speaks?: number }
+/** page: another one every time the page is loaded. What it calls the controllers may be different from before then. */
+interface FromScreen extends From { page?: string }
+
 export type ClientMessage =
   /** A TV that begins a new evening */
-  | { t: 'create'; build: string; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean; /** A phone without any TV: whoever holds it sits there at once */ name?: string; look?: string }
+  | FromScreen & { t: 'create'; /** Secret of this page: after a reload it is the same screen, with everybody who sits at it */ screen?: string; language?: Language; /** Plays every game in the old way, without frames (#26) */ old?: boolean; /** A phone without any TV: whoever holds it sits there at once */ name?: string; look?: string }
   /** A TV that shows a session. far: somebody has it for themselves, away from the others. */
-  | { t: 'watch'; code: string; far?: boolean; screen?: string; /** Somebody plays on this one alone, with its keyboard and mouse, and is called that */ name?: string; look?: string; build: string }
+  | FromScreen & { t: 'watch'; code: string; far?: boolean; screen?: string; /** Somebody plays on this one alone, with its keyboard and mouse, and is called that */ name?: string; look?: string }
   /** Before joining: who sits there without a phone? at: the screen whose code was scanned, AWAY, or left out for the screen for all. */
-  | { t: 'who'; code: string; at?: string; build: string }
+  | From & { t: 'who'; code: string; at?: string }
   /** seat: the phone belongs to somebody who sits there already. at: the screen whose code was scanned, or AWAY. */
-  | { t: 'join'; code: string; name: string; seat?: PlayerId; at?: string; look?: string; language?: Language; build: string }
-  | { t: 'resume'; token: string; build: string }
+  | From & { t: 'join'; code: string; name: string; seat?: PlayerId; at?: string; look?: string; language?: Language }
+  | From & { t: 'resume'; token: string }
   | Personal
   /** For what everybody reads together. From the host or from a TV, not during a game. */
   | { t: 'language'; language: Language }
@@ -66,8 +77,14 @@ export type ClientMessage =
   | { t: 'resting'; person: PlayerId; on: boolean }
   /** From the host or from a TV: somebody is not in the round any more, and whatever they had in their hands belongs to nobody. Their phone is told so. */
   | { t: 'free'; person: PlayerId }
-  /** From a screen: the controllers that are connected to it, by their index */
-  | { t: 'pads'; pads: number[] }
+  /** From a screen: the controllers that are connected to it, by their index. names: what the browser calls each of them. */
+  | { t: 'pads'; pads: number[]; names?: string[] }
+  /** From a screen: everybody with a controller there says anew which one is theirs, one after the other */
+  | { t: 'sort' }
+  /** The one who is asked for their controller now is not there */
+  | { t: 'skip' }
+  /** Somebody plays: in the game in its frame something was really pressed or moved. Once a minute at most. */
+  | { t: 'acted' }
   /** From a screen: somebody has pressed something that belongs to nobody */
   | { t: 'sit'; with: 'controller'; pad: number }
   /** name, look: of whoever is signed in with this browser. They count for a new seat, and the look only if nobody has it. */
@@ -126,8 +143,9 @@ export interface VisitView {
 }
 export type VisitSeat = Pick<ContractSeat, 'person' | 'key' | 'input' | 'pad'>;
 
-/** What somebody has in their hands at a screen */
-export type Hold = { with: 'controller'; screen: string; pad: number } | { with: 'keyboard'; screen: string };
+/** What somebody has in their hands at a screen. pad: from LOST on it is not known at the moment which one it is. name: what the browser calls it. */
+export type Hold = { with: 'controller'; screen: string; pad: number; name?: string } | { with: 'keyboard'; screen: string };
+export const LOST = 32;
 export interface ScreenView { id: string; /** Somebody has it for themselves, away from the others */ far: boolean }
 
 export interface SessionView {
@@ -159,6 +177,8 @@ export interface LobbyView extends SessionView {
   screens: ScreenView[];
   /** Which of them this one is, null on a phone */
   screen: string | null;
+  /** Who has to press a button at this screen, so that everybody has their own controller again. The first of them is asked now. Empty on a phone. */
+  asks: PlayerId[];
   /** By person: controllers and keyboards. Nobody is in it who has neither. */
   held: Record<PlayerId, Hold[]>;
   /** Everybody who has a phone, and the screen whose code it has scanned, or AWAY */
@@ -193,6 +213,8 @@ export type ServerMessage =
   /** person: whose phone it was, left out if a screen has answered */
   | { t: 'pad'; person: PlayerId; pad: string }
   | { t: 'wire'; person?: PlayerId; wire: string }
+  /** The page is older than the server, and may go on for now */
+  | { t: 'newer'; build: string }
   /** Now and then, so that a page notices a dead connection */
   | { t: 'beat' }
   | { t: 'error'; code: ErrorCode; build?: string };

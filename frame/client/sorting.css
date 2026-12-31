@@ -1,0 +1,12 @@
+.sorting { z-index: 9; display: grid; place-items: center; }
+.sorting .message { position: relative; max-width: 90rem; font-size: 3.4rem; }
+.sorting h1 { font-size: 7rem; }
+.sorting .message-picture .figure { width: 22rem; }
+.sorting .button { width: auto; min-width: 40rem; min-height: 6rem; margin: 2rem auto 0; padding: 0 3rem; font-size: 2.6rem; border-radius: 3rem; }
+.sorting .button:focus-visible { outline: none; box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; }
+.sorting .button .lb-sign { display: inline-block; width: 1.1em; height: 1.1em; margin-right: .3em; vertical-align: -.2em; }
+.sorting-done { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 2rem; font-size: 2.6rem; }
+.sorting-done span { display: flex; align-items: center; margin: 0 1.5rem; }
+.sorting-done .figure { width: 5rem; margin-right: 1rem; }
+/* Only as large as it has to be: the game goes on below it */
+.newer { position: fixed; z-index: 5; left: 50%; bottom: 1.4rem; transform: translateX(-50%); min-height: 64px; padding: .4rem 1.8rem; border-radius: 1.8rem; background: var(--ink); color: #fff; font-size: max(20px, 1.7rem); font-weight: 700; }
