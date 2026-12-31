@@ -11,7 +11,7 @@ test.afterEach(() => { expect(problems).toEqual([]); });
 const open = (page: Page) => expect(page.locator('.lb-panel')).toHaveAttribute('data-open', 'mygame');
 
 test('two with controllers begin it from its link, play, load the page again, and come back', async ({ browser }) => {
-  const { page: tv, press } = await withPads(browser, 2);
+  const { page: tv, press, begin } = await withPads(browser, 2);
   await tv.addInitScript(() => { if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { t?: string; seats?: unknown }; if (m.t === 'start') (window as unknown as { seats: unknown }).seats = m.seats; }); });
   // Right into a new round: nobody has to tap anything on the TV
   await tv.goto('/#play=mygame');
@@ -29,7 +29,7 @@ test('two with controllers begin it from its link, play, load the page again, an
   await expect(tv.locator('.lb-code')).toHaveText(code);
   await open(tv);
 
-  await press('choose');
+  await begin();
   await inGame(tv);
   const game = inside(tv);
   await expect(tv.locator('iframe.visit')).toHaveAttribute('title', 'Münzen');
@@ -94,7 +94,7 @@ for (const locale of ['de-DE', 'en-GB']) test(`the code over a game stays in the
 });
 
 test('the code over a game can be hidden and brought back: by key, by click and in the menu, and the device remembers it', async ({ browser }) => {
-  const { page: tv, press } = await withPads(browser, 2);
+  const { page: tv, press, begin } = await withPads(browser, 2);
   await tv.goto('/#play=mygame');
   const lobbyCode = tv.locator('.lb-code');
   await expect(lobbyCode).toBeVisible();
@@ -106,7 +106,7 @@ test('the code over a game can be hidden and brought back: by key, by click and 
     await expect(tv.locator('.lb-seat.choosing')).toHaveCount(0);
   }
   await open(tv);
-  await press('choose');
+  await begin();
   await inGame(tv);
   const late = tv.locator('.late'), first = inside(tv).locator('button').first();
   await expect(first).toBeFocused();
@@ -139,7 +139,7 @@ test('the code over a game can be hidden and brought back: by key, by click and 
 });
 
 for (const slow of [false, true]) test(`whoever holds a direction for a second does not jump back to the first answer${slow ? ', with pictures that take 0.35 s' : ''}`, async ({ browser }) => {
-  const { page: tv, press } = await withPads(browser, 2);
+  const { page: tv, press, begin } = await withPads(browser, 2);
   await tv.goto('/#play=mygame');
   await expect(tv.locator('.lb-code')).toBeVisible();
   for (const pad of [0, 1]) {
@@ -149,7 +149,7 @@ for (const slow of [false, true]) test(`whoever holds a direction for a second d
     await expect(tv.locator('.lb-seat.choosing')).toHaveCount(0);
   }
   await open(tv);
-  await press('choose');
+  await begin();
   await inGame(tv);
   await expect(inside(tv).locator('button').first()).toBeFocused();
   await press('back');
