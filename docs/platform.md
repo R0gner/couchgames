@@ -56,6 +56,7 @@ A person is not a device. Somebody can have a phone, a controller, or both, and 
 - **The first game they can play is open** until somebody has chosen, on a screen or on the start page. After that the selection stays where it is, whoever comes.
 - **The start page works like the shelf**: arrow keys or a controller move from button to button, and "New round" is where it begins.
 - **Whoever is signed in** is not asked for their name, and not for their figure if it is free. Whoever wants that later signs in from their seat and keeps it. On a screen that is whoever has the keyboard (`docs/accounts.md`).
+- **The buttons are the same as in every game**: the lower one chooses, the left one goes back, on every controller (`docs/controls.md`).
 - **About me** is on the back button for everybody but the host, and on their own seat for the host: figure, name, sign in, add a phone, sit out, go away. Names can be written with a controller.
 - **Adding a phone**: scan the code as always. If somebody sits there without a phone, the phone asks first whether it is one of them. Whoever joined with the phone first and took a controller later says so on the phone, "About me".
 - **A seat stays** when a controller is unplugged, a screen is loaded anew or its browser was closed. The next button that is pressed there on a controller without an owner gets the seat back that was lost last, whatever number the browser gives the controller now. Seats of people far away are not given to anybody else.
@@ -158,7 +159,7 @@ A page with `own` is not two pictures next to each other, but one page made for 
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
-`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `kindOfPad(padId)` the right button is drawn before that. It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
+`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `menuSign(padId, 'confirm')` the button is drawn before that as it is on this controller (`docs/controls.md`). It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
 
 ## Phones as controllers
 

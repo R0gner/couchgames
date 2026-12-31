@@ -33,7 +33,7 @@ No account is needed, and it brings nothing else with it. Newer ones are under [
 
 `inputs` is a promise: whoever has only one of them can play the whole game with it, menus included.
 
-Where there is `controller`, everybody with a phone can play as well: the lobby makes it one, and `pads()` gives you both in the same form. Say in `pad` what its buttons do, otherwise they have only letters: [platform.md](platform.md), "Phones as controllers". The test lobby does not show that page yet, it checks `pad` and has a small controller to click.
+Where there is `controller`, everybody with a phone can play as well: the lobby makes it one, and `pads()` gives you both in the same form. Say in `pad` what its buttons do, otherwise they have only letters: [platform.md](platform.md), "Phones as controllers". Which button confirms and which one goes back is the same in every game: [controls.md](controls.md). The test lobby does not show that page yet, it checks `pad` and has a small controller to click.
 
 ## 3. Ask for the lobby
 

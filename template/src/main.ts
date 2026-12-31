@@ -31,7 +31,7 @@ function play(lobby: Lobby): void {
   const ask = (on: boolean): void => { asking = on; show(); };
   const button = (text: string, onclick: () => void, disabled = false): HTMLButtonElement => make('button', { textContent: text, onclick, disabled });
 
-  /** What A and B do is what the first and the second button say */
+  /** Confirming is the first button, going back the second one. While it asks whether to stop, going back means to keep playing. */
   let choices: (() => void)[] = [];
   const show = (): void => {
     const people = make('div', { className: 'people' }, ...lobby.group.people.map((p) => make('div', { className: p.here ? '' : 'away' }, make('img', { src: p.picture, alt: '' }), p.name)));
@@ -67,7 +67,7 @@ function play(lobby: Lobby): void {
     if (!lobby.paused) {
       over = Math.max(0, over - seconds);
       // Whoever still presses something from the match has not chosen anything
-      if (!over && choices.length) { if (go) choices[0]!(); else if (back) choices[1]!(); }
+      if (!over && choices.length) { if (go) choices[0]!(); else if (back) choices[asking ? 0 : 1]!(); }
       else if (back && match) ask(true);
       if (match && !match.winner && !asking) {
         step(match, inputs.moves(), seconds, Math.random);

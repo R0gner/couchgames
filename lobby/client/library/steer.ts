@@ -3,7 +3,8 @@
  * whatever a shelf looks like.
  */
 export type Direction = 'up' | 'down' | 'left' | 'right';
-export type Press = Direction | 'choose' | 'back' | 'wish';
+/** menu: Start, only on a controller */
+export type Press = Direction | 'choose' | 'back' | 'wish' | 'menu';
 
 /** One further in a list. A new press goes around at the ends, a direction that is held stops there. Of two answers the first press has reached the other one already. */
 export const step = (at: number, by: 1 | -1, length: number, held = false): number => {

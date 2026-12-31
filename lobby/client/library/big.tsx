@@ -12,7 +12,7 @@ import { Ask, NameDialog, columnOf, type Answer, type Question, type Typing } fr
 import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
-import { connected, isChoosing, nameOfPad, pressOfKey, signOf, watchPads } from './pads';
+import { connected, isChoosing, nameOfPad, pressOfKey, watchPads } from './pads';
 import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
@@ -20,6 +20,7 @@ import { rowsOfIds, shelves } from './shelves';
 import { KeyCap, PadButton, Sign } from './signs';
 import { find, firstOf, keep, move, step, type Plan, type Press, type Side, type Spot, type Where } from './steer';
 import { text } from './texts/index';
+import { menuSign } from '../../../sdk/controllers';
 import { whoPressed, type Source } from './who';
 import './library.css';
 
@@ -193,6 +194,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     const n = question!.answers.length, column = columnOf(question!), people = question!.people?.length, to = (next: number): void => setDialog({ ...dialog!, on: next });
     if (press === 'choose') { answer(on); return; }
     if (press === 'back') { answer(dialog!.what === 'remove' || dialog!.what === 'leave' ? 0 : n - 1); return; }
+    // What has opened the settings closes them
+    if (press === 'menu') { if (dialog!.what === 'settings') close(); return; }
     if (press === 'wish') return;
     if (people) { to(moveOn(people, on, press, held)); return; }
     // Beside each other, and the last one is below both
@@ -243,7 +246,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
       switch (press) {
         case 'wish': if (now) wish(p, now.game); return;
         case 'choose': setNudge((n) => n + 1); return;
-        case 'back': if (sits(p)) show({ what: 'me', person: p.id });
+        case 'back': case 'menu': if (sits(p)) show({ what: 'me', person: p.id });
       }
       return;
     }
@@ -251,6 +254,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     switch (press) {
       case 'choose': choose(now.spot, () => holdToStart(source, isDown)); return;
       case 'back': back(); return;
+      case 'menu': show({ what: 'settings' }); return;
       // Whoever chooses needs no wish. From a game in the middle of a row there is no other way to its mode.
       case 'wish': change(); return;
       default: go(move(plan, now, press));
@@ -296,7 +300,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     if (p?.rests && p === keyboardOf) show({ what: 'back', person: p.id }); else if (p === host) does(); else if (p && others) others(p); else setNudge((n) => n + 1);
   };
   const at = (what: Side): string => (now.spot.at === 'side' && now.spot.what === what ? 'on' : '');
-  const signsOfChoosing = Object.fromEntries(company.people.filter((p) => choosing.includes(p.id)).map((p) => { const pad = padAt(p, device); return [p.id, pad === null ? <KeyCap>{text.enter}</KeyCap> : <PadButton at={signOf(nameOfPad(pad), 'choose')} />]; }));
+  const signsOfChoosing = Object.fromEntries(company.people.filter((p) => choosing.includes(p.id)).map((p) => { const pad = padAt(p, device); return [p.id, pad === null ? <KeyCap>{text.enter}</KeyCap> : <PadButton pad={nameOfPad(pad)} does="confirm" />]; }));
   const hostPad = padAt(host, device), others = company.people.filter((p) => p !== host), otherPad = others.map((p) => padAt(p, device)).find((n) => n !== null) ?? null;
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
@@ -325,8 +329,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
               <button type="button" tabIndex={-1} class={`lb-more lb-all ${extras.length ? '' : 'alone'} ${at('who')}`} aria-label={text.whoPlays} onClick={byHand(() => showAll())}><Sign id="people" /><span class="lb-label">{text.whoPlays}</span></button>
             )}
             {more}
-            {showWishHint && <span class="lb-hint">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'wish')} /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
-            {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton at={signOf(nameOfPad(otherPad), 'back')} /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}
+            {showWishHint && <span class="lb-hint">{otherPad !== null ? <PadButton pad={nameOfPad(otherPad)} does="special" /> : <KeyCap>W</KeyCap>}{text.wishToo}</span>}
+            {(otherPad !== null || otherKeys) && <span class="lb-hint me">{otherPad !== null ? <PadButton pad={nameOfPad(otherPad)} does="back" /> : <KeyCap>Esc</KeyCap>}{text.aboutMe}</span>}
           </div>
           <div class="lb-in">
             <div><h1 class={sizeOfName(nameOf(game))}>{nameOf(game)}</h1>{/* The words about who is far away need the room */}{!helps && !fit.apart.length && (canChoose || !guest) && <p>{aboutOf(game)}</p>}</div>
@@ -334,15 +338,15 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
             {!mode && <Reasons state={state} fit={fit} />}
             {game.link && mode && <p>{text.ownPage(game.link)}</p>}
             {mode && !game.link && (canChoose && fit.fits.length > 1
-              ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
+              ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton pad={nameOfPad(hostPad)} does="special" /> : hostKeys && <KeyCap>W</KeyCap>}</button>
               : <div class="lb-mode"><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}</span></div>)}
-            {canChoose && mode && <button ref={goButton} type="button" tabIndex={-1} class={`lb-go holds ${at('go')} ${keyToHold === 'keyboard' ? 'by-key' : ''}`} aria-disabled={settled ? undefined : true} onClick={() => { if (settled) byHand(start)(); }}>
+            {canChoose && mode && <button ref={goButton} type="button" tabIndex={-1} class={`lb-go holds ${at('go')} ${keyToHold === 'keyboard' ? 'by-key' : keyToHold && menuSign(nameOfPad(hostPad!), 'confirm').letter ? 'by-letter' : ''}`} aria-disabled={settled ? undefined : true} onClick={() => { if (settled) byHand(start)(); }}>
               <HoldBar /><span>{game.link ? text.open : open.id === state.last ? text.again : text.go}</span>
-              {keyToHold && <HoldKey>{keyToHold === 'pad' ? <PadButton at={signOf(nameOfPad(hostPad!), 'choose')} /> : <KeyCap>{text.enter}</KeyCap>}</HoldKey>}
+              {keyToHold && <HoldKey>{keyToHold === 'pad' ? <PadButton pad={nameOfPad(hostPad!)} does="confirm" /> : <KeyCap>{text.enter}</KeyCap>}</HoldKey>}
             </button>}
             {!canChoose && !helps && guest && (
               <button type="button" tabIndex={-1} class={`lb-wish ${wished ? 'mine' : ''}`} onClick={() => wish(guest, open.id)}>
-                {guestPad !== null ? <PadButton at={signOf(nameOfPad(guestPad), 'wish')} /> : has(guest, 'keyboard') && <KeyCap>W</KeyCap>}
+                {guestPad !== null ? <PadButton pad={nameOfPad(guestPad)} does="special" /> : has(guest, 'keyboard') && <KeyCap>W</KeyCap>}
                 {wished ? text.yourWish : text.wishToo}
               </button>
             )}
