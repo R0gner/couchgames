@@ -50,6 +50,9 @@ export const text = {
   stillGerman: 'Die Fragen sind noch auf Deutsch.',
   allHere: 'Sind alle da? Dann kann es losgehen.',
   start: 'Los geht’s',
+  /** Behind the key of a button that is held and not just pressed */
+  hold: 'halten',
+  enterKey: 'Enter',
   change: 'ändern',
   back: 'Zurück',
   done: 'Fertig',

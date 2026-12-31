@@ -93,7 +93,7 @@ test('left as it is everybody has it on their own device, and the TV says why. S
 });
 
 test('with a controller alone: why, the other way, and off', async ({ browser }) => {
-  const { page: tv, press } = await withPads(browser, 1);
+  const { page: tv, press, begin } = await withPads(browser, 1);
   await tv.goto('/#play=mygame');
   const code = (await tv.locator('.lb-code').textContent())!;
   await press('choose');
@@ -116,7 +116,7 @@ test('with a controller alone: why, the other way, and off', async ({ browser })
   await press('wish');
   await expect(tv.locator('.lb-mode')).toContainText('Maximilianes am eigenen Gerät');
   await fine(tv, 'pad-tv');
-  await press('choose');
+  await begin();
   await inGame(tv, far!);
   await expect(ben!.locator('.pad-page')).toBeVisible();
   await expect(tv.locator('.late')).toBeVisible();

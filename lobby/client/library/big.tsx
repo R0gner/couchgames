@@ -2,6 +2,7 @@
 /** The library on a big screen: the TV or laptop of a room, for controllers, keyboard, mouse and fingers */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useBack } from '../../../frame/client/back';
+import { HoldBar, HoldKey, keyDown, useHold, useSettled } from '../../../frame/client/hold';
 import { QrCode } from '../../../frame/client/qr';
 import { placeOf, placesOf, type Held, type Member, type Send, type State } from './data';
 import { modeFor, type Choice, type Fit } from '../../fits';
@@ -11,7 +12,7 @@ import { Ask, NameDialog, columnOf, type Answer, type Question, type Typing } fr
 import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
-import { nameOfPad, pressOfKey, signOf, watchPads } from './pads';
+import { connected, isChoosing, nameOfPad, pressOfKey, signOf, watchPads } from './pads';
 import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
@@ -108,6 +109,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     send({ t: 'focus', game: next.game });
   };
   const start = (): void => { if (host?.rests) show({ what: 'back', person: host.id }); else if (open && mode) send({ t: 'start', game: open.id, mode }); else setShake((n) => n + 1); };
+  // It takes everybody along, so a button is held for it. Whatever else lies in the way is said after a short press.
+  const goButton = useRef<HTMLButtonElement>(null), begins = open && mode && !host?.rests && !dialog ? `${open.id} ${mode} ${host?.id} ${JSON.stringify(now?.spot)}` : '';
+  const settled = useSettled(() => goButton.current, String(!!dialog)), hold = useHold(() => goButton.current, begins, start), [heldBy, setHeldBy] = useState<Source['from'] | null>(null);
+  const holdToStart = (source: Source, isDown: () => boolean): void => { if (!begins) { start(); return; } setHeldBy(source.from); hold(isDown); };
   const change = (): void => { if (open && open.fit.fits.length > 1) send({ t: 'mode', game: open.id, mode: open.fit.fits.find((m) => m !== mode)! }); };
   const wish = (p: Member, game: string): void => send({ t: 'wish', person: p.id, game: state.wishes[p.id] === game ? null : game });
 
@@ -209,16 +214,16 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     if (p) show({ what: p === host && sits(p) && !p.rests ? 'me' : 'other', person: id });
   };
 
-  const choose = (spot: Spot): void => {
+  const choose = (spot: Spot, go: () => void): void => {
     switch (spot.at) {
-      case 'game': start(); return;
-      case 'side': ({ go: start, mode: change, more: () => show({ what: 'settings' }), who: () => showAll() })[spot.what](); return;
+      case 'game': go(); return;
+      case 'side': ({ go, mode: change, more: () => show({ what: 'settings' }), who: () => showAll() })[spot.what](); return;
       case 'person': pick(spot.id);
     }
   };
   const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else leave(); };
   /** joins: the key that stands next to the code. The others help the host as long as the keyboard belongs to nobody. */
-  const pressed = (press: Press | 'other', source: Source, held = false, joins = false): void => {
+  const pressed = (press: Press | 'other', source: Source, isDown: () => boolean, held = false, joins = false): void => {
     if (joins && !question && !keyboardOf) { sitDown(source); return; }
     const p = whoPressed(company, device, source);
     if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press, held); return; }
@@ -244,7 +249,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     }
     if (!now) return;
     switch (press) {
-      case 'choose': choose(now.spot); return;
+      case 'choose': choose(now.spot, () => holdToStart(source, isDown)); return;
       case 'back': back(); return;
       // Whoever chooses needs no wish. From a game in the middle of a row there is no other way to its mode.
       case 'wish': change(); return;
@@ -256,7 +261,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
   latest.current = pressed;
   const empty = useRef(true);
   empty.current = !company.people.length;
-  useEffect(() => watchPads(({ pad, press, held }) => latest.current(press, { from: 'pad', pad }, held)), []);
+  useEffect(() => watchPads(({ pad, press, held }) => latest.current(press, { from: 'pad', pad }, () => isChoosing(connected(), pad), held)), []);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const to = e.target;
@@ -267,7 +272,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
       if (!press || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
       // Otherwise the button that was clicked last is pressed as well
       e.preventDefault();
-      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, e.repeat, e.code === JOIN_KEY);
+      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, press === 'choose' ? keyDown(e.code) : () => false, e.repeat, e.code === JOIN_KEY);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -295,6 +300,12 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
   const hostPad = padAt(host, device), others = company.people.filter((p) => p !== host), otherPad = others.map((p) => padAt(p, device)).find((n) => n !== null) ?? null;
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
+  /** What stands on the large button. A keyboard that belongs to nobody helps the host, but only once somebody has pressed a key of it: a TV may have none. */
+  const keyToHold = ((): 'pad' | 'keyboard' | null => {
+    if (heldBy === 'keyboard' && (hostKeys || !keyboardOf)) return 'keyboard';
+    if (hostPad !== null) return 'pad';
+    return hostKeys ? 'keyboard' : null;
+  })();
   const local = company.people.filter(sits), mouseActor = whoPressed(company, device, { from: 'mouse' });
   const guest = !canChoose ? (mouseActor ?? (local.length === 1 ? local[0]! : null)) : null, guestPad = guest ? padAt(guest, device) : null;
   const { game, fit } = open, helps = codeHelps(fit), wished = !!guest && state.wishes[guest.id] === open.id;
@@ -325,7 +336,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
             {mode && !game.link && (canChoose && fit.fits.length > 1
               ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton at={signOf(nameOfPad(hostPad), 'wish')} /> : hostKeys && <KeyCap>W</KeyCap>}</button>
               : <div class="lb-mode"><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}</span></div>)}
-            {canChoose && mode && <button type="button" tabIndex={-1} class={`lb-go ${at('go')}`} onClick={byHand(start)}>{hostPad !== null && <PadButton at={signOf(nameOfPad(hostPad), 'choose')} />}{game.link ? text.open : open.id === state.last ? text.again : text.go}</button>}
+            {canChoose && mode && <button ref={goButton} type="button" tabIndex={-1} class={`lb-go holds ${at('go')} ${keyToHold === 'keyboard' ? 'by-key' : ''}`} aria-disabled={settled ? undefined : true} onClick={() => { if (settled) byHand(start)(); }}>
+              <HoldBar /><span>{game.link ? text.open : open.id === state.last ? text.again : text.go}</span>
+              {keyToHold && <HoldKey>{keyToHold === 'pad' ? <PadButton at={signOf(nameOfPad(hostPad!), 'choose')} /> : <KeyCap>{text.enter}</KeyCap>}</HoldKey>}
+            </button>}
             {!canChoose && !helps && guest && (
               <button type="button" tabIndex={-1} class={`lb-wish ${wished ? 'mine' : ''}`} onClick={() => wish(guest, open.id)}>
                 {guestPad !== null ? <PadButton at={signOf(nameOfPad(guestPad), 'wish')} /> : has(guest, 'keyboard') && <KeyCap>W</KeyCap>}

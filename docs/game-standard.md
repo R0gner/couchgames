@@ -12,6 +12,7 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | It can be played with the fewest and with the most people it names, and its menu says what a kind of play needs beyond that | Test lobby starts it, person |
 | It can be played completely with each input it names alone, menus and the end included | Person |
 | Phones as controllers work wherever `controller` does, and `pad` in `couchgame.json` says what its buttons are called | Test lobby, person |
+| What begins for everybody is held on a controller and on the keyboard, about 0.6 seconds, and shows it. One press too many begins nothing. A tap or a click is enough. | Person |
 | Started by a lobby it shows its own main menu, with everybody there, and asks for no name, no figure and no code | Person |
 | Names, colours and figures are those of the lobby | Person |
 

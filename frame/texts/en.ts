@@ -48,6 +48,8 @@ export const text: typeof german = {
   stillGerman: 'The questions are still in German.',
   allHere: 'Is everybody here? Then let’s go.',
   start: 'Let’s go',
+  hold: 'hold',
+  enterKey: 'Enter',
   change: 'change',
   back: 'Back',
   done: 'Done',

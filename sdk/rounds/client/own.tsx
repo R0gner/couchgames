@@ -2,7 +2,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
-import { Button, COLORS } from '../../../frame/client/parts';
+import { ForAll } from '../../../frame/client/hold';
+import { COLORS } from '../../../frame/client/parts';
 import type { Seat } from '../../../frame/protocol';
 import { formatNumber } from '../../../frame/texts/index';
 import './own.css';
@@ -93,7 +94,7 @@ export function Rules({ title, lines, next, wait, onNext }: { title: string; lin
     <div ref={page} class={`phone own-page own-rules room-${room}`}>
       <h1>{title}</h1>
       <main><ol>{lines.map((line, i) => <li key={line}><b>{i + 1}</b><span>{line}</span></li>)}</ol></main>
-      {onNext ? <Button onClick={onNext}>{next}</Button> : <p>{wait}</p>}
+      {onNext ? <ForAll onBegin={onNext}>{next}</ForAll> : <p>{wait}</p>}
     </div>
   );
 }

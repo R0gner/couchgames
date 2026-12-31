@@ -1,7 +1,7 @@
 /** Whoever has only one device gets everything on one page: a phone or a laptop far away, in a group with others in front of a TV, or alone (#33) */
 import { expect, type Browser, type Page } from '@playwright/test';
 import { BLUFF as LONG, TYPED } from './fullest';
-import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, unhurried, type View, fromAfar } from './helpers';
+import { bots, change, choose, inGame, inside, join, listen, newTv, phoneContext, problems, shot, without, looksRight, test, unhurried, type View, fromAfar, beginByKey } from './helpers';
 
 const card = '.bluff-answer', invent = '.bluff-write input';
 
@@ -130,7 +130,7 @@ test('a phone alone, and a laptop alone', async ({ browser }) => {
   await pc.locator('.lb-box', { hasText: 'Wer flunkert' }).click();
   await expect(pc.locator('.lb-panel')).toHaveAttribute('data-open', 'bluff');
   await expect(pc.locator('.lb-mode')).toContainText('Jeder am eigenen Gerät');
-  await pc.keyboard.press('Enter');
+  await beginByKey(pc);
   await inGame(pc);
   await inside(pc).getByRole('button', { name: 'Los geht' }).click();
   await inside(pc).getByRole('button', { name: 'Verstanden' }).click();

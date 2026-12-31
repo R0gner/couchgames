@@ -235,7 +235,7 @@ for (const games of COUNTS) {
 }
 
 test('with controllers: wish, hand over the choosing, start, and everybody is back', async ({ browser }) => {
-  const { page, press } = await withPads(browser, 2);
+  const { page, press, begin } = await withPads(browser, 2);
   await open(page, 'tv', 'nobody', 4);
   for (const pad of [0, 1]) for (let i = 0; i < 2; i++) await press('choose', pad);
   const rotbox = page.locator('[data-game=rotbox]'), figures = page.locator('.lb-box .lb-wishes .figure');
@@ -274,10 +274,10 @@ test('with controllers: wish, hand over the choosing, start, and everybody is ba
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.lb')).toBeVisible();
   while (await focus(page) !== 'game rotbox') await press('up', 1);
-  await press('choose', 1);
+  await begin(1, 2000);
   await expect(page.getByRole('heading')).toContainText('Rotbox');
   await press('choose', 1);
-  await expect(page.locator('.lb-go')).toHaveText('Noch einmal');
+  await expect(page.locator('.lb-go')).toContainText('Noch einmal');
   await expect(rotbox).toHaveClass(/\bon\b/);
   await expect(rotbox.locator('.lb-tag')).toHaveText('Zuletzt gewählt');
   await fine(page, 'tv back');
