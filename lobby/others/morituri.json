@@ -39,50 +39,51 @@
           {
             "button": 6,
             "name": {
-              "en": "Left hand",
-              "de": "Linke Hand"
+              "en": "Block",
+              "de": "Blocken"
             },
             "hold": true
           },
           {
             "button": 7,
             "name": {
-              "en": "Right hand",
-              "de": "Rechte Hand"
+              "en": "Strike",
+              "de": "Schlagen"
             },
             "hold": true
           }
         ],
         [
           {
-            "button": 2,
+            "button": 0,
+            "name": {
+              "en": "Roll",
+              "de": "Rollen"
+            }
+          },
+          {
+            "button": 5,
+            "name": {
+              "en": "Throw",
+              "de": "Werfen"
+            }
+          }
+        ],
+        [
+          {
+            "button": 1,
             "name": {
               "en": "Jump on",
               "de": "Sprung"
             }
           },
           {
-            "button": 0,
+            "button": 2,
             "name": {
-              "en": "Roll",
-              "de": "Rollen"
-            }
-          }
-        ],
-        [
-          {
-            "button": 4,
-            "name": {
-              "en": "Throw left",
-              "de": "Links werfen"
-            }
-          },
-          {
-            "button": 5,
-            "name": {
-              "en": "Throw right",
-              "de": "Rechts werfen"
-            }
+              "en": "Pick up",
+              "de": "Aufheben"
+            },
+            "hold": true
           }
         ]
       ]
