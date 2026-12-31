@@ -55,6 +55,7 @@ export function NameDialog({ of, typing, onName, onClose }: NameProps) {
         case 'choose': { const letter = letters[at.row]?.[at.column]; if (letter) add(letter); else last[at.column]?.does(); return; }
         case 'back': if (name) less(); else onClose(); return;
         case 'wish': done(); return;
+        case 'menu': return;
         default: setAt(moveIn(rows, at, press, held));
       }
     },

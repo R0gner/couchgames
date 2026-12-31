@@ -1,29 +1,21 @@
 /**
  * Real controllers, navigator.getGamepads(). PadReader is pure: what is pressed goes in with the time, what somebody wants comes
- * out. A mapping and the two buttons that Nintendo has the other way round come from Rotbox (src/pads.ts, src/input.ts, same owner).
+ * out. Which button does what in a menu comes from the SDK, so that it is the same in every game.
  */
 import { asButtons } from '../../../frame/remote';
-import { asStandard, byLetter, kindOfPad } from '../../../sdk/controllers';
+import { asStandard, menuButtons } from '../../../sdk/controllers';
 import type { Press, Direction } from './steer';
 
 export interface RawPad { index: number; id: string; mapping: string; buttons: readonly { pressed: boolean }[]; axes: readonly number[] }
 /** other: a button that does nothing here, or one that was held already when the controller was seen for the first time. It only says that somebody is there. */
 export interface Pressed { pad: number; press: Press | 'other'; /** A direction that comes again because it is still held */ held?: true }
-/** Where a button is on the controller. That is how it is drawn: what is printed on it differs. */
-export type Position = 'lower' | 'right' | 'left' | 'upper';
-
-/** On a Nintendo controller A is the right one. Safari passes its buttons on by their letter, so there A is 0 already. */
-const signsOf = (id: string): Record<'choose' | 'back' | 'wish', Position> =>
-  kindOfPad(id) ? { choose: 'right', back: 'lower', wish: 'upper' } : { choose: 'lower', back: 'right', wish: 'upper' };
-export const signOf = (id: string, press: 'choose' | 'back' | 'wish'): Position => signsOf(id)[press];
-
-const STANDARD: Record<Position, number> = { lower: 0, right: 1, left: 2, upper: 3 };
 const CROSS: readonly (readonly [Direction, number])[] = [['up', 12], ['down', 13], ['left', 14], ['right', 15]];
 
-function buttonsOf(p: RawPad): Record<'choose' | 'back' | 'wish', number> {
-  const signs = signsOf(p.id), at = STANDARD;
-  if (byLetter(p.id)) return { choose: 0, back: 1, wish: 2 };
-  return { choose: at[signs.choose], back: at[signs.back], wish: at[signs.wish] };
+/** What this lobby calls them. The buttons are the same in every game: docs/controls.md. */
+const PRESSES = ['choose', 'back', 'wish', 'menu'] as const;
+function buttonsOf(p: RawPad): Record<(typeof PRESSES)[number], readonly number[]> {
+  const { confirm, back, special, menu } = menuButtons(p.id);
+  return { choose: confirm, back, wish: special, menu };
 }
 
 /** From here on a stick is a direction, and until it is back below the second one it stays that */
@@ -58,13 +50,13 @@ export class PadReader {
       if (!raw) continue;
       const p = asStandard(raw);
       there.add(p.index);
-      const map = buttonsOf(p), held = new Set((Object.values(map)).filter((b) => p.buttons[b]?.pressed)), known = new Set([...Object.values(map), ...(p.mapping === 'standard' ? CROSS.map(([, b]) => b) : [])]);
+      const map = buttonsOf(p), all = Object.values(map).flat(), held = new Set(all.filter((b) => p.buttons[b]?.pressed)), known = new Set([...all, ...(p.mapping === 'standard' ? CROSS.map(([, b]) => b) : [])]);
       const others = p.buttons.some((b, i) => b.pressed && !known.has(i));
       const was = this.before.get(p.index), direction = directionOf(p, was?.direction ?? null);
       if (!was) { this.before.set(p.index, { direction, again: Infinity, held, others }); if (p.buttons.some((b) => b.pressed)) out.push({ pad: p.index, press: 'other' }); continue; }
       if (direction !== was.direction) { was.again = now + FIRST; if (direction) out.push({ pad: p.index, press: direction }); }
       else if (direction && now >= was.again) { was.again = now + NEXT; out.push({ pad: p.index, press: direction, held: true }); }
-      for (const press of ['choose', 'back', 'wish'] as const) if (held.has(map[press]) && !was.held.has(map[press])) out.push({ pad: p.index, press });
+      for (const press of PRESSES) if (map[press].some((b) => held.has(b) && !was.held.has(b))) out.push({ pad: p.index, press });
       if (others && !was.others) out.push({ pad: p.index, press: 'other' });
       was.others = others;
       was.direction = direction;
@@ -79,8 +71,8 @@ export const connected = (): (RawPad | null)[] => {
   // Forbidden in some frames, and then it throws
   try { return Array.from(navigator.getGamepads?.() ?? []); } catch { return []; }
 };
-/** Whether the button that chooses is down on this controller at the moment */
-export const isChoosing = (pads: readonly (RawPad | null)[], pad: number): boolean => { const raw = pads.find((p) => p?.index === pad), p = raw && asStandard(raw); return !!p && !!p.buttons[buttonsOf(p).choose]?.pressed; };
+/** Whether a button that chooses is down on this controller at the moment */
+export const isChoosing = (pads: readonly (RawPad | null)[], pad: number): boolean => { const raw = pads.find((p) => p?.index === pad), p = raw && asStandard(raw); return !!p && buttonsOf(p).choose.some((b) => p.buttons[b]?.pressed); };
 export const nameOfPad = (index: number): string => connected()[index]?.id ?? '';
 
 /** Phones that are controllers in the game on this screen, by their owner. They count where somebody has to answer a question that lies over the game. */

@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 /** All signs of the library, drawn in the colour of the text on a grid of 48, and the things that stand about on the shelves */
 import type { JSX } from 'preact';
-import type { Position } from './pads';
+import { menuSign, type Place } from '../../../sdk/controllers';
 
 const SIGNS = {
   controller: <g><path fill="currentColor" fill-rule="evenodd" d="M15 11H33Q42 11 45 24Q48 38 41 39Q37 39 32 32H16Q11 39 7 39Q0 38 3 24Q6 11 15 11ZM12.5 17.5V21H9V25H12.5V28.5H16.5V25H20V21H16.5V17.5ZM30 25.5A3 3 0 1 0 30 19.5A3 3 0 1 0 30 25.5ZM37 27.5A3 3 0 1 0 37 21.5A3 3 0 1 0 37 27.5Z"/></g>,
@@ -21,15 +21,19 @@ const SIGNS = {
 export type SignId = keyof typeof SIGNS;
 export const Sign = ({ id }: { id: SignId }) => <svg class="lb-sign" viewBox="0 0 48 48" aria-hidden="true">{SIGNS[id]}</svg>;
 
-const AT: Readonly<Record<Position, readonly [number, number]>> = { upper: [24, 8.5], left: [8.5, 24], right: [39.5, 24], lower: [24, 39.5] };
-/** Which of the four buttons of a controller, by where it is. What is printed on it differs. */
-export const PadButton = ({ at }: { at: Position }) => (
-  <svg class="lb-sign" viewBox="0 0 48 48" aria-hidden="true" data-button={at}>
-    {(Object.keys(AT) as Position[]).map((p) => (p === at
-      ? <circle key={p} cx={AT[p][0]} cy={AT[p][1]} r="8" fill="currentColor" />
-      : <circle key={p} cx={AT[p][0]} cy={AT[p][1]} r="6" fill="none" stroke="currentColor" stroke-width="3.5" />))}
-  </svg>
-);
+const AT: Readonly<Record<Place, readonly [number, number]>> = { upper: [24, 8.5], left: [8.5, 24], right: [39.5, 24], lower: [24, 39.5] };
+/** Which of the four buttons of this controller, by where it is, and the letter on it if it has one. pad: what the browser calls the controller. */
+export function PadButton({ pad, does }: { pad: string; does: 'confirm' | 'back' | 'special' }) {
+  const { place, letter } = menuSign(pad, does), wide = letter ? 82 : 48;
+  return (
+    <svg class="lb-sign" viewBox={`0 0 ${wide} 48`} style={letter ? { width: `${(wide / 48).toFixed(2)}em` } : undefined} aria-hidden="true" data-button={place} data-letter={letter || undefined}>
+      {(Object.keys(AT) as Place[]).map((p) => (p === place
+        ? <circle key={p} cx={AT[p][0]} cy={AT[p][1]} r="8" fill="currentColor" />
+        : <circle key={p} cx={AT[p][0]} cy={AT[p][1]} r="6" fill="none" stroke="currentColor" stroke-width="3.5" />))}
+      {letter && <text x="67" y="37" text-anchor="middle" font-size="37" font-weight="800" fill="currentColor">{letter}</text>}
+    </svg>
+  );
+}
 export const KeyCap = ({ children }: { children: string }) => <kbd class="lb-key">{children}</kbd>;
 
 const THINGS: readonly { box: string; of: JSX.Element }[] = [

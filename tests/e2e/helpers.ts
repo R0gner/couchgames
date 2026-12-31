@@ -222,15 +222,15 @@ export async function beginByKey(page: Page): Promise<void> {
 
 /** A page with controllers that are only pretended: press() holds a button until the page has seen it */
 interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
-const BUTTON = { choose: 0, back: 1, wish: 3, other: 9, up: 12, down: 13, left: 14, right: 15 };
+const BUTTON = { choose: 0, back: 2, wish: 3, other: 8, menu: 9, up: 12, down: 13, left: 14, right: 15, /** The button there, not the direction */ rightOne: 1 };
 export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Holds the large button until everybody is in the game, or for so many milliseconds */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void> }
-export async function withPads(browser: Browser, count: number): Promise<WithPads> {
+export async function withPads(browser: Browser, count: number, id = 'Pretended (STANDARD GAMEPAD)'): Promise<WithPads> {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
-  await page.addInitScript((n) => {
+  await page.addInitScript(([n, id]) => {
     const w = window as unknown as Pads;
-    w.pads = Array.from({ length: n }, (_, index) => ({ index, id: 'Pretended (STANDARD GAMEPAD)', mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }));
+    w.pads = Array.from({ length: n }, (_, index) => ({ index, id, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }));
     navigator.getGamepads = () => w.pads.map((p) => (p.connected ? p : null)) as unknown as Gamepad[];
-  }, count);
+  }, [count, id] as const);
   const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
   /** The lobby and the game in its frame both see the same controllers */
   const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const)));

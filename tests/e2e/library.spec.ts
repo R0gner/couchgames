@@ -393,3 +393,74 @@ test('scrolling the TV shelf with the mouse wheel keeps the choice, and the next
     return r.top >= area.top - 1 && r.bottom <= area.bottom + 1;
   })).toBe(true);
 });
+
+const SWITCH = 'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)';
+/** Place and letter of every button that a hint shows */
+const hints = (page: Page, within = '.lb'): Promise<string[]> => page.locator(`${within} [data-button]`).evaluateAll((all) => all.map((e) => `${(e as SVGElement).dataset.button} ${(e as SVGElement).dataset.letter}`));
+
+test('the hints with their letters fit as well', async ({ browser }) => {
+  for (const [width, height] of [[1280, 720], [1280, 960]] as const) {
+    const page = listen(await (await browser.newContext({ viewport: { width, height } })).newPage());
+    // Those of the pretended groups
+    await page.addInitScript((id) => {
+      const list = Array.from({ length: 110 }, (_, index) => (index < 100 ? null : { index, id, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }));
+      navigator.getGamepads = () => list as unknown as Gamepad[];
+    }, SWITCH);
+    for (const view of ['tv', 'laptop']) for (const group of GROUPS) {
+      await open(page, view, group, 12);
+      await fine(page, `letters ${view} ${width} ${group}`);
+    }
+    await open(page, 'tv', 'couch');
+    expect(await hints(page)).toContain('lower B');
+    // The longest word on the large button
+    await open(page, 'tv', 'couch', 12, 'rotbox');
+    await expect(page.locator('.lb-go')).toContainText('Noch einmal');
+    await fine(page, `letters again ${width}`);
+    // In one line, and not up to the edge
+    expect(await page.locator('.lb-go').evaluate((e) => { const all = e.getBoundingClientRect(), key = e.querySelector('.hold-key')!.getBoundingClientRect(), word = e.querySelector('.hold-bar + span')!; return [all.right - key.right > 8, word.getBoundingClientRect().height < 1.8 * parseFloat(getComputedStyle(word).fontSize)]; })).toEqual([true, true]);
+  }
+});
+
+test('with a Nintendo controller: the lower button begins and the left one goes back, and that is what stands there', async ({ browser }) => {
+  const { page, press, begin } = await withPads(browser, 2, SWITCH);
+  await open(page, 'tv', 'nobody', 4);
+  await press('choose', 0);
+  expect(await hints(page, '.lb-seat')).toEqual(['lower B']);
+  await fine(page, 'letters choosing');
+  // The one on the right is what people of this controller are used to: it chooses too
+  await press('rightOne', 0);
+  await expect(page.locator('.lb-seat.choosing')).toHaveCount(0);
+  await press('choose', 1);
+  await press('choose', 1);
+  expect(await hints(page, '.lb-go')).toEqual(['lower B']);
+  expect(await hints(page, '.lb-hint.me')).toEqual(['left Y']);
+  await press('back', 1);
+  await expect(page.getByRole('dialog')).toContainText('Figur');
+  await press('back', 1);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Start: the settings of whoever chooses, and away again
+  await press('menu');
+  await expect(page.getByRole('dialog')).toContainText('Einstellungen');
+  await press('menu');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Going back from the shelves asks, with staying selected, and going back again stays
+  await press('back');
+  await expect(page.locator('.lb-dialog .on')).toHaveText('Hier bleiben');
+  await press('back');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.lb-seat')).toHaveCount(2);
+  await begin(0, 1500);
+  await expect(page.locator('.lb')).toHaveCount(0);
+});
+
+test('with any other controller the right button goes back as well, and never leaves with one press', async ({ browser }) => {
+  const { page, press } = await withPads(browser, 1, 'Xbox 360 Controller (XInput STANDARD GAMEPAD)');
+  await open(page, 'tv', 'nobody', 4);
+  for (let i = 0; i < 2; i++) await press('choose');
+  expect(await hints(page, '.lb-go')).toEqual(['lower A']);
+  await press('rightOne');
+  await expect(page.locator('.lb-dialog .on')).toHaveText('Hier bleiben');
+  await press('rightOne');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.lb-seat')).toHaveCount(1);
+});

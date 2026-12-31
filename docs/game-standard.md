@@ -1,6 +1,6 @@
 # What every game keeps to
 
-For every game in the list of the lobby, wherever its code is. How it talks to the lobby is in `docs/platform.md`.
+For every game in the list of the lobby, wherever its code is. How it talks to the lobby is in `docs/platform.md`, which button does what in `docs/controls.md`.
 
 Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by `checkDescription()`. **Test lobby** can be checked with the one that comes with the SDK, by hand or in browser tests of the game (`docs/first-game.md`). **Person** has to be looked at.
 
@@ -13,6 +13,9 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | It can be played completely with each input it names alone, menus and the end included | Person |
 | Phones as controllers work wherever `controller` does, and `pad` in `couchgame.json` says what its buttons are called | Test lobby, person |
 | What begins for everybody is held on a controller and on the keyboard, about 0.6 seconds, and shows it. One press too many begins nothing. A tap or a click is enough. | Person |
+| In menus the lower button confirms and the left one goes back, on every controller, and the other buttons and keys are those of `docs/controls.md` | Test lobby, person |
+| Going back never leaves the game, a match or a seat with one press: it asks, with staying selected | Person |
+| What a button does stands next to it, with its place and the letter of this controller, and whatever a hint says works | Person |
 | Started by a lobby it shows its own main menu, with everybody there, and asks for no name, no figure and no code | Person |
 | Names, colours and figures are those of the lobby | Person |
 

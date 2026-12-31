@@ -1,0 +1,69 @@
+# Controls
+
+On an evening people go from game to game. What they have learned in the first one is true in the next one: which button confirms, how to go back, how to get more details. This is for the lobby and for every game in its list. Where it comes from, and what is still to be done: #62.
+
+## Principles
+
+1. **By place, not by letter.** The lower button is the lower button, whatever is printed on it. The hint shows its place and the letter of this controller.
+2. **The button people try first does no harm.** Going back never leaves a game, a lobby, a run or a seat with one press: it asks, with staying selected, and going back again stays.
+3. **Everything works with each input alone**, a controller, keyboard and mouse, or fingers, and what a button does stands next to it. Whatever a hint says works, as long as it can be seen.
+4. **Keyboard and mouse are one input.** The left hand walks and acts, the right hand aims: on the arrow keys, or with the mouse. No key changes its meaning because somebody takes the mouse, and nobody is asked which of the two they want.
+5. **Whatever is needed while walking lies under a finger that does not walk.** Ring, middle and index finger are on W, A, S and D. Free are the little finger (Shift) and the thumb (Space, Alt, C, V).
+6. **Not Ctrl**: Ctrl+W closes the tab. Shift five times in a row opens a question of Windows, so only for what is not tapped quickly. Alt and Space together open the menu of the window there, so they are never two things that are done at once.
+7. **The last confirmation, after which the screen changes for everybody, is held** for 0.6 seconds. The button fills up meanwhile, and only a new press counts. Everything before it is a short press. A click or a tap is enough, but not within half a second after the page has appeared.
+
+## Menus
+
+| | Controller | Keyboard | Mouse and finger |
+|---|---|---|---|
+| Confirm | lower button | Enter, Space | click, tap |
+| Begin for everybody | hold the lower button | hold Enter or Space | click, tap |
+| Back | left button | Esc | X at the top right, back gesture |
+| More about this | right stick pressed in | R | button "Details" |
+| Turn pages | shoulder buttons | Q and E, Tab | tap |
+| The one special thing of a page | upper button | | button |
+| Menu, pause | Start | Esc where there is nothing to go back to | button at the top right |
+
+**The right button** does what people of that controller are used to: it goes back on Xbox and PlayStation, and confirms on Nintendo. No hint names it, and it never costs or changes anything that the button it stands for would not.
+
+A page only uses what it needs. Without details or pages those buttons do nothing.
+
+**A phone as a controller** has small buttons for menus with words on them: "OK" (0), "Back" (1) and "Menu" (9). A hint for somebody with a phone says these words and no place.
+
+### With the SDK
+
+Not in a release yet, it comes with the one after 1.0.0-beta.20. Until then `template/src/input.ts` has the few lines that a menu needs.
+
+```ts
+import { menuButtons, menuSign } from 'couchgames-sdk';
+
+const pad = controllers.of(person);                                    // of pads(lobby)
+const does = menuButtons(pad.id ?? '');                                // numbers of buttons, any of them counts
+if (does.confirm.some((b) => pad.buttons[b]?.pressed)) confirm();      // only when it was not pressed before
+menuSign(pad.id ?? '', 'back');                                        // { place: 'left', letter: 'Y' } on Nintendo
+```
+
+`menuButtons()` knows `confirm`, `back`, `special`, `details`, `previous`, `next` and `menu`. `letter` is empty for controllers without letters, and for those nobody knows: then the place alone is shown, as four buttons with one of them filled.
+
+## Playing, by role
+
+For new games. A game takes what it needs and leaves the rest free. The games of today do not all keep to it yet.
+
+| | Controller | Keyboard | Mouse |
+|---|---|---|---|
+| Walk | left stick | W A S D | |
+| Aim | right stick | arrow keys | move |
+| First action | RT, lower button | Space | left |
+| Second action | LT, left button | V, Alt | right |
+| Quick help: dodge, dash | LB, right button | Shift | |
+| Strong special | RB, upper button | C | |
+| Reload, pick up | right stick pressed in | R | |
+
+A press that a menu has taken is no shot: whoever confirms the last page still has their finger on the button when the game begins.
+
+## In the lobby
+
+- **On the shelves** the lower button opens and begins, the upper one changes how it is played for whoever chooses and is a wish for everybody else, and Start opens the settings of whoever chooses. Going back leads from the seats and the settings to the shelf, and from there to the question whether to leave the round. For whoever does not choose, going back and Start open "About me".
+- **Over a game** the lobby asks before it ends it, and going back means to keep playing.
+- **While a name is written** going back takes away the last letter, and closes the letters if there is none.
+- The code: `sdk/controllers.ts` says which button does what, `lobby/client/library/pads.ts` reads them for the lobby and the start page, `PadButton` in `signs.tsx` draws the hints.

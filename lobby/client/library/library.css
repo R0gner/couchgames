@@ -85,6 +85,8 @@
 .lb-mode > .lb-sign + span { flex: 1 1 0; min-width: 0; }
 .lb-mode u + .lb-sign, .lb-mode u + .lb-key { font-size: 2.4rem; margin: 0 0 0 .6rem; }
 .lb-mode u + .lb-key { font-size: 1.75rem; }
+/* With a letter next to it it is wider, and the words need the room */
+.lb-mode u + .lb-sign[data-letter] { font-size: 1.9rem; margin-left: .3rem; }
 /* Why it is so, and what else there is, below each other */
 .lb-mode.apart u, .lb-pmode.apart u { display: block; margin-left: 0; padding-left: 0; font-weight: 800; }
 .lb-mode.apart > .lb-key, .lb-mode.apart > .lb-sign:last-child { font-size: 2.4rem; margin: 0 0 0 .6rem; }
@@ -94,6 +96,8 @@
 .lb-go .lb-sign { font-size: 2.6rem; }
 .lb-go .hold-key { font-size: 1.6rem; margin-left: 1rem; }
 .lb-go.by-key { font-size: 2.3rem; }
+.lb-go.by-letter { font-size: 2.4rem; }
+.lb-go.by-letter .lb-sign { font-size: 2.1rem; }
 .lb-wish { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 5.1rem; border-radius: 2.6rem; border: .28rem solid #cf2f86; background: #fff; color: var(--ink); font-size: 2.2rem; font-weight: 800; }
 .lb-wish.mine { background: #cf2f86; color: #fff; }
 .lb-wish .lb-sign { font-size: 2.6rem; margin-right: .8rem; }
