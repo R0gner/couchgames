@@ -1,6 +1,6 @@
 /** The page of the screen is loaded again while they play with real controllers, and the browser counts these in another order then (#137) */
 import { expect, type Page } from '@playwright/test';
-import { inGame, inside, listen, looksRight, phoneContext, problems, shot, test, withPads, type WithPads } from './helpers';
+import { inGame, inside, listen, looksRight, phoneContext, problems, readyToPlay, shot, test, withPads, type WithPads } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await publish(page, 'e2e-others'); await page.close(); });
@@ -105,7 +105,7 @@ test('from the menu of the lobby by controller, with somebody who is not there, 
 test('a new version in the middle of a game: nothing is loaded before they are back, and playing counts', async ({ browser }) => {
   const on = await withPads(browser, 2, [PRO, XBOX]), { page: tv, press } = on, said = says(tv);
   await playing(on, 2);
-  await press('choose');
+  await readyToPlay(on, 0, 1);
   await expect.poll(() => said.some((m) => m.includes('"acted"'))).toBe(true);
   await mark(tv);
   await tv.frames()[1]!.evaluate(() => { (window as unknown as { old: boolean }).old = true; });

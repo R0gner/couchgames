@@ -1,6 +1,6 @@
 /** A game from another address, the template of the SDK: in the library, in its frame, back again, and from its own page into the lobby (#27, #29) */
 import { expect, type Page } from '@playwright/test';
-import { inGame, inside, join, listen, phoneContext, problems, shot, withPads, looksRight, test, theirs } from './helpers';
+import { inGame, inside, join, listen, phoneContext, problems, readyToPlay, shot, withPads, looksRight, test, theirs } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await publish(page, 'e2e-others'); await page.close(); });
@@ -11,7 +11,7 @@ test.afterEach(() => { expect(problems).toEqual([]); });
 const open = (page: Page) => expect(page.locator('.lb-panel')).toHaveAttribute('data-open', 'mygame');
 
 test('two with controllers begin it from its link, play, load the page again, and come back', async ({ browser }) => {
-  const { page: tv, press, begin } = await withPads(browser, 2);
+  const on = await withPads(browser, 2), { page: tv, press, begin } = on;
   await tv.addInitScript(() => { if (window !== window.top) addEventListener('message', (e) => { const m = e.data as { t?: string; seats?: unknown }; if (m.t === 'start') (window as unknown as { seats: unknown }).seats = m.seats; }); });
   // Right into a new round: nobody has to tap anything on the TV
   await tv.goto('/#play=mygame');
@@ -44,8 +44,7 @@ test('two with controllers begin it from its link, play, load the page again, an
   await expect(game.locator('button').first()).toBeFocused();
   await expect.poll(() => game.locator('.people img').first().evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(0);
   await shot(tv, 'others-menu');
-  await press('choose');
-  await expect(game.locator('button')).toHaveCount(0);
+  await readyToPlay(on, 0, 1);
   await shot(tv, 'others-game');
   await tv.reload();
   await inGame(tv);
@@ -252,6 +251,10 @@ for (const direct of [true, false]) test(`two phones are the controllers, ${dire
   console.log(`from the finger to the game ${direct ? 'directly' : 'through the server'}: ${took[10]!.toFixed(1)} ms, at most ${took[19]!.toFixed(1)} ms`);
   expect(took[10]).toBeLessThan(60);
 
+  // Ready with "OK", and the last one keeps holding
+  await b.put(1, ...await middleOf(ben, '[data-button="0"]'));
+  await expect(game.locator('.cards .ready')).toHaveCount(1);
+  await b.lift(1);
   await a.put(1, ...await middleOf(ada, '[data-button="0"]'));
   await expect(game.locator('button')).toHaveCount(0);
   await a.lift(1);
@@ -316,7 +319,11 @@ test('a slow page misses no tap of a phone: twenty are twenty', async ({ browser
   const game = inside(tv), a = await fingersOn(ada);
   await expect(ada.locator('.pad-key').first()).toBeVisible();
   const tap = async (button: number): Promise<void> => { await a.put(1, ...await middleOf(ada, `[data-button="${button}"]`)); await a.lift(1); };
-  await expect(async () => { await tap(0); await expect(game.locator('button')).toHaveCount(0, { timeout: 1000 }); }).toPass();
+  // Ready, and then held: whoever leads need not wait
+  await expect(async () => { await tap(0); await expect(game.locator('.cards .ready')).toHaveCount(1, { timeout: 1000 }); }).toPass();
+  await a.put(1, ...await middleOf(ada, '[data-button="0"]'));
+  await expect(game.locator('button')).toHaveCount(0);
+  await a.lift(1);
 
   // As on a weak laptop with bad Wi-Fi: every picture takes a while, and what the phones say comes all at once, every fourth picture
   const cdp = await tv.context().newCDPSession(tv);

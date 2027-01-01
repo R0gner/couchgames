@@ -16,8 +16,29 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     await expect(lobby.game().getByRole('heading', { name: 'Münzen' })).toBeVisible();
     await expect(lobby.game().getByText('Cem')).toBeVisible();
     expect(surfaceText(await lobby.surface())).toBe('');
-    // Any controller can start it
+    // The button that confirms takes the colour and never changes it. Everybody sees whom it waits for.
+    const card = (name: string) => lobby.game().locator('.cards > div', { hasText: name }), colorOf = (name: string) => card(name).locator('.color').evaluate((e) => getComputedStyle(e).backgroundColor);
+    const mine = await colorOf('Ben');
+    await lobby.press('Ben', 'right');
+    await expect.poll(() => colorOf('Ben')).not.toBe(mine);
+    const taken = await colorOf('Ben'), size = await card('Ben').boundingBox();
     await lobby.press('Ben', 'a');
+    await expect(card('Ben').getByText('Bereit', { exact: true })).toBeVisible();
+    await lobby.press('Ben', 'right');
+    expect(await colorOf('Ben')).toBe(taken);
+    expect(await card('Ben').boundingBox()).toEqual(size);
+    await expect(lobby.game().getByText('Wartet auf Ada und Cem')).toBeVisible();
+    await lobby.page().keyboard.press('Enter');
+    await expect(lobby.game().getByText('Wartet auf Cem')).toBeVisible();
+    expect(surfaceText(await lobby.surface())).toBe('');
+    // Taken back, and nobody leaves with it
+    await lobby.press('Ben', 'x');
+    await expect(lobby.game().getByText('Wartet auf Ben und Cem')).toBeVisible();
+    await lobby.press('Ben', 'a');
+    // A short press of the last one begins nothing. Anybody can hold it then.
+    await lobby.press('Cem', 'a');
+    await expect(lobby.game().getByText('Alle sind bereit')).toBeVisible();
+    await lobby.press('Ben', 'a', 900);
     await expect(lobby.game().getByRole('button')).toHaveCount(0);
     // Ben runs from coin to coin, Cem runs into a corner
     const frame = await lobby.frame(), ben = lobby.idOf('Ben');
@@ -38,6 +59,10 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     expect(lobby.results[0]).toMatchObject({ winners: [ben], points: { [ben]: 100 } });
     await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeVisible();
     expect(surfaceText(await lobby.surface())).toBe('');
+    // Everybody has their colour again, and nobody is ready
+    await lobby.game().getByRole('button', { name: 'Noch einmal' }).click();
+    await expect(lobby.game().getByText('Wartet auf 3')).toBeVisible();
+    expect(await colorOf('Ben')).toBe(taken);
     lobby.check();
   } finally { await lobby.close(); }
 });
@@ -45,7 +70,10 @@ test('a match, from the menu to the result, with a real controller, a phone and 
 test('people come late, fall asleep and leave, and the page is loaded again', async ({ browser }) => {
   const lobby = await openLobby(browser, { game, people: [{ name: 'Ada', input: 'keyboard' }, { name: 'Ben', input: 'controller' }] });
   try {
-    await lobby.game().getByRole('button', { name: 'Go' }).click();
+    // Ada leads, so she need not wait for Ben
+    await expect(lobby.game().getByText('Waiting for Ada and Ben')).toBeVisible();
+    await lobby.page().waitForTimeout(600);
+    await lobby.game().getByRole('button', { name: 'Begin without waiting' }).click();
     expect(await lobby.join({ name: 'Dora', input: 'controller' })).toBe(true);
     await lobby.sleep('Ben');
     await lobby.wake('Ben');
