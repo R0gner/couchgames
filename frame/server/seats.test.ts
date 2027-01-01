@@ -722,6 +722,98 @@ describe('the page of a screen is loaded again', () => {
   });
 });
 
+describe('controllers that are gone for a moment', () => {
+  const PRO = 'Pro Controller', XBOX = 'Xbox';
+  const at = (game = '', kinds: readonly string[] = [PRO, PRO, XBOX]) => {
+    const e = evening(), tv = e.watch(), plug = (...names: (string | null)[]) => { const all = names.flatMap((name, pad) => (name === null ? [] : { name, pad })); tv.say({ t: 'pads', pads: all.map((p) => p.pad), names: all.map((p) => p.name) }); };
+    plug(...kinds);
+    kinds.forEach((_, pad) => tv.sit(pad));
+    if (game) tv.say({ t: 'start', game });
+    return { ...e, tv, plug, asks: () => tv.state().asks, held: () => tv.state().players.map((p) => (tv.state().held[p.id] ?? []).flatMap((h) => (h.with === 'controller' ? h.pad : []))[0]) };
+  };
+
+  for (const game of ['', 'mixed']) describe(game ? 'in a game' : 'in the lobby', () => {
+    test('two of the same kind: the browser gives the first number to whichever is back first, so they are asked', () => {
+      const { tv, plug, asks, held } = at(game);
+      plug(null, null, XBOX);
+      expect(asks()).toEqual([]);
+      plug(PRO, null, XBOX);
+      expect(asks()).toEqual(['p1', 'p2']);
+      expect(held().map((pad) => pad! < 32)).toEqual([false, false, true]);
+      // The first one is not there, it is that of the other one
+      tv.say({ t: 'skip' });
+      expect(asks()).toEqual(['p2']);
+      tv.sit(0);
+      expect(asks()).toEqual([]);
+      plug(PRO, PRO, XBOX);
+      tv.sit(1);
+      expect(held()).toEqual([1, 0, 2]);
+      expect(tv.state().players).toHaveLength(3);
+    });
+    test('both are back at once: whoever is asked says which one, and the last one needs no press', () => {
+      const { tv, plug, asks, held } = at(game);
+      plug(null, null, XBOX);
+      plug(PRO, PRO, XBOX);
+      expect(asks()).toEqual(['p1', 'p2']);
+      tv.sit(1);
+      expect(asks()).toEqual([]);
+      expect(held()).toEqual([1, 0, 2]);
+    });
+    test('one of them, or different kinds: nobody notices, whatever number it has now', () => {
+      const { plug, asks, held } = at(game);
+      plug(null, PRO, XBOX);
+      plug(PRO, PRO, XBOX);
+      expect(held()).toEqual([0, 1, 2]);
+      plug(null, PRO, null);
+      plug(XBOX, PRO, null);
+      plug(XBOX, PRO, PRO);
+      expect(asks()).toEqual([]);
+      expect(held()).toEqual([2, 1, 0]);
+    });
+    test('while only one of them is back and has theirs, nobody waits for the other one', () => {
+      const { tv, plug, asks, held } = at(game);
+      plug(null, null, XBOX);
+      plug(PRO, null, XBOX);
+      tv.sit(0);
+      expect(asks()).toEqual([]);
+      plug(PRO, PRO, XBOX);
+      expect(held()).toEqual([0, 1, 2]);
+    });
+  });
+
+  test('gone again before anybody has said whose it is: nobody is asked any more', () => {
+    const { plug, asks } = at();
+    plug(null, null, XBOX);
+    plug(PRO, null, XBOX);
+    plug(null, null, XBOX);
+    expect(asks()).toEqual([]);
+  });
+  test('nobody of those who are gone holds it: then it is somebody new', () => {
+    const { tv, plug, asks } = at();
+    plug(null, null, XBOX);
+    plug(PRO, null, XBOX);
+    tv.say({ t: 'skip' });
+    tv.say({ t: 'skip' });
+    expect(asks()).toEqual([]);
+    tv.sit(0);
+    expect(tv.state().players).toHaveLength(4);
+    // Theirs are still theirs
+    plug(PRO, PRO, XBOX, PRO);
+    tv.sit(1);
+    expect(asks()).toEqual(['p1', 'p2']);
+  });
+  test('whoever sits out is not asked, but nobody gets theirs either', () => {
+    const { tv, plug, asks, held } = at();
+    tv.say({ t: 'for', person: 'p1', say: { t: 'rest', on: true } });
+    plug(null, null, XBOX);
+    plug(PRO, null, XBOX);
+    expect(asks()).toEqual(['p2']);
+    tv.sit(0);
+    plug(PRO, PRO, XBOX);
+    expect(held()).toEqual([1, 0, 2]);
+  });
+});
+
 test('a round of an hour with real controllers only is being played, and one that was left alone is not', () => {
   const { watch, session, pass } = evening(), tv = watch();
   tv.sit(0); tv.sit(1);
