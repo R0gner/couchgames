@@ -39,7 +39,7 @@ function play(lobby: Lobby): void {
   const card = (p: Person): HTMLElement => {
     const ready = choosing.isReady(p.id), color = make('i', { className: 'color' }), kind = ({ controller: 'Controller', keyboard: 'Keyboard', phone: 'Phone' } as const)[inputs.kindOf(p.id)];
     color.style.background = choosing.colorOf(p.id);
-    const e = person(p, color, make('b', { textContent: t('ready') }), make('small', { textContent: t(ready ? `change${kind}` : `take${kind}`) }));
+    const e = person(p, color, make('b', { textContent: t('ready') }), make('small', { textContent: t(`take${kind}`) }), make('small', { textContent: t(`change${kind}`), className: 'change' }));
     e.classList.toggle('ready', ready);
     return e;
   };
@@ -60,7 +60,7 @@ function play(lobby: Lobby): void {
       if (!few && missing.length) says = t('waits', names(missing));
       // A click is enough, but not one that was meant for the page before
       const click = (): void => { if (performance.now() - shown > 500) start(); };
-      sheet([t(missing.length ? 'anyway' : 'hold'), click, few], [t('back'), () => lobby.leave()], make('h1', { textContent: t('title') }), line(t('how')), make('p', {}, t('move'), make('span', { className: 'of-color', textContent: ` ${t('color')}` })), make('div', { className: 'people cards' }, ...people.map(card)), line(says));
+      sheet([t(missing.length ? 'anyway' : 'hold'), click, few], [t('back'), () => lobby.leave()], make('h1', { textContent: t('title'), className: 'name' }), line(t('how')), make('p', {}, t('move'), make('span', { className: 'of-color', textContent: ` ${t('color')}` })), make('div', { className: 'people cards' }, ...people.map(card)), line(says));
       return;
     }
     if (match.winner) { sheet([t('again'), open], [t('back'), () => lobby.leave()], make('h1', { textContent: t('won', nameOf(match.winner)) }), make('div', { className: 'people' }, ...people.map((p) => person(p)))); return; }

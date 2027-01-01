@@ -18,6 +18,7 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     expect(surfaceText(await lobby.surface())).toBe('');
     // The button that confirms takes the colour and never changes it. Everybody sees whom it waits for.
     const card = (name: string) => lobby.game().locator('.cards > div', { hasText: name }), colorOf = (name: string) => card(name).locator('.color').evaluate((e) => getComputedStyle(e).backgroundColor);
+    await expect(card('Ben').getByText('Unterer Knopf: bereit')).toBeVisible();
     const mine = await colorOf('Ben');
     await lobby.press('Ben', 'right');
     await expect.poll(() => colorOf('Ben')).not.toBe(mine);

@@ -35,7 +35,8 @@ export function inputsOf(lobby: Lobby): Inputs {
   const controllers = pads(lobby);
   /** What was down the last time, by person. Whoever is not in there has brought their press from somewhere else, so it is none. */
   const before = new Map<string, readonly boolean[]>();
-  const kindOf = (person: string): Kind => { if (lobby.seats.some((s) => s.person === person && s.input === 'keyboard')) return 'keyboard'; return controllers.of(person)?.id ? 'controller' : 'phone'; };
+  // The seat knows it before anything was pressed. The browser only shows a controller after that.
+  const kindOf = (person: string): Kind => { const seat = lobby.seats.find((s) => s.person === person); if (seat?.input === 'keyboard') return 'keyboard'; return typeof seat?.pad === 'number' ? 'controller' : 'phone'; };
   /** Confirm, back, left, right */
   const downs = (person: string): boolean[] => {
     if (kindOf(person) === 'keyboard') return [['Enter', 'NumpadEnter', 'Space'], ['Escape'], ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD']].map((codes) => codes.some((c) => keys.has(c) || tapped.has(c)));
