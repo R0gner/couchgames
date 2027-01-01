@@ -38,6 +38,7 @@ export const words: WordsById<WordsOf['country']> = {
   'anthem-se': ['Members of parliament tried several times to make it the official anthem. Each time parliament decided: there is no need.'],
   'anthem-ie': ['For years the poet got no money for it. When he threatened the theaters in Dublin with a lawsuit, the state bought the song.'],
   'anthem-il': ['The tune is from Italy and more than 400 years old. It is also in “The Moldau” by Smetana.'],
+  'anthem-es': ['You cannot sing along: it has no official words. This recording is from 1915.'],
   'speech-fi': ['This is about understanding other cultures. The language has only one word for “he” and “she”: “hän”.'],
   'speech-hu': ['Someone raves about Kosovo: a good place with kind people. The word “coach” probably comes from the Hungarian town of Kocs.'],
   'speech-pl': ['A complaint about all the exceptions in one’s own language. Germans took their word for border from it: “granica”.'],
