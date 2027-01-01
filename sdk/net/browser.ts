@@ -98,29 +98,46 @@ function socket(url: string, events: WireEvents): Wire {
 /** Two channels: one where everything arrives in order, one where nothing is sent twice. Without iceServers no foreign server is asked, so it only works in the same network. */
 function direct(events: DirectEvents, calls: boolean, iceServers: readonly IceServer[] = []): DirectWire {
   const pc = new RTCPeerConnection({ iceServers: iceServers.length ? [...iceServers] : [] }), early: RTCIceCandidateInit[] = [];
-  let sure: RTCDataChannel | null = null, quick: RTCDataChannel | null = null, over = false;
+  let sure: RTCDataChannel | null = null, quick: RTCDataChannel | null = null, opened = false, over = false;
+  let chain = Promise.resolve();
   const closed = (): void => { if (!over) { over = true; pc.close(); events.closed(); } };
+  const ready = (): void => {
+    if (opened || over || sure?.readyState !== 'open' || quick?.readyState !== 'open') return;
+    opened = true;
+    events.open();
+  };
   const take = (channel: RTCDataChannel): void => {
     channel.binaryType = 'arraybuffer';
     if (channel.label === 'quick') quick = channel; else sure = channel;
-    channel.onopen = () => { if (sure?.readyState === 'open' && quick?.readyState === 'open') events.open(); };
+    channel.onopen = ready;
     channel.onmessage = (e) => events.message(bytesOf(e.data));
     channel.onclose = closed;
+    ready();
+  };
+  const addCandidate = async (candidate: RTCIceCandidateInit): Promise<void> => {
+    if (over || !candidate.candidate) return;
+    try { await pc.addIceCandidate(candidate); } catch { /* ignore unsupported or stale candidate */ }
   };
   const describe = async (): Promise<void> => {
     await pc.setLocalDescription();
-    events.signal({ type: pc.localDescription!.type, sdp: pc.localDescription!.sdp });
+    if (!over && pc.localDescription) events.signal({ type: pc.localDescription.type, sdp: pc.localDescription.sdp });
   };
   const heard = async (data: unknown): Promise<void> => {
+    if (over) return;
     const { type, sdp, candidate } = (data ?? {}) as RTCSessionDescriptionInit & { candidate?: RTCIceCandidateInit };
-    if (candidate) { if (pc.remoteDescription) await pc.addIceCandidate(candidate); else early.push(candidate); return; }
+    if (candidate) {
+      if (!candidate.candidate) return;
+      if (pc.remoteDescription) await addCandidate(candidate); else early.push(candidate);
+      return;
+    }
     if (type !== (calls ? 'answer' : 'offer')) return;
     await pc.setRemoteDescription({ type, sdp });
-    for (const c of early.splice(0)) await pc.addIceCandidate(c);
-    if (!calls) await describe();
+    for (const c of early.splice(0)) await addCandidate(c);
+    if (!calls && !over) await describe();
   };
-  pc.onicecandidate = (e) => { if (e.candidate) events.signal({ candidate: e.candidate.toJSON() }); };
+  pc.onicecandidate = (e) => { if (!over && e.candidate?.candidate) events.signal({ candidate: e.candidate.toJSON() }); };
   pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed') closed(); };
+  pc.oniceconnectionstatechange = () => { if (pc.iceConnectionState === 'failed') closed(); };
   pc.ondatachannel = (e) => take(e.channel);
   if (calls) {
     take(pc.createDataChannel('sure', { ordered: true }));
@@ -133,7 +150,7 @@ function direct(events: DirectEvents, calls: boolean, iceServers: readonly IceSe
       if (channel?.readyState !== 'open') return;
       if (typeof data === 'string') channel.send(data); else channel.send(data);
     },
-    signal: (data) => { heard(data).catch(closed); },
+    signal: (data) => { chain = chain.then(() => heard(data)).catch(closed); },
     close: () => { if (over) return; over = true; pc.close(); },
     get backlog() { return (sure?.bufferedAmount ?? 0) + (quick?.bufferedAmount ?? 0); },
   };
