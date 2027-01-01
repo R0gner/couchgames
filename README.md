@@ -16,7 +16,7 @@ A collection of games for people who sit in one room: the picture is on the TV, 
 
 How it is built is in `docs/architecture.md`, the rules for working on it in `AGENTS.md`.
 
-**Your own game:** the site is becoming a lobby for games from any repository (#24). How a game and the lobby fit together is in `docs/platform.md`, what every game keeps to in `docs/game-standard.md`, the package for it in `sdk/`. It is a beta: Morituri, Rotbox and Ricotin come from repositories of their own and use it.
+**Your own game:** the site is becoming a lobby for games from any repository (#24). How a game and the lobby fit together is in `docs/platform.md`, what every game keeps to in `docs/game-standard.md`, the package for it in `sdk/`. It is a beta: Morituri, Rotbox, Ricotin and Sidera come from repositories of their own and use it.
 
 Everything on GitHub is in English, whatever language you speak with your agents. Every game has English and German, the device of the player chooses.
 
