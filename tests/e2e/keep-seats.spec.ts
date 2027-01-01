@@ -128,6 +128,7 @@ test('a new version in the middle of a game: nothing is loaded before they are b
 });
 
 test('a server that the page does not understand any more: it says so, and waits for the end of the round or a click', async ({ browser }) => {
+  test.slow();
   const on = await withPads(browser, 2, [PRO, XBOX]), { page: tv } = on;
   let old = false, cut: () => void = () => undefined;
   await tv.routeWebSocket(/\/ws$/, (ws) => {

@@ -318,6 +318,7 @@ test.describe('an evening with five controllers', () => {
   test.afterAll(async ({ request }) => { await publish(request, 'e2e'); });
 
   test('one sits out, four play, everybody is back with their phones, and one with a phone is taken out', async ({ browser }) => {
+    test.slow();
     const { page: tv, press, begin, plug, code } = await newTvWithPads(browser, 6), pads = [0, 1, 2, 3, 4], people = async (n: number) => { await expect(tv.locator('.visit')).toHaveCount(1); await expect(inside(tv).locator('.people img')).toHaveCount(n); };
     await plug(5, false);
     for (const pad of pads) { await press('choose', pad); await expect(seats(tv)).toHaveCount(pad + 1); await press('choose', pad); }

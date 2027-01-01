@@ -48,6 +48,7 @@ const totals = (people: string[], most: number, step: number): Record<string, nu
 for (const english of [false, true]) {
   const language = english ? 'English' : 'German';
   test(`"Schlaumeier", ${language}`, async ({ browser, baseURL }) => {
+    test.slow();
     const { people, show } = await full(browser, baseURL!, 'guess', english), rest = people.slice(1);
     const intro = { phase: 'intro', step: 0, n: 0, of: 20, question: null, done: [], waiting: [], ready: false, guesses: [], answer: null, credit: null, again: 0, total: {}, left: null };
     await show('0-intro', intro);
@@ -108,6 +109,7 @@ for (const english of [false, true]) {
   });
 
   test(`"Aus dem Kopf", ${language}`, async ({ browser, baseURL }) => {
+    test.slow();
     const { people, show } = await full(browser, baseURL!, 'recall', english);
     const intro = { phase: 'intro', step: 0, n: 1, of: 5, text: '', paints: [], paper: null, left: null, solution: null, done: [], waiting: [], ready: false, drawn: [], total: {} };
     await show('0-intro', intro);

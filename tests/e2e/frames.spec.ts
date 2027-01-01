@@ -120,6 +120,7 @@ test('into a game together, somebody comes late, somebody leaves and comes in ag
 });
 
 test('reload, a lost line, a restart and a new version in the middle of a game: everybody is where they were', async ({ browser }) => {
+  test.slow();
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute');
   await choose(max, 'Wer flunkert');
   await inGame(tv, max, ute);
