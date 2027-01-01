@@ -2,7 +2,8 @@
 /** The library on a big screen: the TV or laptop of a room, for controllers, keyboard, mouse and fingers */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useBack } from '../../../frame/client/back';
-import { HoldBar, HoldKey, keyDown, useHold, useSettled } from '../../../frame/client/hold';
+import { useWaited } from '../../../frame/client/go';
+import { SETTLE, useSettled } from '../../../frame/client/hold';
 import { QrCode } from '../../../frame/client/qr';
 import { placeOf, placesOf, type Held, type Member, type Send, type State } from './data';
 import { modeFor, type Choice, type Fit } from '../../fits';
@@ -12,7 +13,7 @@ import { Ask, NameDialog, columnOf, type Answer, type Question, type Typing } fr
 import { nextFigure } from './figures';
 import { useInvite } from './invite';
 import { First } from './first';
-import { connected, isChoosing, nameOfPad, pressOfKey, watchPads } from './pads';
+import { nameOfPad, pressOfKey, watchPads } from './pads';
 import { Facts, Person, Picture, Reasons, aboutOf, codeHelps, hostOf, nameOf, needsScreen, people } from './parts';
 import { Seats, seatOrder } from './seats';
 import { arrange, Shelves } from './shelf';
@@ -110,10 +111,10 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
     send({ t: 'focus', game: next.game });
   };
   const start = (): void => { if (host?.rests) show({ what: 'back', person: host.id }); else if (open && mode) send({ t: 'start', game: open.id, mode }); else setShake((n) => n + 1); };
-  // It takes everybody along, so a button is held for it. Whatever else lies in the way is said after a short press.
-  const goButton = useRef<HTMLButtonElement>(null), begins = open && mode && !host?.rests && !dialog ? `${open.id} ${mode} ${host?.id} ${JSON.stringify(now?.spot)}` : '';
-  const settled = useSettled(() => goButton.current, String(!!dialog)), hold = useHold(() => goButton.current, begins, start), [heldBy, setHeldBy] = useState<Source['from'] | null>(null);
-  const holdToStart = (source: Source, isDown: () => boolean): void => { if (!begins) { start(); return; } setHeldBy(source.from); hold(isDown); };
+  // One press takes everybody along, but none that was meant for what was there before: the page, a dialog, or the figure of somebody new.
+  // A click has to wait as well when the button has moved. Whatever else lies in the way is said at once.
+  const goButton = useRef<HTMLButtonElement>(null), lies = `${!!dialog} ${choosing.length}`, waited = useWaited(SETTLE, lies), settled = useSettled(() => goButton.current, lies), [used, setUsed] = useState<Source['from'] | null>(null);
+  const begin = (): void => { if (waited || !open || !mode || host?.rests) start(); };
   const change = (): void => { if (open && open.fit.fits.length > 1) send({ t: 'mode', game: open.id, mode: open.fit.fits.find((m) => m !== mode)! }); };
   const wish = (p: Member, game: string): void => send({ t: 'wish', person: p.id, game: state.wishes[p.id] === game ? null : game });
 
@@ -226,7 +227,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
   };
   const back = (): void => { if (now && now.spot.at !== 'game') setWhere({ ...now, spot: { at: 'game' } }); else leave(); };
   /** joins: the key that stands next to the code. The others help the host as long as the keyboard belongs to nobody. */
-  const pressed = (press: Press | 'other', source: Source, isDown: () => boolean, held = false, joins = false): void => {
+  const pressed = (press: Press | 'other', source: Source, held = false, joins = false): void => {
     if (joins && !question && !keyboardOf) { sitDown(source); return; }
     const p = whoPressed(company, device, source);
     if (question && press !== 'other' && mayAnswer(p, source)) { inDialog(press, held); return; }
@@ -251,8 +252,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
       return;
     }
     if (!now) return;
+    setUsed(source.from);
     switch (press) {
-      case 'choose': choose(now.spot, () => holdToStart(source, isDown)); return;
+      case 'choose': choose(now.spot, begin); return;
       case 'back': back(); return;
       case 'menu': show({ what: 'settings' }); return;
       // Whoever chooses needs no wish. From a game in the middle of a row there is no other way to its mode.
@@ -265,7 +267,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
   latest.current = pressed;
   const empty = useRef(true);
   empty.current = !company.people.length;
-  useEffect(() => watchPads(({ pad, press, held }) => latest.current(press, { from: 'pad', pad }, () => isChoosing(connected(), pad), held)), []);
+  useEffect(() => watchPads(({ pad, press, held }) => latest.current(press, { from: 'pad', pad }, held)), []);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const to = e.target;
@@ -276,7 +278,7 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
       if (!press || (to instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(to.tagName))) return;
       // Otherwise the button that was clicked last is pressed as well
       e.preventDefault();
-      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, press === 'choose' ? keyDown(e.code) : () => false, e.repeat, e.code === JOIN_KEY);
+      if (!e.repeat || !['choose', 'back', 'wish'].includes(press)) latest.current(press, { from: 'keyboard' }, e.repeat, e.code === JOIN_KEY);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -305,8 +307,8 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
   const hostKeys = !!host?.inputs.some((h) => h.with === 'keyboard' && h.device === device);
   const otherKeys = others.some((p) => p.inputs.some((h) => h.with === 'keyboard' && h.device === device));
   /** What stands on the large button. A keyboard that belongs to nobody helps the host, but only once somebody has pressed a key of it: a TV may have none. */
-  const keyToHold = ((): 'pad' | 'keyboard' | null => {
-    if (heldBy === 'keyboard' && (hostKeys || !keyboardOf)) return 'keyboard';
+  const signOf = ((): 'pad' | 'keyboard' | null => {
+    if (used === 'keyboard' && (hostKeys || !keyboardOf)) return 'keyboard';
     if (hostPad !== null) return 'pad';
     return hostKeys ? 'keyboard' : null;
   })();
@@ -340,9 +342,9 @@ export function BigLibrary({ state, device, send, notice, extras = [], onLeave }
             {mode && !game.link && (canChoose && fit.fits.length > 1
               ? <button type="button" tabIndex={-1} class={`lb-mode ${fit.apart.length ? 'apart' : ''} ${at('mode')}`} onClick={byHand(change)}><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}{hostPad !== null ? <PadButton pad={nameOfPad(hostPad)} does="special" /> : hostKeys && <KeyCap>W</KeyCap>}</button>
               : <div class="lb-mode"><Sign id={modeFor(mode)} /><span>{modeWords(state, mode, fit)}</span></div>)}
-            {canChoose && mode && <button ref={goButton} type="button" tabIndex={-1} class={`lb-go holds ${at('go')} ${keyToHold === 'keyboard' ? 'by-key' : keyToHold && menuSign(nameOfPad(hostPad!), 'confirm').letter ? 'by-letter' : ''}`} aria-disabled={settled ? undefined : true} onClick={() => { if (settled) byHand(start)(); }}>
-              <HoldBar /><span>{game.link ? text.open : open.id === state.last ? text.again : text.go}</span>
-              {keyToHold && <HoldKey>{keyToHold === 'pad' ? <PadButton pad={nameOfPad(hostPad!)} does="confirm" /> : <KeyCap>{text.enter}</KeyCap>}</HoldKey>}
+            {canChoose && mode && <button ref={goButton} type="button" tabIndex={-1} class={`lb-go ${at('go')} ${signOf === 'keyboard' ? 'by-key' : signOf && menuSign(nameOfPad(hostPad!), 'confirm').letter ? 'by-letter' : ''}`} aria-disabled={settled && waited ? undefined : true} onClick={() => { if (settled && waited) byHand(start)(); }}>
+              <span>{game.link ? text.open : open.id === state.last ? text.again : text.go}</span>
+              {signOf && <span class="lb-with" aria-hidden="true">{signOf === 'pad' ? <PadButton pad={nameOfPad(hostPad!)} does="confirm" /> : <KeyCap>{text.enter}</KeyCap>}</span>}
             </button>}
             {!canChoose && !helps && guest && (
               <button type="button" tabIndex={-1} class={`lb-wish ${wished ? 'mine' : ''}`} onClick={() => wish(guest, open.id)}>

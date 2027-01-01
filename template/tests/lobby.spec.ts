@@ -58,12 +58,48 @@ test('a match, from the menu to the result, with a real controller, a phone and 
     // Not in the corner yet if Ben was lucky with the coins
     expect(await across('Cem')).toBeLessThan(from);
     expect(lobby.results[0]).toMatchObject({ winners: [ben], points: { [ben]: 100 } });
-    await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeVisible();
+    await expect(lobby.game().getByRole('button', { name: 'Noch einmal' })).toBeEnabled();
     expect(surfaceText(await lobby.surface())).toBe('');
     // Everybody has their colour again, and nobody is ready
     await lobby.game().getByRole('button', { name: 'Noch einmal' }).click();
     await expect(lobby.game().getByText('Wartet auf 3')).toBeVisible();
     expect(await colorOf('Ben')).toBe(taken);
+    lobby.check();
+  } finally { await lobby.close(); }
+});
+
+test('whoever hammers when somebody wins does not skip the result, and one press is enough then', async ({ browser }) => {
+  const lobby = await openLobby(browser, { game, people: [{ name: 'Ada', input: 'keyboard' }, { name: 'Ben', input: 'controller', pad: 0 }] });
+  try {
+    await expect(lobby.game().getByText('Waiting for Ada and Ben')).toBeVisible();
+    await lobby.page().waitForTimeout(600);
+    await lobby.game().getByRole('button', { name: 'Begin without waiting' }).click();
+    await expect(lobby.game().getByRole('button')).toHaveCount(0);
+    // Inside of the page: on a busy machine the time would be over before the next command arrives
+    const seen = await (await lobby.frame()).evaluate(async () => {
+      const again = () => Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'Again'), picture = () => new Promise(requestAnimationFrame);
+      const pad = (on: boolean): void => { postMessage({ couchgamesTestPads: { 0: { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, (_, i) => Number(on && i === 0)) } } }, '*'); };
+      const match = (window as unknown as { match(): Match }).match(), ada = match.players[0]!, pale: number[] = [];
+      Object.assign(ada, { coins: 4, x: match.coin.x, y: match.coin.y });
+      let from = 0;
+      for (let n = 0; !from || performance.now() - from < 600; n++) {
+        pad(n % 4 < 2);
+        const b = again();
+        if (!b && from) break;
+        if (b) { from ||= performance.now(); pale.push(Number(getComputedStyle(b).opacity)); b.click(); }
+        await picture();
+      }
+      pad(false);
+      const b = again();
+      return { there: !!b, palest: Math.max(...pale), width: b?.offsetWidth, height: b?.offsetHeight };
+    });
+    expect(seen.there).toBe(true);
+    expect(seen.palest).toBeLessThan(0.7);
+    const again = lobby.game().getByRole('button', { name: 'Again' });
+    await expect(again).toBeEnabled();
+    expect(await again.evaluate((b) => [getComputedStyle(b).opacity, (b as HTMLElement).offsetWidth, (b as HTMLElement).offsetHeight])).toEqual(['1', seen.width, seen.height]);
+    await lobby.press('Ben', 'a');
+    await expect(lobby.game().getByText('Waiting for Ada and Ben')).toBeVisible();
     lobby.check();
   } finally { await lobby.close(); }
 });

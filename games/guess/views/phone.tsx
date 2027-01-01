@@ -1,7 +1,7 @@
 import { Figure } from '../../../frame/client/figures';
 import { useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
@@ -65,7 +65,7 @@ function Result({ session, view, you, move, onLook }: WithLook) {
         {!view.next && <p class="soft">{text.goesOn}</p>}
         <div class={onLook && view.next ? 'pair' : ''}>
           {onLook && <Button kind="second" onClick={onLook}>{text.look}</Button>}
-          {view.next && <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button>}
+          {view.next && <Go late onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go>}
         </div>
       </Message>
     </div>
@@ -111,7 +111,7 @@ export function Phone(props: Props) {
 function Page(props: WithLook) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Go onGo={() => move({ t: 'next' })}>{text.introNext}</Go>}</LookAtTv>;
     case 'ask': return <Ask {...props} />;
     case 'show': return view.step === 2 ? <Result {...props} /> : <LookAtTv title={text.lookNow} />;
     case 'end': return <End {...props} />;

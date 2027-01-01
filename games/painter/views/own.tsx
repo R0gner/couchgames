@@ -3,6 +3,7 @@
  * has as much room as on a phone in front of a TV, then every picture is there with its numbers, and in the end all of them hang here.
  */
 import type { ComponentChildren } from 'preact';
+import { Go } from '../../../frame/client/go';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
 import { Button, COLORS } from '../../../frame/client/parts';
@@ -168,7 +169,7 @@ function Mine({ session, view, picture, you, move }: Props) {
       <Figure look={me.look} color={me.color} mood={mine ? 'happy' : 'wait'} crown={place === 1} />
       <div><h2>{mine ? formatPoints(mine.points) : text.noPicture}</h2><p>{mine ? text.own.place(place, mine.average === null ? text.noRating : text.average(mine.average)) : text.noPictureMore}</p></div>
       {session.host === you
-        ? <Button class="mw-next" disabled={!open || !view.next} onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button>
+        ? <Go late class="mw-next" disabled={!open || !view.next} onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go>
         : <p class="soft">{text.goesOn}</p>}
     </div>
   );

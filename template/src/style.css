@@ -33,6 +33,8 @@ canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
 button, a.button { font: inherit; font-weight: 700; color: #37123f; background: #fff6df; border: 0; border-radius: 2vh; padding: 1.6vh 5vh; min-height: 64px; min-width: 40vh; box-sizing: border-box; text-decoration: none; cursor: pointer; }
 button:focus { outline: .8vh solid #ffc63f; }
 button:disabled { opacity: .4; }
+/* The end has come by itself: in a moment they count */
+button[aria-disabled=true] { opacity: .55; }
 /* Less wide than most: four of them next to each other all the same */
 @media (max-aspect-ratio: 3/2) { .cards { gap: 1vh; } .cards > div { width: 31vh; padding: 1vh .5vh; } .cards small { font-size: 2.7vh; } }
 /* A phone is read from nearby: letters of a size of their own, and everything closer together */

@@ -12,7 +12,8 @@ Who notices it: **SDK** is checked by `sdk/` already, while the game runs or by 
 | It can be played with the fewest and with the most people it names, and its menu says what a kind of play needs beyond that | Test lobby starts it, person |
 | It can be played completely with each input it names alone, menus and the end included | Person |
 | Phones as controllers work wherever `controller` does, and `pad` in `couchgame.json` says what its buttons are called | Test lobby, person |
-| What begins for everybody is held on a controller and on the keyboard, about 0.6 seconds, and shows it. One press too many begins nothing. A tap or a click is enough. | Person |
+| Where people choose something for themselves the button to begin is held on a controller and on the keyboard, about 0.6 seconds, and shows it. A tap or a click is enough. Everywhere else one press is enough, and nothing says "hold" | Person |
+| Whoever hammers on a button when a round or a match ends does not skip the result: presses count after 0.8 seconds, and the buttons are pale until then (`docs/controls.md`) | Person |
 | In menus the lower button confirms and the left one goes back, on every controller, and the other buttons and keys are those of `docs/controls.md` | Test lobby, person |
 | Whoever chooses something for themselves takes it with the lower button and is ready, the left one takes it back, and everybody sees who is missing (`docs/controls.md`) | Person |
 | Going back never leaves the game, a match or a seat with one press: it asks, with staying selected | Person |

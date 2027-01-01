@@ -5,7 +5,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, COLORS } from '../../../frame/client/parts';
 import { TimeLeft } from '../../../frame/client/time';
 import type { Seat } from '../../../frame/protocol';
@@ -101,7 +101,7 @@ function Mine({ session, view, you, move }: Props) {
     <div class="bluff-result">
       <Figure look={me.look} color={me.color} mood={r.points ? 'happy' : 'wait'} />
       <div><h2>{formatPoints(r.points)}</h2><p>{chosen()}{r.fooled.length > 0 && ` ${text.fooled(nameOf(r.fooled))}`}</p></div>
-      {view.next ? <Button class="bluff-next" onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
+      {view.next ? <Go late class="bluff-next" onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go> : <p class="soft">{text.goesOn}</p>}
     </div>
   );
 }
@@ -176,7 +176,7 @@ function Intro({ view, move }: Props) {
     <div ref={page} class={`phone bluff-own bluff-rules room-${room}`}>
       <h1>{text.name}</h1>
       <ol>{text.intro.map((line, i) => <li key={line}><b>{i + 1}</b><span>{line}</span></li>)}</ol>
-      {view.next ? <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll> : <p>{text.own.soon}</p>}
+      {view.next ? <Go onGo={() => move({ t: 'next' })}>{text.introNext}</Go> : <p>{text.own.soon}</p>}
     </div>
   );
 }

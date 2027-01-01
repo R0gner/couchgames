@@ -10,14 +10,15 @@ On an evening people go from game to game. What they have learned in the first o
 4. **Keyboard and mouse are one input.** The left hand walks and acts, the right hand aims: on the arrow keys, or with the mouse. No key changes its meaning because somebody takes the mouse, and nobody is asked which of the two they want.
 5. **Whatever is needed while walking lies under a finger that does not walk.** Ring, middle and index finger are on W, A, S and D. Free are the little finger (Shift) and the thumb (Space, Alt, C, V).
 6. **Not Ctrl**: Ctrl+W closes the tab. Shift five times in a row opens a question of Windows, so only for what is not tapped quickly. Alt and Space together open the menu of the window there, so they are never two things that are done at once.
-7. **The last confirmation, after which the screen changes for everybody, is held** for 0.6 seconds. The button fills up meanwhile, and only a new press counts. Everything before it is a short press. A click or a tap is enough, but not within half a second after the page has appeared.
+7. **One press is enough, except where people choose something for themselves.** On that page the button to begin is held for 0.6 seconds and fills up meanwhile, because it would take their choice away from the others (see below). Nowhere else is anything held: not for going on, playing again, a rematch or the next question (#146). Where something would be lost a question comes first.
+8. **Only a new press counts**, never one that is still down from the page before. On a page that has come by itself, like the end of a round, a match or a mission, presses count after 0.8 seconds, whatever they come from: everybody is still hammering on something else. Until then its buttons are pale, and neither move nor change their size. A click or a tap never counts within half a second after its page has appeared.
 
 ## Menus
 
 | | Controller | Keyboard | Mouse and finger |
 |---|---|---|---|
 | Confirm | lower button | Enter, Space | click, tap |
-| Begin for everybody | hold the lower button | hold Enter or Space | click, tap |
+| Begin, where people choose something for themselves | hold the lower button | hold Enter or Space | click, tap |
 | Back | left button | Esc | X at the top right, back gesture |
 | More about this | right stick pressed in | R | button "Details" |
 | Turn pages | shoulder buttons | Q and E, Tab | tap |
@@ -53,7 +54,7 @@ A character, a tank, a colour: whatever everybody takes for themselves before so
 2. **The lower button takes it, and with that they are ready.** It never changes the choice. The card shows it so that it can be seen from the sofa: a drawn check mark and "Ready" ("Bereit"), the arrows are gone, nothing moves any more and nothing changes its size. A short sound goes with it. Directions change nothing from then on.
 3. **The left button takes it back.** Only from there does going back lead out of the page, and where it leads out of the game or the seat it asks.
 4. **The page says whom it waits for**, where the button to begin is: "Waiting for Ada and Ben" ("Wartet auf Ada und Ben"), and the number when it is more than two.
-5. **Once all are ready it is held**, as everything that begins for everybody: "Hold to begin" ("Halten zum Starten"), no matter who does it. Whoever was last, or is alone, just keeps holding.
+5. **Once all are ready it is held**, here and nowhere else: "Hold to begin" ("Halten zum Starten"), no matter who does it. Whoever was last, or is alone, just keeps holding.
 6. **Nobody is held up for ever.** Whoever leads can begin without waiting ("Begin without waiting", "Ohne Warten starten"). Nobody waits for people whose controller or phone is gone, and computer players are always ready.
 7. **What counts for all**, such as the map or how hard it is, is changed by whoever leads, once they are ready or by going down from their card. It takes nobody's ready away, unless what they chose is not possible any more.
 8. **Coming back** to the page everybody finds what they had, and nobody is ready.

@@ -4,7 +4,7 @@
  * that one changes when somebody leaves. No DOM and no clock in here.
  */
 export const COLORS = ['#ff7a66', '#6fb7ff', '#7ddc86', '#ffd75e', '#c79bff', '#ff9ed2', '#5fe0d4', '#f2f2f2'] as const;
-/** Seconds. What begins for everybody is held for so long. */
+/** Seconds. To begin takes their choice away from everybody, so it is held for so long. Only here: everywhere else one press is enough. */
 export const HOLD = 0.6;
 
 interface Somebody { id: string; /** false: nobody waits for them */ here: boolean }

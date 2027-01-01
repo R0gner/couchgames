@@ -2,7 +2,7 @@
 import { expect, type Browser, type Frame, type Page } from '@playwright/test';
 import type { Group, Person, Seat } from '../../sdk/contract';
 import { COLORS } from '../../frame/colors';
-import { asked, listen, looksRight, problems, shot, test, unhurried } from './helpers';
+import { asked, hammer, listen, looksRight, problems, shot, test, unhurried } from './helpers';
 
 const NAMES = ['Maximiliane1', 'Ute', 'Papa', 'Opa'], LOOKS = ['owl', 'cat', 'frog', 'bear'];
 const person = (i: number): Person => ({ id: `p${i + 1}`, name: NAMES[i]!, color: COLORS[i]!, figure: LOOKS[i]!, picture: 'data:image/svg+xml,%3Csvg/%3E', here: true });
@@ -94,6 +94,7 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
   await paint(max);
   await paint(opa);
 
+  let ended = Promise.resolve();
   for (let round = 1; round <= 3; round++) {
     if (round > 1) for (const d of here) { await d.frame().locator('.mw-easel').waitFor(); await paint(d); }
     for (let nth = 1; nth <= 3; nth++) {
@@ -101,9 +102,11 @@ test('Meisterwerk: menu, two matches, somebody comes, somebody goes, and back', 
       for (const [i, d] of here.entries()) await d.frame().getByRole('button', { name: String(3 + 2 * i + (nth % 2)), exact: true }).tap();
     }
     await expect(tv.frame().locator('.mw-wall figure')).toHaveCount(3);
+    // Whoever still hammers when the match is over does not skip the result
+    if (round === 3) ended = hammer(max.frame(), 'Nochmal');
     await max.frame().getByRole('button', { name: round < 3 ? 'Nächste Runde' : 'Zum Ergebnis' }).tap({ timeout: 4000 }).catch(() => undefined);
   }
-  await expect(max.frame().getByRole('button', { name: 'Nochmal' })).toBeVisible();
+  await ended;
   for (const [i, d] of here.entries()) { await looksRight(d.page, `end ${i}`); await shot(d.page, `rounds-end-${i}`); }
   // Everybody says the same result, a moment after it is drawn
   const said = () => Promise.all([tv, ...here].map((d) => d.said('result')));

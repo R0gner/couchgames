@@ -274,6 +274,8 @@ test('with controllers: wish, hand over the choosing, start, and everybody is ba
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.lb')).toBeVisible();
   while (await focus(page) !== 'game rotbox') await press('up', 1);
+  // Right after a dialog it takes no press
+  await page.locator('.lb-go:not([aria-disabled])').waitFor();
   await begin(1, 2000);
   await expect(page.getByRole('heading')).toContainText('Rotbox');
   await press('choose', 1);
@@ -417,7 +419,7 @@ test('the hints with their letters fit as well', async ({ browser }) => {
     await expect(page.locator('.lb-go')).toContainText('Noch einmal');
     await fine(page, `letters again ${width}`);
     // In one line, and not up to the edge
-    expect(await page.locator('.lb-go').evaluate((e) => { const all = e.getBoundingClientRect(), key = e.querySelector('.hold-key')!.getBoundingClientRect(), word = e.querySelector('.hold-bar + span')!; return [all.right - key.right > 8, word.getBoundingClientRect().height < 1.8 * parseFloat(getComputedStyle(word).fontSize)]; })).toEqual([true, true]);
+    expect(await page.locator('.lb-go').evaluate((e) => { const all = e.getBoundingClientRect(), key = e.querySelector('.lb-with')!.getBoundingClientRect(), word = e.querySelector('span')!; return [all.right - key.right > 8, word.getBoundingClientRect().height < 1.8 * parseFloat(getComputedStyle(word).fontSize)]; })).toEqual([true, true]);
   }
 });
 
@@ -449,6 +451,8 @@ test('with a Nintendo controller: the lower button begins and the left one goes 
   await press('back');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.lb-seat')).toHaveCount(2);
+  // Right after a dialog it takes no press
+  await page.locator('.lb-go:not([aria-disabled])').waitFor();
   await begin(0, 1500);
   await expect(page.locator('.lb')).toHaveCount(0);
 });

@@ -3,7 +3,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useBack } from '../../../frame/client/back';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button } from '../../../frame/client/parts';
 import { QrCode } from '../../../frame/client/qr';
 import { changeWords, modeOf, modeWords } from './big';
@@ -83,7 +83,7 @@ function OpenGame({ state, game, fit, send, onBack }: { state: State; game: Libr
         {mode && !game.link && (fit.fits.length > 1
           ? <button type="button" class={`lb-pmode ${fit.apart.length ? 'apart' : ''}`} onClick={() => send({ t: 'mode', game: id, mode: fit.fits.find((m) => m !== mode)! })}><Sign id={modeFor(mode)} /><span>{words}{fit.apart.length > 0 && <u>{changeWords(mode, fit.fits)}</u>}</span>{!fit.apart.length && <u>{text.change}</u>}</button>
           : <div class="lb-pmode"><Sign id={modeFor(mode)} /><span>{words}</span></div>)}
-        {mode && <ForAll onBegin={() => send({ t: 'start', game: id, mode })}>{game.link ? text.open : id === state.last ? text.again : text.go}</ForAll>}
+        {mode && <Go onGo={() => send({ t: 'start', game: id, mode })}>{game.link ? text.open : id === state.last ? text.again : text.go}</Go>}
       </div>
       {helps && <div class="lb-qr"><QrCode address={state.link} /></div>}
       <div class="lb-leave">{toShelf}</div>
