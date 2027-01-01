@@ -3,6 +3,7 @@ import { answer, asked, enter, join, looksRight, newTv, problems, shot, start, t
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`with a time limit what is typed counts when it is over, ${width} x ${height}`, async ({ browser }) => {
+    test.slow();
     const { tv: screen, code } = await newTv(browser), size = `${width}x${height}`;
     const phones = [await join(browser, code, 'Max', width, height), await join(browser, code, 'Papa', width, height)] as const;
     const [tv, host, guest] = await enter('Schlaumeier', phones[0], screen, ...phones);

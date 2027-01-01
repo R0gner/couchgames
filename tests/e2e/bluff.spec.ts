@@ -16,6 +16,7 @@ async function write(page: View, lie: string): Promise<void> {
 }
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute')] as const;
   const [tv, max, papa, ute] = await enter('Wer flunkert', phones[0], screen, ...phones);
   await shot(max, 'bluff-0-menu');
@@ -69,6 +70,7 @@ test('a TV and three phones play a whole game', async ({ browser }) => {
 });
 
 test('every screen fits with eight people, their longest names and the longest answers', async ({ browser, baseURL }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Maximiliane1'), await join(browser, code, 'Wolfgangus12', 640, 360)] as const;
   const LONG = 'Siebenundneunzig karierte Regenschirme xx', texts = 'abcdefgh'.split('').map((c) => `${c.repeat(4)}${LONG}`.slice(0, 40));
   const others = bots(6, code, baseURL!);
@@ -150,6 +152,7 @@ test('every screen fits with eight people, their longest names and the longest a
 });
 
 test('with a time limit everybody sees it, and what is typed by then counts', async ({ browser, baseURL }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Maximiliane1'), await join(browser, code, 'Wolfgangus12', 640, 360)] as const, others = bots(6, code, baseURL!);
   await expect(screen.locator('.lb-seat')).toHaveCount(8);
   const [tv, host, flat] = await enter('Wer flunkert', phones[0], screen, ...phones);

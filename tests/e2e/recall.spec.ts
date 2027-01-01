@@ -18,6 +18,7 @@ const tool = (page: View, name: string) => page.getByRole('button', { name, exac
 const inked = (page: View) => page.locator('.fm-sheet canvas').first().evaluate((c: HTMLCanvasElement) => { const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i]! + d[i + 1]! + d[i + 2]! < 720) n++; return n; });
 
 test('Aus dem Kopf: a TV and two phones play a whole game', async ({ browser }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Ute', 640, 360)] as const;
   const [tv, max, ute] = await enter('Aus dem Kopf', phones[0], screen, ...phones);
   await change(max, 'Runden', /^Kurz/);

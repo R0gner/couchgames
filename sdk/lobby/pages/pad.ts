@@ -24,11 +24,13 @@ export function pad(name: string, press: (held: PadState) => void): HTMLElement 
   };
   const key = (text: string, i: number): HTMLElement => {
     const b = el('button', { type: 'button', 'aria-label': `${name}: ${text}` }, text), set = (on: number) => () => { if (held.buttons[i] === on) return; held.buttons[i] = on; tell(); };
-    b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); set(1)(); });
-    b.addEventListener('lostpointercapture', set(0));
+    let mouse = false;
+    b.addEventListener('pointerdown', (e) => { b.setPointerCapture(e.pointerId); mouse = true; set(1)(); });
+    b.addEventListener('lostpointercapture', () => { mouse = false; set(0)(); });
     b.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') set(1)(); });
     b.addEventListener('keyup', set(0));
-    b.addEventListener('blur', set(0));
+    // A game marks its own buttons and takes the focus with it. The mouse still holds this one.
+    b.addEventListener('blur', () => { if (!mouse) set(0)(); });
     return b;
   };
   return el('div', { class: 'pad' }, stick(0, 'Left stick'), el('div', { class: 'keys' }, ...BUTTONS.map(key)), stick(2, 'Right stick'));

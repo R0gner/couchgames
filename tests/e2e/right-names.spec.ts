@@ -1,6 +1,6 @@
 /** Whoever is the dog in the lobby is the dog in the game, with their own controller (#139) */
 import { expect, type Browser, type Page } from '@playwright/test';
-import { inGame, looksRight, problems, test, withPads, type WithPads } from './helpers';
+import { inGame, looksRight, problems, readyToPlay, test, withPads, type WithPads } from './helpers';
 
 const publish = async (page: Page, version: string) => expect((await page.request.post(`/restart?version=${version}`, { timeout: 120_000 })).ok()).toBe(true);
 test.beforeAll(async ({ browser }) => { const page = await browser.newPage(); await publish(page, 'e2e-others'); await page.close(); });
@@ -54,7 +54,7 @@ const inFrame = (tv: Page, order: readonly number[]): Promise<unknown> => tv.add
 }, order);
 
 for (const firefox of [false, true]) test(`four join in another order than their numbers: name, colour and who moves${firefox ? ', in a browser that numbers them anew in the frame' : ''}`, async ({ browser }) => {
-  const on = await withPads(firefox ? anew(browser) : browser, 4), { page: tv, press } = on;
+  const on = await withPads(firefox ? anew(browser) : browser, 4), { page: tv } = on;
   await spy(tv);
   if (firefox) await inFrame(tv, [1, 3, 0, 2]);
   const lobby = await sitDown(on, ORDER), { group, seats } = await told(tv);
@@ -62,7 +62,7 @@ for (const firefox of [false, true]) test(`four join in another order than their
   expect(group.people.map((p) => p.name)).toEqual(lobby);
   expect(new Set(group.people.map((p) => p.color)).size).toBe(4);
   expect(group.people.map((p) => seats.find((s) => s.person === p.id)!.pad)).toEqual(firefox ? [null, null, null, null] : ORDER);
-  await press('choose', ORDER[0]);
+  await readyToPlay(on, ...ORDER);
   await expect.poll(() => game(tv).evaluate(() => Object.keys((window as unknown as Spied).at).length)).toBe(4);
   for (const [i, pad] of ORDER.entries()) expect(await moves(tv, pad)).toEqual([lobby[i]]);
 });
@@ -71,7 +71,7 @@ test('two that were asleep come back in the other order while they play: the gam
   const on = await withPads(browser, 3, ['Pro Controller', 'Pro Controller', 'Xbox']), { page: tv, press, plug } = on;
   await spy(tv);
   const [first, second] = await sitDown(on, [0, 1, 2]) as [string, string];
-  await press('choose', 2);
+  await readyToPlay(on, 0, 1, 2);
   await expect.poll(() => game(tv).evaluate(() => Object.keys((window as unknown as Spied).at).length)).toBe(3);
   await plug(0, false); await plug(1, false);
   for (const pad of [0, 1]) await game(tv).evaluate((p) => { (window as unknown as Spied).pads[p]!.connected = false; }, pad);

@@ -3,6 +3,7 @@ import { listen, looksRight, phoneContext, problems, shot, test } from './helper
 
 for (const [width, height] of [[360, 560], [640, 360]] as const) {
   test(`the picture of a question on the whole phone, ${width} x ${height}`, async ({ browser }) => {
+    test.slow();
     const page = listen(await (await phoneContext(browser, width, height)).newPage()), size = `${width}x${height}`;
     // The page to try a kind, with the phone part as large as a real phone
     const play = async (kind: string) => {

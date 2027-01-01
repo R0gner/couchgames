@@ -45,6 +45,24 @@ menuSign(pad.id ?? '', 'back');                                        // { plac
 
 `menuButtons()` knows `confirm`, `back`, `special`, `details`, `previous`, `next` and `menu`. `letter` is empty for controllers without letters, and for those nobody knows: then the place alone is shown, as four buttons with one of them filled.
 
+## Choosing something for oneself
+
+A character, a tank, a colour: whatever everybody takes for themselves before something begins together (#141).
+
+1. **Everybody at the same time**, each on a card of their own with their name. Left and right change it, up and down lead to other rows if there are any.
+2. **The lower button takes it, and with that they are ready.** It never changes the choice. The card shows it so that it can be seen from the sofa: a drawn check mark and "Ready" ("Bereit"), the arrows are gone, nothing moves any more and nothing changes its size. A short sound goes with it. Directions change nothing from then on.
+3. **The left button takes it back.** Only from there does going back lead out of the page, and where it leads out of the game or the seat it asks.
+4. **The page says whom it waits for**, where the button to begin is: "Waiting for Ada and Ben" ("Wartet auf Ada und Ben"), and the number when it is more than two.
+5. **Once all are ready it is held**, as everything that begins for everybody: "Hold to begin" ("Halten zum Starten"), no matter who does it. Whoever was last, or is alone, just keeps holding.
+6. **Nobody is held up for ever.** Whoever leads can begin without waiting ("Begin without waiting", "Ohne Warten starten"). Nobody waits for people whose controller or phone is gone, and computer players are always ready.
+7. **What counts for all**, such as the map or how hard it is, is changed by whoever leads, once they are ready or by going down from their card. It takes nobody's ready away, unless what they chose is not possible any more.
+8. **Coming back** to the page everybody finds what they had, and nobody is ready.
+9. **With fingers** "Ready" is a button, at least 44 px high. A phone as a controller says "OK" and "Back". With a device for everybody it is the same, on each of them.
+
+**The choice belongs to the person and not to their place in the list.** Keep it, and who is ready, by `id`: somebody leaves or comes back, and everybody else still has what they chose.
+
+`template/src/choosing.ts` is all of it for one choice, a colour, without anything that draws, and `template/tests/choosing.test.ts` has its tests. Copy it and put in what your game lets people choose.
+
 ## Playing, by role
 
 For new games. A game takes what it needs and leaves the rest free. The games of today do not all keep to it yet.

@@ -12,13 +12,16 @@ test('everybody on their own device: seats, sleep, the way out, and what is noti
     expect(await l.join({ name: 'Dora', input: 'touch' })).toBe(true);
     await l.wake('Cem');
     await expect(l.game('Cem').getByText('Dora')).toBeVisible();
+    // Ready, and then held: whoever leads need not wait for the others
     await l.press('Ada', 'a');
+    await expect(l.game('Ada').locator('.ready')).toHaveCount(1);
+    await l.press('Ada', 'a', 900);
     await expect(l.game('Ada').getByRole('button')).toHaveCount(0);
     expect(await l.tooSmall('Cem')).toEqual([]);
     expect((await l.tooSmall('Cem', [{ width: 360, height: 560 }], 200)).join()).toContain('px high, not 200');
     // The same on whatever is there, and one thing that is not fine
     expect(surfaceText(await l.surface('Cem'))).toBe('');
-    expect(surfaceText(await l.surface('Cem', { sizes: [{ width: 360, height: 560 }], target: 200 }))).toContain('small-target: button "Go"');
+    expect(surfaceText(await l.surface('Cem', { sizes: [{ width: 360, height: 560 }], target: 200 }))).toContain('small-target: button "Begin without waiting"');
     await l.reload('Cem');
     // A phone taps the way out; the host is asked
     await l.game('Cem').getByRole('button', { name: 'Other games' }).tap();
@@ -48,7 +51,12 @@ test('the desk: people come, a controller is clicked, the game says something wr
     await page.getByRole('button', { name: 'Start the game' }).click();
     await page.getByRole('button', { name: 'Somebody comes in' }).click();
     await expect(inGame.getByText('Cem')).toBeVisible();
-    await page.getByRole('button', { name: 'Ben: A', exact: true }).hover();
+    // Ben leads: ready, and then held, also when the game takes the focus meanwhile
+    await page.getByRole('button', { name: 'Make host' }).first().click();
+    await page.getByRole('button', { name: 'Ben: A', exact: true }).click({ delay: 100 });
+    await expect(inGame.locator('.ready')).toHaveCount(1);
+    // Let go for longer than a picture, or it is no new press
+    await page.waitForTimeout(150);
     await page.mouse.down();
     await expect(inGame.getByRole('button')).toHaveCount(0);
     await page.mouse.up();

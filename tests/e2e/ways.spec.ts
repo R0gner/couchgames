@@ -89,6 +89,26 @@ test('out of a round: alone without a question, with others with one, and the ot
   expect(problems).toEqual([]);
 });
 
+test('back twice while the page is too busy to notice the first time: they are still in the round', async ({ browser }) => {
+  const { page: max, code } = await without(browser, 'Max');
+  await join(browser, code, 'Ute');
+  const browserItself = await max.context().newCDPSession(max);
+  // As the gesture of a phone does it: one further down from where the browser is, whatever the page knows
+  const back = async (): Promise<void> => { const { currentIndex, entries } = await browserItself.send('Page.getNavigationHistory'); await browserItself.send('Page.navigateToHistoryEntry', { entryId: entries[currentIndex - 1]!.id }); };
+  for (let i = 0; i < 3; i++) {
+    // Every time the page wants to go up again it has something else to do first
+    await max.evaluate(() => { const go = History.prototype.go; history.go = (n) => { setTimeout(() => go.call(history, n), 400); }; history.forward = () => history.go(1); });
+    await back();
+    await back();
+    await expect.poll(() => max.evaluate(() => (history.state as { couch: number }).couch)).toBe(2);
+    expect(max.url()).toContain(code);
+    await expect(max.locator('.lb-choose').or(max.getByRole('heading', { name: 'Runde verlassen?' }))).toBeVisible();
+    if (await max.getByRole('button', { name: 'Hier bleiben' }).isVisible()) await press(max, 'Hier bleiben');
+  }
+  await expect(max.locator('.lb-choose')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('from the menu of a game straight to all games, and from a big screen to the start page', async ({ browser }) => {
   const { tv, code } = await newTv(browser), max = await join(browser, code, 'Max'), ute = await join(browser, code, 'Ute');
   await choose(max, 'Schlaumeier');
@@ -201,8 +221,11 @@ test('and it asks from the first moment on in which the line is gone', async ({ 
   await choose(max, 'Schlaumeier');
   await inGame(max, ute);
   await expect(inside(max).getByRole('button', { name: 'Los geht' })).toBeVisible();
-  // Faster than any finger: they go back as soon as it stands there
-  await inside(max).evaluate(() => { new MutationObserver((_, o) => { if (document.querySelector('.offline')) { o.disconnect(); parent.history.back(); } }).observe(document.body, { childList: true, subtree: true }); });
+  // Faster than any finger: they go back as soon as it stands there and the lobby has heard what the game had said until then
+  await inside(max).evaluate(() => {
+    parent.addEventListener('message', (e) => { if (e.data === 'shown') parent.history.back(); });
+    new MutationObserver((_, o) => { if (document.querySelector('.offline')) { o.disconnect(); parent.postMessage('shown', '*'); } }).observe(document.body, { childList: true, subtree: true });
+  });
   cut = true;
   await Promise.all(lines.map((l) => l.close()));
   await heading(max, 'Wer hört auf?');

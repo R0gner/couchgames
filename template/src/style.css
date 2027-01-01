@@ -1,24 +1,68 @@
 html, body { height: 100%; margin: 0; overflow: hidden; background: #37123f; color: #fff6df; font-family: system-ui, sans-serif; }
 canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
 /* At least 3 % of the height for whatever matters: it is read from 4 metres away */
-#menu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; padding: 4vh; text-align: center; font-size: 3.6vh; background: rgba(55, 18, 63, .85); }
+#menu { position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 3vh; text-align: center; font-size: 3.6vh; background: rgba(55, 18, 63, .85); }
 #menu:empty { display: none; }
-#menu h1 { margin: 0; font-size: 9vh; }
+#menu h1 { margin: 0; font-size: 8vh; line-height: 1.1; }
 #menu p { margin: 0; }
 .people { display: flex; flex-wrap: wrap; justify-content: center; gap: 3vh; }
-.people div { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+.people > div { display: flex; flex-direction: column; align-items: center; gap: 1vh; }
 .people img { height: 10vh; }
 .people .away { opacity: .4; }
+/* A card is as large when they are ready, in every font: it has a width of its own, and what is not needed is only not seen. Eight of them fit in two rows. */
+.cards { gap: 1.6vh; line-height: 1.2; }
+.cards > div { display: grid; grid-template-columns: auto 15vh; justify-content: center; justify-items: center; box-sizing: border-box; width: 36vh; gap: .3vh 0; padding: 1vh 1.4vh; border-radius: 2vh; background: rgba(255, 246, 223, .1); }
+.cards span { grid-area: 2 / 1 / 3 / 3; }
+.cards b { grid-area: 3 / 1 / 4 / 3; }
+.cards small { grid-area: 4 / 1 / 5 / 3; }
+.cards img { height: 8vh; }
+.cards b, .cards .change, .cards .ready small { visibility: hidden; }
+.cards small { font-size: 2.9vh; }
+.cards .color { grid-area: 1 / 2; position: relative; width: 4vh; height: 4vh; border-radius: 50%; }
+.cards .color::before, .cards .color::after { content: ''; position: absolute; top: .8vh; border: 1.2vh solid transparent; }
+.cards .color::before { right: 5vh; border-right-color: currentColor; }
+.cards .color::after { left: 5vh; border-left-color: currentColor; }
+.cards .ready { color: #37123f; background: #fff6df; }
+.cards .ready b, .cards .ready .change { visibility: visible; }
+.cards .ready b::before { content: ''; display: inline-block; width: .8vh; height: 1.8vh; margin: 0 1.4vh .4vh 0; border: solid currentColor; border-width: 0 .6vh .6vh 0; transform: rotate(45deg); }
+.cards .ready .color::before, .cards .ready .color::after { visibility: hidden; }
+.buttons { display: flex; flex-flow: column; align-items: center; gap: 2vh; }
+.cards ~ .buttons { flex-flow: row wrap; justify-content: center; }
+/* It fills up while it is held */
+.cards ~ .buttons :first-child { min-width: 62vh; background-image: linear-gradient(#ffc63f, #ffc63f); background-repeat: no-repeat; background-size: calc(var(--held, 0) * 100%) 100%; }
 button, a.button { font: inherit; font-weight: 700; color: #37123f; background: #fff6df; border: 0; border-radius: 2vh; padding: 1.6vh 5vh; min-height: 64px; min-width: 40vh; box-sizing: border-box; text-decoration: none; cursor: pointer; }
 button:focus { outline: .8vh solid #ffc63f; }
 button:disabled { opacity: .4; }
+/* Less wide than most: four of them next to each other all the same */
+@media (max-aspect-ratio: 3/2) { .cards { gap: 1vh; } .cards > div { width: 31vh; padding: 1vh .5vh; } .cards small { font-size: 2.7vh; } }
 /* A phone is read from nearby: letters of a size of their own, and everything closer together */
 @media (max-width: 600px), (max-height: 480px) {
-  #menu { padding: 8px; gap: 8px; font-size: 20px; line-height: 1.2; }
-  #menu h1 { font-size: 32px; line-height: 1.1; }
+  #menu { padding: 4px; gap: 4px; font-size: 20px; line-height: 1.2; }
+  #menu h1 { font-size: 26px; line-height: 1.1; }
+  #menu .name { font-size: 22px; line-height: 1; }
   .people { gap: 6px 12px; }
-  .people div { gap: 2px; }
+  .people > div { gap: 2px; }
   .people img { height: 40px; }
   button, a.button { min-width: 200px; padding: 8px 20px; border-radius: 16px; }
+  /* Two lines for each, so that eight fit here as well: the arrows say what left and right do, and "Ready" stands where the hint was */
+  .cards { gap: 3px 5px; }
+  .cards > div { width: 169px; grid-template-columns: 46px 1fr; gap: 0 2px; padding: 2px; border-radius: 10px; }
+  .cards span { grid-area: 1 / 2; }
+  .cards b, .cards small { grid-area: 2 / 2; font-size: 20px; }
+  .cards .change { display: none; }
+  .of-color { display: none; }
+  .cards img { height: 24px; }
+  .cards .color { grid-area: 2 / 1; align-self: center; width: 16px; height: 16px; }
+  .cards .color::before, .cards .color::after { top: 3px; border-width: 5px; }
+  .cards .color::before { right: 18px; }
+  .cards .color::after { left: 18px; }
+  .cards .ready b::before { width: 4px; height: 9px; margin: 0 7px 2px 0; border-width: 0 3px 3px 0; }
+  .cards ~ .buttons { gap: 5px; }
+  .cards ~ .buttons > :nth-child(n) { min-width: 0; }
 }
-@media (max-height: 480px) { .people img { height: 32px; } }
+@media (max-height: 480px) {
+  #menu { gap: 3px; }
+  /* Eight cards need its place, and everybody knows what they have begun */
+  #menu .name { display: none; }
+  .people:not(.cards) img { height: 32px; }
+}

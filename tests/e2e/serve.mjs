@@ -147,7 +147,9 @@ const pages = createServer(async (req, res) => {
   if (req.method === 'POST' && path === '/restart') { await restart(url.searchParams); res.end(); return; }
   if (req.method === 'POST' && path === '/accounts') { await serveAccounts(url.searchParams.has('google')); res.end(); return; }
   if (path.startsWith('/account/')) {
-    const to = request({ socketPath: accountSocket, path: req.url, method: req.method, headers: req.headers }, (answer) => { res.writeHead(answer.statusCode, answer.headers); answer.pipe(res); });
+    // As the real web server does. A socket has no address, and then everybody is one household, which may only sign in so often.
+    const headers = { ...req.headers, 'x-forwarded-for': req.socket.remoteAddress };
+    const to = request({ socketPath: accountSocket, path: req.url, method: req.method, headers }, (answer) => { res.writeHead(answer.statusCode, answer.headers); answer.pipe(res); });
     to.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });
     req.pipe(to);
     return;

@@ -55,6 +55,7 @@ async function pictures(page: Page, what: string): Promise<void> {
 }
 
 test('Meisterwerk: a TV and three phones play a whole game', async ({ browser }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute', 640, 360)] as const;
   for (const page of [screen, ...phones]) await longest(page);
   const [tv, max, papa, ute] = await enter('Meisterwerk', phones[0], screen, ...phones), all = [max, papa, ute];

@@ -9,7 +9,7 @@ function pictureOf({ id, picture }: Person): HTMLImageElement {
   return image;
 }
 
-export function draw(match: Match | null, people: readonly Person[]): void {
+export function draw(match: Match | null, people: readonly Person[], colorOf: (id: string) => string = () => ''): void {
   const w = innerWidth * devicePixelRatio, h = innerHeight * devicePixelRatio, scale = Math.min(w / WIDTH, h / HEIGHT);
   if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -28,10 +28,14 @@ export function draw(match: Match | null, people: readonly Person[]): void {
     const person = people.find((q) => q.id === p.id);
     if (!person) continue;
     ctx.globalAlpha = person.here ? 1 : 0.4;
+    ctx.fillStyle = colorOf(p.id);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, SIZE * 1.3, 0, Math.PI * 2);
+    ctx.fill();
     const picture = pictureOf(person);
     if (picture.complete && picture.naturalWidth) ctx.drawImage(picture, p.x - SIZE, p.y - SIZE * 1.14, SIZE * 2, SIZE * 2.28);
     ctx.fillStyle = '#fff6df';
-    ctx.fillText(`${person.name} ${p.coins}`, p.x, p.y - SIZE - 2);
+    ctx.fillText(`${person.name} ${p.coins}`, p.x, p.y - SIZE * 1.3 - 1.5);
     ctx.globalAlpha = 1;
   }
 }

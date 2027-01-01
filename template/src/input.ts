@@ -1,5 +1,6 @@
 /** What everybody at this device does. The lobby says who has which input, a phone as a controller looks the same as a real one. */
 import { kindOfPad, pads, type Lobby, type Pad } from 'couchgames-sdk';
+import type { Press } from './choosing';
 import type { Move } from './rules';
 
 const DEAD = 0.25, LOWER = 0, RIGHT = 1, LEFT = 2;
@@ -12,23 +13,40 @@ function menuOf({ id }: Pad): { go: readonly number[]; back: readonly number[] }
   return kindOfPad(id) === 'nintendo' ? { go: [LOWER, RIGHT], back: [LEFT] } : { go: [LOWER], back: [LEFT, RIGHT] };
 }
 export const keys = new Set<string>();
-addEventListener('keydown', (e) => { keys.add(e.code); });
+/** Also those that were let go again before anybody has looked */
+const tapped = new Set<string>();
+addEventListener('keydown', (e) => { keys.add(e.code); if (!e.repeat) tapped.add(e.code); });
 addEventListener('keyup', (e) => { keys.delete(e.code); });
 addEventListener('blur', () => keys.clear());
 
 const either = (...codes: string[]): number => Number(codes.some((c) => keys.has(c)));
 export const keyboard = (): Move => ({ x: either('ArrowRight', 'KeyD') - either('ArrowLeft', 'KeyA'), y: either('ArrowDown', 'KeyS') - either('ArrowUp', 'KeyW') });
 
+/** With what somebody plays, for the hints */
+export type Kind = 'keyboard' | 'controller' | 'phone';
 export interface Inputs {
   moves(): Map<string, Move>;
-  /** Buttons that have been pressed since the last question, for menus */
-  pressed(): { go: boolean; back: boolean };
+  /** What everybody does in a menu. Ask in every picture: only what is new since the last time is a press. */
+  menu(): (Press & { kind: Kind })[];
+  kindOf(person: string): Kind;
 }
 
 export function inputsOf(lobby: Lobby): Inputs {
   const controllers = pads(lobby);
-  let before = new Set<string>();
+  /** What was down the last time, by person. Whoever is not in there has brought their press from somewhere else, so it is none. */
+  const before = new Map<string, readonly boolean[]>();
+  // The seat knows it before anything was pressed. The browser only shows a controller after that.
+  const kindOf = (person: string): Kind => { const seat = lobby.seats.find((s) => s.person === person); if (seat?.input === 'keyboard') return 'keyboard'; return typeof seat?.pad === 'number' ? 'controller' : 'phone'; };
+  /** Confirm, back, left, right */
+  const downs = (person: string): boolean[] => {
+    if (kindOf(person) === 'keyboard') return [['Enter', 'NumpadEnter', 'Space'], ['Escape'], ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD']].map((codes) => codes.some((c) => keys.has(c) || tapped.has(c)));
+    const pad = controllers.of(person);
+    if (!pad) return [false, false, false, false];
+    const { go, back } = menuOf(pad), any = (buttons: readonly number[]) => buttons.some((b) => pad.buttons[b]!.pressed), x = pad.axes[0]!;
+    return [any(go), any(back), any([14]) || x < -0.6, any([15]) || x > 0.6];
+  };
   return {
+    kindOf,
     moves() {
       const out = new Map<string, Move>();
       for (const { person, input } of lobby.seats) {
@@ -40,16 +58,14 @@ export function inputsOf(lobby: Lobby): Inputs {
       }
       return out;
     },
-    pressed() {
-      const now = new Set<string>();
-      for (const { person } of lobby.seats) {
-        const pad = controllers.of(person);
-        if (!pad) continue;
-        for (const [does, buttons] of Object.entries(menuOf(pad))) for (const b of buttons) if (pad.buttons[b]!.pressed) now.add(`${does} ${person} ${b}`);
-      }
-      const fresh = Array.from(now).filter((k) => !before.has(k));
-      before = now;
-      return { go: fresh.some((k) => k.startsWith('go ')), back: fresh.some((k) => k.startsWith('back ')) };
+    menu() {
+      const out = lobby.seats.map(({ person }) => {
+        const now = downs(person), was = before.get(person) ?? [true, true, true, true], [go, back, left, right] = now.map((d, i) => d && !was[i]) as [boolean, boolean, boolean, boolean];
+        before.set(person, now);
+        return { person, kind: kindOf(person), go, back, turn: (Number(right) - Number(left)) as Press['turn'], down: now[0]! };
+      });
+      tapped.clear();
+      return out;
     },
   };
 }

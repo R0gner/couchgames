@@ -223,7 +223,7 @@ export async function beginByKey(page: Page): Promise<void> {
 /** A page with controllers that are only pretended: press() holds a button until the page has seen it */
 interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
 const BUTTON = { choose: 0, back: 2, wish: 3, other: 8, menu: 9, up: 12, down: 13, left: 14, right: 15, /** The button there, not the direction */ rightOne: 1 };
-export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Holds the large button until everybody is in the game, or for so many milliseconds */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void>; /** From the next time this page is loaded the browser counts them in another order: order[i] is the one that has number i then */ mix(...order: number[]): Promise<void> }
+export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Holds the large button until everybody is in the game, or for so many milliseconds */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void>; /** Down, or let go */ hold(what: keyof typeof BUTTON, pad: number, on: boolean): Promise<void>; /** From the next time this page is loaded the browser counts them in another order: order[i] is the one that has number i then */ mix(...order: number[]): Promise<void> }
 export async function withPads(browser: Browser, count: number, id: string | readonly string[] = 'Pretended (STANDARD GAMEPAD)'): Promise<WithPads> {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await page.addInitScript(([n, id]) => {
@@ -233,10 +233,19 @@ export async function withPads(browser: Browser, count: number, id: string | rea
   }, [count, id] as const);
   const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
   /** The lobby and the game in its frame both see the same controllers */
-  const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean) => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const)));
+  const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean): Promise<void> => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const))).then(() => undefined);
   const begin = async (pad = 0, ms?: number): Promise<void> => { await frames(); await hold('choose', pad, true); await (ms ? page.waitForTimeout(ms) : page.locator('iframe.visit').waitFor({ timeout: 15_000 })); await hold('choose', pad, false); await frames(); };
   const mix = (...order: number[]): Promise<void> => page.addInitScript((now) => { const w = window as unknown as Pads, before = w.pads; w.pads = now.map((was, index) => ({ ...before[was]!, index })); }, order).then(() => undefined);
-  return { page, begin, mix, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
+  return { page, begin, mix, hold, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
+}
+
+/** In the template of the SDK: everybody says with their controller that they are ready, and the last one keeps holding until the match begins */
+export async function readyToPlay({ page, press, hold }: Pick<WithPads, 'page' | 'press' | 'hold'>, ...pads: number[]): Promise<void> {
+  const game = page.frameLocator('iframe.visit'), last = pads.pop()!;
+  for (const [i, pad] of pads.entries()) { await press('choose', pad); await expect(game.locator('.cards .ready')).toHaveCount(i + 1); }
+  await hold('choose', last, true);
+  await expect(game.locator('button')).toHaveCount(0);
+  await hold('choose', last, false);
 }
 
 /** After loading a page with several controllers of the same kind: one after the other presses theirs, in this order. The last one is known by then. */

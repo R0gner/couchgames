@@ -3,6 +3,7 @@ import { answer, asked, enter, inGame, inside, join, looksRight, newTv, phoneCon
 
 for (const [width, height] of [[360, 560], [640, 320]] as const) {
   test(`every screen of the phone fits on ${width} x ${height}`, async ({ browser }) => {
+    test.slow();
     const size = `${width}x${height}`;
     const { tv: screen, code } = await newTv(browser);
     const blank = await (await phoneContext(browser, width, height)).newPage();

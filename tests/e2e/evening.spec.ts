@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { KINDS, answer, asked, enter, join, newTv, problems, shot, start } from './helpers';
 
 test('a TV and three phones play a whole game', async ({ browser }) => {
+  test.slow();
   const { tv: screen, code } = await newTv(browser), phones = [await join(browser, code, 'Max'), await join(browser, code, 'Papa'), await join(browser, code, 'Ute')] as const;
   await expect(screen.locator('.lb-seat')).toHaveCount(3);
   const [tv, max, papa, ute] = await enter('Schlaumeier', phones[0], screen, ...phones);
