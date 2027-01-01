@@ -59,3 +59,77 @@ test('iceServers from client options and server welcome are passed to RTCPeerCon
     { iceServers: [{ urls: 'stun:local.example:3478' }, { urls: 'stun:server.example:3478' }] },
   ]);
 });
+
+test('already-open incoming channels open the peer, empty candidates are skipped, and bad candidates do not close the connection', async () => {
+  const sent: string[] = [];
+  vi.stubGlobal('WebSocket', class {
+    OPEN = 1; readyState = 1; bufferedAmount = 0;
+    constructor() { ws = this as never; }
+    send(data: string | Uint8Array): void { if (typeof data === 'string') sent.push(data); }
+    close(): void { /* it is */ }
+  });
+  let pc!: {
+    remoteDescription: RTCSessionDescriptionInit | null;
+    localDescription: RTCSessionDescriptionInit;
+    onicecandidate?: (e: { candidate: { candidate: string; toJSON(): RTCIceCandidateInit } | null }) => void;
+    ondatachannel?: (e: { channel: { label: string; readyState: string; binaryType?: string; bufferedAmount: number; onopen?: () => void; onmessage?: (e: { data: string }) => void; onclose?: () => void; send(d: string | Uint8Array): void } }) => void;
+    closed: boolean;
+    added: RTCIceCandidateInit[];
+  };
+  let finishRemote!: () => void;
+  vi.stubGlobal('RTCPeerConnection', class {
+    remoteDescription: RTCSessionDescriptionInit | null = null;
+    localDescription: RTCSessionDescriptionInit = { type: 'answer', sdp: 'v=0-ans' };
+    closed = false;
+    added: RTCIceCandidateInit[] = [];
+    constructor() { pc = this as never; }
+    setRemoteDescription(desc: RTCSessionDescriptionInit): Promise<void> {
+      return new Promise((done) => {
+        finishRemote = () => { this.remoteDescription = desc; done(); };
+      });
+    }
+    setLocalDescription(): Promise<void> { return Promise.resolve(); }
+    addIceCandidate(c: RTCIceCandidateInit): Promise<void> {
+      this.added.push(c);
+      return c.candidate === 'bad' ? Promise.reject(new Error('unsupported candidate')) : Promise.resolve();
+    }
+    close(): void { this.closed = true; }
+  });
+
+  let now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  const net = open({ url: 'x', build: 'x', into: { create: true }, score: 100 }, { message: () => undefined });
+  ws.onopen();
+  ws.onmessage({ data: JSON.stringify({ t: 'welcome', code: 'ABCD', token: 't', place: 1 }) });
+  ws.onmessage({ data: JSON.stringify({ t: 'try', host: 1 }) });
+  // Incoming offer + queued bad/good/empty candidates before setRemoteDescription resolves
+  ws.onmessage({ data: JSON.stringify({ t: 'signal', from: 2, data: { type: 'offer', sdp: 'v=0-off' } }) });
+  ws.onmessage({ data: JSON.stringify({ t: 'signal', from: 2, data: { candidate: { candidate: '' } } }) });
+  ws.onmessage({ data: JSON.stringify({ t: 'signal', from: 2, data: { candidate: { candidate: 'bad' } } }) });
+  ws.onmessage({ data: JSON.stringify({ t: 'signal', from: 2, data: { candidate: { candidate: 'good' } } }) });
+  await Promise.resolve();
+  finishRemote();
+  await new Promise((r) => setTimeout(r, 0));
+
+  expect(pc.closed).toBe(false);
+  expect(pc.added).toEqual([{ candidate: 'bad' }, { candidate: 'good' }]);
+
+  // Firefox end-of-candidates (empty candidate string) must not be forwarded
+  sent.length = 0;
+  pc.onicecandidate?.({ candidate: { candidate: '', toJSON: () => ({ candidate: '', sdpMid: '0', sdpMLineIndex: 0 }) } });
+  pc.onicecandidate?.({ candidate: { candidate: 'candidate:1', toJSON: () => ({ candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 }) } });
+  expect(sent.map((s) => JSON.parse(s))).toEqual([{ t: 'signal', to: 2, data: { candidate: { candidate: 'candidate:1', sdpMid: '0', sdpMLineIndex: 0 } } }]);
+
+  // Incoming channels already in 'open' state (as Firefox can deliver to ondatachannel) must still mark the peer open
+  sent.length = 0;
+  const channel = (label: string) => ({ label, readyState: 'open', bufferedAmount: 0, send: () => undefined });
+  pc.ondatachannel?.({ channel: channel('sure') });
+  pc.ondatachannel?.({ channel: channel('quick') });
+  expect(pc.closed).toBe(false);
+  // Proof that peer.open became true: DEAF timeout (3000 ms) only runs on open peers
+  now = 4000;
+  draw();
+  expect(pc.closed).toBe(true);
+  expect(sent.map((s) => JSON.parse(s))).toContainEqual({ t: 'line', of: 2, to: 1, ms: null });
+  net.leave();
+});
