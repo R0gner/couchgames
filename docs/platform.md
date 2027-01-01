@@ -43,7 +43,7 @@ A library: the games are boxes on shelves, what fits the group stands in front, 
 - **Without a screen** (the TV is off for 20 seconds) the games that need one stand below "needs a screen".
 - **A game that only has a page of its own** (`link` in `lobby/list.ts`, none at the moment) is opened there. That page does not know the lobby, so only how many they are has to fit.
 - **Language, full screen and casting** are behind one button on the open game, for the mouse, the keyboard and a controller. On a phone figure, name and language are together.
-- **The back gesture** goes back one level, or one page inside of it, and never leaves the page by mistake.
+- **The back gesture** goes back one level, or one page inside of it, and never leaves the page by mistake, however quickly it is done twice.
 
 ### People and devices
 
