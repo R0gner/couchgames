@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { realPad, type Seat } from '../../sdk/contract';
+import { fromLobby, realPad, type Seat } from '../../sdk/contract';
 import { countsAnew, seatsInFrame, stateOf } from './relay';
 
 const pad = (down: number[], axes: number[], id = 'Xbox', mapping = 'standard') => ({ index: 0, id, mapping, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i) })) });
@@ -14,6 +14,10 @@ test('there the frame gets no number of a controller, all others stay as they ar
   expect(seatsInFrame(seats, true)).toEqual([{ ...seats[0], pad: null }, seats[1], seats[2]]);
   // It must not look like a phone only because nobody knows its name
   expect(realPad(seatsInFrame([{ person: 'p1', key, input: 'controller', pad: 2 }], true)[0])).toBe(true);
+  // Nor because its name is longer than the contract allows
+  const people = [{ id: 'p1', name: 'Ada', color: '#2463d6', figure: 'cat', picture: 'data:image/svg+xml,x', here: true }];
+  const read = fromLobby({ couchgames: 1, t: 'group', group: { revision: 1, host: 'p1', people }, seats: seatsInFrame([{ ...seats[0]!, padId: 'x'.repeat(300) }], true) }) as { seats: Seat[] } | null;
+  expect(realPad(read?.seats[0])).toBe(true);
   expect(seatsInFrame(seats, false)).toEqual(seats);
 });
 

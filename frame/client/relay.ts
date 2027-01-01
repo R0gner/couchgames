@@ -16,10 +16,12 @@ const AGAIN_MS = 250;
 
 /** Nobody has told what it is called. Without any name the game would take it for a phone. */
 const NAMELESS = 'Controller';
+/** The contract drops longer ones (seat() in sdk/contract.ts), and then it would be a phone again */
+const LONGEST = 200;
 /** What the frame is told: no number that means somebody else there, but what it is */
 export const seatsInFrame = (seats: readonly Seat[], anew = ANEW): Seat[] => seats.map((s) => {
   if (!anew || typeof s.pad !== 'number') return s;
-  return { ...s, pad: null, padId: s.padId || NAMELESS };
+  return { ...s, pad: null, padId: s.padId?.slice(0, LONGEST) || NAMELESS };
 });
 
 const axis = (pad: RawPad, i: number): number => Math.max(-1, Math.min(1, pad.axes[i] ?? 0));
