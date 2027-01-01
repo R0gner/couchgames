@@ -93,6 +93,15 @@ export const text: typeof german = {
   onlyUs: 'Only us here',
   stopForAll: 'Stop for everybody?',
   yesStop: 'Yes, stop',
+  newer: 'There is a new version. It is loaded after this round. Load it now',
+  /** Which controller is whose */
+  sort: {
+    open: 'Sort the controllers',
+    who: (name: string) => `${name}, which one is yours?`,
+    press: 'Press a button on your controller.',
+    notHere: (name: string) => `${name} is not here`,
+    again: 'Start over',
+  },
   pictureOff: 'Turn off this picture?',
   othersPlay: (game: string) => `The others are playing ${game}.`,
   playToo: 'Join in',

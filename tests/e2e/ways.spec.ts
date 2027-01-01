@@ -192,3 +192,18 @@ test('a phone without a line to the game does not know whether the others play, 
   await max.goBack();
   for (const page of [max, ute]) await expect(page.locator('iframe')).toHaveCount(0);
 });
+
+test('and it asks from the first moment on in which the line is gone', async ({ browser }) => {
+  const { page: max, code } = await without(browser, 'Max'), lines: { close(): Promise<void> }[] = [];
+  let cut = false;
+  await max.context().routeWebSocket(/\?rounds$/, (ws) => { if (cut) { void ws.close(); return; } ws.connectToServer(); lines.push(ws); });
+  const ute = await join(browser, code, 'Ute');
+  await choose(max, 'Schlaumeier');
+  await inGame(max, ute);
+  await expect(inside(max).getByRole('button', { name: 'Los geht' })).toBeVisible();
+  // Faster than any finger: they go back as soon as it stands there
+  await inside(max).evaluate(() => { new MutationObserver((_, o) => { if (document.querySelector('.offline')) { o.disconnect(); parent.history.back(); } }).observe(document.body, { childList: true, subtree: true }); });
+  cut = true;
+  await Promise.all(lines.map((l) => l.close()));
+  await heading(max, 'Wer hört auf?');
+});

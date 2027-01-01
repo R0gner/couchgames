@@ -6,6 +6,7 @@
 .curtain.screen .message, .asking.screen .message, .elsewhere .message { position: relative; max-width: 70rem; font-size: 3rem; }
 .curtain.screen h1, .asking.screen h1, .elsewhere h1 { font-size: 6rem; }
 .asking.screen .button, .curtain.screen .button, .elsewhere .button { max-width: 40rem; min-height: 6rem; margin: 2rem auto 0; font-size: 2.6rem; border-radius: 3rem; }
+.asking .aside .lb-sign { display: inline-block; width: 1.1em; height: 1.1em; margin-right: .3em; vertical-align: -.2em; }
 .asking.screen .button:focus, .curtain.screen .button:focus, .elsewhere .button:focus { outline: none; box-shadow: 0 0 0 .4rem #fff, 0 0 0 1rem #2463d6; }
 /* On a slow line there is something to read, on a quick one nothing flashes */
 .curtain p { animation: curtain-in .3s .5s both; }

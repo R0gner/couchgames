@@ -1,8 +1,9 @@
 /** The connection to the server of the lobby */
-import type { ClientMessage, ErrorCode, ServerMessage, LobbyView, Unclaimed } from '../protocol';
+import { SPEAKS, type ClientMessage, type ErrorCode, type ServerMessage, type LobbyView, type Unclaimed } from '../protocol';
 import { Line } from './line';
+import { PAGE } from './pads';
 
-type Plain<T> = T extends unknown ? Omit<T, 'build'> : never;
+type Plain<T> = T extends unknown ? Omit<T, 'build' | 'speaks' | 'page'> : never;
 /** From phones that are controllers and back. Many times per second, so it goes past the state of the page. */
 export type Quick = Extract<ServerMessage, { t: 'pad' | 'wire' }>;
 /** Gives back how to stop */
@@ -16,6 +17,8 @@ export interface Handlers {
   /** The answer to `who`: everybody who sits there without a phone */
   who(people: Unclaimed[], screen: boolean): void;
   online(yes: boolean): void;
+  /** The server is newer than this page, and lets it go on */
+  newer(build: string): void;
   error(code: ErrorCode, build?: string): void;
 }
 
@@ -26,7 +29,7 @@ export class Connection {
   static readonly listen: Listen = (hear) => { Connection.hearing.add(hear); return () => { Connection.hearing.delete(hear); }; };
 
   constructor(private hello: Hello, private readonly on: Handlers) {
-    this.line = new Line('/ws', { hello: () => this.hello, message: (m) => this.receive(m), lost: () => this.on.online(false) });
+    this.line = new Line('/ws', { hello: () => ({ ...this.hello, speaks: SPEAKS, page: PAGE }), message: (m) => this.receive(m), lost: () => this.on.online(false) });
     document.addEventListener('visibilitychange', this.look);
     window.addEventListener('pagehide', this.hide);
     window.addEventListener('pageshow', this.look);
@@ -51,6 +54,7 @@ export class Connection {
       case 'state': this.on.state(m.session, m.view); return;
       case 'error': this.close(); this.on.error(m.code, m.build); return;
       case 'pad': case 'wire': Connection.hearing.forEach((hear) => hear(m)); return;
+      case 'newer': this.on.newer(m.build); return;
       case 'beat': return;
     }
   }

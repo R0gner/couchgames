@@ -5,10 +5,13 @@ import type { ClientMessage } from '../protocol';
 
 const LOOK_MS = 400;
 
-const plugged = (): number[] => connected().flatMap((p) => p?.index ?? []);
+/** Another one every time this page is loaded: the browser may count the controllers in another order then */
+export const PAGE = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('');
+
+const plugged = (): Extract<ClientMessage, { t: 'pads' }> => { const all = connected().filter((p) => !!p); return { t: 'pads', pads: all.map((p) => p.index), names: all.map((p) => p.id) }; };
 /** Somebody has pressed a button of a controller that belongs to nobody. First what is plugged in: they may have had another number until now. */
 export function sit(pad: number, send: (m: ClientMessage) => void): void {
-  send({ t: 'pads', pads: plugged() });
+  send(plugged());
   send({ t: 'sit', with: 'controller', pad });
 }
 
@@ -16,12 +19,12 @@ export function sit(pad: number, send: (m: ClientMessage) => void): void {
 export function usePads(on: boolean, entered: number, line: { readonly current: { send(m: ClientMessage): void } | null }): void {
   useEffect(() => {
     if (!on) return;
-    let told = '[]';
+    let told = JSON.stringify({ t: 'pads', pads: [], names: [] } satisfies ClientMessage);
     const look = (): void => {
       const pads = plugged(), now = JSON.stringify(pads);
       if (now === told) return;
       told = now;
-      line.current?.send({ t: 'pads', pads });
+      line.current?.send(pads);
     };
     look();
     const timer = window.setInterval(look, LOOK_MS);
