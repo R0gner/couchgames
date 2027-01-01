@@ -348,7 +348,7 @@ export class Session {
   /** With what the browser calls it */
   private called(hold: Hold): Hold {
     if (hold.with !== 'controller') return hold;
-    const screen = this.screens.get(hold.screen), { name: _, ...plain } = hold, name = screen?.names[screen.pads.indexOf(hold.pad)];
+    const screen = this.screens.get(hold.screen), { name: _, was: __, ...plain } = hold, name = screen?.names[screen.pads.indexOf(hold.pad)];
     return name ? { ...plain, name } : plain;
   }
   private padAt(m: Member, screen: Screen): Extract<Hold, { with: 'controller' }> | undefined {
@@ -370,7 +370,7 @@ export class Session {
     const all = this.padsAt(screen);
     // Whoever had lost theirs before is not waited for
     const there = all.filter(({ m, hold }) => !m.resting && (again || m.on || m.goneAt >= screen.goneAt || hold.pad >= LOST));
-    all.forEach(({ hold }, i) => { hold.pad = LOST + i; });
+    all.forEach(({ hold }, i) => { if (hold.pad < LOST) hold.was = hold.pad; hold.pad = LOST + i; });
     const alone = (name?: string): boolean => !!name && all.filter(({ hold }) => hold.name === name).length === 1;
     screen.asks = again ? there.map(({ m }) => m.id) : all.length < 2 ? [] : there.filter(({ hold }) => !alone(hold.name)).map(({ m }) => m.id);
     this.changed = true;
@@ -391,7 +391,9 @@ export class Session {
       }
       if (asked.includes(m) || !hold.name) continue;
       const same = this.freeAt(screen).filter(({ name }) => name === hold.name);
-      if (same.length === 1 && all.filter((x) => x.hold.pad >= LOST && x.hold.name === hold.name).length === 1) { hold.pad = same[0]!.pad; this.changed = true; }
+      // In the lobby the next press may be that of somebody new, and there a wrong seat is seen at once
+      if (all.length === 1 && !this.visit && same.some(({ pad }) => pad === hold.was)) { hold.pad = hold.was!; delete hold.was; this.changed = true; continue; }
+      if (same.length === 1 && all.filter((x) => x.hold.pad >= LOST && x.hold.name === hold.name).length === 1) { hold.pad = same[0]!.pad; delete hold.was; this.changed = true; }
       // One of theirs and another one like it: only they know. Whoever is the only one with a controller just presses.
       else if (same.length > 1 && all.length > 1 && !m.resting) screen.asks = [...(screen.asks ?? []), m.id];
     }

@@ -647,6 +647,14 @@ describe('the page of a screen is loaded again', () => {
     expect(pads(tv)).toEqual([1]);
     expect(tv.state().players).toHaveLength(1);
   });
+  test('in the lobby the only one keeps theirs, and the next one who presses is somebody new', () => {
+    const next = round([PRO], '').again(), held = () => Object.values(next.state().held).flat().map((h) => (h.with === 'controller' ? h.pad : null));
+    next.plug(PRO, PRO);
+    expect(held()).toEqual([0]);
+    next.press(1);
+    expect(next.state().players).toHaveLength(2);
+    expect(held()).toEqual([0, 1]);
+  });
   test('whoever is not there is left out, and gets theirs once they press', () => {
     const { again, pass } = round([PRO, PRO, PRO]), tv = again();
     tv.plug(PRO, PRO, PRO);

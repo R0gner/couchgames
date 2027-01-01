@@ -77,9 +77,9 @@ test('from the menu of the lobby by controller, with somebody who is not there, 
   await press('back');
   await expect(tv.locator('.asking')).toBeVisible();
   await looksRight(tv, 'the menu with controllers');
-  await press('down'); await press('down');
-  await expect(tv.locator('.asking .button:focus')).toHaveText('Controller neu zuordnen');
-  await press('choose');
+  // It has a button of its own, so that it is not in the way between going on and stopping
+  await expect(tv.locator('.asking .aside')).toContainText('Controller neu zuordnen');
+  await press('wish');
   await asks(tv, '');
   await expect(tv.locator('.asking')).toHaveCount(0);
   const heading = tv.locator('.sorting h1'), first = (await heading.textContent())!;

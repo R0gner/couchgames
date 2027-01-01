@@ -144,7 +144,7 @@ export interface VisitView {
 export type VisitSeat = Pick<ContractSeat, 'person' | 'key' | 'input' | 'pad'>;
 
 /** What somebody has in their hands at a screen. pad: from LOST on it is not known at the moment which one it is. name: what the browser calls it. */
-export type Hold = { with: 'controller'; screen: string; pad: number; name?: string } | { with: 'keyboard'; screen: string };
+export type Hold = { with: 'controller'; screen: string; pad: number; name?: string; /** Its number before it was lost */ was?: number } | { with: 'keyboard'; screen: string };
 export const LOST = 32;
 export interface ScreenView { id: string; /** Somebody has it for themselves, away from the others */ far: boolean }
 

@@ -2,6 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { nameOfPad, setRemote, watchPads } from '../../lobby/client/library/pads';
+import { PadButton } from '../../lobby/client/library/signs';
 import { elsewhere, list, pageOf } from '../../lobby/list';
 import { pick, type Group, type Leaving, type Role, type Seat, type Start } from '../../sdk/contract';
 import { ALLOW, SANDBOX } from '../../sdk/frame';
@@ -89,7 +90,7 @@ export function Visit({ session, kind, send, onGone, old }: VisitProps) {
     ...Object.entries(session.held).filter(([, h]) => h.some((x) => x.screen === session.screen)).map(([id]) => id),
     ...Object.entries(session.phones).filter(([, s]) => s === session.screen).map(([id]) => id),
   ]);
-  const pads = Object.values(session.held).filter((h) => h.some((x) => x.with === 'controller' && x.screen === session.screen)).length;
+  const padsHere = Object.values(session.held).flatMap((h) => h.flatMap((x) => (x.with === 'controller' && x.screen === session.screen ? x.pad : []))), pads = padsHere.length, firstPad = Math.min(...padsHere);
   const alone = kind === 'far' && mine.length === 1 && atHere.size === 1;
   // On a device of their own, or alone at a laptop, nobody comes in by looking at this screen
   const shows = !phone && !visit.own && !alone, { hidden, toggle } = useCode(shows), flip = useRef(toggle);
@@ -163,7 +164,8 @@ export function Visit({ session, kind, send, onGone, old }: VisitProps) {
   }, [remote]);
 
   const sorting = useLetGo(session.asks.length > 0), over = asking || stuck || sorting;
-  useButtons(sorting ? null : asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false));
+  const sorts = !phone && pads > 0 && asking ? () => { setAsking(false); send({ t: 'sort' }); } : undefined;
+  useButtons(sorting ? null : asking ? '.asking' : stuck ? '.curtain' : null, () => setAsking(false), undefined, sorts);
   useEffect(() => {
     talk.current?.pause(asking || sorting);
     covered.current = over;
@@ -193,7 +195,7 @@ export function Visit({ session, kind, send, onGone, old }: VisitProps) {
             <Button onClick={() => setAsking(false)}>{text.goOn}</Button>
             {decides && <Button kind="second" onClick={() => out(true)}>{text.everybody}</Button>}
             <Button kind="second" onClick={() => out(!single)}>{decides ? (mine.length > 1 ? text.onlyUs : text.onlyMe) : single ? text.otherGames : text.yesStop}</Button>
-            {!phone && pads > 0 && <Button kind="second" onClick={() => { setAsking(false); send({ t: 'sort' }); }}>{text.sort.open}</Button>}
+            {sorts && <Button kind="second" class="aside" tabIndex={-1} onClick={sorts}><PadButton pad={nameOfPad(firstPad)} does="special" /> {text.sort.open}</Button>}
           </Message>
           {!phone && <CodeCard code={session.code} address={address()} link={joinLink(session.code, isFar(session) ? session.screen! : undefined)} hidden={hidden} byKey={!elsewhere.includes(visit.game)} onToggle={shows ? toggle : undefined} />}
         </div>

@@ -11,12 +11,13 @@ const isTyping = (code: string): boolean => document.activeElement instanceof HT
 
 /**
  * within: a selector, null as long as nothing is there to press. The first button has the focus. onBack: what the back button does.
- * may: whether this controller counts, everybody's if it is left out.
+ * may: whether this controller counts, everybody's if it is left out. onSpecial: what the special button does. Whatever has the class
+ * `aside` is only for that and for the mouse: it stands in nobody's way to the others.
  */
-export function useButtons(within: string | null, onBack: () => void, may: (pad: number) => boolean = () => true): void {
-  const latest = useRef({ onBack, may });
-  latest.current = { onBack, may };
-  const all = (): HTMLElement[] => (within ? Array.from(document.querySelectorAll<HTMLElement>(`${within} button:not(:disabled), ${within} input`)) : []);
+export function useButtons(within: string | null, onBack: () => void, may: (pad: number) => boolean = () => true, onSpecial?: () => void): void {
+  const latest = useRef({ onBack, may, onSpecial });
+  latest.current = { onBack, may, onSpecial };
+  const all = (): HTMLElement[] => (within ? Array.from(document.querySelectorAll<HTMLElement>(`${within} button:not(:disabled):not(.aside), ${within} input`)) : []);
   // Where there are no fingers it can be seen from the start what the button will do, also after what stands there has changed
   useEffect(() => { if ((document.documentElement.classList.contains('tv') || !isHeld()) && !all().some((b) => b === document.activeElement)) all()[0]?.focus({ preventScroll: true }); });
   useEffect(() => {
@@ -29,6 +30,7 @@ export function useButtons(within: string | null, onBack: () => void, may: (pad:
         // Whoever keeps it pressed does not mean the next page
         case 'choose': if (!held) (all().find((b) => b === document.activeElement) ?? all()[0])?.click(); return true;
         case 'back': if (!held) latest.current.onBack(); return true;
+        case 'wish': if (!held) latest.current.onSpecial?.(); return !!latest.current.onSpecial;
         default: return false;
       }
     };
