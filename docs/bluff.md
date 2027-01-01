@@ -45,7 +45,7 @@ There is music, and a presenter who speaks German (#93). Usually both are on, in
 
 ### The recordings
 
-They come from ElevenLabs and may be part of the game, but not be public, so **they are never committed here**. They are in the private repository `R0gner/couchgames-sounds`, and `publish.yml` puts it into `sounds/`. Git ignores this folder. Without it everything builds and plays, only silent. To hear them on your own machine: `git clone git@github.com:R0gner/couchgames-sounds.git sounds`, then build or start as always.
+They come from ElevenLabs and may be part of the game, but not be public, so **they are never committed here**. They are in the private repository `couchgames-gg/couchgames-sounds`, and `publish.yml` puts it into `sounds/`. Git ignores this folder. Without it everything builds and plays, only silent. To hear them on your own machine: `git clone git@github.com:couchgames-gg/couchgames-sounds.git sounds`, then build or start as always.
 
 A recording is called after a hash of the voice and the spoken text (`nameOf` in `show.ts`). So after a change of a text it is silent until it was recorded again: `make.py speak --texts <this repository>` over there takes the texts from `node tools/spoken.ts`, and records only what is missing. With `--tidy` it removes what nobody says or plays any more: only from `main`, as a branch does not know the words of the others. Then commit and push there. The next build here has it.
 

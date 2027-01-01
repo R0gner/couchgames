@@ -27,7 +27,7 @@ concurrency:
 jobs:
   look:
     name: Look at the games
-    if: github.repository == 'R0gner/couchgames' && github.ref == 'refs/heads/main'
+    if: github.repository == 'couchgames-gg/couchgames' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

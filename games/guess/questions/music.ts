@@ -119,7 +119,7 @@ const own: Readonly<Record<string, number>> = {
 
 function recording(piece: string): Recording {
   const seconds = own[piece];
-  if (seconds) return { file: `tune-${piece}.mp3`, seconds, author: 'Couchgames', license: 'CC0', origin: 'https://github.com/R0gner/couchgames/blob/main/tools/melodies.py' };
+  if (seconds) return { file: `tune-${piece}.mp3`, seconds, author: 'Couchgames', license: 'CC0', origin: 'https://github.com/couchgames-gg/couchgames/blob/main/tools/melodies.py' };
   return more[piece] ?? music.find((q) => q.id === `music-${piece}`)!.sound!;
 }
 

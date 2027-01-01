@@ -5,10 +5,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/R0gner/couchgames.git",
+    "url": "git+https://github.com/couchgames-gg/couchgames.git",
     "directory": "sdk"
   },
-  "homepage": "https://github.com/R0gner/couchgames/blob/main/docs/first-game.md",
+  "homepage": "https://github.com/couchgames-gg/couchgames/blob/main/docs/first-game.md",
   "type": "module",
   "sideEffects": false,
   "engines": {
