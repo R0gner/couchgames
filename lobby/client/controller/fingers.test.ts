@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import morituri from '../../others/morituri.json';
+import sidera from '../../others/sidera.json';
 import type { PadLayout } from '../../../sdk/contract';
 import { Fingers, REACH } from './fingers';
 import { faceOf, STRIP, type Box, type Face } from './layout';
@@ -10,7 +11,7 @@ const PHONES = [[780, 360], [560, 360], [780, 290]] as const;
 const middle = (face: Face, button: number): [number, number] => { const b = [...face.buttons, ...face.small].find((p) => p.button === button)!; return [b.x + b.width / 2, b.y + b.height / 2]; };
 
 describe.each(PHONES)('%i x %i', (width, height) => {
-  test.each<[string, PadLayout | undefined]>([['the usual one', undefined], ['a fight', FIGHT], ['with a second stick', { ...FIGHT, rows: FIGHT.rows.slice(0, 2), look: true }], ['Morituri', (morituri.description as { pad?: PadLayout }).pad]])('%s: nothing lies on something else, and all of the right half is a button', (_, pad) => {
+  test.each<[string, PadLayout | undefined]>([['the usual one', undefined], ['a fight', FIGHT], ['with a second stick', { ...FIGHT, rows: FIGHT.rows.slice(0, 2), look: true }], ['Morituri', (morituri.description as { pad?: PadLayout }).pad], ['Sidera, with a single button', (sidera.description as { pad?: PadLayout }).pad]])('%s: nothing lies on something else, and all of the right half is a button', (_, pad) => {
     const face = faceOf(pad, width, height), boxes: Box[] = [...face.buttons, ...face.small, face.stick, ...(face.look ? [face.look] : [])];
     for (const a of boxes) for (const b of boxes) if (a !== b) expect(a.x + a.width <= b.x + 0.01 || b.x + b.width <= a.x + 0.01 || a.y + a.height <= b.y + 0.01 || b.y + b.height <= a.y + 0.01).toBe(true);
     const area = [...face.buttons, face.stick, ...(face.look ? [face.look] : [])].reduce((n, b) => n + b.width * b.height, 0);
