@@ -100,14 +100,14 @@ export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {
 
   const deviceView = (id: string): DeviceView => {
     const d = evening.devices.find((x) => x.id === id), at = evening.members.filter((m) => m.device === id && m.inside), name = evening.members.find((m) => m.person.id === id)?.person.name ?? (id === SCREEN ? 'Screen' : id);
-    const pads = pretendPads ? Object.fromEntries(at.filter((m) => m.pad !== null).map((m) => [m.pad, m.person.here ? m.held : null])) : null;
+    const pads = pretendPads ? Object.fromEntries(at.filter((m) => m.pad !== null).map((m) => [m.pad, m.person.here ? { ...m.held, ...(m.padId ? { id: m.padId } : {}) } : null])) : null;
     return { game: d ? { src: game, origin, visit: evening.visit!, turn: d.turn } : null, name, role: d?.role ?? 'own', ready: d?.at === 'ready', stuck: d?.stuck ?? false, asking: d?.asking ?? null, pads };
   };
   const deskView = (): DeskView => {
     const { description: d, mode, language, shared, host, visit, members, problems, notes, results } = evening;
     return {
       game, name: d.name.en, mode, modes: (['couch', 'own'] as Mode[]).filter((m) => d.modes[m]), inputs: d.modes[mode]?.inputs ?? [], language, shared, host, playing: visit !== null, players: d.players,
-      members: members.map(({ person, input, pad, device, inside, why, choosing }) => ({ person, input, pad, device, inside, why, choosing })),
+      members: members.map(({ person, input, pad, padId, device, inside, why, choosing }) => ({ person, input, pad, padId, device, inside, why, choosing })),
       devices: evening.devices.map((x) => ({ ...x, away: evening.members.every((m) => m.device !== x.id || !m.person.here) && x.id !== SCREEN })), problems, notes, results,
     };
   };
@@ -123,7 +123,7 @@ export async function startLobby(options: LobbyOptions): Promise<RunningLobby> {
       case 'host': evening.makeHost(a.person); break;
       case 'here': evening.here(a.person, a.here); break;
       case 'choosing': evening.choosing(a.person, a.on); break;
-      case 'change': evening.change(a.person, { input: a.input as Input, pad: a.pad, with: a.with }); break;
+      case 'change': evening.change(a.person, { input: a.input as Input, pad: a.pad, padId: a.padId, with: a.with }); break;
       case 'press': evening.press(a.person, a.held); break;
       case 'mode': evening.setMode(a.mode); break;
       case 'languages': evening.setLanguages(a.language, a.shared); break;

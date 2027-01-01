@@ -36,7 +36,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, 
 
 /** Runs in every page before anything else: real controllers, as the test wants them */
 function pretendPads(): void {
-  interface Told { couchgamesTestPads?: Record<string, { buttons: number[]; axes: number[] } | null> }
+  interface Told { couchgamesTestPads?: Record<string, { buttons: number[]; axes: number[]; id?: string } | null> }
   let list: (object | null)[] = [null, null, null, null];
   addEventListener('message', (e: MessageEvent) => {
     const told = (e.data as Told | null)?.couchgamesTestPads;
@@ -44,7 +44,7 @@ function pretendPads(): void {
     const before = list;
     list = [0, 1, 2, 3].map((index) => {
       const p = told[index];
-      return p ? { id: `Pretended controller ${index}`, index, connected: true, mapping: 'standard', timestamp: performance.now(), axes: p.axes, buttons: p.buttons.map((value) => ({ value, pressed: value >= 0.5, touched: value > 0 })), vibrationActuator: null } : null;
+      return p ? { id: p.id ?? `Pretended controller ${index}`, index, connected: true, mapping: 'standard', timestamp: performance.now(), axes: p.axes, buttons: p.buttons.map((value) => ({ value, pressed: value >= 0.5, touched: value > 0 })), vibrationActuator: null } : null;
     });
     list.forEach((gamepad, i) => { if (!gamepad !== !before[i]) dispatchEvent(Object.assign(new Event(gamepad ? 'gamepadconnected' : 'gamepaddisconnected'), { gamepad: gamepad ?? before[i] })); });
   });

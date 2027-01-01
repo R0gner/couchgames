@@ -61,6 +61,27 @@ test('what a controller is called is known before the browser shows it, and with
   expect(p.of('p1')!.buttons.flatMap((b, i) => (b.pressed ? [i] : []))).toEqual([3, 12]);
 });
 
+test('a real controller that only the lobby can read is one, also while the phone of its owner sleeps', () => {
+  const { l, say, pads: p } = lobby(() => []), XBOX = '045e-02ea-Xbox';
+  l.seats[1]!.padId = XBOX;
+  expect(p.of('p2')).toMatchObject({ connected: true, id: XBOX });
+  say({ t: 'pad', person: 'p2', buttons: [1], axes: [0, -1] });
+  const asleep = { ...l.group, revision: 2, people: l.group.people.map((q) => ({ ...q, here: q.id !== 'p2' })) };
+  say({ t: 'group', group: asleep, seats: l.seats });
+  expect(p.of('p2')).toMatchObject({ connected: true, id: XBOX, mapping: 'standard', axes: [0, -1, 0, 0] });
+  expect(p.of('p2')!.buttons[0]!.pressed).toBe(true);
+  // Unplugged, and back
+  say({ t: 'pad', person: 'p2', buttons: [], axes: [] });
+  expect(p.of('p2')).toMatchObject({ connected: false, id: XBOX, axes: [0, 0, 0, 0] });
+  expect(p.of('p2')!.buttons.some((b) => b.pressed)).toBe(false);
+  say({ t: 'pad', person: 'p2', buttons: [1], axes: [0, 0] });
+  expect(p.of('p2')!.connected).toBe(true);
+  // Now with the phone: what was held is not held any more
+  say({ t: 'group', group: { ...asleep, revision: 3, people: asleep.people.map((q) => ({ ...q, here: true })) }, seats: l.seats.map((s) => (s.person === 'p2' ? seat('p2', null) : s)) });
+  expect(p.of('p2')).toMatchObject({ connected: true, id: '' });
+  expect(p.of('p2')!.buttons.some((b) => b.pressed)).toBe(false);
+});
+
 /** Ben's phone, and pictures that are drawn when the test says so */
 function phone() {
   let picture = 0, now = 0;

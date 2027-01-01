@@ -9,7 +9,7 @@ What is said here in short stands in full in [platform.md](platform.md) (the con
 ## 1. Install the SDK
 
 ```
-npm install https://github.com/couchgames-gg/couchgames/releases/download/sdk-v1.0.0-beta.21/couchgames-sdk-1.0.0-beta.21.tgz
+npm install https://github.com/couchgames-gg/couchgames/releases/download/sdk-v1.0.0-beta.22/couchgames-sdk-1.0.0-beta.22.tgz
 ```
 
 No account is needed, and it brings nothing else with it. Newer ones are under [releases](https://github.com/couchgames-gg/couchgames/releases). **Beta:** the contract is a draft until the first game from another repository uses it, so say what does not fit.
@@ -38,7 +38,7 @@ Where there is `controller`, everybody with a phone can play as well: the lobby 
 ## 3. Ask for the lobby
 
 ```ts
-import { connect, pads } from 'couchgames-sdk';
+import { connect, pads, realPad } from 'couchgames-sdk';
 
 const lobby = await connect();     // right at the start, load everything else after that
 if (!lobby) return ownMenu();      // opened directly: null at once
@@ -57,6 +57,7 @@ for (const seat of lobby.seats) {
   if (seat.input === 'keyboard') move(seat.person, keys());
   const pad = controllers.of(seat.person);           // null if they have no controller
   if (pad) move(seat.person, pad.axes, pad.buttons); // a phone looks the same as a real one
+  if (realPad(seat)) drawButtons(seat.padId);        // for hints: a real one, otherwise the words of a phone
 }
 ```
 
@@ -77,7 +78,7 @@ It comes with the SDK, runs on your computer, and needs neither the real lobby n
 
 - **Every device has the game in a frame like the real one**, with the same permissions. "Own window" opens one by itself, for the keyboard and for full speed.
 - **People** come in, leave, fall asleep, change what they play with, become the host. More than fit stay in the lobby, and it says why.
-- **Controllers:** real ones by their number, and phones as controllers with a small one to click.
+- **Controllers:** real ones by their number, and phones as controllers with a small one to click. The same for real ones in Firefox, which the game gets as messages: an Xbox and a Switch controller.
 - **Languages:** of the devices, and the shared one.
 - **Problems** says in words what breaks the contract: a result that cannot be, `hello` or `ready` that do not come, a header that forbids the frame, a mistake in `couchgame.json`. They stand in the terminal as well.
 
@@ -99,6 +100,7 @@ test('Cem comes late', async ({ browser }) => {
   try {
     await lobby.press('Ben', 'a');                              // a real controller, pretended
     await lobby.join({ name: 'Cem', input: 'controller' });     // without pad: a phone as a controller
+    // A real one that only the lobby can read, as in Firefox: { input: 'controller', padId: '045e-02ea-Xbox' }
     lobby.hold('Cem', { left: [1, 0], buttons: ['rt'] });       // until the next hold()
     await expect(lobby.game().getByText('Cem')).toBeVisible();  // in the game at the screen
     lobby.check();                                              // throws if anything broke the contract

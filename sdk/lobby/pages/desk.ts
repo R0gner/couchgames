@@ -34,16 +34,19 @@ const MODES: Record<Mode, string> = { couch: 'At one screen (couch)', own: 'Own 
 const LANGUAGES = [['en', 'English'], ['de', 'German']] as const;
 const languages = (now: string) => [...LANGUAGES, ...(LANGUAGES.some(([l]) => l === now) ? [] : [[now, now] as const])];
 
+/** Real controllers as in Firefox, where the lobby reads them and the game gets messages. Two that say different things about their buttons. */
+const PASSED: readonly (readonly [use: string, label: string, padId: string])[] = [['controller xbox', 'Xbox controller in Firefox', '045e-02ea-Microsoft Xbox One S pad'], ['controller switch', 'Switch controller in Firefox', '057e-2009-Pro Controller']];
 /** What somebody plays with, as one choice: an input, or `controller 0` for a real one */
-const uses = (inputs: readonly string[]): [string, string][] => inputs.flatMap((i): [string, string][] => (i === 'controller' ? [['controller', 'Phone as controller'], ...[0, 1, 2, 3].map((n): [string, string] => [`controller ${n}`, `Real controller ${n}`])] : [[i, { keyboard: 'Keyboard', touch: 'Touch screen', phone: 'Phone' }[i] ?? i]]));
-const useOf = (m: Someone): string => (m.pad === null ? m.input : `controller ${m.pad}`);
+const uses = (inputs: readonly string[]): [string, string][] => inputs.flatMap((i): [string, string][] => (i === 'controller' ? [['controller', 'Phone as controller'], ...[0, 1, 2, 3].map((n): [string, string] => [`controller ${n}`, `Real controller ${n}`]), ...PASSED.map(([use, label]): [string, string] => [use, label])] : [[i, { keyboard: 'Keyboard', touch: 'Touch screen', phone: 'Phone' }[i] ?? i]]));
+const useOf = (m: Someone): string => (m.pad !== null ? `controller ${m.pad}` : !m.padId ? m.input : PASSED.find(([, , id]) => id === m.padId)?.[0] ?? m.padId);
 
 const pads = new Map<string, HTMLElement>();
 function row(v: DeskView, m: Someone): HTMLElement {
   const { id, name, picture, color, here } = m.person, known = uses(v.inputs), use = useOf(m), sharing = v.mode === 'own' && v.members.length > 1;
-  const change = (value: string, device?: string): void => { const [input, n] = value.split(' '); act({ do: 'change', person: id, input: input!, pad: n === undefined ? null : Number(n), with: device }); };
-  if (use === 'controller' && m.inside && !pads.has(id)) pads.set(id, pad(name, (held) => act({ do: 'press', person: id, held })));
-  if (use !== 'controller' || !m.inside) pads.delete(id);
+  const change = (value: string, device?: string): void => { const padId = PASSED.find(([p]) => p === value)?.[2] ?? (value === m.padId ? value : undefined), [input, n] = padId ? ['controller'] : value.split(' '); act({ do: 'change', person: id, input: input!, pad: n === undefined ? null : Number(n), padId, with: device }); };
+  const clicks = m.input === 'controller' && m.pad === null;
+  if (clicks && m.inside && !pads.has(id)) pads.set(id, pad(name, (held) => act({ do: 'press', person: id, held })));
+  if (!clicks || !m.inside) pads.delete(id);
   return el('article', { class: here ? '' : 'away', style: `--color: ${color}` },
     el('div', { class: 'who' }, el('img', { src: picture, alt: '' }), el('b', {}, name), id === v.host ? el('span', { class: 'tag' }, 'Host') : button('Make host', () => act({ do: 'host', person: id }))),
     el('div', { class: 'line' },

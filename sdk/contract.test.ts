@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { CONTRACT, checkDescription, fromGame, fromLobby, pick, problemsOfResult } from './contract';
+import { CONTRACT, checkDescription, fromGame, fromLobby, pick, problemsOfResult, realPad, type Seat } from './contract';
 import { result, ROTBOX, SECRET, start } from './examples';
 
 const without = (o: object, key: string) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== key));
@@ -140,5 +140,7 @@ test('what the browser calls a controller comes along, and nonsense there refuse
   const of = (one: object) => (fromLobby({ couchgames: CONTRACT, t: 'group', group: s.group, seats: [one] }) as { seats: object[] }).seats[0];
   expect(of(seat({ padId: 'Pro Controller' }))).toEqual(seat({ padId: 'Pro Controller' }));
   for (const padId of [5, '', 'x'.repeat(201)]) expect(of(seat({ padId }))).toEqual(seat({}));
-  expect(of(seat({ pad: null, padId: 'x' }))).toEqual(seat({ pad: null }));
+  // A real controller that only the lobby can read, and next to it a phone
+  expect(of(seat({ pad: null, padId: 'x' }))).toEqual(seat({ pad: null, padId: 'x' }));
+  expect([seat({}), seat({ pad: null, padId: 'x' }), seat({ pad: null }), { input: 'keyboard' }, undefined].map((s) => realPad(s as Seat))).toEqual([true, true, false, false, false]);
 });
