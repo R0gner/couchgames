@@ -1,6 +1,6 @@
 /**
  * Nothing that is drawn shakes, jumps or flickers, at any picture rate. Plays without a browser and without a clock:
- * https://github.com/R0gner/couchgames/blob/main/docs/check.md
+ * https://github.com/couchgames-gg/couchgames/blob/main/docs/check.md
  */
 import { check, textOf, type Subject } from 'couchgames-sdk/check';
 import { expect, test } from 'vitest';

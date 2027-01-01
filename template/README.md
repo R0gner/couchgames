@@ -10,4 +10,4 @@ npm run test:lobby  # the game in the test lobby, in a browser, and whether its 
 npm run build       # static files in dist/
 ```
 
-How to go on from here: [Your first game](https://github.com/R0gner/couchgames/blob/main/docs/first-game.md)
+How to go on from here: [Your first game](https://github.com/couchgames-gg/couchgames/blob/main/docs/first-game.md)
