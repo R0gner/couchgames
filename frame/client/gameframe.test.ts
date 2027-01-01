@@ -71,3 +71,12 @@ test('a phone that has slept has not waited', async () => {
   expect(said).toEqual([]);
   frame.close();
 });
+
+test('a controller that is unplugged is something else than one with nothing pressed', async () => {
+  const { frame, page } = both(), game = (await connect({}, page))!, heard: unknown[] = [];
+  game.on('pad', ({ buttons, axes }) => heard.push([buttons.length, axes.length]));
+  const person = game.seats[0]!.person;
+  frame.pad(person, { buttons: 0, axes: [0, 0, 0, 0] });
+  frame.pad(person, null);
+  expect(heard).toEqual([[17, 4], [0, 0]]);
+});

@@ -29,11 +29,9 @@ On an evening people go from game to game. What they have learned in the first o
 
 A page only uses what it needs. Without details or pages those buttons do nothing.
 
-**A phone as a controller** has small buttons for menus with words on them: "OK" (0), "Back" (1) and "Menu" (9). A hint for somebody with a phone says these words and no place.
+**A phone as a controller** has small buttons for menus with words on them: "OK" (0), "Back" (1) and "Menu" (9). A hint for somebody with a phone says these words and no place. Who has a phone is what `realPad(seat)` says: `pad: null` alone is also a real controller in Firefox.
 
 ### With the SDK
-
-Not in a release yet, it comes with the one after 1.0.0-beta.20. Until then `template/src/input.ts` has the few lines that a menu needs.
 
 ```ts
 import { menuButtons, menuSign } from 'couchgames-sdk';

@@ -12,7 +12,7 @@ export interface DeviceView {
   stuck: boolean;
   asking: Asking;
   /** Real controllers that a browser test pretends, by their index. null: nobody pretends any. */
-  pads: Record<number, PadState | null> | null;
+  pads: Record<number, (PadState & { id?: string }) | null> | null;
 }
 export interface DeskView {
   game: string;
@@ -40,7 +40,7 @@ export type Action =
   | { do: 'enter' | 'leave' | 'remove' | 'host'; person: string }
   | { do: 'here'; person: string; here: boolean }
   | { do: 'choosing'; person: string; on: boolean }
-  | { do: 'change'; person: string; input: string; pad: number | null; with?: string }
+  | { do: 'change'; person: string; input: string; pad: number | null; padId?: string; with?: string }
   | { do: 'press'; person: string; held: PadState }
   | { do: 'mode'; mode: Mode }
   | { do: 'languages'; language: string; shared: string }

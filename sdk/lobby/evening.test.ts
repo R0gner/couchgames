@@ -229,3 +229,20 @@ test('somebody who is still choosing their figure on the phone that is their con
   e.choosing('Ada', true);
   expect(told.screen!).toHaveLength(before);
 });
+
+test('a real controller that only the lobby can read, as in Firefox', () => {
+  const XBOX = '045e-02ea-Xbox', { e, hello, last } = evening(ROTBOX, { people: [{ name: 'Ada', input: 'controller', padId: XBOX }, { name: 'Ben', input: 'controller', pad: 0, padId: XBOX }, { name: 'Cem', input: 'controller' }] });
+  e.begin();
+  hello('screen');
+  expect(last('screen', 'start')).toMatchObject({ seats: [{ pad: null, padId: XBOX }, { pad: 0, padId: XBOX }, { pad: null }] });
+  expect(e.press('Ada', { buttons: [1] })).toBe(true);
+  expect(last('screen', 'pad')).toMatchObject({ person: 'p1', buttons: [1, ...Array(16).fill(0)] });
+  // It is unplugged, and that is something else than a controller with nothing pressed
+  e.here('Ada', false);
+  expect(last('screen', 'pad')).toMatchObject({ person: 'p1', buttons: [], axes: [] });
+  e.here('Ada', true);
+  expect(last('screen', 'pad')).toMatchObject({ person: 'p1', buttons: Array(17).fill(0) });
+  // With the phone instead
+  e.change('Ada', { input: 'controller' });
+  expect(e.seats('screen')[0]).not.toHaveProperty('padId');
+});

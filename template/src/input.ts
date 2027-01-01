@@ -1,5 +1,5 @@
 /** What everybody at this device does. The lobby says who has which input, a phone as a controller looks the same as a real one. */
-import { kindOfPad, pads, type Lobby, type Pad } from 'couchgames-sdk';
+import { kindOfPad, pads, realPad, type Lobby, type Pad } from 'couchgames-sdk';
 import type { Press } from './choosing';
 import type { Move } from './rules';
 
@@ -36,7 +36,7 @@ export function inputsOf(lobby: Lobby): Inputs {
   /** What was down the last time, by person. Whoever is not in there has brought their press from somewhere else, so it is none. */
   const before = new Map<string, readonly boolean[]>();
   // The seat knows it before anything was pressed. The browser only shows a controller after that.
-  const kindOf = (person: string): Kind => { const seat = lobby.seats.find((s) => s.person === person); if (seat?.input === 'keyboard') return 'keyboard'; return typeof seat?.pad === 'number' ? 'controller' : 'phone'; };
+  const kindOf = (person: string): Kind => { const seat = lobby.seats.find((s) => s.person === person); if (seat?.input === 'keyboard') return 'keyboard'; return realPad(seat) ? 'controller' : 'phone'; };
   /** Confirm, back, left, right */
   const downs = (person: string): boolean[] => {
     if (kindOf(person) === 'keyboard') return [['Enter', 'NumpadEnter', 'Space'], ['Escape'], ['ArrowLeft', 'KeyA'], ['ArrowRight', 'KeyD']].map((codes) => codes.some((c) => keys.has(c) || tapped.has(c)));

@@ -12,7 +12,7 @@
     "test:lobby": "playwright test"
   },
   "dependencies": {
-    "couchgames-sdk": "https://github.com/couchgames-gg/couchgames/releases/download/sdk-v1.0.0-beta.21/couchgames-sdk-1.0.0-beta.21.tgz"
+    "couchgames-sdk": "https://github.com/couchgames-gg/couchgames/releases/download/sdk-v1.0.0-beta.22/couchgames-sdk-1.0.0-beta.22.tgz"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

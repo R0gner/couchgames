@@ -39,8 +39,10 @@ const groupOf = ({ players, visit }: LobbyView): Group => ({
   revision: visit!.revision, host: visit!.host,
   people: players.filter((p) => visit!.people.includes(p.id)).map((p) => ({ id: p.id, name: p.name, color: COLORS[p.color]!, figure: p.look, picture: pictureOf(p.look, p.color), here: p.here, ...(visit!.choosing.includes(p.id) ? { choosing: true as const } : {}) })),
 });
+/** As the server knows it, also while it is unplugged or this page was only just loaded */
+const nameOfTheirs = ({ held, screen }: LobbyView, person: string): string => held[person]?.flatMap((h) => (h.with === 'controller' && h.screen === screen ? h.name ?? '' : []))[0] ?? '';
 /** With what the browser calls their controller: the frame of a game does not see it before something is pressed there */
-const seatsOf = ({ visit }: LobbyView): Seat[] => seatsInFrame(visit!.seats.map((s) => { const padId = typeof s.pad === 'number' ? nameOfPad(s.pad) : ''; return padId ? { ...s, padId } : s; }));
+const seatsOf = (session: LobbyView): Seat[] => seatsInFrame(session.visit!.seats.map((s) => { const padId = typeof s.pad === 'number' ? nameOfPad(s.pad) || nameOfTheirs(session, s.person) : ''; return padId ? { ...s, padId } : s; }));
 /** A picture that everybody looks at, or the whole game for whoever is at this device */
 const roleOf = ({ visit, you }: LobbyView): Role => (visit!.mode === 'own' || visit!.own ? 'own' : you ? 'phone' : 'screen');
 
@@ -141,7 +143,7 @@ export function Visit({ session, kind, send, onGone, old }: VisitProps) {
     talk.current = t;
     return () => t.close();
   }, []);
-  useEffect(() => { talk.current?.group(groupOf(now.current), seatsOf(now.current)); }, [visit.revision, JSON.stringify(visit.seats)]);
+  useEffect(() => { talk.current?.group(groupOf(now.current), seatsOf(now.current)); }, [visit.revision, JSON.stringify(seatsOf(session))]);
 
   // Phones that are controllers here
   const remote = visit.seats.flatMap((s) => (s.pad === null ? s.person : [])).join(), taker = useRef<PadTaker | null>(null);
@@ -164,7 +166,7 @@ export function Visit({ session, kind, send, onGone, old }: VisitProps) {
     return () => people.forEach((p) => setRemote(p, null));
   }, [remote]);
 
-  useRelay(visit.seats, (person, state) => talk.current?.pad(person, covered.current ? REST : state));
+  useRelay(visit.seats, (person, state) => talk.current?.pad(person, state && covered.current ? REST : state));
 
   const sorting = useLetGo(session.asks.length > 0), over = asking || stuck || sorting;
   const sorts = !phone && pads > 0 && asking ? () => { setAsking(false); send({ t: 'sort' }); } : undefined;

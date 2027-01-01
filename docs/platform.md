@@ -159,7 +159,7 @@ A page with `own` is not two pictures next to each other, but one page made for 
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
-`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if its buttons come as `pad` messages: a phone, or any controller in Firefox, which counts them differently in every window. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `menuSign(padId, 'confirm')` the button is drawn before that as it is on this controller (`docs/controls.md`). It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
+`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if its buttons come as `pad` messages: a phone, or a real controller that only the lobby can read, as every one is in Firefox, which counts them differently in every window. `padId` is what the browser calls a real controller. Next to `pad: null` it is always there for one, and never for a phone, so **`realPad(seat)` says whether somebody holds a real one**, and not whether `pad` is a number: signs, layout and hints go by that. In a frame it only shows one once a button was pressed there, and with `menuSign(padId, 'confirm')` the button is drawn before that as it is on this controller (`docs/controls.md`). Next to a number it is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
 
 ## Phones as controllers
 
@@ -209,7 +209,7 @@ Every message is an object with `t` and with `couchgames`, the number of the con
 | `start` | The answer to `hello`, everything about the visit (below) |
 | `group` | Who is there and who sits here, anew after every change |
 | `pause` | `on`: something of the lobby lies over the game on this device. A game with a server need not stop for the others. |
-| `pad` | All buttons and axes of a phone that is a controller, in the order of the standard Gamepad, after every change |
+| `pad` | All buttons and axes of a controller that the game cannot read itself (`pad: null`), in the order of the standard Gamepad, after every change. Without any buttons and axes: a real one that is unplugged. `pads()` says so in `connected`, whatever the phone of its owner does. |
 | `ping` | The SDK answers `pong` |
 
 **Game to lobby**

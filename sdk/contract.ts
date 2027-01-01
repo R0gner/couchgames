@@ -113,14 +113,20 @@ export interface Seat {
   /** Secret, the same on every device of this person for the whole visit: with it they get back what is theirs */
   key: string;
   input: Input;
-  /** For a controller: its index in navigator.getGamepads(), null if it is a phone and comes as `pad` messages */
+  /**
+   * For a controller: its index in navigator.getGamepads(), or null if its buttons come as `pad` messages. That is a phone, or a real
+   * controller that only the lobby can read, and then there is a `padId`: realPad() tells them apart.
+   */
   pad?: number | null;
   /**
    * For a real controller: its `id` in navigator.getGamepads(), as the lobby sees it. In a frame a browser only shows a controller once
-   * a button was pressed there, and until then this says which buttons to draw. Left out if it is not known.
+   * a button was pressed there, and until then this says which buttons to draw. With a number it is left out if it is not known. With
+   * `pad: null` it is always there for a real controller, and never for a phone.
    */
   padId?: string;
 }
+/** Whether they have a real controller in their hands, and no phone that is one. Its name is `padId`, and its buttons are drawn like those of any other. */
+export const realPad = (seat: Pick<Seat, 'input' | 'pad' | 'padId'> | null | undefined): boolean => seat?.input === 'controller' && (typeof seat.pad === 'number' || seat.padId !== undefined);
 
 /** How the group comes in. menu: into the main menu of the game. Others follow, only for games that say they can do them. */
 export const ENTER = ['menu'] as const;
@@ -149,7 +155,7 @@ export type LobbyMessage =
   | { t: 'group'; group: Group; seats: Seat[] }
   /** Something of the lobby lies over the game on this device */
   | { t: 'pause'; on: boolean }
-  /** All of a controller that is a phone, in the order of the standard Gamepad */
+  /** All of a controller with `pad: null`, in the order of the standard Gamepad. Both lists are empty while a real one is unplugged. */
   | { t: 'pad'; person: string; buttons: number[]; axes: number[] }
   | { t: 'ping' };
 
@@ -240,7 +246,7 @@ function seat(v: unknown): Seat | null {
   if (v.input !== 'controller') return out;
   if (v.pad !== null && !isWhole(v.pad, 0, 63)) return null;
   // Only there to be read: a lobby that says nonsense here is no reason to refuse the seat
-  return { ...out, pad: v.pad, ...(v.pad !== null && isShort(v.padId, 200) ? { padId: v.padId } : {}) };
+  return { ...out, pad: v.pad, ...(isShort(v.padId, 200) ? { padId: v.padId } : {}) };
 }
 
 /** Everybody at this device has to be in the group as well */

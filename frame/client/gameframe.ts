@@ -86,8 +86,8 @@ export class GameFrame {
   }
 
   group(group: Group, seats: Seat[]): void { if (this.at !== 'loading') this.send({ t: 'group', group, seats }); }
-  /** What a phone that is a controller does. A game that is loaded again is told the next time, that is soon. */
-  pad(person: string, { buttons, axes }: PadState): void { if (this.at !== 'loading') this.send({ t: 'pad', person, buttons: asButtons(buttons), axes: axes.slice() }); }
+  /** What a phone that is a controller does, or a real one that the game cannot read itself. null: that one is unplugged. A game that is loaded again is told the next time, that is soon. */
+  pad(person: string, state: PadState | null): void { if (this.at !== 'loading') this.send({ t: 'pad', person, buttons: state ? asButtons(state.buttons) : [], axes: state?.axes.slice() ?? [] }); }
   pause(on: boolean): void {
     if (on === this.paused) return;
     this.paused = on;

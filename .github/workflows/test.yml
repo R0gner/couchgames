@@ -61,7 +61,8 @@ jobs:
           - { part: tv-full, only: '--project=games tv-full.spec --grep-invert "Aus dem Kopf"' }
           - { part: tv-full-recall, only: '--project=games tv-full.spec --grep "Aus dem Kopf"' }
           - { part: seats, only: '--project=games accounts.spec keep-seats.spec right-names.spec' }
-          - { part: others, only: '--grep-invert "(accounts|keep-seats|right-names|tv|tv-full|phone-full|painter|ready|surfaces|own|own-guess|own-painter|recall|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
+          - { part: firefox, only: '--project=games firefox.spec' }
+          - { part: others, only: '--grep-invert "(accounts|firefox|keep-seats|right-names|tv|tv-full|phone-full|painter|ready|surfaces|own|own-guess|own-painter|recall|frames|rounds|phone|evening|look|bluff|restart|time|trial|library|lobby|devices).spec"' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -71,6 +72,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - if: matrix.part == 'firefox'
+        run: npx playwright install --with-deps firefox
       # With the Chrome that is installed on GitHub's machines. Until there are browser tests there is nothing to do.
       - if: hashFiles('playwright.config.ts') != ''
         run: npx playwright test ${{ matrix.only }} --reporter=list,github

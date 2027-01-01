@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { Seat } from '../../sdk/contract';
+import { realPad, type Seat } from '../../sdk/contract';
 import { countsAnew, seatsInFrame, stateOf } from './relay';
 
 const pad = (down: number[], axes: number[], id = 'Xbox', mapping = 'standard') => ({ index: 0, id, mapping, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i) })) });
@@ -11,13 +11,15 @@ test('only Firefox counts anew in every window', () => {
 
 test('there the frame gets no number of a controller, all others stay as they are', () => {
   const key = 'k'.repeat(32), seats: Seat[] = [{ person: 'p1', key, input: 'controller', pad: 2, padId: 'Xbox' }, { person: 'p2', key, input: 'controller', pad: null }, { person: 'p3', key, input: 'keyboard' }];
-  expect(seatsInFrame(seats, true)).toEqual([{ person: 'p1', key, input: 'controller', pad: null }, seats[1], seats[2]]);
+  expect(seatsInFrame(seats, true)).toEqual([{ ...seats[0], pad: null }, seats[1], seats[2]]);
+  // It must not look like a phone only because nobody knows its name
+  expect(realPad(seatsInFrame([{ person: 'p1', key, input: 'controller', pad: 2 }], true)[0])).toBe(true);
   expect(seatsInFrame(seats, false)).toEqual(seats);
 });
 
-test('a controller as a phone would say it: buttons in their usual places, and nothing if it is gone', () => {
+test('a controller as a phone would say it: buttons in their usual places, and null if it is gone', () => {
   expect(stateOf(pad([0, 12], [0.5, -2, 0, 1]))).toEqual({ buttons: 1 + 4096, axes: [0.5, -1, 0, 1] });
   // An older Firefox on Linux: the upper button of a Pro Controller is the third one there
-  expect(stateOf(pad([2], [0, 0, 0, 0, 0, 0], '057e-2009-Pro Controller', '')).buttons).toBe(8);
-  expect(stateOf(null)).toEqual({ buttons: 0, axes: [0, 0, 0, 0] });
+  expect(stateOf(pad([2], [0, 0, 0, 0, 0, 0], '057e-2009-Pro Controller', ''))!.buttons).toBe(8);
+  expect(stateOf(null)).toBeNull();
 });

@@ -2,7 +2,7 @@
  * A pretended evening: people, devices and a visit in the game, as docs/platform.md says. It answers the game like the real lobby,
  * and writes down whatever breaks the contract. No DOM, no network and no clock: somebody calls tick() once a second.
  */
-import { CONTRACT, fromGame, INPUTS, problemsOfResult, type Description, type GameMessage, type Group, type Input, type Leaving, type LobbyMessage, type Mode, type Person, type Result, type Seat } from '../contract';
+import { CONTRACT, fromGame, INPUTS, problemsOfResult, realPad, type Description, type GameMessage, type Group, type Input, type Leaving, type LobbyMessage, type Mode, type Person, type Result, type Seat } from '../contract';
 import { PATIENCE } from '../frame';
 import { COLORS, FIGURES, pictureOf } from './figures';
 
@@ -12,6 +12,11 @@ export interface Someone {
   input?: Input;
   /** For a controller: null is a phone that is one, a number is a real one at the device. Left out: a phone. */
   pad?: number | null;
+  /**
+   * With `pad: null` a real controller of this name that only the lobby can read, as every one is in Firefox: its buttons come as
+   * messages, like those of a phone. With a number what the seat says it is called.
+   */
+  padId?: string;
   /** Mode own: at whose device they sit. Left out: at one of their own. */
   with?: string;
   /** Of their own device, two letters */
@@ -26,6 +31,8 @@ export interface Member {
   key: string;
   input: Input;
   pad: number | null;
+  /** What their real controller is called, '' if nobody says it or it is a phone */
+  padId: string;
   /** The device they sit at */
   device: string;
   /** false: in the lobby, and `why` says why they are not in the game, if it is not their own wish */
@@ -35,7 +42,10 @@ export interface Member {
   /** Their phone shows the figures to choose from. The game is only told if it is their controller. */
   choosing: boolean;
 }
-const chooses = (m: Member): boolean => m.choosing && m.input === 'controller' && m.pad === null;
+const seatOf = ({ person, key, input, pad, padId }: Member): Seat => ({ person: person.id, key, input, ...(input === 'controller' ? { pad, ...(padId ? { padId } : {}) } : {}) });
+const chooses = (m: Member): boolean => m.choosing && m.input === 'controller' && !realPad(seatOf(m));
+/** A real controller that the game hears about by messages */
+const passedOn = (m: Member): boolean => m.pad === null && realPad(seatOf(m));
 
 /** What the lobby shows over the game, with the question that has to be answered */
 export type Asking = 'everybody' | 'who' | null;
@@ -119,7 +129,7 @@ export class Evening {
     const name = who.name.trim() || taken([...NAMES, `Guest ${this.count}`], (m) => m.person.name);
     if (this.members.some((m) => m.person.name === name)) throw new Error(`there is already somebody called ${name}`);
     const color = taken(COLORS, (m) => m.person.color), figure = taken(FIGURES, (m) => m.person.figure);
-    const m: Member = { person: { id, name, color, figure, picture: pictureOf(figure, color), here: true }, key: secret(), input: 'controller', pad: null, device: id, inside: false, why: '', held: rest(), choosing: who.choosing === true };
+    const m: Member = { person: { id, name, color, figure, picture: pictureOf(figure, color), here: true }, key: secret(), input: 'controller', pad: null, padId: '', device: id, inside: false, why: '', held: rest(), choosing: who.choosing === true };
     this.sit(m, who);
     this.members.push(m);
     if (!this.host) this.host = id;
@@ -128,13 +138,14 @@ export class Evening {
     return m;
   }
 
-  private sit(m: Member, { input, pad = null, with: at }: Partial<Someone>): void {
+  private sit(m: Member, { input, pad = null, padId = '', with: at }: Partial<Someone>): void {
     const allowed = this.inputs, keyboards = (device: string) => this.members.some((x) => x !== m && x.input === 'keyboard' && x.device === device);
     const device = (i: Input): string => (this.mode === 'couch' ? (i === 'phone' ? m.person.id : SCREEN) : at ? this.member(at).device : m.person.id);
     if (input && !INPUTS.includes(input)) throw new Error(`${input} is no input, there are ${INPUTS.join(', ')}`);
     // One keyboard for each device
     m.input = input ?? allowed.find((i) => i !== 'keyboard' || !keyboards(device(i))) ?? allowed[0] ?? 'controller';
     m.pad = m.input === 'controller' ? pad : null;
+    m.padId = m.input === 'controller' ? padId : '';
     m.device = device(m.input);
     m.held = rest();
   }
@@ -182,6 +193,7 @@ export class Evening {
     m.person.here = here;
     if (!here) m.held = rest();
     this.update();
+    if (passedOn(m)) this.hear(m, here ? m.held : { buttons: [], axes: [] });
   }
 
   /** They choose their figure on their phone, or are done with it */
@@ -194,7 +206,8 @@ export class Evening {
 
   change(name: string, to: Partial<Someone>): void {
     const m = this.member(name);
-    this.sit(m, { input: m.input, pad: m.pad, ...to });
+    // Another controller is not called like the one before
+    this.sit(m, { input: m.input, pad: m.pad, ...('pad' in to || 'input' in to ? {} : { padId: m.padId }), ...to });
     if (m.inside) { m.why = this.against(m); m.inside = !m.why; if (!this.members.some((x) => x.inside)) this.visit = null; }
     this.update();
   }
@@ -209,9 +222,12 @@ export class Evening {
     if (chooses(m)) return true;
     m.held = { buttons: rest().buttons.map((_, i) => held.buttons?.[i] ?? 0), axes: rest().axes.map((_, i) => held.axes?.[i] ?? 0) };
     if (m.pad !== null) { this.changed(); return false; }
-    const at = this.devices.find((d) => d.id === m.device);
-    if (m.inside && m.person.here && at && at.at !== 'loading') this.say(at.id, { t: 'pad', person: m.person.id, ...m.held });
+    if (m.person.here) this.hear(m, m.held);
     return true;
+  }
+  private hear(m: Member, held: PadState): void {
+    const at = this.devices.find((d) => d.id === m.device);
+    if (m.inside && at && at.at !== 'loading') this.say(at.id, { t: 'pad', person: m.person.id, ...held });
   }
 
   // The visit
@@ -243,7 +259,7 @@ export class Evening {
     this.end();
     this.mode = mode;
     const possible = this.description.modes[mode]?.inputs ?? [];
-    for (const m of this.members) this.sit(m, possible.includes(m.input) ? { input: m.input, pad: m.pad } : {});
+    for (const m of this.members) this.sit(m, possible.includes(m.input) ? { input: m.input, pad: m.pad, padId: m.padId } : {});
     this.devices = [];
     this.update();
   }
@@ -292,7 +308,7 @@ export class Evening {
     return { revision: this.revision, host: this.host, people };
   }
   seats(device: string): Seat[] {
-    return this.members.filter((m) => m.inside && m.device === device).map((m) => ({ person: m.person.id, key: m.key, input: m.input, ...(m.input === 'controller' ? { pad: m.pad } : {}) }));
+    return this.members.filter((m) => m.inside && m.device === device).map(seatOf);
   }
 
   /** Who is where after something has changed, and everybody is told */
@@ -312,7 +328,7 @@ export class Evening {
       return d;
     });
 
-    const now = JSON.stringify([this.visit, this.host, inside.map(({ person, input, pad, device }) => [person, input, pad, device]), inside.map(chooses)]);
+    const now = JSON.stringify([this.visit, this.host, inside.map(({ person, input, pad, padId, device }) => [person, input, pad, padId, device]), inside.map(chooses)]);
     if (this.visit && now !== this.last) {
       this.last = now;
       this.revision++;
