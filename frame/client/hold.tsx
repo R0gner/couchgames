@@ -1,6 +1,7 @@
 /**
- * What begins for everybody is held on a controller and on a keyboard, not just pressed: whoever presses twice while choosing begins
- * nothing. Only a new press counts, one that goes on repeating is an old one. A tap or a click is enough, but not right after the
+ * For a page on which everybody chooses something for themselves, and only for that (docs/controls.md): there the button to begin is held on
+ * a controller and on a keyboard, not just pressed, because it takes their choice away from the others. Nothing of the lobby and the quiz
+ * games is such a page, they use go.tsx. Only a new press counts, one that goes on repeating is an old one. A tap or a click is enough, but not right after the
  * button has appeared or moved. Hold is pure, everything else here is the one way to do it on a page. The same times as in the other games (#62).
  */
 import type { ComponentChildren, JSX } from 'preact';
@@ -94,7 +95,7 @@ export const HoldBar = () => <i class="hold-bar" aria-hidden="true" />;
 export const HoldKey = ({ children }: { children: ComponentChildren }) => <span class="hold-key" aria-hidden="true">{children}<em>{text.hold}</em></span>;
 
 const KEYS = ['Enter', 'NumpadEnter', 'Space'];
-/** A large button that begins something for everybody, on a page whose buttons the browser itself presses. What the keyboard has to do stands on it while it is chosen with the keyboard. */
+/** A large button that begins something for everybody while others may still be choosing, on a page whose buttons the browser itself presses. What the keyboard has to do stands on it while it is chosen with the keyboard. */
 export function ForAll({ children, class: cls = '', disabled, onBegin, ...rest }: { onBegin(): void } & Omit<JSX.IntrinsicElements['button'], 'class' | 'onClick' | 'ref'> & { class?: string }) {
   const at = useRef<HTMLSpanElement>(null), button = (): HTMLElement | null => at.current?.closest('button') ?? null;
   const settled = useSettled(button), hold = useHold(button, String(!disabled), onBegin);

@@ -321,6 +321,8 @@ test('a slow page misses no tap of a phone: twenty are twenty', async ({ browser
   const tap = async (button: number): Promise<void> => { await a.put(1, ...await middleOf(ada, `[data-button="${button}"]`)); await a.lift(1); };
   // Ready, and then held: whoever leads need not wait
   await expect(async () => { await tap(0); await expect(game.locator('.cards .ready')).toHaveCount(1, { timeout: 1000 }); }).toPass();
+  // Letting go and pressing again within one picture looks as if it had been held all the time. No thumb is that quick.
+  await ada.waitForTimeout(200);
   await a.put(1, ...await middleOf(ada, '[data-button="0"]'));
   await expect(game.locator('button')).toHaveCount(0);
   await a.lift(1);

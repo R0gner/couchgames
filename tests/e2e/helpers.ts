@@ -207,6 +207,8 @@ export const test = base.extend<{ surfaces: void }>({
  */
 export async function looksRight(at: View | Page, what = ''): Promise<void> {
   const page = 'page' in at ? (at as View).page! : at as Page, tv = await (page.frames()[1] ?? page).evaluate(() => document.documentElement.classList.contains('tv'));
+  // What has come by itself is pale for a moment, see LATE in frame/client/go.tsx
+  await expect(at.locator('.not-yet')).toHaveCount(0);
   const { file, title } = base.info(), size = page.viewportSize()!, as = tv ? 'screen' : 'phone';
   seen ??= surfaces(basename(file), title);
   const { findings } = await seen.look(page, { as, target: TARGET, text: LETTERS[as], name: `${what ? `${what}, ` : ''}${size.width} x ${size.height}` });
@@ -215,15 +217,43 @@ export async function looksRight(at: View | Page, what = ''): Promise<void> {
 
 /** The same with the keyboard of this page */
 export async function beginByKey(page: Page): Promise<void> {
+  await page.locator('.lb-go:not([aria-disabled])').waitFor();
   await page.keyboard.down('Enter');
   await page.locator('iframe.visit').waitFor({ timeout: 15_000 });
   await page.keyboard.up('Enter');
 }
 
+/**
+ * From the moment on in which a button with these words has come, somebody hammers on it for 0.6 seconds, with a finger and with Enter.
+ * It has to be there still, pale, and then clear in the same place. Inside of the page, because on a busy machine the time would be
+ * over before the next command arrives. Call it before the button is there, and wait for it afterwards.
+ */
+export async function hammer(at: Pick<View, 'evaluate' | 'getByRole'>, name: string): Promise<void> {
+  const seen = await at.evaluate(async (words) => {
+    const find = () => Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent === words), picture = () => new Promise(requestAnimationFrame);
+    while (!find()) await picture();
+    const from = performance.now(), pale: number[] = [];
+    for (let b = find(); b && performance.now() - from < 600; b = find()) {
+      pale.push(Number(getComputedStyle(b).opacity));
+      b.focus();
+      b.click();
+      b.dispatchEvent(new KeyboardEvent('keydown', { code: 'Enter', key: 'Enter', bubbles: true }));
+      await picture();
+    }
+    const b = find();
+    return { there: !!b, palest: Math.max(...pale), width: b?.offsetWidth, height: b?.offsetHeight };
+  }, name);
+  expect(seen).toMatchObject({ there: true });
+  expect(seen.palest).toBeLessThan(0.7);
+  const button = at.getByRole('button', { name });
+  await expect(button).toBeEnabled();
+  expect(await button.evaluate((b) => { const e = b as HTMLElement; return [getComputedStyle(e).opacity, e.offsetWidth, e.offsetHeight]; })).toEqual(['1', seen.width, seen.height]);
+}
+
 /** A page with controllers that are only pretended: press() holds a button until the page has seen it */
 interface Pads { pads: { buttons: { pressed: boolean }[]; id: string; index: number; mapping: string; axes: number[]; connected: boolean }[] }
 const BUTTON = { choose: 0, back: 2, wish: 3, other: 8, menu: 9, up: 12, down: 13, left: 14, right: 15, /** The button there, not the direction */ rightOne: 1 };
-export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Holds the large button until everybody is in the game, or for so many milliseconds */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void>; /** Down, or let go */ hold(what: keyof typeof BUTTON, pad: number, on: boolean): Promise<void>; /** From the next time this page is loaded the browser counts them in another order: order[i] is the one that has number i then */ mix(...order: number[]): Promise<void> }
+export interface WithPads { page: Page; press(what: keyof typeof BUTTON, pad?: number): Promise<void>; /** Presses the large button as soon as it counts, and lets go once everybody is in the game. ms: at once, and for so long. */ begin(pad?: number, ms?: number): Promise<void>; /** false: pulled out */ plug(pad: number, on: boolean): Promise<void>; /** Down, or let go */ hold(what: keyof typeof BUTTON, pad: number, on: boolean): Promise<void>; /** From the next time this page is loaded the browser counts them in another order: order[i] is the one that has number i then */ mix(...order: number[]): Promise<void> }
 export async function withPads(browser: Browser, count: number, id: string | readonly string[] = 'Pretended (STANDARD GAMEPAD)'): Promise<WithPads> {
   const page = listen(await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage());
   await page.addInitScript(([n, id]) => {
@@ -234,7 +264,7 @@ export async function withPads(browser: Browser, count: number, id: string | rea
   const frames = () => page.evaluate(() => new Promise<void>((done) => { let n = 3; const next = (): void => { if (n--) requestAnimationFrame(next); else done(); }; next(); }));
   /** The lobby and the game in its frame both see the same controllers */
   const hold = (what: keyof typeof BUTTON, pad: number, pressed: boolean): Promise<void> => Promise.all(page.frames().map((f) => f.evaluate(([b, p, on]) => { (window as unknown as Pads).pads[p]!.buttons[b]!.pressed = on; }, [BUTTON[what], pad, pressed] as const))).then(() => undefined);
-  const begin = async (pad = 0, ms?: number): Promise<void> => { await frames(); await hold('choose', pad, true); await (ms ? page.waitForTimeout(ms) : page.locator('iframe.visit').waitFor({ timeout: 15_000 })); await hold('choose', pad, false); await frames(); };
+  const begin = async (pad = 0, ms?: number): Promise<void> => { await frames(); if (!ms) await page.locator('.lb-go:not([aria-disabled])').waitFor(); await hold('choose', pad, true); await (ms ? page.waitForTimeout(ms) : page.locator('iframe.visit').waitFor({ timeout: 15_000 })); await hold('choose', pad, false); await frames(); };
   const mix = (...order: number[]): Promise<void> => page.addInitScript((now) => { const w = window as unknown as Pads, before = w.pads; w.pads = now.map((was, index) => ({ ...before[was]!, index })); }, order).then(() => undefined);
   return { page, begin, mix, hold, plug: (pad, on) => page.evaluate(([p, c]) => { (window as unknown as Pads).pads[p]!.connected = c; }, [pad, on] as const), press: async (what, pad = 0) => { await frames(); await hold(what, pad, true); await frames(); await hold(what, pad, false); await frames(); } };
 }

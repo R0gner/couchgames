@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
@@ -83,7 +83,7 @@ function Result(props: Props) {
         <p>{chosen()}</p>
         {r.fooled.length > 0 && <p>{text.fooled(namesOf(props, r.fooled))}</p>}
         {!r.found && <p>{text.right} <b class="bluff-word">{r.truth}</b></p>}
-        {view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
+        {view.next ? <Go late onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go> : <p class="soft">{text.goesOn}</p>}
       </Message>
     </div>
   );
@@ -106,7 +106,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{props.session.players.length < 3 && <p>{text.better}</p>}{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{props.session.players.length < 3 && <p>{text.better}</p>}{view.next && <Go onGo={() => move({ t: 'next' })}>{text.introNext}</Go>}</LookAtTv>;
     case 'write':
     case 'choose': return <Ask {...props} />;
     case 'reveal': return view.result ? <Result {...props} /> : <LookAtTv title={text.lookNow} />;

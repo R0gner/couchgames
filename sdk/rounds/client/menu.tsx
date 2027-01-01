@@ -1,7 +1,7 @@
 /** The main menu of a game in rounds, what comes after a match, and the ways out */
 import type { GameEntry } from '../../../games/views';
 import { Figure } from '../../../frame/client/figures';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, Message } from '../../../frame/client/parts';
 import type { Picked } from '../../../frame/client/chosen';
 import { Ready } from '../../../frame/client/ready';
@@ -34,10 +34,10 @@ export function PhoneMenu({ entry, session, you, onStart, onOut }: { entry: Game
   );
 }
 
-/** On the phone, below the result */
+/** On the phone, below the result, which comes by itself */
 export function After({ session, isHost, onAgain, onMenu, onOut }: { session: SessionView; isHost: boolean; onAgain(): void; onMenu(): void; onOut(): void }) {
   if (!isHost) return <><p>{text.hostDecides(hostOf(session))}</p><Button kind="quiet" onClick={onOut}>{text.out}</Button></>;
-  return <><ForAll onBegin={onAgain}>{text.again}</ForAll><div class="pair"><Button kind="quiet" onClick={onMenu}>{text.settings}</Button><Button kind="quiet" onClick={onOut}>{text.out}</Button></div></>;
+  return <><Go late onGo={onAgain}>{text.again}</Go><div class="pair"><Go late kind="quiet" onGo={onMenu}>{text.settings}</Go><Go late kind="quiet" onGo={onOut}>{text.out}</Go></div></>;
 }
 
 /** In the middle of a match. A wrong tap costs nothing, and it is the only question: the lobby does not ask the host once more who else goes. alone: nobody else is in the game. */

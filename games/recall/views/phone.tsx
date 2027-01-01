@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
 import { Figure } from '../../../frame/client/figures';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { formatPoints, names } from '../../../frame/texts/index';
@@ -48,7 +48,7 @@ function Result({ view, move }: Props) {
       <header>{r ? <><h1>{formatPoints(r.points)}</h1>{r.best && room < 3 && <p>{text.best}</p>}</> : <><h1>{text.nothing}</h1><p>{text.nothingMore}</p></>}</header>
       <Compared view={view} drawn={r} />
       <main>{view.solution?.fact && <p>{view.solution.fact}</p>}</main>
-      <footer>{view.next ? <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}</footer>
+      <footer>{view.next ? <Go late onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go> : <p class="soft">{text.goesOn}</p>}</footer>
     </div>
   );
 }
@@ -70,7 +70,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Go onGo={() => move({ t: 'next' })}>{text.introNext}</Go>}</LookAtTv>;
     case 'draw': return <Draw {...props} />;
     case 'show': return view.step === 3 ? <Result key={view.n} {...props} /> : <LookAtTv title={text.lookNow} />;
     case 'end': return <End {...props} />;

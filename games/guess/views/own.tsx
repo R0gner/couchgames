@@ -3,6 +3,7 @@
  * once, its picture right below it, and the solution appears where the answer was given.
  */
 import type { ComponentChildren } from 'preact';
+import { Go } from '../../../frame/client/go';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
 import { Button, COLORS, Delete } from '../../../frame/client/parts';
@@ -328,7 +329,7 @@ function Mine({ session, view, you, move, q }: Asked) {
     <div class="own-result">
       <Figure look={me.look} color={me.color} mood={r ? 'happy' : 'wait'} />
       <div><h2>{r ? formatPoints(r.points) : view.limit ? text.tooLate : text.noGuess}</h2>{words() && <p>{words()}</p>}</div>
-      {view.next ? <Button class="own-next" onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
+      {view.next ? <Go late class="own-next" onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go> : <p class="soft">{text.goesOn}</p>}
     </div>
   );
 }

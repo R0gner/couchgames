@@ -2,7 +2,7 @@ import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PhoneProps } from '../../views';
 import { Figure } from '../../../frame/client/figures';
-import { ForAll } from '../../../frame/client/hold';
+import { Go } from '../../../frame/client/go';
 import { Button, COLORS, Message } from '../../../frame/client/parts';
 import { LookAtTv } from '../../../frame/client/phone';
 import { TimeLeft } from '../../../frame/client/time';
@@ -152,7 +152,7 @@ function Result({ session, view, you, move }: Props) {
           {!view.next && <p class="soft">{text.goesOn}</p>}
           <div class={hasWall && view.next ? 'pair' : ''}>
             {hasWall && <Button kind="second" onClick={() => setGallery(true)}>{text.gallery}</Button>}
-            {view.next && <Button onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button>}
+            {view.next && <Go late onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go>}
           </div>
         </Message>
       </div>
@@ -178,7 +178,7 @@ function End({ session, view, you, isHost, again, lobby, after }: Props) {
 export function Phone(props: Props) {
   const { view, move } = props;
   switch (view.phase) {
-    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <ForAll onBegin={() => move({ t: 'next' })}>{text.introNext}</ForAll>}</LookAtTv>;
+    case 'intro': return <LookAtTv title={text.lookNow}><p>{text.introPhone}</p>{view.next && <Go onGo={() => move({ t: 'next' })}>{text.introNext}</Go>}</LookAtTv>;
     case 'paint': return <Paint {...props} />;
     case 'rate': return <Rate key={`${view.n}-${view.nth}`} {...props} />;
     case 'show': return view.step === 1 ? <Result key={view.n} {...props} /> : <LookAtTv title={text.lookNow} />;

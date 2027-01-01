@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import type { Choice, GameEntry } from '../../games/views';
 import { text } from '../texts/index';
 import { allOf, chosen, keep, type Kept, type Picked, type Value } from './chosen';
-import { ForAll } from './hold';
+import { Go } from './go';
 import { Button } from './parts';
 import { Several } from './several';
 import { load, save } from './store';
@@ -45,7 +45,7 @@ export function Ready({ game, note, back = text.back, few = false, onStart, onBa
       <div class="ready">
         <h1>{game.name}</h1>
         {note && <p>{note}</p>}
-        <ForAll class="ready-go" disabled={few} onBegin={() => onStart(picked)}>{text.start}</ForAll>
+        <Go class="ready-go" disabled={few} onGo={() => onStart(picked)}>{text.start}</Go>
         <div class="ready-choices">
           {choices.map((c) => <button type="button" key={c.key} onClick={() => setChanging(c.key)}><b>{words(c, picked[c.key]!)}</b><u>{text.change}</u></button>)}
         </div>

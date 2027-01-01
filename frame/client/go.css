@@ -1,0 +1,2 @@
+/* It has come by itself, and takes presses in a moment */
+.button.not-yet:not(:disabled) { opacity: .55; }

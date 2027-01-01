@@ -7,6 +7,8 @@ import { texts } from './texts';
 
 /** As in public/couchgame.json */
 const ID = 'mygame';
+/** Seconds: the end comes by itself while everybody still presses something, so its buttons take nothing before that */
+const LATE = 0.8;
 const menu = document.getElementById('menu')!;
 const make = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...children: (Node | string)[]): HTMLElementTagNameMap[K] => {
   const e = Object.assign(document.createElement(tag), props);
@@ -52,6 +54,8 @@ function play(lobby: Lobby): void {
     const sheet = (first: [string, () => void, boolean?], second: [string, () => void], ...above: Node[]): void => {
       choices = [first[1], second[1]];
       menu.replaceChildren(...above, make('div', { className: 'buttons' }, button(...first), button(...second)));
+      // Pale until they count, see style.css
+      if (over) for (const b of menu.querySelectorAll('button')) b.setAttribute('aria-disabled', 'true');
       menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
     };
     const { people } = lobby.group, few = people.length < 2, { missing } = choosing;
@@ -63,7 +67,9 @@ function play(lobby: Lobby): void {
       sheet([t(missing.length ? 'anyway' : 'hold'), click, few], [t('back'), () => lobby.leave()], make('h1', { textContent: t('title'), className: 'name' }), line(t('how')), make('p', {}, t('move'), make('span', { className: 'of-color', textContent: ` ${t('color')}` })), make('div', { className: 'people cards' }, ...people.map(card)), line(says));
       return;
     }
-    if (match.winner) { sheet([t('again'), open], [t('back'), () => lobby.leave()], make('h1', { textContent: t('won', nameOf(match.winner)) }), make('div', { className: 'people' }, ...people.map((p) => person(p)))); return; }
+    // Nobody is choosing anything here, so one press is enough, whatever it comes from
+    const late = (does: () => void) => (): void => { if (!over) does(); };
+    if (match.winner) { sheet([t('again'), late(open)], [t('back'), late(() => lobby.leave())], make('h1', { textContent: t('won', nameOf(match.winner)) }), make('div', { className: 'people' }, ...people.map((p) => person(p)))); return; }
     if (asking) { sheet([t('goOn'), () => ask(false)], [t('stop'), open]); return; }
     choices = [];
     menu.replaceChildren();
@@ -79,8 +85,8 @@ function play(lobby: Lobby): void {
     }
     show();
   });
-  // On the page before a match these belong to whoever sits at the keyboard, see src/choosing.ts. Everywhere else to the button that is marked.
-  for (const way of ['keydown', 'keyup'] as const) addEventListener(way, (e) => { if (!match && ['Enter', 'NumpadEnter', 'Space'].includes(e.code)) e.preventDefault(); });
+  // On the page before a match these belong to whoever sits at the keyboard, see src/choosing.ts. Everywhere else to the button that is marked, and only a new press counts.
+  for (const way of ['keydown', 'keyup'] as const) addEventListener(way, (e) => { if ((!match || e.repeat) && ['Enter', 'NumpadEnter', 'Space'].includes(e.code)) e.preventDefault(); });
 
   let last = performance.now();
   const frame = (now: number): void => {
@@ -88,7 +94,10 @@ function play(lobby: Lobby): void {
     const seconds = Math.min(0.05, (now - last) / 1000), presses = inputs.menu(), back = presses.some((p) => p.back);
     last = now;
     if (!lobby.paused) {
-      over = Math.max(0, over - seconds);
+      if (over) {
+        over = Math.max(0, over - seconds);
+        if (!over) for (const b of menu.querySelectorAll('button')) b.removeAttribute('aria-disabled');
+      }
       if (!match) {
         const then = choosing.step(presses, seconds, lobby.group.host);
         if (then === 'begin') start();
@@ -96,14 +105,14 @@ function play(lobby: Lobby): void {
         if (presses.some((p) => p.go || p.back || p.turn)) show();
         menu.style.setProperty('--held', `${match ? 0 : choosing.held}`);
       } else if (choices.length) {
-        // Whoever still presses something from the match has not chosen anything. With keys the browser presses the button that is marked.
-        if (!over && presses.some((p) => p.go && p.kind !== 'keyboard')) choices[0]!(); else if (!over && back) choices[asking ? 0 : 1]!();
+        // With keys the browser presses the button that is marked
+        if (presses.some((p) => p.go && p.kind !== 'keyboard')) choices[0]!(); else if (back) choices[asking ? 0 : 1]!();
       } else if (back) ask(true);
       if (match && !match.winner && !asking) {
         step(match, inputs.moves(), seconds, Math.random);
         if (match.winner) {
           lobby.result({ match: id, together: false, rounds: 1, points: points(match), winners: [match.winner] });
-          over = 1;
+          over = LATE;
           show();
         }
       }

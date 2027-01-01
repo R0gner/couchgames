@@ -3,6 +3,7 @@
  * then the original alone, then it lies down on each of them. The rules do not know about it.
  */
 import type { ComponentChildren } from 'preact';
+import { Go } from '../../../frame/client/go';
 import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Figure } from '../../../frame/client/figures';
@@ -128,7 +129,7 @@ function Wall(props: Props) {
         <footer class={step < 3 ? 'later' : ''}>
           {solution?.fact && <p class="fm-fact">{solution.fact}</p>}
           {room < 1 && view.n > 1 && session.players.length > 1 && <p>{text.total}: {standings(byTotal(session.players, picture).map((p) => ({ name: p.id === you ? text.own.you : p.name, points: picture.total[p.id] ?? 0 })))}</p>}
-          {session.host === you ? <Button class="fm-next" disabled={!view.next} onClick={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Button> : <p class="soft">{text.goesOn}</p>}
+          {session.host === you ? <Go late class="fm-next" disabled={!view.next} onGo={() => move({ t: 'next' })}>{view.n < view.of ? text.next : text.toEnd}</Go> : <p class="soft">{text.goesOn}</p>}
         </footer>
       )}
       {opened && step === 3 && <Large view={view} drawn={opened} name={opened.name} onClose={() => setLarge(null)} />}

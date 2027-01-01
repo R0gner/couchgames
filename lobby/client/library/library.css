@@ -94,7 +94,7 @@
 .lb-mode u, .lb-pmode u { margin-left: auto; padding-left: .5em; text-underline-offset: .2em; }
 .lb-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 5.2rem; border-radius: 2.6rem; background: var(--ink); color: #fff; font-size: 2.7rem; font-weight: 800; }
 .lb-go .lb-sign { font-size: 2.6rem; }
-.lb-go .hold-key { font-size: 1.6rem; margin-left: 1rem; }
+.lb-go .lb-with { display: inline-flex; align-items: center; margin-left: 1rem; font-size: 1.6rem; white-space: nowrap; }
 .lb-go.by-key { font-size: 2.3rem; }
 .lb-go.by-letter { font-size: 2.4rem; }
 .lb-go.by-letter .lb-sign { font-size: 2.1rem; }
