@@ -254,6 +254,7 @@ export class Session {
           screen.pads = all.map(({ pad }) => pad);
           screen.names = all.map(({ name }) => name);
         }
+        this.lose(screen);
         this.recognise(screen);
         this.notice();
         this.update();
@@ -268,7 +269,10 @@ export class Session {
         if (!hold) return;
         // Then it is not theirs only because it is called the same
         delete hold.name;
+        delete hold.was;
         screen.asks = screen.asks!.filter((id) => id !== m.id);
+        // None of those who have lost theirs: whoever presses it next is new
+        if (!this.asksAt(screen).length && !screen.loaded) screen.strange = this.freeAt(screen).map(({ pad }) => pad);
         this.touch();
         return;
       }
@@ -324,11 +328,14 @@ export class Session {
     if (pad >= LOST) return false;
     if (!screen.pads.includes(pad)) { screen.pads.push(pad); screen.names.push(''); }
     const [asked] = this.asksAt(screen);
-    // After loading the page again whoever is the only one, or was not there when they were asked
-    const [lost] = this.padsAt(screen).filter(({ hold }) => hold.pad >= LOST).map(({ m }) => m).sort(latest);
-    if (asked ?? lost) { this.isTheirs((asked ?? lost)!, screen, pad); return true; }
+    if (asked) { this.isTheirs(asked, screen, pad); return true; }
+    // Whoever has lost theirs, if possible one of this kind. Of several only they know whose it is.
+    const lost = screen.strange?.includes(pad) ? [] : this.lostAt(screen), name = screen.names[screen.pads.indexOf(pad)], same = lost.filter(({ hold }) => !!name && hold.name === name);
+    const may = (same.length ? same : lost).map(({ m }) => m).sort(latest), awake = may.filter((m) => !m.resting);
+    if (may.length > 1 && awake.length > 1) { screen.asks = awake.map((m) => m.id); screen.loaded = false; this.changed = true; return true; }
+    if (may[0]) { this.isTheirs(may[0], screen, pad); return true; }
     // Unplugged and plugged in again it often has another number
-    return this.takeOver((h) => (h.with === 'controller' && (h.screen === screen.id ? !screen.pads.includes(h.pad) : this.isGone(h.screen, screen)) ? { ...h, screen: screen.id, pad } : null))
+    return this.takeOver((h) => (h.with === 'controller' && (h.screen === screen.id ? h.pad < LOST && !screen.pads.includes(h.pad) : this.isGone(h.screen, screen)) ? { ...h, screen: screen.id, pad } : null))
       || this.sitDown({ with: 'controller', screen: screen.id, pad });
   }
   /** The TV was turned off, or its browser closed, and here they are again. Nobody at home gets the seat of somebody far away. */
@@ -358,6 +365,24 @@ export class Session {
   private padsAt(screen: Screen): { m: Member; hold: Extract<Hold, { with: 'controller' }> }[] {
     return this.members.flatMap((m) => { const hold = this.padAt(m, screen); return hold ? { m, hold } : []; });
   }
+  /** Those among them who have none at the moment: it is asleep or unplugged, or the page was loaded again */
+  private lostAt(screen: Screen): ReturnType<Session['padsAt']> { return this.padsAt(screen).filter(({ hold }) => hold.pad >= LOST); }
+  /**
+   * A controller that is gone has no number any more: the browser gives it to whichever comes back first. So nobody has one who had it
+   * until it is known whose is whose.
+   */
+  private lose(screen: Screen): void {
+    const all = this.padsAt(screen);
+    for (const { hold } of all) {
+      if (hold.pad >= LOST || screen.pads.includes(hold.pad)) continue;
+      hold.was = hold.pad;
+      let free = LOST;
+      while (all.some((x) => x.hold.pad === free)) free++;
+      hold.pad = free;
+      this.changed = true;
+    }
+    screen.strange = screen.strange?.filter((pad) => screen.pads.includes(pad));
+  }
   private asksAt(screen: Screen): Member[] {
     return (screen.asks ?? []).flatMap((id) => this.members.filter((m) => m.id === id && !m.resting && (this.padAt(m, screen)?.pad ?? 0) >= LOST));
   }
@@ -372,6 +397,8 @@ export class Session {
     const there = all.filter(({ m, hold }) => !m.resting && (again || m.on || m.goneAt >= screen.goneAt || hold.pad >= LOST));
     all.forEach(({ hold }, i) => { if (hold.pad < LOST) hold.was = hold.pad; hold.pad = LOST + i; });
     const alone = (name?: string): boolean => !!name && all.filter(({ hold }) => hold.name === name).length === 1;
+    screen.loaded = true;
+    screen.strange = [];
     screen.asks = again ? there.map(({ m }) => m.id) : all.length < 2 ? [] : there.filter(({ hold }) => !alone(hold.name)).map(({ m }) => m.id);
     this.changed = true;
   }
@@ -380,8 +407,9 @@ export class Session {
     const taken = this.padsAt(screen).map(({ hold }) => hold.pad);
     return screen.pads.map((pad, i) => ({ pad, name: screen.names[i] ?? '' })).filter(({ pad }) => !taken.includes(pad));
   }
-  /** What is plugged in has changed. Whoever has lost theirs because the page was loaded again gets it back if only one can be meant. */
+  /** What is plugged in has changed. Whoever has lost theirs gets it back if only one can be meant. */
   private recognise(screen: Screen): void {
+    this.settle(screen);
     const all = this.padsAt(screen), asked = this.asksAt(screen);
     for (const { m, hold } of all) {
       if (hold.pad < LOST) {
@@ -389,14 +417,28 @@ export class Session {
         if (name) hold.name = name;
         continue;
       }
-      if (asked.includes(m) || !hold.name) continue;
+      if (asked.includes(m)) continue;
+      // A browser that has no names for them: only one is gone, and its number is back
+      if (!hold.name) { if (!screen.loaded && this.lostAt(screen).length === 1 && this.freeAt(screen).some(({ pad, name }) => !name && pad === hold.was)) { hold.pad = hold.was!; delete hold.was; this.changed = true; } continue; }
       const same = this.freeAt(screen).filter(({ name }) => name === hold.name);
       // In the lobby the next press may be that of somebody new, and there a wrong seat is seen at once
       if (all.length === 1 && !this.visit && same.some(({ pad }) => pad === hold.was)) { hold.pad = hold.was!; delete hold.was; this.changed = true; continue; }
-      if (same.length === 1 && all.filter((x) => x.hold.pad >= LOST && x.hold.name === hold.name).length === 1) { hold.pad = same[0]!.pad; delete hold.was; this.changed = true; }
+      const alike = this.lostAt(screen).filter((x) => x.hold.name === hold.name).length;
+      if (same.length === 1 && alike === 1) { hold.pad = same[0]!.pad; delete hold.was; this.changed = true; }
       // One of theirs and another one like it: only they know. Whoever is the only one with a controller just presses.
-      else if (same.length > 1 && all.length > 1 && !m.resting) screen.asks = [...(screen.asks ?? []), m.id];
+      // The same if several have lost one of this kind, however many of them are back.
+      else if (same.length > 0 && all.length > 1 && !m.resting) screen.asks = [...(screen.asks ?? []), m.id];
     }
+  }
+  /**
+   * After loading a page some controllers are only seen once they are pressed, so everybody is asked until they have theirs. Otherwise
+   * nobody is asked as long as none is there that could be theirs: the others go on.
+   */
+  private settle(screen: Screen): void {
+    if (!this.asksAt(screen).length) screen.loaded = false;
+    if (screen.loaded) return;
+    const free = this.freeAt(screen);
+    screen.asks = this.asksAt(screen).filter((m) => { const { name } = this.padAt(m, screen)!; return free.some((f) => !name || f.name === name); }).map((m) => m.id);
   }
   /** Whoever is asked has pressed this one. The last one gets what is left, if that is certain. */
   private isTheirs(m: Member, screen: Screen, pad: number): void {
@@ -409,6 +451,7 @@ export class Session {
     give(m, pad);
     const [last, ...more] = this.asksAt(screen), free = this.freeAt(screen), hold = last && this.padAt(last, screen)!;
     if (last && !more.length && free.length === 1 && hold!.name && hold!.name === kind && free[0]!.name === kind) give(last, free[0]!.pad);
+    this.settle(screen);
     this.changed = true;
     this.notice();
   }

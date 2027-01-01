@@ -159,7 +159,7 @@ A page with `own` is not two pictures next to each other, but one page made for 
 
 There is one `screen`, because a game without a server would be running twice on two. Only when everybody plays with `phone` there may be more, for example the laptop of somebody who is far away: such a game has a server anyway.
 
-`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if it is a phone: its buttons come as `pad` messages. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `menuSign(padId, 'confirm')` the button is drawn before that as it is on this controller (`docs/controls.md`). It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
+`seats` says who sits at this device, each with their input. It is empty on a TV. For a controller, `pad` is its index in `navigator.getGamepads()`, or `null` if its buttons come as `pad` messages: a phone, or any controller in Firefox, which counts them differently in every window. `padId` is what the browser calls that controller. In a frame it only shows one once a button was pressed there, and with `menuSign(padId, 'confirm')` the button is drawn before that as it is on this controller (`docs/controls.md`). It is left out if the lobby does not know it. `pads()` hands it on as `id`, and brings the buttons of a Nintendo controller without the standard mapping into their standard places. Somebody who is alone at a device should be able to pick up any other input the game knows.
 
 ## Phones as controllers
 
@@ -263,7 +263,7 @@ It comes from the browsers of the group. That is fine among friends, and not eno
 | Somebody leaves | They are not in `group` any more, nobody waits for them. With too few left: back to the menu of the game. |
 | Everybody leaves in the middle of a match | The pages are gone without a word, and there is no `result`. A game that wants to go on another time keeps its state while it is played. |
 | Nobody looks at a phone that is a controller | Its screen is off, or another app is in front. Everything is let go at once, and after not quite two seconds `here` is `false`. The moment somebody looks again it is `true`. A phone with a page of the game (`phone`, `own`) may be put away for a moment, there it stays the rule of a device that sleeps. |
-| A controller is unplugged | `here` is `false`. When it is back, `seats` says at which `pad`. |
+| A controller is unplugged | `here` is `false`. When it is back, `seats` says at which `pad`. If several of the same kind were gone, the lobby asks whose is whose, and the game is paused meanwhile. |
 | No `hello` for 15 seconds, no `ready` for 30, or no `pong` for 15 | The lobby offers "Try again" (a new frame, the same visit) and "Back to the lobby". It never closes a game by itself, it may only be slow. |
 | The game is broken in a way it does not notice | The back button of the device always opens the menu of the lobby, with "Back to the lobby" for the host |
 | The lobby is published anew | The frame stays, the connection of the lobby comes back by itself. Its page only loads itself again once the group is back in the lobby. |
